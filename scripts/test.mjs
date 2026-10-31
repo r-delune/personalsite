@@ -17,6 +17,7 @@ const result = spawnSync(
     "tests/navigation.test.ts",
     "tests/pwa.test.ts",
     "tests/launch.test.ts",
+    "tests/listening.test.ts",
   ],
   { stdio: "inherit" },
 );

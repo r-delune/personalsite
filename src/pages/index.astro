@@ -3,6 +3,7 @@
 // the record to start with, a shelf of everything else, and the sky.
 // The rail already covers navigation and the topbar carries the name, so
 // neither is repeated here.
+import RoomNow from "../components/player/RoomNow";
 import Shell from "../layouts/Shell.astro";
 import { releases, mixes, time } from "../lib/catalogue";
 const featured = releases[0];
@@ -10,7 +11,7 @@ const featuredLength = time(
   featured.tracks.reduce((n, t) => n + t.duration, 0),
 );
 const shelf = [
-  ...releases.slice(1).map((r) => ({
+  ...releases.map((r) => ({
     key: r.slug,
     title: r.title,
     meta: `Release · ${r.year}`,
@@ -20,7 +21,7 @@ const shelf = [
   })),
   ...mixes
     .filter((m) => m.src && !m.title.includes("TODO("))
-    .slice(0, 3)
+    .slice(0, 1)
     .map((m) => ({
       key: m.slug,
       title: m.title,
@@ -36,9 +37,11 @@ const shelf = [
   <section class="page-column room">
     <div class="room-inner">
       <h1 data-stage-exclude class="room-statement room-in" style="--i:0">
-        <span class="room-name">Brían Diolún</span> makes music, mixes as
-        Roam, and builds software at
-        <a href="https://rdelune.dev" target="_blank" rel="noreferrer">rdelune&nbsp;↗</a>
+        <span class="room-name">Brían Diolún</span> makes music, mixes as Roam,
+        and builds software at
+        <a href="https://rdelune.dev" target="_blank" rel="noreferrer">
+          rdelune&nbsp;↗
+        </a>
       </h1>
 
       <article
@@ -64,11 +67,16 @@ const shelf = [
         </a>
         <div class="room-featured-text">
           <span class="micro room-kicker">Start here</span>
-          <a href={`/music/${featured.slug}`} class="room-featured-title" data-astro-prefetch>
+          <a
+            href={`/music/${featured.slug}`}
+            class="room-featured-title"
+            data-astro-prefetch
+          >
             {featured.title}
           </a>
           <span class="micro room-meta">
-            {featured.artist} · {featured.year} · {featured.tracks.length} tracks · {featuredLength}
+            {featured.artist} · {featured.year} · {featured.tracks.length}{" "}
+            tracks · {featuredLength}
           </span>
           <button
             class="room-play"
@@ -83,14 +91,30 @@ const shelf = [
         </div>
       </article>
 
+      <RoomNow client:load />
+      <nav class="room-links" data-no-sky aria-label="More about Brían">
+        <a href="/work">Work</a>
+        <a href="/about">About</a>
+      </nav>
       {shelf.length > 0 && (
         <div data-stage-exclude class="room-shelf room-in" style="--i:2">
           <h2 class="micro">Also</h2>
           <ul>
             {shelf.map((item) => (
               <li class="shelf-item">
-                <a href={item.href} class="shelf-cover" data-astro-prefetch aria-label={`Open ${item.title}`}>
-                  <img src={item.art} width="76" height="76" alt="" loading="lazy" />
+                <a
+                  href={item.href}
+                  class="shelf-cover"
+                  data-astro-prefetch
+                  aria-label={`Open ${item.title}`}
+                >
+                  <img
+                    src={item.art}
+                    width="76"
+                    height="76"
+                    alt=""
+                    loading="lazy"
+                  />
                 </a>
                 <button
                   class="shelf-play"
@@ -111,7 +135,7 @@ const shelf = [
 
       <p class="room-hint micro room-in" style="--i:3" data-no-sky>
         <span class="room-hint-dot" aria-hidden="true"></span>
-        Click the sky, or press <kbd>F</kbd>, for play mode
+        Click the sky, or press <kbd>F</kbd>, to focus while listening
       </p>
     </div>
   </section>

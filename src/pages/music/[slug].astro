@@ -9,38 +9,47 @@ export const getStaticPaths = () =>
 const { release } = Astro.props;
 ---
 
-<Shell title={`${release.title} — Brían Diolún`} section="music" description={`Listen to ${release.title} by ${release.artist}. ${release.tracks.length} tracks${release.year ? ` · ${release.year}` : ""}.`} image={release.artwork}>
-  <div class="page-column inner-page">
+<Shell
+  title={`${release.title} — Brían Diolún`}
+  section="music"
+  description={`Listen to ${release.title} by ${release.artist}. ${release.tracks.length} tracks${release.year ? ` · ${release.year}` : ""}.`}
+  image={release.artwork}
+>
+  <div class="page-column inner-page album-page" data-panel>
     <a href="/music" class="back-link micro" data-astro-prefetch>
       ← MUSIC
     </a>
-    <div class="release-detail">
-      <img
-        src={release.artwork}
-        width="220"
-        height="220"
-        alt={`${release.title} artwork`}
-        data-cover-name={release.slug}
-      />
-      <div>
-        <h1 data-stage-exclude class="page-title">{release.title}</h1>
-        <p data-stage-exclude class="micro route-body">
-          {release.artist} · {release.year} · {release.tracks.length} TRACKS
-        </p>
-        <button class="primary-action" data-track-id={release.tracks[0].id}>
-          <span data-play-glyph>▶</span>Play release
-        </button>
+    <div class="album-layout">
+      <div class="release-detail">
+        <img
+          src={release.artwork}
+          width="220"
+          height="220"
+          alt={`${release.title} artwork`}
+          data-cover-name={release.slug}
+        />
+        <div>
+          <h1 data-stage-exclude class="page-title">
+            {release.title}
+          </h1>
+          <p data-stage-exclude class="micro route-body">
+            {release.artist} · {release.year} · {release.tracks.length} TRACKS
+          </p>
+          <button class="primary-action" data-track-id={release.tracks[0].id}>
+            <span data-play-glyph>▶</span>Play release
+          </button>
+        </div>
       </div>
-    </div>
-    <div data-stage-exclude class="track-list">
-      {release.tracks.map((track, i) => (
-        <button class="track-row" data-row data-track-id={track.id}>
-          <span class="micro">{String(i + 1).padStart(2, "0")}</span>
-          <span>{track.title}</span>
-          <span class="micro">{time(track.duration)}</span>
-          <span data-play-glyph>▶</span>
-        </button>
-      ))}
+      <div data-stage-exclude class="track-list">
+        {release.tracks.map((track, i) => (
+          <button class="track-row" data-row data-track-id={track.id}>
+            <span class="micro">{String(i + 1).padStart(2, "0")}</span>
+            <span>{track.title}</span>
+            <span class="micro">{time(track.duration)}</span>
+            <span data-play-glyph>▶</span>
+          </button>
+        ))}
+      </div>
     </div>
   </div>
 </Shell>

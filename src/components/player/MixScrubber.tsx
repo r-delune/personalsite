@@ -1,3 +1,5 @@
+import { toast } from "../../lib/toast";
+import { getMedia } from "../../lib/player";
 import { chapterAt, type Chapter } from "../../lib/tracklist.mjs";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { useStore } from "@nanostores/preact";
@@ -119,11 +121,15 @@ export default function MixScrubber({
     if (active) seek(n);
   };
   const copy = async () => {
-    const url = new URL(location.href);
+    const url = new URL(
+      getMedia(id)?.href || location.pathname,
+      location.origin,
+    );
     url.searchParams.set("t", String(Math.floor(position)));
     try {
       await navigator.clipboard.writeText(url.href);
       setCopied("Copied " + time(position));
+      toast("Link copied", { id: "copied-link" });
     } catch {
       setCopied(url.href);
     }

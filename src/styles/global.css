@@ -183,7 +183,7 @@ body::after {
   display: block;
   color: var(--fg-dim);
   margin-bottom: 18px;
-  font-size: 9px;
+  font-size: 10px;
 }
 .rail > a {
   min-height: 42px;
@@ -209,7 +209,7 @@ body::after {
 }
 .nav-index {
   font-family: "Geist Mono Variable", monospace;
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.03em;
   opacity: 0.55;
 }
@@ -227,7 +227,7 @@ body::after {
   color: #777b84;
 }
 .rail-foot .micro {
-  font-size: 8px;
+  font-size: 10px;
   line-height: 1.9;
   letter-spacing: 0.15em;
 }
@@ -255,7 +255,7 @@ body::after {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 9px;
+  font-size: 10px;
   margin: 0 0 28px;
   color: #afb5be;
 }
@@ -350,7 +350,7 @@ h2 {
   color: #ccd1da;
 }
 .hero-featured > .micro {
-  font-size: 8px;
+  font-size: 10px;
   color: #7e848e;
   letter-spacing: 0.14em;
 }
@@ -362,7 +362,7 @@ h2 {
   gap: 35px;
   align-items: center;
   color: #81868f;
-  font-size: 8px;
+  font-size: 10px;
   min-height: 44px;
 }
 .scroll-cue span:last-child {
@@ -373,7 +373,7 @@ h2 {
   position: absolute;
   bottom: 62px;
   right: 0;
-  font-size: 8px;
+  font-size: 10px;
   color: #727c8c;
   letter-spacing: 0.18em;
 }
@@ -399,7 +399,7 @@ h2 {
 }
 .section-index {
   color: #8591a2;
-  font-size: 9px;
+  font-size: 10px;
   margin-bottom: 21px;
 }
 .section-link {
@@ -475,7 +475,7 @@ h2 {
   color: #7b838f;
 }
 .release-card > p {
-  font-size: 8px;
+  font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
@@ -501,7 +501,7 @@ h2 {
   background: #ffffff03;
 }
 .mix-number {
-  font-size: 9px;
+  font-size: 10px;
   color: #686e79;
 }
 .mix-title {
@@ -512,7 +512,7 @@ h2 {
 }
 .mix-category {
   display: block;
-  font-size: 8px;
+  font-size: 10px;
   text-transform: uppercase;
   color: #7e8999;
   margin-top: 9px;
@@ -520,7 +520,7 @@ h2 {
 .mix-year,
 .mix-duration {
   color: #949daa;
-  font-size: 9px;
+  font-size: 10px;
 }
 .circle-link {
   width: 38px;
@@ -592,7 +592,7 @@ h2 {
   padding: 0 6vw 20px;
   color: #5f6976;
   font:
-    7px "Geist Mono Variable",
+    10px "Geist Mono Variable",
     monospace;
   letter-spacing: 0.1em;
   margin-bottom: var(--player-h);
@@ -619,7 +619,7 @@ h2 {
 }
 .preview-caption {
   font:
-    9px "Geist Mono Variable",
+    10px "Geist Mono Variable",
     monospace;
   line-height: 1.9;
   letter-spacing: 0.04em;
@@ -633,7 +633,7 @@ h2 {
 .back-link {
   display: inline-block;
   color: #8f9bab;
-  font-size: 8px;
+  font-size: 10px;
   margin-bottom: 50px;
   min-height: 20px;
 }
@@ -678,7 +678,7 @@ h2 {
 }
 .track-row .micro {
   color: #8e99a7;
-  font-size: 9px;
+  font-size: 10px;
 }
 .track-row.is-playing {
   color: var(--accent);
@@ -700,7 +700,7 @@ h2 {
   color: #a3afc0;
 }
 .mix-detail-meta .micro {
-  font-size: 9px;
+  font-size: 10px;
 }
 .waveform-preview {
   margin-top: 50px;
@@ -722,7 +722,7 @@ h2 {
   display: flex;
   justify-content: space-between;
   color: #8591a2;
-  font-size: 9px;
+  font-size: 10px;
 }
 .mix-notes {
   margin-top: 70px;
@@ -731,7 +731,7 @@ h2 {
   gap: 30px;
 }
 .mix-notes > .micro {
-  font-size: 9px;
+  font-size: 10px;
   color: #8993a3;
 }
 .mix-notes p {
@@ -758,7 +758,7 @@ h2 {
   margin-top: 25px;
 }
 .about-block .preview-caption {
-  font-size: 9px;
+  font-size: 10px;
 }
 .profile-links {
   display: flex;
@@ -833,7 +833,7 @@ dialog nav a {
   border-bottom: 1px solid #ffffff16;
 }
 dialog nav a > .micro {
-  font-size: 9px;
+  font-size: 10px;
   color: #8c9bad;
 }
 dialog nav a > span:last-child {
@@ -845,123 +845,12 @@ dialog > .text-control {
   margin-top: 40px;
   color: #a5b9d2;
 }
-.player {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 30;
-  background: #10151bf5;
-  border-top: 1px solid #ffffff20;
-  padding: 9px max(24px, env(safe-area-inset-left));
-  padding-bottom: calc(9px + env(safe-area-inset-bottom));
-  display: grid;
-  grid-template-columns: minmax(160px, 1fr) 125px minmax(160px, 1fr) 90px;
-  gap: 24px;
-  align-items: center;
-  view-transition-name: player;
-  animation: player-in 0.2s ease-out;
-}
-.player-meta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-.player-meta img {
-  width: 37px;
-  height: 37px;
-  object-fit: cover;
-}
-.player-meta > a {
-  display: block;
-  min-width: 0;
-}
-.player-title {
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 12px;
-}
-.player-artist {
-  font:
-    8px "Geist Mono Variable",
-    monospace;
-  letter-spacing: 0.06em;
-  color: #8a95a4;
-  margin-top: 5px;
-  display: block;
-}
-.transport {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-}
-.transport button {
-  background: transparent;
-  min-width: 36px;
-  min-height: 38px;
-  font-size: 14px;
-}
-.transport .play-toggle {
-  font-size: 18px;
-  width: 42px;
-  background: #adcae5;
-  color: #101723;
-  border-radius: 50%;
-}
-.player-progress {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-.player-progress span {
-  font:
-    8px "Geist Mono Variable",
-    monospace;
-  color: #a4afbd;
-  min-width: 30px;
-}
 input[type="range"] {
   accent-color: #b3cee8;
   cursor: pointer;
   height: 16px;
   min-width: 0;
   width: 100%;
-}
-.player-volume {
-  width: 80px !important;
-}
-.player-message {
-  position: absolute;
-  bottom: 100%;
-  right: 20px;
-  max-width: min(440px, 90vw);
-  background: #18222e;
-  color: #c7d5e7;
-  padding: 10px 15px;
-  font-size: 11px;
-  border: 1px solid #334353;
-}
-.player-message button {
-  background: transparent;
-  text-decoration: underline;
-  margin-left: 10px;
-}
-.player-notice {
-  display: flex;
-  align-items: center;
-}
-.player-notice .player-notice-close {
-  text-decoration: none;
-  opacity: 0.6;
-  margin-left: 8px;
-}
-.player-notice .player-notice-close:hover {
-  opacity: 1;
 }
 .scene-controls {
   display: flex;
@@ -970,19 +859,13 @@ input[type="range"] {
 }
 .framing-toggle {
   font:
-    8px "Geist Mono Variable",
+    10px "Geist Mono Variable",
     monospace;
   color: #8796aa;
   letter-spacing: 0.03em;
 }
 .framing-toggle[aria-pressed="true"] {
   color: var(--accent);
-}
-@keyframes player-in {
-  from {
-    opacity: 0;
-    transform: translateY(15px);
-  }
 }
 @media (min-width: 1800px) {
   .hero {
@@ -1022,13 +905,6 @@ input[type="range"] {
   }
   .release-grid {
     gap: 16px;
-  }
-  .player {
-    gap: 12px;
-    grid-template-columns: minmax(150px, 1fr) 110px minmax(150px, 1fr);
-  }
-  .player-volume {
-    display: none;
   }
 }
 @media (max-width: 767px) {
@@ -1081,7 +957,7 @@ input[type="range"] {
     line-height: 1.065;
   }
   .eyebrow {
-    font-size: 7px;
+    font-size: 10px;
     gap: 8px;
     margin-bottom: 28px;
   }
@@ -1106,20 +982,20 @@ input[type="range"] {
     display: block;
     margin-top: 25px;
     max-width: 275px;
-    font-size: 9px;
+    font-size: 10px;
     line-height: 1.8;
   }
   .hero-featured > .micro {
     display: block;
     margin-bottom: 5px;
-    font-size: 7px;
+    font-size: 10px;
   }
   .desktop-break {
     display: none;
   }
   .scroll-cue {
     bottom: 28px;
-    font-size: 7px;
+    font-size: 10px;
   }
   .stage-shade {
     background:
@@ -1140,14 +1016,14 @@ input[type="range"] {
     margin-bottom: 28px;
   }
   .section-index {
-    font-size: 8px;
+    font-size: 10px;
     margin-bottom: 17px;
   }
   h2 {
     font-size: 29px;
   }
   .section-link {
-    font-size: 9px;
+    font-size: 10px;
     gap: 8px;
   }
   .section-link svg {
@@ -1166,10 +1042,10 @@ input[type="range"] {
     margin-top: 12px;
   }
   .release-meta > span {
-    font-size: 9px;
+    font-size: 10px;
   }
   .release-card > p {
-    font-size: 7px;
+    font-size: 10px;
     line-height: 1.8;
   }
   .art-play {
@@ -1194,10 +1070,10 @@ input[type="range"] {
     font-size: 15px;
   }
   .mix-category {
-    font-size: 7px;
+    font-size: 10px;
   }
   .mix-duration {
-    font-size: 8px;
+    font-size: 10px;
   }
   .circle-link {
     width: 30px;
@@ -1207,7 +1083,7 @@ input[type="range"] {
     width: 14px;
   }
   .mix-number {
-    font-size: 8px;
+    font-size: 10px;
   }
   .work-row {
     display: block;
@@ -1234,7 +1110,7 @@ input[type="range"] {
   .dev-note {
     text-align: left;
     padding: 0 24px 20px;
-    font-size: 6px;
+    font-size: 10px;
     line-height: 1.8;
   }
   .inner-page {
@@ -1281,7 +1157,7 @@ input[type="range"] {
     display: block;
   }
   .mix-detail-meta > .micro {
-    font-size: 8px;
+    font-size: 10px;
     display: block;
   }
   .wave-bars {
@@ -1307,44 +1183,11 @@ input[type="range"] {
     font-size: 11px;
     gap: 24px;
   }
-  .player {
-    grid-template-columns: minmax(0, 1fr) 120px;
-    gap: 5px 12px;
-    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
-  }
-  .player-meta img {
-    display: none;
-  }
-  .player-progress {
-    grid-column: 1/-1;
-    margin-top: 3px;
-  }
-  .player-title {
-    font-size: 11px;
-  }
-  .transport button {
-    min-width: 36px;
-    min-height: 44px;
-  }
-  .transport .play-toggle {
-    width: 44px;
-    font-size: 16px;
-  }
-  .player-message {
-    font-size: 10px;
-    right: 10px;
-  }
-  .player-artist {
-    font-size: 7px;
-  }
-  .player-progress input {
-    height: 22px;
-  }
   .scene-controls {
     gap: 16px;
   }
   .framing-toggle {
-    font-size: 7px;
+    font-size: 10px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

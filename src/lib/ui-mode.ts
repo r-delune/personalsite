@@ -1,300 +1,401 @@
-// Play mode: click the empty sky (or press F, or the player's expand button)
-// and the page steps aside. Content, rail and chrome fade with a soft blur,
-// the planet glides to centre stage and then drifts through a slow sequence
-// of camera "shots" while the music plays. Click, Escape or any navigation
-// key brings everything back.
-//
-// One attribute drives both the CSS and the stage: <html data-ui="play">.
 import { atom } from "nanostores";
-import { routePose, stageWriter, refreshExclusions } from "./stage-bridge";
+import { navigate } from "astro:transitions/client";
+import {
+  routePose,
+  stageWriter,
+  refreshExclusions,
+  type UIMode,
+} from "./stage-bridge";
 import { $player, currentTrack, playTrack } from "./player";
 import initialTracks from "../fixtures/playable-tracks.json";
-
+import {
+  SKY_EXCLUSIONS,
+  parentRoute,
+  skyGesture,
+  canAutoStoryboard,
+} from "./listening-state";
+export const $ui = atom<UIMode>("browse");
 export const $playMode = atom(false);
-/** True while the play-mode HUD should show its controls (recent input). */
 export const $hudAwake = atom(false);
-
-/** Long, slow shots. Order matters: wide → horizon → close limb → wide… */
-export const STORY_SHOTS = ["storyboard-0", "storyboard-1", "storyboard-2"] as const;
-const SHOT_SECONDS = 26;
-const HUD_SLEEP_MS = 2600;
-const CLICK_SLOP = 6;
-
-/** Anything a visitor might mean to click, read or select is not sky. */
-const NOT_SKY = [
-  "a",
-  "button",
-  "input",
-  "select",
-  "textarea",
-  "label",
-  "summary",
-  "dialog",
-  "video",
-  "audio",
-  "img",
-  "svg",
-  "figure",
-  "p",
-  "h1",
-  "h2",
-  "h3",
-  "h4",
-  "li",
-  "dt",
-  "dd",
-  "table",
-  "pre",
-  "code",
-  "blockquote",
-  "[role=slider]",
-  "[role=button]",
-  "[contenteditable=true]",
-  "[data-stage-exclude]",
-  "[data-panel]",
-  "[data-no-sky]",
-  ".player",
-  ".play-hud",
-  ".topbar",
-  ".site-footer",
-].join(",");
-
-let shotTimer = 0;
-let shotIndex = 0;
-let sleepTimer = 0;
-let bound = false;
+export const STORYBOARD_AUTO = true;
+export const STORY_SHOTS = [
+  "storyboard-0",
+  "storyboard-1",
+  "storyboard-2",
+] as const;
+let bound = false,
+  sleepTimer = 0,
+  shotTimer = 0,
+  pauseTimer = 0;
+let lastInput = 0,
+  lastExit = -Infinity,
+  shot = 0;
 let restoreFocus: HTMLElement | null = null;
-
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-export function featuredTrackId(): string | undefined {
-  return initialTracks[0]?.id;
+export const featuredTrackId = () => initialTracks[0]?.id;
+let modeAnimations: Animation[] = [];
+function setMode(mode: UIMode) {
+  const changed = $ui.get() !== mode;
+  const previousArt =
+    changed && mode === "listen"
+      ? document.querySelector(".room-cover img")?.getBoundingClientRect()
+      : null;
+  const previousShelf =
+    changed && mode === "listen"
+      ? document.querySelector(".room-shelf")?.getBoundingClientRect()
+      : null;
+  if (changed) {
+    modeAnimations.forEach((animation) => animation.cancel());
+    modeAnimations = [];
+  }
+  $ui.set(mode);
+  document.documentElement.dataset.ui = mode;
+  stageWriter.ui(mode);
+  stageWriter.route(
+    mode === "storyboard"
+      ? STORY_SHOTS[shot]
+      : mode === "listen"
+        ? "listen"
+        : routePose(location.pathname),
+  );
+  refreshExclusions();
+  if (changed && mode === "listen" && !reduced())
+    requestAnimationFrame(() => {
+      if ($ui.get() !== "listen") return;
+      const art = document.querySelector<HTMLElement>(".room-now img");
+      if (art && previousArt) {
+        const rect = art.getBoundingClientRect();
+        if (rect.width && rect.height)
+          modeAnimations.push(
+            art.animate(
+              [
+                {
+                  transformOrigin: "top left",
+                  transform: `translate(${previousArt.left - rect.left}px,${previousArt.top - rect.top}px) scale(${previousArt.width / rect.width},${previousArt.height / rect.height})`,
+                },
+                { transformOrigin: "top left", transform: "none" },
+              ],
+              { duration: 420, easing: "cubic-bezier(.16,1,.3,1)" },
+            ),
+          );
+      }
+      const shelf = document.querySelector<HTMLElement>(".room-shelf");
+      if (shelf && previousShelf)
+        modeAnimations.push(
+          shelf.animate(
+            [
+              {
+                transform: `translateY(${previousShelf.top - shelf.getBoundingClientRect().top}px)`,
+              },
+              { transform: "none" },
+            ],
+            { duration: 420, easing: "cubic-bezier(.16,1,.3,1)" },
+          ),
+        );
+    });
 }
-
-function setShot(index: number) {
-  shotIndex = index % STORY_SHOTS.length;
-  stageWriter.route(STORY_SHOTS[shotIndex] as never);
+function syncMode() {
+  if (!$playMode.get())
+    setMode(
+      location.pathname === "/" && !!currentTrack() ? "listen" : "browse",
+    );
 }
-
-function scheduleShots() {
-  clearInterval(shotTimer);
-  if (reduced()) return;
-  shotTimer = window.setInterval(() => {
-    // Hold the frame while paused or hidden; the scene keeps breathing.
-    if (document.hidden || !$player.get().playing) return;
-    setShot(shotIndex + 1);
-  }, SHOT_SECONDS * 1000);
-}
-
 export function wakeHud() {
   $hudAwake.set(true);
   document.documentElement.classList.remove("hud-asleep");
   clearTimeout(sleepTimer);
   sleepTimer = window.setTimeout(() => {
-    // Keep controls up while the pointer rests on them or focus is inside.
-    const hud = document.querySelector(".play-hud");
-    if (hud?.matches(":hover") || hud?.contains(document.activeElement)) {
-      wakeHud();
-      return;
-    }
+    if (
+      document
+        .querySelector(".play-hud-controls")
+        ?.contains(document.activeElement)
+    )
+      return wakeHud();
     $hudAwake.set(false);
     document.documentElement.classList.add("hud-asleep");
-  }, HUD_SLEEP_MS);
+  }, 3000);
 }
-
 export function enterPlayMode() {
-  if ($playMode.get()) return;
-  const html = document.documentElement;
-  // Never strand keyboard focus on content that is about to disappear.
+  if (
+    $playMode.get() ||
+    document.querySelector("dialog[open],main input,main textarea,main select")
+  )
+    return;
   const active = document.activeElement as HTMLElement | null;
   restoreFocus = active && active !== document.body ? active : null;
-  active?.blur?.();
-  html.dataset.ui = "play";
+  active?.blur();
   $playMode.set(true);
-  setShot(0);
-  scheduleShots();
-  refreshExclusions();
+  shot = 0;
+  setMode("storyboard");
   wakeHud();
+  document
+    .querySelectorAll<HTMLElement>("main,.rail,.topbar,.site-footer")
+    .forEach((el) => (el.inert = true));
   queueMicrotask(() =>
-    document.querySelector<HTMLElement>(".play-hud")?.focus({ preventScroll: true }),
+    document
+      .querySelector<HTMLElement>(".play-hud")
+      ?.focus({ preventScroll: true }),
   );
+  if (!reduced())
+    shotTimer = window.setInterval(() => {
+      if (!document.hidden && $player.get().playing) {
+        shot = (shot + 1) % STORY_SHOTS.length;
+        stageWriter.route(STORY_SHOTS[shot]);
+      }
+    }, 26000);
 }
-
 export function exitPlayMode() {
   if (!$playMode.get()) return;
-  const html = document.documentElement;
   clearInterval(shotTimer);
   clearTimeout(sleepTimer);
-  html.classList.remove("hud-asleep");
-  html.dataset.ui = "browse";
+  clearTimeout(pauseTimer);
+  document.documentElement.classList.remove("hud-asleep");
   $playMode.set(false);
   $hudAwake.set(false);
-  stageWriter.route(routePose(location.pathname));
-  refreshExclusions();
+  lastExit = performance.now();
+  lastInput = lastExit;
+  document
+    .querySelectorAll<HTMLElement>("main,.rail,.topbar,.site-footer")
+    .forEach((el) => (el.inert = false));
+  syncMode();
   if (restoreFocus?.isConnected) restoreFocus.focus({ preventScroll: true });
   restoreFocus = null;
 }
-
 export function togglePlayMode() {
   if ($playMode.get()) exitPlayMode();
   else enterPlayMode();
 }
-
-/** Play/pause from inside play mode; starts the featured release if idle. */
 export function playModeToggle() {
-  const item = currentTrack();
-  const id = item?.id ?? featuredTrackId();
+  const id = currentTrack()?.id ?? featuredTrackId();
   if (id) void playTrack(id);
 }
-
 function isSky(target: EventTarget | null) {
-  const element = target instanceof Element ? target : null;
-  if (!element) return false;
-  if (element.closest(NOT_SKY)) return false;
-  // Text nodes inside generic containers: treat a click on a container
-  // that directly holds text as content, not sky.
-  const own = Array.from(element.childNodes).some(
-    (node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim(),
+  if (!(target instanceof Element)) return false;
+  return (
+    !target.closest(SKY_EXCLUSIONS) &&
+    !Array.from(target.childNodes).some(
+      (n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim(),
+    )
   );
-  return !own;
 }
-
+function closeOverlay() {
+  const dialog = document.querySelector<HTMLDialogElement>("dialog[open]");
+  if (dialog) {
+    dialog
+      .querySelector<HTMLButtonElement>(".menu-close,[data-sheet-close]")
+      ?.click();
+    if (dialog.open) dialog.close();
+    return true;
+  }
+  const volume = document.querySelector<HTMLElement>(".volume-control.is-open");
+  if (volume) {
+    volume.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+    return true;
+  }
+  return false;
+}
+function goUp() {
+  if (closeOverlay()) return;
+  if ($playMode.get()) return exitPlayMode();
+  const parent = parentRoute(location.pathname);
+  if (parent) {
+    if (history.state?.skyPrevious === parent) history.back();
+    else void navigate(parent);
+  } else if (location.pathname === "/" && $player.get().playing)
+    enterPlayMode();
+}
 export function bindPlayMode() {
   if (bound) return;
   bound = true;
-  const html = document.documentElement;
-  html.dataset.ui = "browse";
-
+  lastInput = performance.now();
+  syncMode();
   let down: { x: number; y: number; button: number } | null = null;
   document.addEventListener(
     "pointerdown",
-    (event) => {
-      down = { x: event.clientX, y: event.clientY, button: event.button };
+    (e) => {
+      lastInput = performance.now();
+      down = { x: e.clientX, y: e.clientY, button: e.button };
     },
-    { passive: true, capture: true },
+    { capture: true, passive: true },
   );
-
-  document.addEventListener("click", (event) => {
-    if (event.defaultPrevented) return;
+  document.addEventListener("click", (e) => {
     const start = down;
     down = null;
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-      return;
-    if (start && Math.hypot(event.clientX - start.x, event.clientY - start.y) > CLICK_SLOP)
-      return;
-    if (String(getSelection() || "").length) return;
-    // An open overlay closes first; that click never also changes mode.
-    if (document.querySelector("dialog[open]")) return;
-
-    if ($playMode.get()) {
-      if ((event.target as Element).closest(".play-hud-controls,.play-hud button"))
-        return;
-      exitPlayMode();
+    const target = e.target as Element;
+    const dialog = document.querySelector("dialog[open]");
+    const volume = document.querySelector(".volume-control.is-open");
+    if (
+      (dialog && (target === dialog || !dialog.contains(target))) ||
+      (volume && !volume.contains(target))
+    ) {
+      closeOverlay();
       return;
     }
-    if (isSky(event.target)) enterPlayMode();
+    if (e.defaultPrevented || !(e.target instanceof Element)) return;
+    if (
+      $playMode.get() &&
+      e.target.closest(".play-hud-controls,.play-hud button,.progress")
+    )
+      return;
+    const valid = skyGesture({
+      excluded: $playMode.get() ? false : !isSky(e.target),
+      button: start?.button ?? e.button,
+      modified: e.metaKey || e.ctrlKey || e.shiftKey || e.altKey,
+      distance: start
+        ? Math.hypot(e.clientX - start.x, e.clientY - start.y)
+        : 0,
+      selected: !!String(getSelection() || ""),
+    });
+    if (valid) goUp();
   });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
-    const typing = (event.target as Element).closest?.(
-      "input,textarea,select,[contenteditable=true]",
-    );
-    if ($playMode.get()) {
-      if (event.key === "Escape" || event.key.toLowerCase() === "f") {
-        event.preventDefault();
-        exitPlayMode();
-        return;
-      }
-      if (event.code === "Space") {
-        // The player's own Space handler needs a loaded track; cover idle.
-        if (!currentTrack()) {
-          event.preventDefault();
-          playModeToggle();
-        }
-        wakeHud();
-        return;
-      }
-      if (event.key === "Tab" || event.key.startsWith("Arrow") || "jlm".includes(event.key.toLowerCase())) {
-        wakeHud();
-        return;
-      }
-      exitPlayMode();
+  document.addEventListener("keydown", (e) => {
+    lastInput = performance.now();
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      goUp();
       return;
     }
-    if (typing || event.repeat) return;
-    if (event.key.toLowerCase() === "f" && !document.querySelector("dialog[open]")) {
-      event.preventDefault();
+    if (
+      (e.target as Element).closest?.("input,textarea,select,[contenteditable]")
+    )
+      return;
+    if ($playMode.get()) {
+      if (e.code === "Space" && !currentTrack()) playModeToggle();
+      if (
+        e.key === "Tab" ||
+        e.code === "Space" ||
+        e.key.startsWith("Arrow") ||
+        "jlm".includes(e.key.toLowerCase())
+      )
+        wakeHud();
+      else exitPlayMode();
+      return;
+    }
+    if (e.key.toLowerCase() === "f" && !e.repeat) {
+      e.preventDefault();
       enterPlayMode();
     }
   });
-
-  let last = { x: -1, y: -1 };
+  let anchor = { x: 0, y: 0 };
+  $playMode.subscribe((on) => {
+    if (on) anchor = lastPointer;
+  });
+  let lastPointer = { x: 0, y: 0 };
   window.addEventListener(
     "pointermove",
-    (event: PointerEvent) => {
-      if (!$playMode.get()) return;
-      if (Math.hypot(event.clientX - last.x, event.clientY - last.y) < 3) return;
-      last = { x: event.clientX, y: event.clientY };
-      wakeHud();
+    (e) => {
+      lastPointer = { x: e.clientX, y: e.clientY };
+      lastInput = performance.now();
+      if (
+        $playMode.get() &&
+        Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y) > 10
+      )
+        exitPlayMode();
     },
     { passive: true },
   );
-  addEventListener("touchstart", () => $playMode.get() && wakeHud(), { passive: true });
-
-  // Navigating anywhere returns to browsing.
-  document.addEventListener("astro:before-preparation", exitPlayMode);
-  // Astro swaps <html> attributes on navigation; put ours back.
-  document.addEventListener("astro:after-swap", () => {
-    html.dataset.ui = $playMode.get() ? "play" : "browse";
+  for (const name of ["wheel", "touchstart"] as const)
+    window.addEventListener(
+      name,
+      () => {
+        lastInput = performance.now();
+        exitPlayMode();
+      },
+      { passive: true },
+    );
+  let previous = location.pathname;
+  document.addEventListener("astro:before-preparation", ((
+    e: Event & { navigationType?: string },
+  ) => {
+    previous = location.pathname;
+    if (e.navigationType !== "traverse") pendingPrevious = previous;
+    else pendingPrevious = null;
+    exitPlayMode();
+  }) as EventListener);
+  let pendingPrevious: string | null = null;
+  document.addEventListener("astro:page-load", () => {
+    if (pendingPrevious !== null)
+      history.replaceState(
+        { ...history.state, skyPrevious: pendingPrevious },
+        "",
+      );
+    pendingPrevious = null;
+    syncMode();
+    lastInput = performance.now();
   });
-  addEventListener("popstate", exitPlayMode);
-
-  // Hints: rest the pointer on empty sky and a tiny label offers play mode.
+  $player.subscribe((s) => {
+    syncMode();
+    clearTimeout(pauseTimer);
+    if ($playMode.get() && !s.playing && !s.pending)
+      pauseTimer = window.setTimeout(
+        exitPlayMode,
+        s.phase === "ended" ? 0 : 2000,
+      );
+  });
+  window.setInterval(() => {
+    if (!STORYBOARD_AUTO || $playMode.get()) return;
+    const active = document.activeElement;
+    if (
+      canAutoStoryboard({
+        home: location.pathname === "/",
+        playing: $player.get().playing,
+        focused: document.hasFocus() && !document.hidden,
+        reduced: reduced(),
+        overlay: !!document.querySelector(
+          "dialog[open],.volume-control.is-open",
+        ),
+        contentFocused: !!active?.closest("main,.player,.rail,.topbar"),
+        hasForm: !!document.querySelector(
+          "main input,main textarea,main select",
+        ),
+        idleMs: performance.now() - lastInput,
+        sinceExitMs: performance.now() - lastExit,
+      })
+    )
+      enterPlayMode();
+  }, 1000);
   bindSkyHint();
 }
-
 function bindSkyHint() {
-  const fine = matchMedia("(hover: hover) and (pointer: fine)");
-  if (!fine.matches) return;
+  if (!matchMedia("(hover:hover) and (pointer:fine)").matches) return;
   const hint = document.createElement("div");
   hint.className = "sky-hint micro";
-  hint.setAttribute("aria-hidden", "true");
-  hint.textContent = "Click · play mode";
+  hint.ariaHidden = "true";
   document.body.append(hint);
   let timer = 0;
-  let anchor = { x: 0, y: 0 };
   const hide = () => {
     clearTimeout(timer);
     hint.classList.remove("is-on");
-    html().classList.remove("over-sky");
+    document.documentElement.classList.remove("over-sky");
   };
-  const html = () => document.documentElement;
-  window.addEventListener(
+  addEventListener(
     "pointermove",
-    (event: PointerEvent) => {
-      if ($playMode.get() || event.pointerType !== "mouse") return hide();
-      const sky = isSky(event.target);
-      html().classList.toggle("over-sky", sky);
-      if (!sky) return hide();
-      if (hint.classList.contains("is-on")) {
-        if (Math.hypot(event.clientX - anchor.x, event.clientY - anchor.y) > 24) hide();
-        else return;
-      }
-      clearTimeout(timer);
-      anchor = { x: event.clientX, y: event.clientY };
+    (e) => {
+      hide();
+      if ($playMode.get() || !isSky(e.target)) return;
+      const parent = parentRoute(location.pathname);
+      if (!parent && !(location.pathname === "/" && $player.get().playing))
+        return;
+      hint.textContent =
+        parent === "/"
+          ? "← Home"
+          : parent
+            ? `← ${parent.slice(1).replace(/^./, (c) => c.toUpperCase())}`
+            : "Focus · F";
+      hint.style.transform = `translate(${Math.min(innerWidth - 110, e.clientX + 14)}px, ${Math.min(innerHeight - 40, e.clientY + 16)}px)`;
       timer = window.setTimeout(() => {
-        hint.style.transform = `translate(${anchor.x + 14}px, ${anchor.y + 16}px)`;
         hint.classList.add("is-on");
-      }, 650);
+        document.documentElement.classList.add("over-sky");
+      }, 400);
     },
     { passive: true },
   );
-  document.addEventListener("pointerleave", hide);
   document.addEventListener("pointerdown", hide, true);
-  // Keep the hint body-level across Astro swaps.
   document.addEventListener("astro:after-swap", () => {
-    if (!hint.isConnected) document.body.append(hint);
+    document.body.append(hint);
     hide();
   });
 }

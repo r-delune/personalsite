@@ -1,3 +1,4 @@
+import { navigate } from "astro:transitions/client";
 import { chapterAt } from "../../lib/tracklist.mjs";
 import { useStore } from "@nanostores/preact";
 import { useEffect, useRef, useState } from "preact/hooks";
@@ -12,6 +13,9 @@ import {
   volume,
   mute,
 } from "../../lib/player";
+import Artwork from "./Artwork";
+import ToastHost from "./ToastHost";
+import { toast, dismissToast } from "../../lib/toast";
 import { time } from "../../lib/format";
 import { setAnimationPaused, stageBridge } from "../../lib/stage-bridge";
 import {
@@ -25,7 +29,10 @@ import {
 } from "../../lib/ui-mode";
 
 // ---- icons (1.5 px strokes, drawn on a 24 grid so they sit with Geist)
-const Svg = (props: { children: JSX.Element | JSX.Element[]; size?: number }) => (
+const Svg = (props: {
+  children: JSX.Element | JSX.Element[];
+  size?: number;
+}) => (
   <svg
     width={props.size ?? 18}
     height={props.size ?? 18}
@@ -47,8 +54,24 @@ const PlayIcon = ({ size }: { size?: number }) => (
 );
 const PauseIcon = ({ size }: { size?: number }) => (
   <Svg size={size}>
-    <rect x="7" y="5.5" width="3.2" height="13" rx="1" fill="currentColor" stroke="none" />
-    <rect x="13.8" y="5.5" width="3.2" height="13" rx="1" fill="currentColor" stroke="none" />
+    <rect
+      x="7"
+      y="5.5"
+      width="3.2"
+      height="13"
+      rx="1"
+      fill="currentColor"
+      stroke="none"
+    />
+    <rect
+      x="13.8"
+      y="5.5"
+      width="3.2"
+      height="13"
+      rx="1"
+      fill="currentColor"
+      stroke="none"
+    />
   </Svg>
 );
 const PrevIcon = () => (
@@ -100,12 +123,13 @@ const Bars = ({ playing }: { playing: boolean }) => (
  * A progress line drawn by hand, with a real range input over it for
  * keyboard, screen reader and touch use. Hovering previews the time.
  */
-function Progress(props: {
+export function Progress(props: {
   value: number;
   max: number;
   onPreview: (v: number | null) => void;
   onCommit: (v: number) => void;
   variant?: "capsule" | "hud";
+  chapters?: { at: number; artist: string; title: string }[];
 }) {
   const [hover, setHover] = useState<{ x: number; t: number } | null>(null);
   const pct = props.max ? Math.min(100, (props.value / props.max) * 100) : 0;
@@ -123,6 +147,12 @@ function Progress(props: {
     >
       <span class="progress-track">
         <span class="progress-fill" />
+        {props.chapters?.map((ch) => (
+          <i
+            class="chapter-tick"
+            style={{ left: `${(100 * ch.at) / props.max}%` }}
+          />
+        ))}
         {hover && (
           <span class="progress-ghost" style={{ width: `${hover.x}%` }} />
         )}
@@ -131,6 +161,10 @@ function Progress(props: {
       {hover && (
         <span class="progress-tip" style={{ left: `${hover.x}%` }}>
           {time(hover.t)}
+          {(() => {
+            const ch = chapterAt(props.chapters || [], hover.t);
+            return ch ? ` · ${ch.artist} — ${ch.title}` : "";
+          })()}
         </span>
       )}
       <input
@@ -160,13 +194,20 @@ export default function Player() {
   const chapter =
     track?.kind === "mix" ? chapterAt(track.tracklist || [], state.time) : null;
   const ref = useRef<HTMLDivElement>(null);
+  const [showLoading, setShowLoading] = useState(false);
+  useEffect(() => {
+    setShowLoading(false);
+    if (!state.pending) return;
+    const timer = window.setTimeout(() => setShowLoading(true), 350);
+    return () => clearTimeout(timer);
+  }, [state.pending, state.id]);
   const [preview, setPreview] = useState<number | null>(null);
   const [volumeOpen, setVolumeOpen] = useState(false);
   // The background stays still while the visitor's "pause animation"
   // preference is on. Say so while something plays, so a still scene never
   // reads as broken. Not shown for OS reduced motion (expected stillness).
   const [visualsPaused, setVisualsPaused] = useState(false);
-  const [noticeDismissed, setNoticeDismissed] = useState(false);
+
   useEffect(() => {
     bindPlayMode();
     const sync = () => {
@@ -177,26 +218,140 @@ export default function Player() {
     return stageBridge.subscribe("motionprefs", sync);
   }, []);
   useEffect(() => setPreview(null), [state.id]);
-  // Tab title shows what's playing, quietly.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const sheetRef = useRef<HTMLDialogElement>(null);
+  const [roomVisible, setRoomVisible] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const touched = useRef(0);
+  const sheetTouch = useRef(0);
   useEffect(() => {
-    const base = document.title.replace(/^▶ .*? — /, "");
-    document.title =
-      track && state.playing ? `▶ ${track.title} — ${base}` : base;
-  }, [track?.id, state.playing]);
+    let observer: IntersectionObserver | undefined;
+    const observe = () => {
+      observer?.disconnect();
+      setRoomVisible(false);
+      const room = document.querySelector(".room-now");
+      if (room) {
+        observer = new IntersectionObserver(
+          ([entry]) =>
+            setRoomVisible(
+              entry.isIntersecting && entry.intersectionRatio > 0.3,
+            ),
+          { threshold: [0, 0.3, 0.5] },
+        );
+        observer.observe(room);
+      }
+    };
+    observe();
+    document.addEventListener("astro:page-load", observe);
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("astro:page-load", observe);
+    };
+  }, [state.id]);
   useEffect(() => {
-    if (!ref.current) {
-      document.documentElement.style.setProperty("--player-h", "0px");
+    touched.current = performance.now();
+    const scroll = () => {
+      if (
+        scrollY > innerHeight &&
+        performance.now() - touched.current > 8000 &&
+        !ref.current?.contains(document.activeElement)
+      )
+        setCollapsed(true);
+    };
+    const timer = window.setInterval(scroll, 1000);
+    addEventListener("scroll", scroll, { passive: true });
+    return () => {
+      clearInterval(timer);
+      removeEventListener("scroll", scroll);
+    };
+  }, []);
+  useEffect(() => {
+    const dialog = sheetRef.current;
+    if (sheetOpen && dialog && !dialog.open) dialog.showModal();
+    if (!sheetOpen && dialog?.open) dialog.close();
+  }, [sheetOpen]);
+  useEffect(() => {
+    const close = () => setSheetOpen(false);
+    document.addEventListener("astro:before-preparation", close);
+    return () =>
+      document.removeEventListener("astro:before-preparation", close);
+  }, []);
+  useEffect(() => {
+    if (state.error)
+      toast(state.error, {
+        id: "playback-error",
+        tone: "error",
+        action: { label: "Retry", run: toggle },
+      });
+    else dismissToast("playback-error");
+  }, [state.error]);
+  useEffect(() => {
+    if (!state.pending) {
+      dismissToast("slow-load");
       return;
     }
-    const observer = new ResizeObserver((entries) => {
-      // The capsule floats; reserve its height plus the gap beneath it.
-      const h = entries[0].target.getBoundingClientRect().height;
-      document.documentElement.style.setProperty("--player-h", `${h + 24}px`);
-    });
-    observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, [!!track]);
+    const timer = window.setTimeout(
+      () => toast(`Loading ${track?.title || "audio"}…`, { id: "slow-load" }),
+      state.phase === "buffering" ? 3000 : 4000,
+    );
+    return () => clearTimeout(timer);
+  }, [state.pending, state.id, state.phase]);
+  useEffect(() => {
+    if (state.playing && visualsPaused)
+      toast("Animation paused", {
+        id: "animation-paused",
+        action: { label: "Resume", run: () => setAnimationPaused(false) },
+      });
+  }, [state.playing, visualsPaused]);
+  useEffect(() => {
+    if (!state.id) return;
+    try {
+      if (!localStorage.getItem("player-keyboard-hint")) {
+        toast("Space: play/pause · ←/→: seek · M: mute · F: focus", {
+          id: "keyboard-hint",
+        });
+        localStorage.setItem("player-keyboard-hint", "true");
+      }
+    } catch {}
+    if (collapsed)
+      toast(`Now playing: ${track?.title}`, { id: "auto-advance" });
+  }, [state.id]);
+  const [offscreen, setOffscreen] = useState(false);
+  useEffect(() => {
+    let observer: IntersectionObserver | undefined;
+    const bind = () => {
+      observer?.disconnect();
+      setOffscreen(false);
+      const row = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-row][data-track-id]"),
+      ).find((el) => el.dataset.trackId === state.id);
+      if (row) {
+        observer = new IntersectionObserver(([entry]) =>
+          setOffscreen(!entry.isIntersecting),
+        );
+        observer.observe(row);
+      }
+    };
+    bind();
+    document.addEventListener("astro:page-load", bind);
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("astro:page-load", bind);
+    };
+  }, [state.id]);
 
+  useEffect(() => {
+    if (state.phase === "ended")
+      toast(`${track?.title || "Playback"} finished`, {
+        id: "playback-ended",
+        action: {
+          label: track?.kind === "mix" ? "More mixes" : "More music",
+          run: () => {
+            void navigate(track?.kind === "mix" ? "/mixes" : "/music");
+          },
+        },
+      });
+  }, [state.phase]);
   const duration = state.duration || track?.duration || 0;
   const shown = preview ?? state.time;
   const idleFeatured = !track ? getMedia(featuredTrackId() || "") : undefined;
@@ -205,7 +360,7 @@ export default function Player() {
     <div
       class={`play-hud ${playMode ? "is-on" : ""} ${hudAwake ? "is-awake" : ""}`}
       role="region"
-      aria-label="Play mode"
+      aria-label="Focus mode"
       aria-hidden={!playMode}
       tabIndex={-1}
       inert={!playMode}
@@ -215,7 +370,11 @@ export default function Player() {
           {track ? (
             <>
               <Bars playing={state.playing} />
-              {state.playing ? "Now playing" : state.pending ? "Loading" : "Paused"}
+              {state.playing
+                ? "Now playing"
+                : state.pending
+                  ? "Loading"
+                  : "Paused"}
             </>
           ) : (
             "Play mode"
@@ -236,7 +395,11 @@ export default function Player() {
       </div>
       <div class="play-hud-controls">
         {track?.kind === "track" && (
-          <button class="icon-btn" onClick={() => next(-1)} aria-label="Previous track">
+          <button
+            class="icon-btn"
+            onClick={() => next(-1)}
+            aria-label="Previous track"
+          >
             <PrevIcon />
           </button>
         )}
@@ -248,7 +411,11 @@ export default function Player() {
           {state.playing ? <PauseIcon size={22} /> : <PlayIcon size={22} />}
         </button>
         {track?.kind === "track" && (
-          <button class="icon-btn" onClick={() => next(1)} aria-label="Next track">
+          <button
+            class="icon-btn"
+            onClick={() => next(1)}
+            aria-label="Next track"
+          >
             <NextIcon />
           </button>
         )}
@@ -277,29 +444,224 @@ export default function Player() {
     </div>
   );
 
-  if (!track) return hud;
+  if (!track)
+    return (
+      <>
+        {hud}
+        <ToastHost />
+      </>
+    );
   return (
     <>
       {hud}
+      <ToastHost />
+      {offscreen && !playMode && (
+        <button
+          class="np-chip"
+          onClick={() => {
+            const row = Array.from(
+              document.querySelectorAll<HTMLElement>(
+                "[data-row][data-track-id]",
+              ),
+            ).find((el) => el.dataset.trackId === state.id);
+            row?.scrollIntoView({
+              behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
+                ? "instant"
+                : "smooth",
+              block: "center",
+            });
+            row?.focus({ preventScroll: true });
+          }}
+        >
+          Now playing ↓
+        </button>
+      )}
+      <dialog
+        class="now-sheet"
+        ref={sheetRef}
+        onClose={() => setSheetOpen(false)}
+        onCancel={() => setSheetOpen(false)}
+        onClick={(e) => {
+          if (
+            e.target === e.currentTarget &&
+            (e.clientY < e.currentTarget.getBoundingClientRect().top ||
+              e.clientX < e.currentTarget.getBoundingClientRect().left ||
+              e.clientX > e.currentTarget.getBoundingClientRect().right)
+          )
+            setSheetOpen(false);
+        }}
+        onTouchStart={(e) => {
+          sheetTouch.current = e.touches[0].clientY;
+        }}
+        onTouchEnd={(e) => {
+          if (
+            e.currentTarget.scrollTop === 0 &&
+            e.changedTouches[0].clientY - sheetTouch.current > 80
+          )
+            setSheetOpen(false);
+        }}
+      >
+        <header>
+          <span class="micro">Now playing</span>
+          <button
+            class="icon-btn"
+            data-sheet-close
+            onClick={() => setSheetOpen(false)}
+            aria-label="Close now playing"
+          >
+            ×
+          </button>
+        </header>
+        <img
+          src={track.artwork}
+          width="240"
+          height="240"
+          alt={`${track.title} artwork`}
+        />
+        <h2>{track.title}</h2>
+        <p>{chapter ? `${chapter.artist} — ${chapter.title}` : track.artist}</p>
+        <Progress
+          value={shown}
+          max={duration}
+          onPreview={setPreview}
+          onCommit={seek}
+          chapters={track.tracklist}
+        />
+        <p class="micro">
+          {time(shown)} / {time(duration)}
+        </p>
+        <div class="sheet-transport">
+          {track.kind === "track" && (
+            <button
+              class="icon-btn"
+              onClick={() => next(-1)}
+              aria-label="Previous track"
+            >
+              <PrevIcon />
+            </button>
+          )}
+          <button
+            class="play-btn"
+            onClick={toggle}
+            aria-label={state.playing ? "Pause" : "Play"}
+          >
+            {state.playing ? <PauseIcon /> : <PlayIcon />}
+          </button>
+          {track.kind === "track" && (
+            <button
+              class="icon-btn"
+              onClick={() => next(1)}
+              aria-label="Next track"
+            >
+              <NextIcon />
+            </button>
+          )}
+        </div>
+        {track.kind === "mix" && (
+          <>
+            <button
+              class="text-control"
+              onClick={() => {
+                const url = new URL(track.href, location.origin);
+                url.searchParams.set("t", String(Math.floor(state.time)));
+                void navigator.clipboard.writeText(url.href).then(
+                  () => toast("Link copied"),
+                  () => toast("Could not copy link", { tone: "error" }),
+                );
+              }}
+            >
+              Copy link at {time(state.time)}
+            </button>
+            <ol class="sheet-tracklist">
+              {track.tracklist?.map((ch) => (
+                <li>
+                  <button
+                    aria-current={chapter?.at === ch.at ? "true" : undefined}
+                    onClick={() => seek(ch.at)}
+                  >
+                    {time(ch.at)} · {ch.artist} — {ch.title}
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+      </dialog>
       <div
-        class={`player capsule ${state.playing ? "is-playing" : ""} ${state.pending ? "is-pending" : ""}`}
+        class={`player capsule ${showLoading ? "is-slow-loading" : ""} ${roomVisible ? "is-room-visible" : ""} ${collapsed ? "is-collapsed" : ""} ${state.playing ? "is-playing" : ""} ${state.pending ? "is-pending" : ""}`}
         data-stage-exclude
+        data-phase={state.phase}
+        style={{
+          "--player-progress": `${duration ? (shown / duration) * 100 : 0}%`,
+        }}
+        onPointerEnter={() => {
+          touched.current = performance.now();
+          setCollapsed(false);
+        }}
+        onFocus={() => {
+          touched.current = performance.now();
+          setCollapsed(false);
+        }}
+        onPointerDown={() => {
+          touched.current = performance.now();
+          setCollapsed(false);
+        }}
         ref={ref}
         aria-label="Audio player"
-        inert={playMode}
+        inert={playMode || roomVisible}
       >
-        <div class="player-meta">
-          <a href={track.href} class="player-art" tabIndex={-1} aria-hidden="true">
-            {track.artwork && (
-              <img src={track.artwork} alt="" width="40" height="40" />
-            )}
+        {collapsed && (
+          <button
+            class="capsule-expand"
+            aria-label="Expand player"
+            onClick={() => setCollapsed(false)}
+          />
+        )}
+        <div
+          class="player-meta"
+          onClick={(e) => {
+            if (innerWidth < 768) {
+              e.preventDefault();
+              setSheetOpen(true);
+            }
+          }}
+        >
+          <a
+            href={track.href}
+            class="player-art"
+            tabIndex={-1}
+            aria-hidden="true"
+          >
+            {track.artwork && <Artwork src={track.artwork} />}
           </a>
-          <a href={track.href} class="player-text">
-            <span class="player-title">
+          <a
+            href={track.href}
+            class="player-text"
+            aria-haspopup={
+              typeof window !== "undefined" && innerWidth < 768
+                ? "dialog"
+                : undefined
+            }
+            onKeyDown={(e) => {
+              if (
+                innerWidth < 768 &&
+                (e.key === "Enter" || e.code === "Space")
+              ) {
+                e.preventDefault();
+                setSheetOpen(true);
+              }
+            }}
+          >
+            <span class="player-title title-roll" key={track.id}>
               <Bars playing={state.playing} />
               {track.title}
             </span>
-            <span class="player-artist" aria-live="polite" aria-atomic="true">
+            <span
+              class="player-artist chapter-roll"
+              key={`${track.id}:${chapter?.at}`}
+              aria-live="polite"
+              aria-atomic="true"
+            >
               {chapter
                 ? `now: ${chapter.artist} — ${chapter.title}`
                 : track.artist}
@@ -308,7 +670,11 @@ export default function Player() {
         </div>
         <div class="transport">
           {track.kind === "track" && (
-            <button class="icon-btn" onClick={() => next(-1)} aria-label="Previous track">
+            <button
+              class="icon-btn"
+              onClick={() => next(-1)}
+              aria-label="Previous track"
+            >
               <PrevIcon />
             </button>
           )}
@@ -316,19 +682,21 @@ export default function Player() {
             class="play-btn play-toggle"
             onClick={toggle}
             aria-label={
-              state.pending ? "Cancel playback" : state.playing ? "Pause" : "Play"
+              state.pending
+                ? "Cancel playback"
+                : state.playing
+                  ? "Pause"
+                  : "Play"
             }
           >
-            {state.pending ? (
-              <span class="spinner" aria-hidden="true" />
-            ) : state.playing ? (
-              <PauseIcon />
-            ) : (
-              <PlayIcon />
-            )}
+            {state.playing ? <PauseIcon /> : <PlayIcon />}
           </button>
           {track.kind === "track" && (
-            <button class="icon-btn" onClick={() => next(1)} aria-label="Next track">
+            <button
+              class="icon-btn"
+              onClick={() => next(1)}
+              aria-label="Next track"
+            >
               <NextIcon />
             </button>
           )}
@@ -338,6 +706,7 @@ export default function Player() {
           <Progress
             value={shown}
             max={duration}
+            chapters={track.tracklist}
             onPreview={setPreview}
             onCommit={seek}
           />
@@ -377,7 +746,9 @@ export default function Player() {
                 max="1"
                 step=".01"
                 value={state.volume}
-                style={{ "--v": `${state.volume * 100}%` } as Record<string, string>}
+                style={
+                  { "--v": `${state.volume * 100}%` } as Record<string, string>
+                }
                 onInput={(e) => volume(Number(e.currentTarget.value))}
               />
             </div>
@@ -391,25 +762,6 @@ export default function Player() {
             <ExpandIcon />
           </button>
         </div>
-        {state.error && (
-          <div class="player-message" aria-live="polite">
-            {state.error}
-            <button onClick={toggle}>Retry</button>
-          </div>
-        )}
-        {state.playing && visualsPaused && !noticeDismissed && (
-          <div class="player-message player-notice" role="status">
-            Visuals are paused.
-            <button onClick={() => setAnimationPaused(false)}>Resume</button>
-            <button
-              class="player-notice-close"
-              aria-label="Dismiss"
-              onClick={() => setNoticeDismissed(true)}
-            >
-              ×
-            </button>
-          </div>
-        )}
       </div>
     </>
   );

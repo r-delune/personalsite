@@ -1,5 +1,7 @@
 import { chapterAt, type Chapter } from "./tracklist.mjs";
 import { bindArtworkPreload, preloadArtwork } from "./artwork";
+import { toast } from "./toast";
+import { time } from "./format";
 import { atom } from "nanostores";
 import initialTracks from "../fixtures/playable-tracks.json";
 import { bindStageBridge, stageWriter } from "./stage-bridge";
@@ -339,17 +341,64 @@ function registerPageMedia() {
     }
   }
   syncButtons();
+  try {
+    const saved = JSON.parse(localStorage.getItem("mix-resume") || "null");
+    const item = saved && media.get(saved.id);
+    if (
+      item &&
+      Number.isFinite(saved.position) &&
+      saved.position > 30 &&
+      saved.position < item.duration - 30 &&
+      !sessionStorage.getItem(`resume-offered:${item.id}`)
+    ) {
+      sessionStorage.setItem(`resume-offered:${item.id}`, "true");
+      toast(`Resume ${item.title} at ${time(saved.position)}`, {
+        id: "resume",
+        action: {
+          label: "Resume",
+          run: () => {
+            void playTrack(item.id, saved.position);
+          },
+        },
+      });
+    }
+  } catch {}
 }
 function syncButtons() {
   const s = $player.get();
+  document.documentElement.dataset.phase = s.phase;
+  const item = currentTrack();
+  document
+    .querySelectorAll<HTMLElement>(".cover-link,.room-cover,.shelf-cover")
+    .forEach((cover) => {
+      cover.dataset.phase =
+        item && cover.getAttribute("href") === item.href ? s.phase : "idle";
+    });
   document
     .querySelectorAll<HTMLElement>("[data-track-id]")
     .forEach((button) => {
       const active = button.dataset.trackId === s.id;
       button.classList.toggle("is-playing", active && s.playing);
+      button.dataset.phase = active ? s.phase : "idle";
+      const container = button.closest<HTMLElement>(
+        "[data-row],.release-card,.mix-row,.shelf-item",
+      );
+      if (container) {
+        container.dataset.phase = active ? s.phase : "idle";
+        container.style.setProperty(
+          "--row-played",
+          `${active && s.duration ? (s.time / s.duration) * 100 : 0}%`,
+        );
+      }
       button.setAttribute("aria-pressed", String(active && s.playing));
       const glyph = button.querySelector("[data-play-glyph]");
-      if (glyph) glyph.textContent = active && s.playing ? "Ⅱ" : "▶";
+      if (glyph) {
+        glyph.classList.toggle("signal-bars", active && s.playing);
+        if (active && s.playing) {
+          if (!glyph.querySelector("i"))
+            glyph.innerHTML = "<i></i><i></i><i></i>";
+        } else glyph.textContent = "▶";
+      }
     });
 }
 export function bindPlayback() {
@@ -357,8 +406,144 @@ export function bindPlayback() {
   bound = true;
   bindStageBridge();
   bindArtworkPreload();
+  const fine = matchMedia("(hover:hover) and (pointer:fine)");
+  const reduce = matchMedia("(prefers-reduced-motion:reduce)");
+  document.addEventListener(
+    "pointermove",
+    (event) => {
+      if (!fine.matches || reduce.matches) return;
+      const cover = (event.target as Element).closest<HTMLElement>(
+        ".cover-link,.shelf-cover,.room-cover",
+      );
+      if (!cover) return;
+      const r = cover.getBoundingClientRect(),
+        x = (event.clientX - r.left) / r.width,
+        y = (event.clientY - r.top) / r.height;
+      cover.style.setProperty("--tilt-x", `${(y - 0.5) * -6}deg`);
+      cover.style.setProperty("--tilt-y", `${(x - 0.5) * 6}deg`);
+      cover.style.setProperty("--sheen-x", `${x * 100}%`);
+      cover.style.setProperty("--sheen-y", `${y * 100}%`);
+    },
+    { passive: true },
+  );
+  document.addEventListener(
+    "pointerout",
+    (event) => {
+      const cover = (event.target as Element).closest<HTMLElement>(
+        ".cover-link,.shelf-cover,.room-cover",
+      );
+      if (cover && !cover.contains(event.relatedTarget as Node)) {
+        cover.style.setProperty("--tilt-x", "0deg");
+        cover.style.setProperty("--tilt-y", "0deg");
+      }
+    },
+    { passive: true },
+  );
+  const waveCache = new Map<string, Promise<unknown>>();
+  document.addEventListener(
+    "pointerover",
+    (event) => {
+      const row = (event.target as Element).closest<HTMLElement>(
+        "[data-row-peaks]",
+      );
+      if (!row || row.dataset.waveLoaded || !row.dataset.rowPeaks) return;
+      row.dataset.waveLoaded = "true";
+      const url = row.dataset.rowPeaks;
+      if (!waveCache.has(url))
+        waveCache.set(
+          url,
+          fetch(url)
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null),
+        );
+      void waveCache.get(url)!.then((value) => {
+        const data = value as { peak?: number[] };
+        if (!Array.isArray(data?.peak) || !data.peak.length) return;
+        const points = Array.from({ length: 120 }, (_, i) => {
+          const v = Number(
+            data.peak![Math.floor((i / 120) * data.peak!.length)],
+          );
+          return `${(i / 119) * 240},${20 - Math.max(0, Math.min(1, v)) * 18}`;
+        }).join(" ");
+        row
+          .querySelectorAll("polyline")
+          .forEach((line) => line.setAttribute("points", points));
+      });
+    },
+    { passive: true },
+  );
+  let baseTitle = document.title;
+  const title = () => {
+    const item = currentTrack(),
+      playing = $player.get().playing;
+    document.title =
+      item && playing ? `▶ ${item.title} — Brían Diolún` : baseTitle;
+    const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+    if (favicon)
+      favicon.href = playing ? "/favicon-playing.svg" : "/favicon.svg";
+  };
+  $player.subscribe(title);
+  document.addEventListener("astro:page-load", () => {
+    baseTitle = document.title;
+    title();
+  });
   registerPageMedia();
+  addEventListener("offline", () =>
+    toast("Offline. Playback will resume when you're back.", {
+      id: "connection",
+    }),
+  );
+  addEventListener("online", () => toast("Back online", { id: "connection" }));
+  let lastSignal = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    const s = $player.get(),
+      item = currentTrack();
+    const energy = stageWriter.bridge.getFeatures().energy;
+    const bpm = item?.bpm || 80;
+    const height = s.playing
+      ? 25 +
+        75 *
+          (stageWriter.bridge.getSnapshot().scoreAvailable
+            ? energy
+            : 0.5 +
+              0.5 *
+                Math.sin((((performance.now() / 1000) * bpm) / 120) * Math.PI))
+      : 15;
+    if (Math.abs(height - lastSignal) > 1) {
+      document.documentElement.style.setProperty("--bar-height", `${height}%`);
+      lastSignal = height;
+    }
+    document.querySelectorAll<HTMLElement>(".rail a").forEach((link) => {
+      if (
+        item &&
+        link.getAttribute("href") ===
+          (item.kind === "mix" ? "/mixes" : "/music")
+      )
+        link.dataset.playingSection = "";
+      else delete link.dataset.playingSection;
+    });
+  }, 100);
   document.addEventListener("click", (event) => {
+    const section = (event.target as Element).closest<HTMLAnchorElement>(
+      ".rail a[data-playing-section]",
+    );
+    if (section && section.pathname === location.pathname) {
+      const item = currentTrack();
+      const row = Array.from(
+        document.querySelectorAll<HTMLElement>("[data-track-id]"),
+      ).find((el) => el.dataset.trackId === item?.id);
+      if (row) {
+        event.preventDefault();
+        row.scrollIntoView({
+          block: "center",
+          behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
+            ? "instant"
+            : "smooth",
+        });
+        row.focus({ preventScroll: true });
+      }
+    }
     const button = (event.target as Element).closest<HTMLElement>(
       "[data-track-id]",
     );
@@ -382,6 +567,11 @@ export function bindPlayback() {
     if (event.code === "Space") {
       event.preventDefault();
       toggle();
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      event.preventDefault();
+      const direction = event.key === "ArrowLeft" ? -1 : 1;
+      if (event.shiftKey) next(direction);
+      else seek(clock() + direction * 10);
     } else if (event.key.toLowerCase() === "j") seek(clock() - 15);
     else if (event.key.toLowerCase() === "l") seek(clock() + 15);
     else if (event.key.toLowerCase() === "m") mute();
