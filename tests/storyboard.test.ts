@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { classifyMarker, markerPoints, makeStoryboard, mutedHex, rgbHsl, paletteFromArt } from '../scripts/build-storyboards.mjs';
-import { validStoryboard, storyboardAt, storyboardTint, markerState, crossedMarker, markerAnticipation } from '../src/components/stage/storyboard.ts';
+import { validStoryboard, storyboardAt, storyboardTint, isListeningSurface, markerState, crossedMarker, markerAnticipation } from '../src/components/stage/storyboard.ts';
 const item={id:'test',duration:160,title:'Test',artist:'Roam',bpm:113,beatStartAtSec:.23,boundariesSec:[37,81,120]};
 const palette=['#657585','#856575'];
 test('storyboards are deterministic, bounded and aligned to authored bars',()=>{
@@ -78,4 +78,11 @@ test('seeks restore layers, breakdown and orbit state without replaying transien
   assert.equal(crossedMarker(s,9.9,10.1,.75,true),null);
   assert.equal(crossedMarker(s,5,35,.75),null);
   assert.equal(crossedMarker(s,35,5,.75),null);
+});
+
+test('home listening shares reactions while browse pages remain neutral',()=>{
+  assert.equal(isListeningSurface('listen','home'),true);
+  assert.equal(isListeningSurface('storyboard','storyboard-0'),true);
+  assert.equal(isListeningSurface('browse','home'),false);
+  assert.equal(isListeningSurface('listen','listen'),false);
 });

@@ -58,3 +58,6 @@ export function markerAnticipation(next: Marker | null, position: number, bpm: n
   const window=bpm?480/bpm:4;
   return Math.max(0,Math.min(1,1-(next.at-position)/window));
 }
+
+/** Home listening keeps navigation while sharing the full musical scene. */
+export const isListeningSurface = (ui: string, route: string) => ui==='storyboard' || (ui==='listen' && route==='home');

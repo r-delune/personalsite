@@ -373,7 +373,7 @@ const POSES: Record<"desktop" | "tablet" | "mobile", Record<RouteGroup, PoseSpec
   // Content sits in a left column (rail + ≤1120px main); the planet lives
   // bottom-right and pulls away for reading.
   desktop: {
-    home: { ax: 0.8, bx: 0.06, cy: -1.0, r: 1.38, calm: 1 },
+    home: { ax: 0, bx: 0, cy: -.12, r: .76, calm: 1 },
     listen: { ax: 0.92, bx: 0.04, cy: -1.24, r: 1.26, calm: 0.92 },
     mixes: { ax: 0.98, bx: 0.02, cy: -1.62, r: 1.22, calm: 0.85 },
     read: { ax: 1.04, bx: 0.02, cy: -1.36, r: 1.08, calm: 0.75 },
@@ -384,7 +384,7 @@ const POSES: Record<"desktop" | "tablet" | "mobile", Record<RouteGroup, PoseSpec
     "storyboard-2": { ax: 0.42, bx: 0, cy: -0.5, r: 1.55, calm: 1 },
   },
   tablet: {
-    home: { ax: 0.86, bx: 0.08, cy: -1.12, r: 1.15, calm: 1 },
+    home: { ax: 0, bx: 0, cy: -.08, r: .7, calm: 1 },
     listen: { ax: 0.98, bx: 0.06, cy: -1.32, r: 1.06, calm: 0.92 },
     mixes: { ax: 1.0, bx: 0.04, cy: -1.55, r: 1.06, calm: 0.85 },
     read: { ax: 1.08, bx: 0.04, cy: -1.42, r: 0.92, calm: 0.75 },
@@ -395,7 +395,7 @@ const POSES: Record<"desktop" | "tablet" | "mobile", Record<RouteGroup, PoseSpec
     "storyboard-2": { ax: 0.36, bx: 0, cy: -0.55, r: 1.3, calm: 1 },
   },
   mobile: {
-    home: { ax: 0.92, bx: 0.04, cy: -1.28, r: 0.86, calm: 1 },
+    home: { ax: 0, bx: 0, cy: -.04, r: .4, calm: 1 },
     listen: { ax: 1.08, bx: 0.02, cy: -1.48, r: 0.8, calm: 0.92 },
     mixes: { ax: 1.12, bx: 0, cy: -1.66, r: 0.82, calm: 0.85 },
     read: { ax: 1.2, bx: 0, cy: -1.62, r: 0.74, calm: 0.75 },

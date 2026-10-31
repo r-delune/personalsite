@@ -1,6 +1,10 @@
-# Section marker follow-up — Task 2b
+# Minimal home and musical journey
 
-Implemented the new Task 2b section of `claude-prompt-codex-minimal-home-journey.md`, recorded as D-073. This is a scoped follow-up; Tasks 1, 2’s continuous journey, and 3 are not claimed as complete here. No deployment or commit was made.
+Task 2b is committed as `d3f95a3`. Task 1 (D-074) replaces the home content with Brian’s exact intro and a single Listen/title/progress control, centred home framing and regenerated desktop/mobile posters. Home listening runs the marker/storyboard path with the menu visible; auto-fullscreen is removed. The overlay dims to .35 after 4s, while navigation stays at .65 and wakes on input.
+
+Task 1 verification: 53 tests pass; `pnpm check` has no errors or warnings; preview build passes. Browser native-audio checks pass at 1440×900 and 375×812, including the exact intro spacing, no cover/shelf/hint, one main button, no overflow, dimming, home scene activation, and manual F/Escape. Eager home JavaScript fell from 96,001 to 89,247 bytes; scene/Three.js remain outside the eager graph. Evidence is under `artifacts/minimal-home/`.
+
+The continuous journey and recovery work follows in separate commits.
 
 Manual item boundaries now win over feed boundaries, which win over score detections. The storyboard retains marker source, original time, bar-aligned reaction time, classification, energy-change strength and entering/leaving band. Eight-second means on either side determine arrival (>25% rise or entry from near-silence), drop (>25% fall), shift (dominant band changes) and turn. Equality at 25% is a turn unless dominance changes. Near-silence means energy below .04, followed by at least .04, on the score’s 0–1 scale.
 

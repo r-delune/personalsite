@@ -1,0 +1,162 @@
+{
+  "before": {
+    "bytes": 96001,
+    "files": [
+      {
+        "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.BrmzWhVV.js",
+        "bytes": 1634
+      },
+      {
+        "path": "/_astro/MixScrubber.BwzB4IVc.js",
+        "bytes": 4411
+      },
+      {
+        "path": "/_astro/Player.UfxyIHNB.js",
+        "bytes": 61
+      },
+      {
+        "path": "/_astro/Player.Zm29eTP5.js",
+        "bytes": 13063
+      },
+      {
+        "path": "/_astro/RoomNow.DJNLsdZv.js",
+        "bytes": 1506
+      },
+      {
+        "path": "/_astro/Shell.astro_astro_type_script_index_0_lang.BkV1A1x3.js",
+        "bytes": 5115
+      },
+      {
+        "path": "/_astro/Stage.astro_astro_type_script_index_0_lang.BBGi34Na.js",
+        "bytes": 1939
+      },
+      {
+        "path": "/_astro/client.ChiJXsfH.js",
+        "bytes": 24
+      },
+      {
+        "path": "/_astro/client.DM6BVWdz.js",
+        "bytes": 1422
+      },
+      {
+        "path": "/_astro/client.KMIQR-EE.js",
+        "bytes": 12453
+      },
+      {
+        "path": "/_astro/hooks.CTRUpJPk.js",
+        "bytes": 2602
+      },
+      {
+        "path": "/_astro/jsxRuntime.BYJvOzJ8.js",
+        "bytes": 1177
+      },
+      {
+        "path": "/_astro/page.DPstRSKW.js",
+        "bytes": 47
+      },
+      {
+        "path": "/_astro/player.CEq5hHBT.js",
+        "bytes": 19870
+      },
+      {
+        "path": "/_astro/preact.DXiQkeWQ.js",
+        "bytes": 10894
+      },
+      {
+        "path": "/_astro/prefetch.C1OMzOeV.js",
+        "bytes": 2522
+      },
+      {
+        "path": "/_astro/preload-helper.DHhhL8Zf.js",
+        "bytes": 1665
+      },
+      {
+        "path": "/_astro/stage-bridge.CvQzdG8U.js",
+        "bytes": 5377
+      },
+      {
+        "path": "/_astro/storyboard.BlV18i60.js",
+        "bytes": 1779
+      },
+      {
+        "path": "/_astro/ui-mode.Ctk7mo4Z.js",
+        "bytes": 8440
+      }
+    ],
+    "rendererLazy": true
+  },
+  "task1": {
+    "bytes": 89247,
+    "files": [
+      {
+        "path": "/_astro/ClientRouter.astro_astro_type_script_index_0_lang.BrmzWhVV.js",
+        "bytes": 1634
+      },
+      {
+        "path": "/_astro/Player.B8xUB-9i.js",
+        "bytes": 13076
+      },
+      {
+        "path": "/_astro/Shell.astro_astro_type_script_index_0_lang.3HQB9JJE.js",
+        "bytes": 5115
+      },
+      {
+        "path": "/_astro/Stage.astro_astro_type_script_index_0_lang.CGQ1oeTj.js",
+        "bytes": 1939
+      },
+      {
+        "path": "/_astro/client.ChiJXsfH.js",
+        "bytes": 24
+      },
+      {
+        "path": "/_astro/client.DM6BVWdz.js",
+        "bytes": 1422
+      },
+      {
+        "path": "/_astro/client.KMIQR-EE.js",
+        "bytes": 12453
+      },
+      {
+        "path": "/_astro/hooks.CTRUpJPk.js",
+        "bytes": 2602
+      },
+      {
+        "path": "/_astro/jsxRuntime.BYJvOzJ8.js",
+        "bytes": 1177
+      },
+      {
+        "path": "/_astro/page.DPstRSKW.js",
+        "bytes": 47
+      },
+      {
+        "path": "/_astro/player.BRjtZ8O0.js",
+        "bytes": 19721
+      },
+      {
+        "path": "/_astro/preact.DXiQkeWQ.js",
+        "bytes": 10894
+      },
+      {
+        "path": "/_astro/prefetch.C1OMzOeV.js",
+        "bytes": 2522
+      },
+      {
+        "path": "/_astro/preload-helper.DHhhL8Zf.js",
+        "bytes": 1665
+      },
+      {
+        "path": "/_astro/stage-bridge.CvQzdG8U.js",
+        "bytes": 5377
+      },
+      {
+        "path": "/_astro/storyboard.D4Gbsx5U.js",
+        "bytes": 1847
+      },
+      {
+        "path": "/_astro/ui-mode.BHy5ZHLy.js",
+        "bytes": 7732
+      }
+    ],
+    "rendererLazy": true
+  }
+}

@@ -13,12 +13,11 @@ import {
   SKY_EXCLUSIONS,
   parentRoute,
   skyGesture,
-  canAutoStoryboard,
 } from "./listening-state";
 export const $ui = atom<UIMode>("browse");
 export const $playMode = atom(false);
 export const $hudAwake = atom(false);
-export const STORYBOARD_AUTO = true;
+export const STORYBOARD_AUTO = false;
 const FORM_FIELDS =
   "main input:not([type=range]):not([type=button]):not([type=hidden]),main textarea,main select";
 export const STORY_SHOTS = [
@@ -33,36 +32,8 @@ let lastInput = 0,
   lastExit = -Infinity,
   shot = 0;
 let restoreFocus: HTMLElement | null = null;
-const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const featuredTrackId = () => initialTracks[0]?.id;
-let modeAnimations: Animation[] = [];
 function setMode(mode: UIMode) {
-  const changed = $ui.get() !== mode;
-  const previousArt =
-    changed && mode === "listen"
-      ? document.querySelector(".room-cover img")?.getBoundingClientRect()
-      : null;
-  const previousShelf =
-    changed && mode === "listen"
-      ? document.querySelector(".room-shelf")?.getBoundingClientRect()
-      : null;
-  if (changed) {
-    modeAnimations.forEach((animation) => animation.cancel());
-    modeAnimations = [];
-  }
-  if (changed && mode === "listen") {
-    const active = document.activeElement as HTMLElement | null;
-    if (active?.closest(".room-featured")) {
-      const keyboard = active.matches(":focus-visible");
-      active.blur();
-      if (keyboard)
-        requestAnimationFrame(() =>
-          document
-            .querySelector<HTMLElement>(".room-now button")
-            ?.focus({ preventScroll: true }),
-        );
-    }
-  }
   $ui.set(mode);
   document.documentElement.dataset.ui = mode;
   stageWriter.ui(mode);
@@ -70,46 +41,24 @@ function setMode(mode: UIMode) {
     mode === "storyboard"
       ? STORY_SHOTS[shot]
       : mode === "listen"
-        ? "listen"
+        ? "home"
         : routePose(location.pathname),
   );
   refreshExclusions();
-  if (changed && mode === "listen" && !reduced())
-    requestAnimationFrame(() => {
-      if ($ui.get() !== "listen") return;
-      const art = document.querySelector<HTMLElement>(".room-now img");
-      if (art && previousArt) {
-        const rect = art.getBoundingClientRect();
-        if (rect.width && rect.height)
-          modeAnimations.push(
-            art.animate(
-              [
-                {
-                  transformOrigin: "top left",
-                  transform: `translate(${previousArt.left - rect.left}px,${previousArt.top - rect.top}px) scale(${previousArt.width / rect.width},${previousArt.height / rect.height})`,
-                },
-                { transformOrigin: "top left", transform: "none" },
-              ],
-              { duration: 420, easing: "cubic-bezier(.16,1,.3,1)" },
-            ),
-          );
-      }
-      const shelf = document.querySelector<HTMLElement>(".room-shelf");
-      if (shelf && previousShelf)
-        modeAnimations.push(
-          shelf.animate(
-            [
-              {
-                transform: `translateY(${previousShelf.top - shelf.getBoundingClientRect().top}px)`,
-              },
-              { transform: "none" },
-            ],
-            { duration: 420, easing: "cubic-bezier(.16,1,.3,1)" },
-          ),
-        );
-    });
+}
+function syncHome() {
+  const button=document.querySelector<HTMLButtonElement>('.home-listen');
+  if(!button)return;
+  const state=$player.get(), item=currentTrack();
+  button.dataset.trackId=item?.id ?? featuredTrackId();
+  button.querySelector('[data-home-action]')!.textContent=state.playing?'Pause':'Listen';
+  const title=button.querySelector<HTMLElement>('[data-home-title]')!;
+  title.hidden=!item; title.textContent=item?.title ?? '';
+  button.setAttribute('aria-label',`${state.playing?'Pause':'Listen to'} ${item?.title ?? 'featured release'}`);
+  button.querySelector<HTMLElement>('[data-home-progress]')!.style.transform=`scaleX(${state.duration?Math.min(1,state.time/state.duration):0})`;
 }
 function syncMode() {
+  syncHome();
   if (!$playMode.get())
     setMode(
       location.pathname === "/" && !!currentTrack() ? "listen" : "browse",
@@ -297,6 +246,7 @@ export function bindPlayMode() {
     (e) => {
       lastPointer = { x: e.clientX, y: e.clientY };
       lastInput = performance.now();
+      document.documentElement.classList.remove("home-asleep");
       if (
         $playMode.get() &&
         Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y) > 10
@@ -344,25 +294,12 @@ export function bindPlayMode() {
       );
   });
   window.setInterval(() => {
-    if (!STORYBOARD_AUTO || $playMode.get()) return;
-    const active = document.activeElement;
-    if (
-      canAutoStoryboard({
-        home: location.pathname === "/",
-        playing: $player.get().playing,
-        focused: document.hasFocus() && !document.hidden,
-        reduced: reduced(),
-        overlay: !!document.querySelector(
-          "dialog[open],.volume-control.is-open",
-        ),
-        contentFocused: !!active?.closest("main,.player,.rail,.topbar"),
-        hasForm: !!document.querySelector(FORM_FIELDS),
-        idleMs: performance.now() - lastInput,
-        sinceExitMs: performance.now() - lastExit,
-      })
-    )
-      enterPlayMode();
-  }, 1000);
+    const focused=document.activeElement;
+    const asleep=location.pathname==='/' && $player.get().playing && !$playMode.get()
+      && performance.now()-lastInput>=4000 && !document.querySelector('dialog[open]')
+      && !(focused?.matches(':focus-visible') && focused.closest('.home-overlay,.rail,.topbar'));
+    document.documentElement.classList.toggle('home-asleep',asleep);
+  }, 500);
   bindSkyHint();
 }
 function bindSkyHint() {
@@ -381,7 +318,7 @@ function bindSkyHint() {
     "pointermove",
     (e) => {
       hide();
-      if ($playMode.get() || !isSky(e.target)) return;
+      if ($playMode.get() || location.pathname === "/" || !isSky(e.target)) return;
       const parent = parentRoute(location.pathname);
       if (!parent && !(location.pathname === "/" && $player.get().playing))
         return;

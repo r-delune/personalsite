@@ -32,7 +32,7 @@ import {
 } from "./coupling.ts";
 import { CAPS, MAX_EXCLUSIONS, PALETTE, VARIANTS, variantFromString, type SceneParams, type VariantId } from "./params.ts";
 import type { BuiltScene } from "./scene.ts";
-import { validStoryboard, storyboardAt, storyboardTint, markerState, crossedMarker, markerAnticipation, type Marker, type Storyboard } from "./storyboard.ts";
+import { validStoryboard, storyboardAt, storyboardTint, isListeningSurface, markerState, crossedMarker, markerAnticipation, type Marker, type Storyboard } from "./storyboard.ts";
 import "./storyboard.css";
 
 export interface StageOptions {
@@ -328,7 +328,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const reduced = () => bridge.getSnapshot().reducedMotion || !!options.still;
 
   function updateCaption(snap: StageSnapshot, now: number) {
-    const storyMode=snap.ui === "storyboard";
+    const storyMode=isListeningSurface(snap.ui,snap.route);
     const currentSection=story?storyboardAt(story,snap.positionSec):null;
     if (storyMode && story && currentSection) {
       if (!caption.isConnected) document.body.append(caption);
@@ -353,7 +353,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const phase = snap.phase as Phase;
     const sim = dt * (seekBoost > 0 ? 1 : Math.max(1, timeScale()));
     ensureMacro(snap);
-    const storyMode = snap.ui === "storyboard";
+    const storyMode = isListeningSurface(snap.ui,snap.route);
     if (storyMode && snap.itemId !== storyItem) void loadStory(snap.itemId);
     const structure = storyMode && story ? markerState(story,snap.positionSec) : null;
     const anticipation = structure && phase==='playing' ? markerAnticipation(structure.next,snap.positionSec,story!.bpm,
@@ -414,7 +414,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if (storyMode && !reduced()) route = `storyboard-${currentSection?.pose ?? 0}`;
     // Reduced motion keeps the current framing while still showing captions.
     if (reduced() && storyMode) route = poseRoute;
-    const targetTint = reduced() ? 0 : storyboardTint(snap.ui, structure?.dropped ? .04 : (currentSection?.energy ?? 0)+.1*(structure?.layers ?? 0));
+    const targetTint = reduced() ? 0 : storyboardTint(storyMode ? "storyboard" : snap.ui, structure?.dropped ? .04 : (currentSection?.energy ?? 0)+.1*(structure?.layers ?? 0));
     colourMix = storyMode ? (snapStoryPose ? targetTint : approach(colourMix,targetTint,dt,2)) : 0;
     const tint = colourMix;
     u.uAccent.value.copy(fixedPalette[0]).lerp(storyPalette[0], tint);
@@ -563,7 +563,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       env.rest();
       breath = arc = high = low = 0;
       rippleAge = -1;
-      if (bridge.getSnapshot().ui !== "storyboard") snapPose(bridge.getSnapshot().route);
+      if (!isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)) snapPose(bridge.getSnapshot().route);
       step(performance.now(), 0);
       stats.tier = "still";
     }
@@ -652,11 +652,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
       markerHit=null; markerAngle=0; snapStoryPose=true;
       lastPos = s.positionSec;
       rippleAge = -1;
-      if (bridge.getSnapshot().ui === "storyboard") void loadStory(s.itemId);
+      if (isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)) void loadStory(s.itemId);
       schedule();
     }),
     bridge.subscribe("ui", () => {
-      if (bridge.getSnapshot().ui === "storyboard") void loadStory(bridge.getSnapshot().itemId);
+      if (isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)) void loadStory(bridge.getSnapshot().itemId);
       else { caption.classList.remove("is-visible"); captionKey=""; }
       if (reduced()) updateCaption(bridge.getSnapshot(),performance.now());
       schedule();
@@ -664,9 +664,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
     bridge.subscribe("route", (s) => {
       // Paused animation: never move the scene; apply the pose on resume.
       if (frozen()) return;
-      if (reduced()) { if (s.ui !== "storyboard") snapPose(s.route); }
+      if (reduced()) { if (!isListeningSurface(s.ui,s.route)) snapPose(s.route); }
       else glideTo(s.route, performance.now());
-      if (reduced() && s.ui !== "storyboard") renderNow();
+      if (reduced() && !isListeningSurface(s.ui,s.route)) renderNow();
       schedule();
     }),
     bridge.subscribe("motionprefs", (s) => {

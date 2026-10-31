@@ -70,7 +70,7 @@ test("governor steps points down before DPR and holds tiers without oscillation"
 });
 
 test("poses keep the planet clear of the content", () => {
-  for (const route of ["home", "music", "mixes", "about"]) {
+  for (const route of ["music", "mixes", "about"]) {
     // desktop: limb stays right of the left content column
     for (const aspect of [1440 / 900, 1280 / 720]) {
       const p = poseFor(route, aspect);
@@ -80,7 +80,12 @@ test("poses keep the planet clear of the content", () => {
     const m = poseFor(route, 375 / 812);
     assert.ok(m.cy + m.r < -0.4, `${route}@mobile top ${m.cy + m.r}`);
   }
-  assert.ok(poseFor("about", 1.6).r < poseFor("home", 1.6).r);
+  for(const aspect of [1.6,375/812]) {
+    const home=poseFor('home',aspect);
+    assert.equal(home.cx,0);
+    assert.ok(home.cy<0 && home.cy>-.2);
+    assert.ok(home.r<Math.min(1,aspect));
+  }
 });
 
 test("seeds are stable per item", () => {

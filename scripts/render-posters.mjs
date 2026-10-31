@@ -13,7 +13,7 @@ const groups = { home: "/", listen: "/music", mixes: "/mixes", read: "/about" };
 const sizes = { "": [1600, 1000, 1], "-mobile": [375, 812, 2] };
 mkdirSync("public/poster", { recursive: true });
 const browser = await launchVisualBrowser();
-for (const [group, route] of Object.entries(groups)) {
+for (const [group, route] of Object.entries(groups).filter(([group])=>!process.argv.includes("--home-only")||group==="home")) {
   for (const [suffix, [width, height, scale]] of Object.entries(sizes)) {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
     // Defer the automatic runtime so this explicitly uses the still lens.

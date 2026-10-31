@@ -1,7 +1,7 @@
 // Caption-only path for visitors whose motion preference prevents the entire
 // Three.js runtime from loading. Native audio remains the clock.
 import { stageBridge } from './stage-bridge';
-import { validStoryboard, storyboardAt, type Storyboard } from '../components/stage/storyboard';
+import { validStoryboard, storyboardAt, isListeningSurface, type Storyboard } from '../components/stage/storyboard';
 import '../components/stage/storyboard.css';
 let bound=false;
 export function bindReducedStoryCaptions() {
@@ -24,7 +24,7 @@ export function bindReducedStoryCaptions() {
   function tick() {
     const snap=stageBridge.getSnapshot();
     // A loaded scene already owns captions (e.g. a preference changed later).
-    if(!reduced.matches || snap.ui!=='storyboard' || !snap.itemId || document.querySelector('.story-caption:not(.reduced-caption)')) {
+    if(!reduced.matches || !isListeningSurface(snap.ui,snap.route) || !snap.itemId || document.querySelector('.story-caption:not(.reduced-caption)')) {
       caption?.classList.remove('is-visible');key='';return;
     }
     if(item!==snap.itemId) {item=snap.itemId;story=null;key='';void load(item);}

@@ -51,293 +51,32 @@ html[data-ui="storyboard"].hud-asleep * {
   cursor: none !important;
 }
 
-/* ======================================================= listening room */
-.room {
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
-  padding-top: 120px;
-  padding-bottom: calc(56px + var(--player-h));
-  box-sizing: border-box;
+/* Home leaves the sky open; navigation stays available during listening. */
+.home-sky { min-height: 100svh; }
+.home-overlay {
+  position: absolute; left: 50%; bottom: 140px; translate: -50% 0;
+  width: min(670px, calc(100% - 64px)); text-align: center;
+  transition: opacity 1s var(--ease-soft);
 }
-.room-inner {
-  width: 100%;
-  max-width: 540px;
-}
-.room-statement {
-  margin: 0 0 46px;
-  font-size: clamp(25px, 2.35vw, 36px);
-  line-height: 1.24;
-  font-weight: 360;
-  letter-spacing: -0.032em;
-  color: #8f99a6;
-  text-wrap: balance;
-}
-.room-name {
-  color: var(--fg);
-  font-weight: 430;
-}
-.room-statement a {
-  color: #d4dae2;
-  border-bottom: 1px solid #4b5666;
-  transition:
-    color 0.2s,
-    border-color 0.2s;
-}
-.room-statement a:hover {
-  color: var(--accent);
-  border-color: var(--accent);
-}
-.room-featured {
-  display: grid;
-  grid-template-columns: 132px minmax(0, 1fr);
-  gap: 24px;
-  align-items: center;
-}
-.room-cover {
-  display: block;
-  border-radius: 7px;
-}
-.room-cover img,
-.shelf-cover img {
-  display: block;
-  object-fit: cover;
-  border-radius: 6px;
-  box-shadow:
-    0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 22px 40px -20px rgba(0, 0, 0, 0.9);
-  transition:
-    transform 0.6s var(--ease-soft),
-    box-shadow 1s var(--ease-soft);
-}
-.room-cover img {
-  width: 132px;
-  height: 132px;
-}
-.room-cover:hover img {
-  transform: translateY(-3px) rotate(-0.8deg);
-}
-.room-featured:has(.is-playing) .room-cover img,
-.shelf-item:has(.is-playing) .shelf-cover img {
-  box-shadow:
-    0 0 0 1px rgba(169, 197, 229, 0.5),
-    0 0 46px -8px rgba(169, 197, 229, 0.38),
-    0 22px 40px -20px rgba(0, 0, 0, 0.9);
-}
-.room-kicker,
-.room-shelf h2 {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #7c8798;
-  margin: 0;
-}
-.room-featured-title {
-  display: block;
-  margin: 8px 0 6px;
-  font-size: 23px;
-  letter-spacing: -0.025em;
-  color: var(--fg);
-  transition: color 0.2s;
-}
-.room-featured-title:hover {
-  color: var(--accent);
-}
-.room-meta {
-  display: block;
-  font-size: 10px;
-  letter-spacing: 0.05em;
-  color: #8390a1;
-}
-.room-play {
-  margin-top: 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 44px;
-  padding: 0 16px 0 0;
-  border: 0;
-  background: transparent;
-  color: #dfe4ea;
-  font-size: 13px;
-  cursor: pointer;
-}
-.room-play-disc {
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 12px;
-  transition:
-    transform 0.3s var(--ease-soft),
-    box-shadow 0.3s;
-}
-.room-play-disc [data-play-glyph] {
-  padding-left: 2px;
-}
-.room-play.is-playing .room-play-disc [data-play-glyph] {
-  padding-left: 0;
-}
-.room-play:hover .room-play-disc {
-  transform: scale(1.06);
-  box-shadow: 0 0 0 7px rgba(233, 237, 242, 0.08);
-}
-.room-play:hover {
-  color: var(--fg);
-}
-.room-play.is-playing > span:last-child {
-  font-size: 0;
-}
-.room-play.is-playing > span:last-child::before {
-  content: "Pause";
-  font-size: 13px;
-}
-.room-shelf {
-  margin-top: 50px;
-}
-.room-shelf ul {
-  list-style: none;
-  margin: 14px 0 0;
-  padding: 0;
-  display: flex;
-  gap: 18px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.shelf-item {
-  position: relative;
-  width: 92px;
-  flex: none;
-}
-.shelf-cover {
-  display: block;
-}
-.shelf-cover img {
-  width: 92px;
-  height: 92px;
-}
-.shelf-item:hover .shelf-cover img {
-  transform: translateY(-3px);
-}
-.shelf-play {
-  position: absolute;
-  left: 58px;
-  top: 58px;
-  width: 28px;
-  height: 28px;
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: rgba(233, 237, 242, 0.94);
-  color: var(--ink);
-  font-size: 10px;
-  opacity: 0;
-  transform: scale(0.8);
-  transition:
-    opacity 0.25s,
-    transform 0.3s var(--ease-soft);
-  cursor: pointer;
-}
-.shelf-item:hover .shelf-play,
-.shelf-play:focus-visible,
-.shelf-play.is-playing {
-  opacity: 1;
-  transform: none;
-}
-.shelf-title {
-  display: block;
-  margin-top: 10px;
-  font-size: 11px;
-  color: #cbd2db;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.shelf-title:hover {
-  color: var(--accent);
-}
-.shelf-meta {
-  display: block;
-  margin-top: 3px;
-  font-size: 10px;
-  color: #758192;
-}
-.room-hint {
-  margin: 52px 0 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  color: #6f7b8c;
-}
-.room-hint kbd {
-  font: inherit;
-  padding: 1px 5px;
-  border: 1px solid #39414d;
-  border-radius: 4px;
-  color: #9aa6b6;
-}
-.room-hint-dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: breathe 3.2s ease-in-out infinite;
-}
-@keyframes breathe {
-  0%,
-  100% {
-    opacity: 0.3;
-    transform: scale(0.8);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.15);
-  }
-}
-.room-in {
-  animation: room-in 1s var(--ease-soft) both;
-  animation-delay: calc(0.2s + var(--i, 0) * 0.1s);
-}
-@keyframes room-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-    filter: blur(5px);
-  }
-}
-@media (max-width: 767px) {
-  .room {
-    padding-top: 108px;
-    align-items: flex-start;
-  }
-  .room-statement {
-    font-size: 24px;
-    margin-bottom: 34px;
-  }
-  .room-featured {
-    grid-template-columns: 104px minmax(0, 1fr);
-    gap: 18px;
-  }
-  .room-cover img {
-    width: 104px;
-    height: 104px;
-  }
-  .room-hint {
-    display: none;
-  }
-  .shelf-play {
-    opacity: 1;
-    transform: none;
-  }
+.home-overlay h1 { font-size: 14px; font-weight: 400; line-height: 1.8; letter-spacing: -.01em; margin: 0 0 22px; color: #c7cbd1; }
+.home-overlay a { color: #edf0f4; white-space: nowrap; }
+.home-listen { position: relative; display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; min-height: 44px; max-width: 100%; padding: 8px 6px 12px; border: 0; background: transparent; color: #edf0f4; font-size: 13px; cursor: pointer; }
+.home-listen [data-home-title] { color: #adb8c7; font-size: 11px; }
+.home-progress { position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: #ffffff24; opacity: 0; }
+.home-listen:has([data-home-title]:not([hidden])) .home-progress { opacity: 1; }
+.home-progress i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+body[data-section="home"] .site-footer { position: absolute; bottom: 0; left: 32px; right: 32px; margin: 0; padding: 18px 0; border: 0; }
+body[data-section="home"] .stage-shade { opacity: 0; }
+html.home-asleep:not([data-ui="storyboard"]) .home-overlay { opacity: .35; }
+html.home-asleep:not([data-ui="storyboard"]) .rail,
+html.home-asleep:not([data-ui="storyboard"]) .topbar { opacity: .65; }
+html.home-asleep .home-overlay:has(:focus-visible),
+html.home-asleep .rail:has(:focus-visible),
+html.home-asleep .topbar:has(:focus-visible) { opacity: 1; }
+@media(max-width:767px) {
+  .home-overlay { width: calc(100% - 48px); bottom: 186px; }
+  .home-overlay h1 { font-size: 12px; max-width: 300px; margin: 0 auto 18px; }
+  body[data-section="home"] .site-footer { left: 24px; right: 24px; gap: 8px; padding: 12px 0; }
 }
 
 /* ============================================================ sky hint */
@@ -626,10 +365,6 @@ html[data-phase="playing"] .rail a[data-playing-section]::after {
 
 .room-now img {
   object-fit: cover;
-}
-html[data-ui="listen"] .room-statement {
-  font-size: clamp(22px, 2vw, 28px);
-  margin-bottom: 24px;
 }
 html[data-ui="listen"] .room-shelf {
   margin-top: 24px;
