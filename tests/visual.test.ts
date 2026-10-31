@@ -59,15 +59,14 @@ test("boundary priority and ripple crossing ignore seeks", () => {
   assert.equal(sectionEaseSeconds(400), 6);
 });
 
-test("governor drops fast, recovers slowly and never oscillates", () => {
-  const g = new QualityGovernor();
-  for (let i = 0; i < 60; i++) g.sample(40, 1 / 25);
-  const low = g.quality;
-  assert.ok(low < 0.7 && low >= 0.55);
-  for (let i = 0; i < 60; i++) g.sample(8, 1 / 60);
-  assert.ok(g.quality > low && g.quality < 0.8, `recovered too fast ${g.quality}`);
-  g.sample(250, 0.25);
-  assert.ok(g.quality >= 0.55);
+test("governor steps points down before DPR and holds tiers without oscillation", () => {
+  const g=new QualityGovernor(); let previous=1;
+  for(let i=0;i<160;i++) { g.sample(40,.04); assert.ok(g.quality<=previous); previous=g.quality; }
+  assert.equal(g.quality,.125); assert.equal(g.dpr(2),2);
+  for(let i=0;i<300;i++)g.sample(16.7,1/60);
+  assert.equal(g.quality,.125); assert.equal(g.dpr(2),2);
+  for(let i=0;i<150;i++)g.sample(40,.04);
+  assert.ok(g.dpr(2)<2); assert.equal(g.quality,.125);
 });
 
 test("poses keep the planet clear of the content", () => {
@@ -127,15 +126,6 @@ test("buffering is a held idle tier, not a permanently settling envelope", () =>
   assert.equal(env.coupling,previous.coupling);
 });
 
-test("governor can recover at real 60 Hz cadence after a transient stall", () => {
-  const g = new QualityGovernor();
-  for(let i=0;i<60;i++) g.sample(40,0.04);
-  const low=g.quality;
-  for(let i=0;i<60*15;i++) g.sample(1000/60,1/60);
-  assert.ok(g.quality>low+0.2, `quality stuck at ${g.quality}`);
-  assert.ok(g.quality<1);
-});
-
 test("a different audio master cannot silently use an unrelated score clock", () => {
   assert.equal(scoreMatchesDuration(3626.74,4214.36),false);
   assert.equal(scoreMatchesDuration(3626.74,3626.7),true);
@@ -187,4 +177,13 @@ test("approved playing caps, finite entrance/release, seek suppression and tempo
   assert.deepEqual(beatGrid(null, null, 1), beatGrid(120, 0, 1));
   assert.deepEqual(beatGrid(120, .25, .25), {bar:0,beat:0});
   assert.deepEqual(beatGrid(120, .25, 2.25), {bar:0,beat:0});
+});
+
+
+test("GPU pressure steps counts down even when presentation holds 60 fps",()=>{
+  const g=new QualityGovernor();
+  for(let i=0;i<100;i++)g.sample(16.7,1/60,10);
+  assert.equal(g.quality,.75);assert.equal(g.dpr(2),2);
+  for(let i=0;i<600;i++)g.sample(16.7,1/60,6);
+  assert.equal(g.quality,.75);assert.equal(g.dpr(2),2);
 });

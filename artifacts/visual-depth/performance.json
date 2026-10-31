@@ -1,0 +1,314 @@
+{
+  "at": "2026-10-31T14:18:32.589Z",
+  "samples": [
+    {
+      "label": "idle-desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fps": 30.048780487804876,
+      "gpuMedianMs": 8.85,
+      "gpuMaxMs": 8.95,
+      "last": {
+        "fps": "30.0",
+        "gpuMs": "8.81",
+        "quality": "1",
+        "dpr": "2",
+        "particles": "247000",
+        "pose": "home",
+        "palette": "a9c5e5,a080b5",
+        "bands": "0.429,0.290,0.290,0.000",
+        "frames": "494",
+        "renderer": "webgl",
+        "variant": "a"
+      }
+    },
+    {
+      "label": "ehten-browse",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fps": 60.02353864260494,
+      "gpuMedianMs": 7.46,
+      "gpuMaxMs": 7.65,
+      "last": {
+        "fps": "60.0",
+        "gpuMs": "7.38",
+        "quality": "1",
+        "dpr": "2",
+        "particles": "247000",
+        "pose": "home",
+        "palette": "a9c5e5,a080b5",
+        "bands": "0.350,0.400,0.400,1.000",
+        "frames": "1349",
+        "renderer": "webgl",
+        "variant": "a"
+      }
+    },
+    {
+      "label": "ehten-storyboard",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fps": 59.850863422291994,
+      "gpuMedianMs": 7.72,
+      "gpuMaxMs": 7.99,
+      "last": {
+        "fps": "60.0",
+        "gpuMs": "7.81",
+        "quality": "1",
+        "dpr": "2",
+        "particles": "247000",
+        "pose": "storyboard-4",
+        "palette": "a1bad8,9b7baa",
+        "bands": "0.350,0.400,0.400,1.000",
+        "frames": "1906",
+        "renderer": "webgl",
+        "variant": "a"
+      }
+    },
+    {
+      "label": "enrose-browse",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fps": 60.02353864260494,
+      "gpuMedianMs": 7.77,
+      "gpuMaxMs": 7.96,
+      "last": {
+        "fps": "60.0",
+        "gpuMs": "7.78",
+        "quality": "1",
+        "dpr": "2",
+        "particles": "247000",
+        "pose": "home",
+        "palette": "a9c5e5,a080b5",
+        "bands": "0.550,0.120,0.120,1.000",
+        "frames": "2827",
+        "renderer": "webgl",
+        "variant": "a"
+      }
+    },
+    {
+      "label": "enrose-storyboard",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fps": 60.05888125613347,
+      "gpuMedianMs": 7.85,
+      "gpuMaxMs": 8,
+      "last": {
+        "fps": "60.0",
+        "gpuMs": "7.95",
+        "quality": "1",
+        "dpr": "2",
+        "particles": "247000",
+        "pose": "storyboard-0",
+        "palette": "9ab1cd,9777a1",
+        "bands": "0.550,0.120,0.120,1.000",
+        "frames": "3383",
+        "renderer": "webgl",
+        "variant": "a"
+      }
+    },
+    {
+      "label": "mix-browse",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fps": 59.909644470634454,
+      "gpuMedianMs": 7.39,
+      "gpuMaxMs": 7.63,
+      "last": {
+        "fps": "60.0",
+        "gpuMs": "7.39",
+        "quality": "1",
+        "dpr": "2",
+        "particles": "247000",
+        "pose": "home",
+        "palette": "a9c5e5,a080b5",
+        "bands": "0.891,0.931,0.746,1.000",
+        "frames": "4257",
+        "renderer": "webgl",
+        "variant": "a"
+      }
+    },
+    {
+      "label": "mix-storyboard",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "fps": 59.86261040235525,
+      "gpuMedianMs": 7.46,
+      "gpuMaxMs": 7.9,
+      "last": {
+        "fps": "60.0",
+        "gpuMs": "7.51",
+        "quality": "1",
+        "dpr": "2",
+        "particles": "247000",
+        "pose": "storyboard-1",
+        "palette": "7f94ae,7e6d8c",
+        "bands": "0.908,0.962,0.802,1.000",
+        "frames": "4814",
+        "renderer": "webgl",
+        "variant": "a"
+      }
+    },
+    {
+      "label": "2560x1440 CSS at DPR 2 (5K stress)",
+      "viewport": {
+        "width": 2560,
+        "height": 1440
+      },
+      "fps": 60.0319106501795,
+      "last": {
+        "fps": "60.0",
+        "gpuMs": "8.38",
+        "quality": "0.125",
+        "dpr": "1.5",
+        "particles": "30875",
+        "pose": "storyboard-4",
+        "palette": "a1bad8,9b7baa",
+        "bands": "0.350,0.400,0.400,1.000",
+        "frames": "1344",
+        "renderer": "webgl",
+        "variant": "a"
+      }
+    }
+  ],
+  "errors": [],
+  "notes": [
+    "GPU values use asynchronous EXT_disjoint_timer_query_webgl2; unavailable is not zero.",
+    "Automated Chrome on this Mac; not a guarantee for every browser or device."
+  ],
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "routes": [
+    {
+      "path": "/",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "overflow": false
+    },
+    {
+      "path": "/music",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "overflow": false
+    },
+    {
+      "path": "/mixes",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "overflow": false
+    },
+    {
+      "path": "/about",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "overflow": false
+    },
+    {
+      "path": "/",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "overflow": false
+    },
+    {
+      "path": "/music",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "overflow": false
+    },
+    {
+      "path": "/mixes",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "overflow": false
+    },
+    {
+      "path": "/about",
+      "viewport": {
+        "width": 375,
+        "height": 812
+      },
+      "overflow": false
+    }
+  ],
+  "reducedMotion": {
+    "first": {
+      "fps": "0.0",
+      "gpuMs": "unavailable",
+      "quality": "1",
+      "dpr": "1.5",
+      "particles": "33750",
+      "pose": "home",
+      "palette": "a9c5e5,a080b5",
+      "bands": "0.000,0.000,0.000,0.000",
+      "frames": "1",
+      "renderer": "webgl",
+      "variant": "a"
+    },
+    "second": {
+      "fps": "0.0",
+      "gpuMs": "unavailable",
+      "quality": "1",
+      "dpr": "1.5",
+      "particles": "33750",
+      "pose": "home",
+      "palette": "a9c5e5,a080b5",
+      "bands": "0.000,0.000,0.000,0.000",
+      "frames": "1",
+      "renderer": "webgl",
+      "variant": "a"
+    },
+    "identicalPixels": true
+  },
+  "native1440p": {
+    "viewport": {
+      "width": 2560,
+      "height": 1440
+    },
+    "deviceScaleFactor": 1,
+    "fps": 60.04388589666866,
+    "last": {
+      "fps": "60.0",
+      "gpuMs": "6.04",
+      "quality": "1",
+      "dpr": "1",
+      "particles": "247000",
+      "pose": "storyboard-4",
+      "palette": "a1bad8,9b7baa",
+      "bands": "0.350,0.400,0.400,1.000",
+      "frames": "749",
+      "renderer": "webgl",
+      "variant": "a"
+    }
+  },
+  "reducedSection": {
+    "framesBefore": "1",
+    "framesAfter": "1",
+    "caption": "02 / 02"
+  }
+}

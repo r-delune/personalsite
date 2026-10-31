@@ -3,6 +3,14 @@
 
 export const MAX_EXCLUSIONS = 12;
 
+export const PALETTE = {
+  bg: "#0b0c0e",
+  accent: "#a9c5e5",
+  accent2: "#a080b5",
+  moon: "#d9d6cf", // warm off-white, slightly lowered
+  moonDark: "#5f6470",
+};
+
 export type VariantId = "a" | "b" | "c";
 
 export interface SceneParams {

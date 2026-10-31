@@ -446,49 +446,30 @@ export function poseSecondsFor(from: string, to: string) {
 export class QualityGovernor {
   quality = 1;
   ema = 0;
-  private budgetMs: number;
-  private floor: number;
-  constructor(budgetMs = 1000 / 55, floor = 0.55) {
-    this.budgetMs = budgetMs;
-    this.floor = floor;
-  }
-  /**
-   * The browser's own frame interval, learned from frames where the scene
-   * did no work. Chrome's Energy Saver (and Low Power Mode, background
-   * windows) caps rAF at 30 Hz; a 33 ms frame there is the cap, not an
-   * overloaded GPU, so it must not cost resolution or particles.
-   */
   cadenceMs = 1000 / 60;
-  reset() {
-    this.ema = 0;
-  }
-  /** Feed the rAF interval of a frame that skipped rendering. */
+  private overload = 0;
+  private resolution = 1;
+  private budgetMs: number;
+  constructor(budgetMs = 1000 / 55) { this.budgetMs = budgetMs; }
+  reset() { this.ema = 0; this.overload = 0; }
   observeCadence(intervalMs: number) {
-    if (!(intervalMs > 4 && intervalMs < 120)) return;
-    this.cadenceMs += (intervalMs - this.cadenceMs) * 0.05;
+    if (intervalMs > 4 && intervalMs < 120)
+      this.cadenceMs += (intervalMs - this.cadenceMs) * .05;
   }
-  /** Feed one frame time while in the playing tier. */
-  sample(frameMs: number, dt: number) {
-    const ms = Math.min(250, Math.max(0, frameMs));
-    this.ema = this.ema ? this.ema + (ms - this.ema) * 0.08 : ms;
-    const over = this.ema / Math.max(this.budgetMs, this.cadenceMs * 1.12);
-    if (over > 1.08) {
-      // Drop fast.
-      const target = Math.max(this.floor, this.quality / over);
-      this.quality = approach(this.quality, target, dt, 1 / 1.6);
-    } else if (over < 0.98) {
-      // Recover slowly (~10 s) once cadence is stable again. A 60 Hz frame
-      // cannot fall below 80% of a 55 fps budget, even on an idle GPU.
-      this.quality = approach(this.quality, 1, dt, 10);
+  sample(frameMs: number, dt: number, gpuMs: number | null = null) {
+    const ms = Math.min(250, Math.max(0,frameMs));
+    this.ema = this.ema ? this.ema+(ms-this.ema)*.08 : ms;
+    const budget = Math.max(this.budgetMs,this.cadenceMs*1.12);
+    this.overload = (this.ema > budget*1.08 || (gpuMs !== null && gpuMs > 8)) ? this.overload + Math.min(dt,.25) : Math.max(0,this.overload-dt*.5);
+    if (this.overload >= 1.5) {
+      if (this.quality > .125) this.quality = this.quality > .75 ? .75 : this.quality > .5 ? .5 : this.quality > .25 ? .25 : .125;
+      else this.resolution = Math.max(.7,this.resolution-.15);
+      this.overload = 0;
     }
-    this.quality = Math.min(1, Math.max(this.floor, this.quality));
+    // Session-latched downward tiers: no oscillation or buffer reallocations.
     return this.quality;
   }
-  /** DPR in 0.25 steps so resizes are rare. */
-  dpr(baseDpr: number) {
-    const scaled = baseDpr * (0.7 + 0.3 * ((this.quality - this.floor) / (1 - this.floor)));
-    return Math.max(1, Math.round(scaled * 4) / 4);
-  }
+  dpr(baseDpr: number) { return this.resolution===1 ? baseDpr : Math.max(1,Math.round(baseDpr*this.resolution*4)/4); }
 }
 
 // ---------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-.story-caption { position:fixed; inset:auto 24px max(120px,18vh); z-index:3; pointer-events:none; text-align:center; color:#d9d6cf; font:400 13px/1.6 var(--font-mono,monospace); letter-spacing:.06em; opacity:0; transition:opacity 600ms ease; text-shadow:0 2px 16px #000; }
+.story-caption { position:fixed; inset:auto 24px max(120px,18vh); z-index:3; pointer-events:none; text-align:center; color:#d9d6cf; font:400 13px/1.6 "Geist Mono Variable",ui-monospace,"SF Mono",Menlo,monospace; letter-spacing:.06em; opacity:0; transition:opacity 600ms ease; text-shadow:0 2px 16px #000; }
 .story-caption.is-visible { opacity:.85; }
-.story-caption strong { display:block; font-size:clamp(18px,2.2vw,28px); font-weight:400; letter-spacing:0; }
+.story-caption strong { display:block; font-size:clamp(18px,2.2vw,28px); font-weight:400; font-family:"Geist Variable",ui-sans-serif,system-ui,sans-serif; letter-spacing:0; }
 @media(prefers-reduced-motion:reduce) { .story-caption { transition:none; } }

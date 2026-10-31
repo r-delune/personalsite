@@ -14,7 +14,7 @@ export function rgbHsl([r,g,b]) {
   return [h/6, d ? d/(1-Math.abs(2*l-1)) : 0, l];
 }
 export function mutedHex(rgb) {
-  let [h,s,l]=rgbHsl(rgb); s=Math.min(.35,s); l=Math.max(.35,Math.min(.7,l));
+  let [h,s,l]=rgbHsl(rgb); s=Math.min(.345,s); l=Math.max(.355,Math.min(.695,l));
   const c=(1-Math.abs(2*l-1))*s, x=c*(1-Math.abs((h*6)%2-1)), m=l-c/2;
   const values=h<1/6?[c,x,0]:h<2/6?[x,c,0]:h<3/6?[0,c,x]:h<4/6?[0,x,c]:h<5/6?[x,0,c]:[c,0,x];
   // Quantisation stays safely inside the requested limits.

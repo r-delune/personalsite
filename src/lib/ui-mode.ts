@@ -1,4 +1,5 @@
 import { atom } from "nanostores";
+import { bindReducedStoryCaptions } from "./reduced-story-captions";
 import { navigate } from "astro:transitions/client";
 import {
   routePose,
@@ -215,6 +216,7 @@ function goUp() {
 export function bindPlayMode() {
   if (bound) return;
   bound = true;
+  bindReducedStoryCaptions();
   lastInput = performance.now();
   syncMode();
   let down: { x: number; y: number; button: number } | null = null;

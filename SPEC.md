@@ -264,6 +264,8 @@ Document semantics in src/lib/stage-bridge.md. A dev-only ?bridge overlay shows 
 
 ## 8. Background & audio response
 
+**31 Oct visual-depth amendment (D-070–D-072):** The approved brief in `claude-prompt-codex-visual-depth.md` supersedes the older playing caps and storyboard deferrals below. Playing limits are drift +60%, rim +40%, sparkle +35%, density +25%, atmosphere +35%; idle appearance, fixed sun, exclusion calm and reduced-motion still frame remain. Per-item storyboard camera/palette/captions are enabled only in play mode, with muted cover colours blended up to 60%; browse/listen retain the fixed palette. Terrain shading, GPU curl dust and desktop-only half-resolution glow supersede the prototype no-bloom constraint. Desktop capacity is 160k surface +80k dust plus the optional 7k variant-B ring; mobile ≤1.5× prior counts. Session-latched draw-range tiers precede any emergency DPR reduction. See `CODEX-VISUAL-DEPTH.md` for measured performance.
+
 ### 8.1 Scene interface (the only abstraction v1 needs)
 ```ts
 interface AudioFeatures { energy: number; playing: number } // 0..1, smoothed

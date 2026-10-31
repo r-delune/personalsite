@@ -2,7 +2,11 @@
 // every song and mix, a live readout of what the scene receives, and a
 // one-click analysis that writes a visual score for each song.
 import tracks from "../fixtures/playable-tracks.json";
-import { mixes } from "../lib/catalogue";
+import mixData from "../fixtures/mixes.json";
+// Client-safe projection: catalogue.ts also imports server-only astro:content.
+const base = import.meta.env.PUBLIC_MIX_MEDIA_BASE?.replace(/\/$/, "") || "";
+const mixes = mixData.map(m => ({ ...m, artwork:m.cover, scoreUrl:m.score,
+  href:`/mixes/${m.slug}`, src:m.filename && base ? `${base}/${base.endsWith("/__local-media")?m.filename:m.streamFilename||m.filename}` : "" }));
 import { $player, bindPlayback, getMedia, pause, playTrack, registerDevMedia, seek, type MediaItem } from "../lib/player";
 import { stageBridge, stageWriter } from "../lib/stage-bridge";
 import { initStage } from "../components/stage/runtime";
@@ -77,6 +81,7 @@ for (const name of ["energy", "low", "mid", "high", "playing"]) {
   meters.append(el("span", {}, name), track);
   bars[name] = b;
 }
+const perfLine = el("div", { class: "sky-note", id:"sky-performance" }, "Warming scene…");
 const dataLine = el("div", { class: "sky-note" }, "");
 const analyseBtn = el("button", {}, "Analyse songs");
 const analyseNote = el("span", { class: "sky-note" }, "");
@@ -113,7 +118,7 @@ function markCurrent() {
   for (const [k, b] of rows) b.setAttribute("aria-current", String(k === id));
 }
 
-panel.append(head, now, progress, timeLine, transport, meters, dataLine, analyseRow, list);
+panel.append(head, now, progress, timeLine, transport, meters, dataLine, perfLine, analyseRow, list);
 root.append(panel);
 
 // ---- transport
@@ -210,7 +215,9 @@ async function main() {
   bindPlayback();
   applyMode();
   renderList();
-  await initStage({ host: document.getElementById("stage")! });
+  await initStage({ host: document.getElementById("stage")!, onFrame: (s) => {
+    perfLine.textContent=`${s.fps.toFixed(1)} fps · GPU ${s.gpuMs===null?"unavailable":s.gpuMs.toFixed(2)+" ms"} · DPR ${s.dpr} · ${s.particles.toLocaleString()} points · ${s.tier}`;
+  } });
   requestAnimationFrame(tick);
   Object.assign(window, { __sky: { playTrack, pause, order } });
 }

@@ -76,7 +76,9 @@ export function stageLab() {
             }
             if (req.method === "POST" && url.pathname === "/__lab/score-index") {
               res.setHeader("Content-Type", "application/json");
-              return res.end(JSON.stringify(indexTrackScores()));
+              const indexed=indexTrackScores();
+              await (await import("../../scripts/build-storyboards.mjs")).buildStoryboards();
+              return res.end(JSON.stringify(indexed));
             }
           } catch (error) {
             res.statusCode = 500;

@@ -9,6 +9,7 @@ import {
   Color,
   CustomBlending,
   HalfFloatType,
+  FloatType, RGBFormat,
   Mesh,
   OneFactor,
   OneMinusSrcAlphaFactor,
@@ -25,16 +26,10 @@ import {
   type WebGLRenderer,
 } from "three";
 
-import { MAX_EXCLUSIONS } from "./params.ts";
+import { MAX_EXCLUSIONS, PALETTE } from "./params.ts";
 
 const linear = (hex: string) => new Color(hex); // three converts sRGB hex → linear
-export const PALETTE = {
-  bg: "#0b0c0e",
-  accent: "#a9c5e5",
-  accent2: "#a080b5",
-  moon: "#d9d6cf", // warm off-white, slightly lowered
-  moonDark: "#5f6470",
-};
+
 
 function makeUniforms(mobile: boolean) {
   return {
@@ -86,6 +81,7 @@ function makeUniforms(mobile: boolean) {
     uMoon: { value: linear(PALETTE.moon) },
     uMoonDark: { value: linear(PALETTE.moonDark) },
     uBg: { value: linear(PALETTE.bg) },
+    uBloom: { value: 0 },
     uMobile: { value: mobile ? 1 : 0 },
   };
 }
@@ -121,6 +117,7 @@ attribute vec4 aSeed; // x,y,z random; w kind: 0 surface, 1/2/3 dust depth, 4 ri
 uniform vec2 uParallax;
 uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,
   uDensity, uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;
+uniform float uMobile;
 uniform vec3 uLightDir, uSeedPhase, uAccent, uAccent2, uMoon, uMoonDark;
 uniform vec4 uRipple;
 uniform float uFlow, uPulse, uWave;
@@ -143,6 +140,14 @@ float limbWave(float ang){
   float t = uPulse * 6.2831853;
   return sin(ang * 5. - t + sin(ang * 2. + uFlow * .07) * 1.2) * .65
     + sin(ang * 9. + t * .5 - uFlow * .05) * .35;
+}
+// Analytic curl of four incommensurate Fourier-noise potentials.
+// div(curl(A))=0: stream/fold motion, no per-point CPU work or texture fetch.
+vec3 curlField(vec3 p){
+  return cross(vec3(.7,1.3,-.9),vec3(.2,.8,.4))*cos(dot(p,vec3(.7,1.3,-.9)))
+    + cross(vec3(-1.7,.6,1.1),vec3(.7,-.3,.2))*cos(dot(p,vec3(-1.7,.6,1.1))+1.8)*.55
+    + cross(vec3(2.9,-2.1,.8),vec3(.1,.4,-.8))*cos(dot(p,vec3(2.9,-2.1,.8))+4.1)*.22
+    + cross(vec3(-3.6,1.7,2.4),vec3(.6,.2,.3))*cos(dot(p,vec3(-3.6,1.7,2.4))+2.7)*.1;
 }
 void main(){
   float kind = aSeed.w;
@@ -204,7 +209,7 @@ void main(){
     col *= mix(1., .72, excl);
     alpha *= mix(1., .58, excl);
     // long-tailed sizes: mostly fine grain, a few larger grains
-    size = .7 + aSeed.z * aSeed.z * 1.3 + limb * .6;
+    size = (.7 + aSeed.z * aSeed.z * 1.3 + limb * .6) * mix(.6,1.,uMobile);
   } else if (kind < 3.5) {
     // ---- dust in three parallax depths, orbiting the moon
     float k = kind < 1.5 ? .55 : kind < 2.5 ? 1. : 1.28;
@@ -213,6 +218,10 @@ void main(){
     float speed = (.55 + aSeed.y * .9) / (rad * rad) * (kind < 1.5 ? .35 : 1.);
     float a = ang0 + uSeedPhase.x + uDrift * speed;
     vec2 local = vec2(cos(a), sin(a) * mix(1., .86, position.z)) * rad * spread;
+    vec3 fieldPoint = vec3(local * 1.8,position.z * 2. + uFlow * .045) + uSeedPhase;
+    vec3 flowA = curlField(fieldPoint);
+    vec3 flowB = curlField(fieldPoint + flowA * .28 + vec3(0.,0.,uFlow * .018));
+    local += (flowA.xy * .045 + flowB.xy * .025) * uMotion;
     // pressure wave: one ring leaves the moon per pulse and travels outwards
     float rw = sin(uPulse * 6.2831853 - rad * 5.);
     local *= 1. + .022 * rw * uWave * uMotion;
@@ -249,7 +258,7 @@ void main(){
       glow = .14;
       alpha *= .7;
     }
-    size *= 1. + .6 * gl;
+    size *= (1. + .6 * gl) * mix(.6,1.,uMobile);
   } else {
     // ---- variant B: tilted debris ring whose orbit follows the mix
     if (uRingAlpha <= 0.) { hide(); return; }
@@ -311,13 +320,25 @@ void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }
 // Body (opaque, occludes far dust) + atmosphere (additive), premultiplied.
 const BODY_FRAGMENT = /* glsl */ `
 ${COMMON}
-uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight;
+uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight, uSpin;
+uniform vec3 uSeedPhase;
 uniform vec2 uParallax;
 uniform vec3 uLightDir, uAccent, uAccent2, uMoon, uBg;
 uniform vec4 uRipple;
 uniform float uFlow, uPulse, uWave;
 uniform vec4 uBeat, uBands;
 varying vec2 vUv;
+float terrainHash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float terrainNoise(vec3 p){
+  vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+  return mix(mix(mix(terrainHash(i),terrainHash(i+vec3(1,0,0)),f.x),mix(terrainHash(i+vec3(0,1,0)),terrainHash(i+vec3(1,1,0)),f.x),f.y),
+    mix(mix(terrainHash(i+vec3(0,0,1)),terrainHash(i+vec3(1,0,1)),f.x),mix(terrainHash(i+vec3(0,1,1)),terrainHash(i+vec3(1,1,1)),f.x),f.y),f.z);
+}
+float terrainFbm(vec3 p){
+  float h=0., a=.55;
+  for(int j=0;j<5;j++){ h+=a*terrainNoise(p); p=p*2.13+vec3(7.1,3.7,11.3); a*=.48; }
+  return h;
+}
 void main(){
   vec2 ndc = vUv * 2. - 1.;
   vec2 p = vec2(ndc.x * uAspect, ndc.y);
@@ -329,11 +350,26 @@ void main(){
   float inside = 1. - smoothstep(1. - px, 1. + px * .5, r);
   vec2 dir = d / max(r, 1e-4);
   float litSide = .5 + .5 * dot(dir, normalize(uLightDir.xy));
-  // body: soft lambert so the interior reads as a solid lit sphere
-  vec3 n = vec3(d, sqrt(max(0., 1. - r * r)));
-  float lam = max(dot(n, uLightDir), 0.);
-  vec3 body = uBg * .92 + uMoon * (.006 + .05 * pow(lam, 1.4)) * mix(1., .72, excl)
-    + uAccent2 * .012 * uColour * (1. - lam);
+  // Solid sphere with five-octave relief, derivative bump normals and soft
+  // fixed-sun terminator. The terrain stays below the bloom threshold.
+  vec3 n = vec3(d, sqrt(max(0.,1.-r*r)));
+  float lam = max(dot(n,uLightDir),0.);
+  vec3 body=uBg*.92;
+  if(r<1.) {
+    vec3 ground=n;
+    ground.yz=mat2(cos(.38),-sin(.38),sin(.38),cos(.38))*ground.yz;
+    ground.xz=mat2(cos(uSpin),sin(uSpin),-sin(uSpin),cos(uSpin))*ground.xz;
+    float h=terrainFbm(ground*5.+uSeedPhase);
+    vec3 sx=dFdx(n), sy=dFdy(n);
+    vec3 rx=cross(sy,n), ry=cross(n,sx);
+    float det=dot(sx,rx);
+    vec3 grad=(rx*dFdx(h)+ry*dFdy(h))/max(abs(det),1e-8)*sign(det);
+    vec3 normal=normalize(n-.026*grad*smoothstep(0.,.24,n.z));
+    float day=smoothstep(-.12,.18,dot(n,uLightDir));
+    float relief=max(0.,dot(normal,uLightDir))*day;
+    float maria=smoothstep(.25,.7,h);
+    body+=uMoon*(.003+(.018+.055*maria)*relief)*mix(1.,.42,excl);
+  }
   // atmosphere: view-angle scattering just inside and a thin shell outside
   float ang = atan(d.y, d.x);
   float tp = uPulse * 6.2831853;
@@ -387,14 +423,17 @@ void main(){
 
 const COMPOSITE_FRAGMENT = /* glsl */ `
 ${COMMON}
-uniform sampler2D tScene;
+uniform sampler2D tScene, tBloom;
+uniform float uBloom;
 uniform vec2 uResolution;
 uniform float uTime, uGrain, uVignette, uExposure;
 varying vec2 vUv;
 float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main(){
-  vec3 c = texture2D(tScene, vUv).rgb * uExposure;
+  vec3 c = texture2D(tScene, vUv).rgb;
+  if(uBloom>0.) c+=texture2D(tBloom,vUv).rgb*uBloom*.22;
+  c*=uExposure;
   vec2 v = vUv - .5;
   v.x *= uResolution.x / uResolution.y;
   c *= 1. - uVignette * smoothstep(.35, 1.05, length(v));
@@ -413,13 +452,33 @@ void main(){
 }
 `;
 
+const BLOOM_FRAGMENT = /* glsl */ `
+uniform sampler2D tInput;
+uniform vec2 uStep;
+uniform float uThreshold;
+varying vec2 vUv;
+vec3 readLight(vec2 p){
+  vec3 c=texture2D(tInput,p).rgb;
+  float peak=max(c.r,max(c.g,c.b));
+  return c * (uThreshold>0. ? smoothstep(uThreshold,uThreshold+.2,peak) : 1.);
+}
+void main(){
+  vec3 c=readLight(vUv)*.227027;
+  c+=(readLight(vUv+uStep*1.384615)+readLight(vUv-uStep*1.384615))*.316216;
+  c+=(readLight(vUv+uStep*3.230769)+readLight(vUv-uStep*3.230769))*.070270;
+  gl_FragColor=vec4(c,1.);
+}
+`;
+
 export interface BuiltScene {
   uniforms: StageUniforms;
   composite: ShaderMaterial;
-  /** Fraction (0.55..1) of points drawn: frame-local quality. */
+  /** Fraction (0.125..1) of points drawn; buffers are allocated once. */
   setQuality(q: number): void;
   setSize(width: number, height: number, dpr: number): void;
   render(): void;
+  setBloom(enabled: boolean): void;
+  gpuMs(): number | null;
   compile(): Promise<void>;
   counts: { surface: number; dust: number; ring: number };
   dispose(): void;
@@ -436,10 +495,10 @@ export function buildScene(
     return s / 4294967296;
   };
   const uniforms = makeUniforms(mobile);
-  const surface = mobile ? 16000 : 52000;
-  const dustMid = mobile ? 2600 : 7000;
-  const dustNear = mobile ? 700 : 1800;
-  const dustFar = mobile ? 1600 : 3600;
+  const surface = mobile ? 24000 : 160000;
+  const dustMid = mobile ? 3900 : 45000;
+  const dustNear = mobile ? 1050 : 10000;
+  const dustFar = mobile ? 2400 : 25000;
   const ring = mobile ? 2400 : 7000;
 
   // Main points: surface + mid/near dust + ring, in shuffled order so a draw
@@ -525,14 +584,28 @@ export function buildScene(
   const canFloat =
     renderer.extensions.has("EXT_color_buffer_float") ||
     renderer.extensions.has("EXT_color_buffer_half_float");
+  const packedHDR = renderer.extensions.has("EXT_color_buffer_float");
   const target = new WebGLRenderTarget(1, 1, {
-    type: canFloat ? HalfFloatType : UnsignedByteType,
+    ...(packedHDR ? { type: FloatType, format: RGBFormat } : { type: canFloat ? HalfFloatType : UnsignedByteType }),
     depthBuffer: false,
   });
+  // Positive-only HDR needs no stored alpha: source alpha still drives body
+  // blending. R11G11B10 keeps floating-point dark detail at half RGBA16F's
+  // bandwidth. EXT_color_buffer_float guarantees this renderable format.
+  if(packedHDR) target.texture.internalFormat="R11F_G11F_B10F";
+  let bloomEnabled = !mobile;
+  const bloomA = mobile ? null : new WebGLRenderTarget(1,1,{type:UnsignedByteType,depthBuffer:false});
+  const bloomB = bloomA?.clone() || null;
+  const bloomMaterial = new ShaderMaterial({uniforms:{tInput:{value:target.texture},uStep:{value:new Vector2(1,0)},uThreshold:{value:.42}},vertexShader:QUAD_VERTEX,fragmentShader:BLOOM_FRAGMENT,depthTest:false,depthWrite:false,toneMapped:false});
+  const bloomScene=new Scene(); bloomScene.add(new Mesh(quad,bloomMaterial));
+  const gl=renderer.getContext() as WebGL2RenderingContext;
+  const timer=gl.getExtension("EXT_disjoint_timer_query_webgl2");
+  let pending: WebGLQuery | null=null, gpu: number | null=null, timerFrame=0, lastQuality=1;
   const composite = new ShaderMaterial({
     uniforms: {
       ...uniforms,
       tScene: { value: target.texture },
+      tBloom: { value: bloomB?.texture || target.texture },
       uResolution: { value: new Vector2(1, 1) },
       uTime: { value: 0 },
       uGrain: { value: 0.012 },
@@ -555,7 +628,13 @@ export function buildScene(
     composite,
     counts: { surface, dust: dustMid + dustNear + dustFar, ring },
     setQuality(q) {
-      const f = Math.min(1, Math.max(0.55, q));
+      const f = Math.min(1, Math.max(0.125, q));
+      if(f!==lastQuality) {
+        // Never spend a new tier's budget using delayed measurements from
+        // the old tier. Discard the in-flight old-range timer safely.
+        gpu=null; if(pending){gl.deleteQuery(pending);pending=null;}
+        lastQuality=f;
+      }
       mainGeometry.setDrawRange(0, Math.round(mainCount * f));
       farGeometry.setDrawRange(0, Math.round(dustFar * f));
     },
@@ -563,22 +642,47 @@ export function buildScene(
       renderer.setPixelRatio(dpr);
       renderer.setSize(width, height, false);
       target.setSize(Math.max(1, Math.round(width * dpr)), Math.max(1, Math.round(height * dpr)));
+      bloomA?.setSize(Math.max(1,Math.round(width*dpr/2)),Math.max(1,Math.round(height*dpr/2)));
+      bloomB?.setSize(Math.max(1,Math.round(width*dpr/2)),Math.max(1,Math.round(height*dpr/2)));
       uniforms.uAspect.value = width / Math.max(1, height);
       uniforms.uViewport.value.set(width, height);
       uniforms.uDpr.value = dpr;
       composite.uniforms.uResolution.value.set(width, height);
     },
+    setBloom(enabled) { bloomEnabled=enabled&&!mobile; uniforms.uBloom.value=bloomEnabled?1:0; },
+    gpuMs: () => gpu,
     render() {
+      if(timer && pending && gl.getQueryParameter(pending,gl.QUERY_RESULT_AVAILABLE)) {
+        if(!gl.getParameter(timer.GPU_DISJOINT_EXT)) {
+          const ms=gl.getQueryParameter(pending,gl.QUERY_RESULT)/1e6;
+          gpu=gpu===null?ms:gpu+(ms-gpu)*.12;
+        }
+        gl.deleteQuery(pending);pending=null;
+      }
+      let measuring=false;
+      if(timer&&!pending&&++timerFrame%8===0) {pending=gl.createQuery();if(pending){gl.beginQuery(timer.TIME_ELAPSED_EXT,pending);measuring=true;}}
       renderer.setRenderTarget(target);
       renderer.setClearColor(PALETTE.bg, 1);
       renderer.clear();
       renderer.render(scene, camera);
+      if(bloomEnabled && bloomA && bloomB) {
+        bloomMaterial.uniforms.tInput.value=target.texture;
+        bloomMaterial.uniforms.uThreshold.value=.42;
+        bloomMaterial.uniforms.uStep.value.set(2/bloomA.width,0);
+        renderer.setRenderTarget(bloomA);renderer.render(bloomScene,camera);
+        bloomMaterial.uniforms.tInput.value=bloomA.texture;
+        bloomMaterial.uniforms.uThreshold.value=0;
+        bloomMaterial.uniforms.uStep.value.set(0,2/bloomA.height);
+        renderer.setRenderTarget(bloomB);renderer.render(bloomScene,camera);
+      }
       renderer.setRenderTarget(null);
       renderer.render(post, camera);
+      if(measuring)gl.endQuery(timer.TIME_ELAPSED_EXT);
     },
     async compile() {
       await renderer.compileAsync(scene, camera);
       await renderer.compileAsync(post, camera);
+      if(!mobile)await renderer.compileAsync(bloomScene,camera);
     },
     dispose() {
       mainGeometry.dispose();
@@ -588,6 +692,8 @@ export function buildScene(
       bodyMaterial.dispose();
       composite.dispose();
       target.dispose();
+      bloomA?.dispose();bloomB?.dispose();bloomMaterial.dispose();
+      if(pending)gl.deleteQuery(pending);
     },
   };
 }

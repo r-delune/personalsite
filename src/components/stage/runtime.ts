@@ -30,8 +30,8 @@ import {
   type Phase,
   type Pose,
 } from "./coupling.ts";
-import { CAPS, MAX_EXCLUSIONS, VARIANTS, variantFromString, type SceneParams, type VariantId } from "./params.ts";
-import { PALETTE, type BuiltScene } from "./scene.ts";
+import { CAPS, MAX_EXCLUSIONS, PALETTE, VARIANTS, variantFromString, type SceneParams, type VariantId } from "./params.ts";
+import type { BuiltScene } from "./scene.ts";
 import { validStoryboard, storyboardAt, storyboardTint, type Storyboard } from "./storyboard.ts";
 import "./storyboard.css";
 
@@ -49,6 +49,8 @@ export interface StageOptions {
 export interface StageStats {
   fps: number;
   frameMs: number;
+  gpuMs: number | null;
+  particles: number;
   quality: number;
   dpr: number;
   tier: "active" | "idle" | "still" | "frozen";
@@ -119,7 +121,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const fixedPalette = [new Color(PALETTE.accent),new Color(PALETTE.accent2)];
   const storyPalette = fixedPalette.map(c=>c.clone());
   let story: Storyboard | null = null, storyItem: string | null = null, storyRequest = 0;
-  let captionKey = "", captionUntil = 0;
+  let captionKey = "", captionUntil = 0, colourMix = 0;
   const caption = document.createElement("div");
   caption.className = "story-caption";
   caption.setAttribute("aria-hidden", "true");
@@ -141,6 +143,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if (destroyed || request !== storyRequest) return;
     story = data;
     if (story) story.palette.forEach((c,i)=>storyPalette[i].set(c));
+    if (reduced()) updateCaption(bridge.getSnapshot(),performance.now());
     schedule();
   };
   const baseDpr = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2);
@@ -317,6 +320,26 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const frozen = () => bridge.getSnapshot().userPausedAnimation;
   const reduced = () => bridge.getSnapshot().reducedMotion || !!options.still;
 
+  function updateCaption(snap: StageSnapshot, now: number) {
+    const storyMode=snap.ui === "storyboard";
+    const currentSection=story?storyboardAt(story,snap.positionSec):null;
+    if (storyMode && story && currentSection) {
+      if (!caption.isConnected) document.body.append(caption);
+      const key = `${snap.itemId}:${currentSection.section}`;
+      if (captionKey !== key) {
+        const entering = !captionKey || captionKey.split(":").slice(0,-1).join(":") !== snap.itemId;
+        caption.replaceChildren();
+        if (entering) {
+          const title=document.createElement("strong"); title.textContent=story.title;
+          caption.append(title, document.createTextNode(story.artist));
+        } else caption.textContent = `${String(currentSection.section+1).padStart(2,"0")} / ${String(story.sections.length).padStart(2,"0")}`;
+        captionKey=key; captionUntil=now+4000;
+        setTimeout(()=>{ if(captionKey===key) caption.classList.remove("is-visible"); }, 4000);
+      }
+    } else { captionKey=""; captionUntil=0; }
+    caption.classList.toggle("is-visible", storyMode && now < captionUntil);
+  }
+
   function step(now: number, dt: number) {
     const snap = bridge.getSnapshot();
     const features = bridge.getFeatures();
@@ -375,23 +398,12 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if (storyMode && !reduced()) route = `storyboard-${currentSection?.pose ?? 0}`;
     // Reduced motion keeps the current framing while still showing captions.
     if (reduced() && storyMode) route = poseRoute;
-    const tint = storyboardTint(snap.ui, currentSection?.energy ?? 0);
+    const targetTint = reduced() ? 0 : storyboardTint(snap.ui, currentSection?.energy ?? 0);
+    colourMix = storyMode ? approach(colourMix,targetTint,dt,2) : 0;
+    const tint = colourMix;
     u.uAccent.value.copy(fixedPalette[0]).lerp(storyPalette[0], tint);
     u.uAccent2.value.copy(fixedPalette[1]).lerp(storyPalette[1], tint);
-    if (storyMode && story && currentSection) {
-      const key = `${snap.itemId}:${currentSection.section}`;
-      if (captionKey !== key) {
-        const entering = !captionKey || captionKey.split(":").slice(0,-1).join(":") !== snap.itemId;
-        caption.replaceChildren();
-        if (entering) {
-          const title=document.createElement("strong"); title.textContent=story.title;
-          caption.append(title, document.createTextNode(story.artist));
-        } else caption.textContent = `${String(currentSection.section+1).padStart(2,"0")} / ${String(story.sections.length).padStart(2,"0")}`;
-        captionKey=key; captionUntil=now+4000;
-        setTimeout(()=>{ if(captionKey===key) caption.classList.remove("is-visible"); }, 4000);
-      }
-    } else { captionKey=""; captionUntil=0; }
-    caption.classList.toggle("is-visible", storyMode && now < captionUntil);
+    updateCaption(snap,now);
     // ---- pose (route camera move, ease-in-out)
     if (route !== poseRoute) glideTo(route, now);
     if (poseStart >= 0) {
@@ -479,6 +491,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const stats: StageStats = {
     fps: 0,
     frameMs: 0,
+    gpuMs: null,
+    particles: 0,
     quality: 1,
     dpr,
     tier: "idle",
@@ -493,7 +507,20 @@ async function start(options: StageOptions): Promise<StageController | null> {
   };
 
   function draw() {
+    built.setBloom(!mobile && !reduced());
     built.render();
+    stats.gpuMs=built.gpuMs();
+    stats.particles=Math.round((built.counts.surface+built.counts.dust+built.counts.ring)*governor.quality);
+    if(import.meta.env.DEV) {
+      host!.dataset.fps=stats.fps.toFixed(1);
+      host!.dataset.gpuMs=stats.gpuMs?.toFixed(2)||"unavailable";
+      host!.dataset.quality=String(governor.quality);
+      host!.dataset.dpr=String(dpr);
+      host!.dataset.particles=String(stats.particles);
+      host!.dataset.pose=poseRoute;
+      host!.dataset.palette=u.uAccent.value.getHexString()+","+u.uAccent2.value.getHexString();
+      host!.dataset.bands=u.uBands.value.toArray().map(n=>n.toFixed(3)).join(",");
+    }
     frames++;
     host!.dataset.frames = String(frames);
     stats.frames = frames;
@@ -541,7 +568,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       const frameMs = lastRender ? now - lastRender : 16.7;
       lastRender = now;
       if (isActive && bridge.getSnapshot().phase === "playing") {
-        governor.sample(frameMs, Math.min(frameMs / 1000, 0.25));
+        governor.sample(frameMs, Math.min(frameMs / 1000, 0.25), built.gpuMs());
         built.setQuality(governor.quality);
         const next = governor.dpr(baseDpr);
         if (next !== dpr) {
@@ -570,6 +597,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }
   }
 
+  const captionTimer=window.setInterval(()=>{
+    if(reduced() && !document.hidden && !frozen())updateCaption(bridge.getSnapshot(),performance.now());
+  },500);
+
   // ---- bridge events
   const unsubscribe = [
     bridge.subscribe("phase", () => schedule()),
@@ -579,7 +610,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       seekBoost = 1.3;
       disturb = 0;
       lastPos = s.positionSec;
-      if (reduced() && !frozen()) renderNow();
+      if (reduced() && !frozen()) updateCaption(s,performance.now());
       schedule();
     }),
     bridge.subscribe("itemchange", (s) => {
@@ -596,15 +627,15 @@ async function start(options: StageOptions): Promise<StageController | null> {
     bridge.subscribe("ui", () => {
       if (bridge.getSnapshot().ui === "storyboard") void loadStory(bridge.getSnapshot().itemId);
       else { caption.classList.remove("is-visible"); captionKey=""; }
-      if (reduced()) renderNow();
+      if (reduced()) updateCaption(bridge.getSnapshot(),performance.now());
       schedule();
     }),
     bridge.subscribe("route", (s) => {
       // Paused animation: never move the scene; apply the pose on resume.
       if (frozen()) return;
-      if (reduced() && s.ui !== "storyboard") snapPose(s.route);
+      if (reduced()) { if (s.ui !== "storyboard") snapPose(s.route); }
       else glideTo(s.route, performance.now());
-      if (reduced()) renderNow();
+      if (reduced() && s.ui !== "storyboard") renderNow();
       schedule();
     }),
     bridge.subscribe("motionprefs", (s) => {
@@ -751,6 +782,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       destroyed = true;
       storyRequest++;
       caption.remove();
+      clearInterval(captionTimer);
       observer.disconnect();
       cancelAnimationFrame(frame);
       unsubscribe.forEach((off) => off());
