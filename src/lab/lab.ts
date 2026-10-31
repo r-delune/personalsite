@@ -8,7 +8,8 @@ import { initStage, type StageController, type StageStats } from "../components/
 import { macroEnvelope, routeGroup, scoreMatchesDuration } from "../components/stage/coupling";
 import { PARAM_RANGES, VARIANTS, variantFromString, type SceneParams, type VariantId } from "../components/stage/params";
 
-const SCORE_URL = "/data/roam-mix-2026.score.json";
+const mix = mixes.find((m) => m.id === "mix:roam-mix-2026")!;
+const SCORE_URL = mix.score!;
 const AUDIO_URL = "/__local-media/ROAM_MIX_2026.mp3";
 const ITEM_ID = "mix:roam-mix-2026";
 const chapters = mixes.find((m) => m.id === ITEM_ID)?.tracklist ?? [];
@@ -43,7 +44,7 @@ const state = {
   playing: false,
   pos: Number(q.get("t")) || 0,
   speed: Number(q.get("speed")) || 1,
-  duration: 3626.74,
+  duration: mix.duration,
   phase: (q.get("phase") as PlaybackPhase | "auto") || "auto",
   scored: q.get("score") !== "0",
   realAudio: false,

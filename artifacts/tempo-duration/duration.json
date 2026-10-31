@@ -1,0 +1,60 @@
+[
+  {
+    "target": 1860,
+    "player": {
+      "id": "duration-check",
+      "phase": "playing",
+      "playing": true,
+      "pending": false,
+      "time": 1861.100578,
+      "duration": 4214.360775,
+      "error": "",
+      "volume": 1,
+      "muted": false
+    },
+    "bridge": {
+      "ui": "browse",
+      "phase": "playing",
+      "phaseSince": 3429.600000023842,
+      "positionSec": 1861.265693,
+      "durationSec": 4214.360775,
+      "itemKind": "mix",
+      "itemId": "duration-check",
+      "route": "mix",
+      "routeSince": 823.7000000476837,
+      "reducedMotion": false,
+      "userPausedAnimation": false,
+      "scoreAvailable": true
+    },
+    "score": 4214.360775
+  },
+  {
+    "target": 3300,
+    "player": {
+      "id": "duration-check",
+      "phase": "playing",
+      "playing": true,
+      "pending": false,
+      "time": 3300.8388,
+      "duration": 4214.360775,
+      "error": "",
+      "volume": 1,
+      "muted": false
+    },
+    "bridge": {
+      "ui": "browse",
+      "phase": "playing",
+      "phaseSince": 5470.700000047684,
+      "positionSec": 3301.0257,
+      "durationSec": 4214.360775,
+      "itemKind": "mix",
+      "itemId": "duration-check",
+      "route": "mix",
+      "routeSince": 823.7000000476837,
+      "reducedMotion": false,
+      "userPausedAnimation": false,
+      "scoreAvailable": true
+    },
+    "score": 4214.360775
+  }
+]

@@ -65,8 +65,27 @@ for band, values in features.items():
     db = 20 * np.log10(np.maximum(values, 1e-10))
     lo, hi = np.percentile(db, [2, 99.5])
     data[band] = np.rint(np.clip((db - lo) / max(hi - lo, 1e-6), 0, 1) * 255).astype(int).tolist()
+# Novelty between adjacent 30 s windows; detected hints, never chapters.
+levels = np.stack([features[b] for b in features], axis=1)
+levels = np.log1p(levels / np.maximum(np.median(levels, axis=0), 1e-10))
+prefix = np.vstack([np.zeros(4), np.cumsum(levels, axis=0)])
+radius = 120
+novelty = np.zeros(count)
+for i in range(radius, count - radius):
+    left = (prefix[i] - prefix[i-radius]) / radius
+    right = (prefix[i+radius] - prefix[i]) / radius
+    novelty[i] = np.linalg.norm(right-left)
+threshold = np.percentile(novelty, 85)
+candidates = [i for i in range(radius, count-radius)
+              if novelty[i] >= threshold
+              and novelty[i] == np.max(novelty[i-4:i+5])]
+selected = []
+for i in sorted(candidates, key=lambda i: novelty[i], reverse=True):
+    if all(abs(i-j) >= 360 for j in selected):
+        selected.append(i)
+boundaries = [i / 4 for i in sorted(selected)]
 score = {"version": 1, "rateHz": 4, "duration": duration,
-         "bands": list(features), "data": data, "boundaries": [], "sourceSha256": sha}
+         "bands": list(features), "data": data, "boundaries": boundaries, "sourceSha256": sha}
 args.output.mkdir(parents=True, exist_ok=True)
 base = f"{args.slug}.{sha[:8]}"
 for suffix, value in [("peaks", peaks), ("score", score)]:
