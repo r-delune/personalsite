@@ -64,6 +64,7 @@ function makeUniforms(mobile: boolean) {
     uRippleLight: { value: 1 },
     uOrbit: { value: 0 },
     uBeat: { value: new Vector4(0, 0, 0, 0) },
+    uMarker: { value: new Vector4(0,0,0,0) },
     uBands: { value: new Vector4(0, 0, 0, 0) },
     /** Ambient texture clock (s, integrated; slows behind text and in calm poses). */
     uFlow: { value: 0 },
@@ -121,7 +122,7 @@ uniform float uMobile;
 uniform vec3 uLightDir, uSeedPhase, uAccent, uAccent2, uMoon, uMoonDark;
 uniform vec4 uRipple;
 uniform float uFlow, uPulse, uWave;
-uniform vec4 uBeat, uBands;
+uniform vec4 uBeat, uBands, uMarker;
 varying float vAlpha;
 varying vec3 vColor;
 // Point footprint in device px: core radius, edge softness, glow share.
@@ -224,7 +225,7 @@ void main(){
     local += (flowA.xy * .045 + flowB.xy * .025) * uMotion;
     // pressure wave: one ring leaves the moon per pulse and travels outwards
     float rw = sin(uPulse * 6.2831853 - rad * 5.);
-    local *= 1. + .022 * rw * uWave * uMotion;
+    local *= (1. + .022 * rw * uWave * uMotion) * (1. - .045*uMarker.x + .12*uMarker.y + .025*uMarker.z);
     // spiral density arms that rotate slower than the dust passing through them
     float arm = .5 + .5 * cos(2. * (a - uFlow * .018) - rad * 3.2);
     // rare glints: a grain turns into the sun for a second or two
@@ -326,7 +327,7 @@ uniform vec2 uParallax;
 uniform vec3 uLightDir, uAccent, uAccent2, uMoon, uBg;
 uniform vec4 uRipple;
 uniform float uFlow, uPulse, uWave;
-uniform vec4 uBeat, uBands;
+uniform vec4 uBeat, uBands, uMarker;
 varying vec2 vUv;
 float terrainHash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float terrainNoise(vec3 p){
@@ -393,7 +394,7 @@ void main(){
   vec3 far = mix(uMoon * .55, uAccent2, uColour);
   vec3 atmo = mix(near, far, depth) * glow * mix(1., .58, excl);
   // aurora: slow curtains hanging off the dark limb
-  float cur = pow(.5 + .5 * sin(ang * 13. + sin(ang * 4. - uFlow * .09) * 2.2 + uFlow * .11), 4.);
+  float cur = pow(.5 + .5 * sin(ang * (13. + uMarker.z) + sin(ang * 4. - uFlow * .09) * 2.2 + uFlow * .11), 4.);
   float band = exp(-pow(out_ / (th * 2.2), 1.2)) * smoothstep(1. - px, 1. + px * 2., r);
   float aur = cur * band * (1. - litSide) * uAtmoIntensity * .55 * uWave * mix(1., .3, excl) * mix(.5, 1., uMotion);
   vec3 aurCol = mix(uMoon * .6, mix(uAccent2, uAccent, .5 + .5 * sin(ang * 3. + uFlow * .05)), uColour);
@@ -405,7 +406,7 @@ void main(){
     float tilt = -.48 + fi * .34;
     vec2 o = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * d;
     float squash = .38 + fi * .11;
-    float radius = 1.24 + fi * .18;
+    float radius = 1.24 + fi * .18 + uMarker.z * .035;
     float bandEnergy = i==0 ? uBands.x : (i==1 ? uBands.y : uBands.z);
     float distance_ = abs(length(vec2(o.x, o.y / squash)) - radius);
     float width_ = px * (.32 + .38 * bandEnergy);

@@ -1,0 +1,29 @@
+# Section marker follow-up — Task 2b
+
+Implemented the new Task 2b section of `claude-prompt-codex-minimal-home-journey.md`, recorded as D-073. This is a scoped follow-up; Tasks 1, 2’s continuous journey, and 3 are not claimed as complete here. No deployment or commit was made.
+
+Manual item boundaries now win over feed boundaries, which win over score detections. The storyboard retains marker source, original time, bar-aligned reaction time, classification, energy-change strength and entering/leaving band. Eight-second means on either side determine arrival (>25% rise or entry from near-silence), drop (>25% fall), shift (dominant band changes) and turn. Equality at 25% is a turn unless dominance changes. Near-silence means energy below .04, followed by at least .04, on the score’s 0–1 scale.
+
+Mix chapters are primary; analysis within them makes minor markers. The current 26' fixture has no validated published chapters, so it uses score markers until chapters are supplied. No tracklist was invented. Missing or mismatched scores produce unclassified gentle turns rather than invented energy events.
+
+In storyboard mode, two bars of anticipation gather the dust and brighten the limb within D-070’s rim budget. Arrival releases the dust over six seconds, increases retained colour, adds aurora curtains and widens the camera/orbits. Layers accumulate up to four, reset at drops and drain in the last section. Drops hold a close, nearly grey, slower-dust state until arrival. Shifts retain the entering band’s bright orbit and fade the departing band, with a gentle camera angle change; turns use the ripple and angle change. Minor mix markers use a quarter-strength ripple, without changing persistent chapter layers. Camera scale and angle ease over two seconds alongside the existing shot glide. All effects use existing passes; no dependencies or per-particle CPU work were added.
+
+Seek restores the persistent state and snaps the camera to its corresponding pose. It cancels the active bloom/ripple and suppresses anticipation of the next marker. Subsequent naturally crossed markers may react normally. Reduced motion retains the still-camera path, with no anticipation or bloom. Browse pages retain their original colour amount.
+
+`/sky` now displays the next authored marker time, reaction kind, countdown to its aligned release, source, and minor status. Classification defaults and reaction strengths are ready for musical review there.
+
+## Verification
+
+- `node scripts/test.mjs`: 52 pass, including source priority, chapters, strict thresholds, eight-second windows, bar alignment, anticipation suppression and restored seek state.
+- `pnpm check`: zero errors, zero warnings; six existing hints.
+- `scripts/verify-section-markers.mjs`: browser integration test against the actual renderer, using a controlled bridge position clock and fixture storyboard. Checks anticipation, arrival bloom, held breakdown, band persistence, countdown and seek suppression. No browser or shader errors. Capture: `artifacts/section-markers/arrival.jpg`; measured uniforms and results: `artifacts/section-markers/verification.json`.
+- Generated 30 storyboards; largest is 4,371 bytes, below the new 6 KiB ceiling.
+- Native 2560×1440/DPR 1 browser sample measured about 30 fps and roughly 7 ms GPU time, with the existing governor reducing particles. This run does **not** establish the requested 55 fps target or a regression against D-072. It uses a controlled visual clock, not real-audio timing. Sustained foreground M1 performance and subjective musical threshold review remain to verify.
+
+The full home/journey screenshot matrix requested for Tasks 1–3 is outside this Task 2b follow-up. The scoped browser capture verifies the new panel and visual integration.
+
+## Existing workspace work preserved
+
+Pre-existing tracked edits: `artifacts/visual-verification/real-audio.json`, `astro.config.mjs`, `scripts/build-pwa.mjs`, `scripts/check-site.mjs`, `src/pwa/policy.mjs`, `tests/launch.test.ts`, and `tests/pwa.test.ts`.
+
+Other changes appeared during this session in `src/pages/index.astro` and `src/styles/listening.css`; they were left alone. Existing untracked PWA/deployment/listening-room/visual-depth artifacts, `CODEX-PWA-RELEASE.md`, Claude prompt files, listening/deployment helper scripts and the two loose seminar images were also left alone. This follow-up edits only storyboard generation/data, stage reaction code, the sky readout, its tests/verification artifacts, this report and D-073.

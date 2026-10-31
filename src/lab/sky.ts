@@ -9,7 +9,7 @@ const mixes = mixData.map(m => ({ ...m, artwork:m.cover, scoreUrl:m.score,
   href:`/mixes/${m.slug}`, src:m.filename && base ? `${base}/${base.endsWith("/__local-media")?m.filename:m.streamFilename||m.filename}` : "" }));
 import { $player, bindPlayback, getMedia, pause, playTrack, registerDevMedia, seek, type MediaItem } from "../lib/player";
 import { stageBridge, stageWriter } from "../lib/stage-bridge";
-import { initStage } from "../components/stage/runtime";
+import { initStage, type StageController } from "../components/stage/runtime";
 import { analyse } from "./analyse";
 
 type Mode = "storyboard" | "browse";
@@ -82,6 +82,8 @@ for (const name of ["energy", "low", "mid", "high", "playing"]) {
   bars[name] = b;
 }
 const perfLine = el("div", { class: "sky-note", id:"sky-performance" }, "Warming scene…");
+let controller: StageController | null = null;
+const markerLine = el("div", {class:"sky-note",id:"sky-next-marker"}, "Next marker: —");
 const dataLine = el("div", { class: "sky-note" }, "");
 const analyseBtn = el("button", {}, "Analyse songs");
 const analyseNote = el("span", { class: "sky-note" }, "");
@@ -118,7 +120,7 @@ function markCurrent() {
   for (const [k, b] of rows) b.setAttribute("aria-current", String(k === id));
 }
 
-panel.append(head, now, progress, timeLine, transport, meters, dataLine, perfLine, analyseRow, list);
+panel.append(head, now, progress, timeLine, transport, meters, markerLine, dataLine, perfLine, analyseRow, list);
 root.append(panel);
 
 // ---- transport
@@ -205,6 +207,10 @@ analyseBtn.addEventListener("click", async () => {
 function tick() {
   const f = stageBridge.getFeatures();
   for (const [k, b] of Object.entries(bars)) b.style.transform = `scaleX(${Math.max(0, Math.min(1, (f as Record<string, number>)[k] ?? 0))})`;
+  const marker=controller?.markerInfo();
+  markerLine.textContent=marker?.next
+    ? `Next ${mmss(marker.next.time)} · ${marker.next.kind} · ${marker.countdown.toFixed(1)}s · ${marker.next.source}${marker.next.minor?' (minor)':''}`
+    : 'Next marker: —';
   const s = $player.get();
   progressBar.style.transform = `scaleX(${s.duration ? s.time / s.duration : 0})`;
   timeLine.textContent = s.id ? `${mmss(s.time)} / ${mmss(s.duration)} · ${s.phase}` : "";
@@ -215,7 +221,7 @@ async function main() {
   bindPlayback();
   applyMode();
   renderList();
-  await initStage({ host: document.getElementById("stage")!, onFrame: (s) => {
+  controller = await initStage({ host: document.getElementById("stage")!, onFrame: (s) => {
     perfLine.textContent=`${s.fps.toFixed(1)} fps · GPU ${s.gpuMs===null?"unavailable":s.gpuMs.toFixed(2)+" ms"} · DPR ${s.dpr} · ${s.particles.toLocaleString()} points · ${s.tier}`;
   } });
   requestAnimationFrame(tick);

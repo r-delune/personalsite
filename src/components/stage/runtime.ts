@@ -32,7 +32,7 @@ import {
 } from "./coupling.ts";
 import { CAPS, MAX_EXCLUSIONS, PALETTE, VARIANTS, variantFromString, type SceneParams, type VariantId } from "./params.ts";
 import type { BuiltScene } from "./scene.ts";
-import { validStoryboard, storyboardAt, storyboardTint, type Storyboard } from "./storyboard.ts";
+import { validStoryboard, storyboardAt, storyboardTint, markerState, crossedMarker, markerAnticipation, type Marker, type Storyboard } from "./storyboard.ts";
 import "./storyboard.css";
 
 export interface StageOptions {
@@ -65,6 +65,7 @@ export interface StageStats {
   frames: number;
 }
 export interface StageController {
+  markerInfo(): { next: Marker | null; countdown: number } | null;
   setVariant(v: VariantId): void;
   setParam<K extends keyof SceneParams>(key: K, value: SceneParams[K]): void;
   params(): SceneParams;
@@ -121,6 +122,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const fixedPalette = [new Color(PALETTE.accent),new Color(PALETTE.accent2)];
   const storyPalette = fixedPalette.map(c=>c.clone());
   let story: Storyboard | null = null, storyItem: string | null = null, storyRequest = 0;
+  let markerHit: Marker | null = null, suppressUntil = -1;
+  let snapStoryPose = false, markerAngle = 0, markerScale = 1;
   let captionKey = "", captionUntil = 0, colourMix = 0;
   const caption = document.createElement("div");
   caption.className = "story-caption";
@@ -129,7 +132,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const storyCache = new Map<string, Storyboard | null>();
   const loadStory = async (id: string | null) => {
     const request = ++storyRequest;
-    storyItem = id; story = null; captionKey = "";
+    storyItem = id; story = null; captionKey = ""; markerHit=null; suppressUntil=-1;
     if (!id) return;
     let data = storyCache.get(id);
     if (data === undefined) {
@@ -142,6 +145,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }
     if (destroyed || request !== storyRequest) return;
     story = data;
+    if (story && bridge.getSnapshot().positionSec>2) {
+      suppressUntil=markerState(story,bridge.getSnapshot().positionSec).next?.at ?? -1;
+      snapStoryPose=true;
+    }
     if (story) story.palette.forEach((c,i)=>storyPalette[i].set(c));
     if (reduced()) updateCaption(bridge.getSnapshot(),performance.now());
     schedule();
@@ -346,6 +353,17 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const phase = snap.phase as Phase;
     const sim = dt * (seekBoost > 0 ? 1 : Math.max(1, timeScale()));
     ensureMacro(snap);
+    const storyMode = snap.ui === "storyboard";
+    if (storyMode && snap.itemId !== storyItem) void loadStory(snap.itemId);
+    const structure = storyMode && story ? markerState(story,snap.positionSec) : null;
+    const anticipation = structure && phase==='playing' ? markerAnticipation(structure.next,snap.positionSec,story!.bpm,
+      reduced() || structure.next?.at===suppressUntil) : 0;
+    const hit = storyMode && story && phase==='playing'
+      ? crossedMarker(story,lastPos,snap.positionSec,.75+sim*1.5,seekBoost>0) : null;
+    if(hit) markerHit=hit;
+    const age=markerHit?snap.positionSec-markerHit.at:-1;
+    const bloom=markerHit?.kind==='arrival' && age>=0 && age<6 && !reduced() && phase==='playing'
+      ? Math.sin(age/6*Math.PI)*markerHit.strength*(markerHit.minor ? .25 : 1) : 0;
 
     env.step(dt, phase, Math.max(0, (now - snap.phaseSince) / 1000));
 
@@ -362,7 +380,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       low = approach(low, scored ? features.low : tempo.breathDepth, sim, 1.2);
       mid = approach(mid, scored ? features.mid : tempo.shimmer, sim, .8);
       if (phase === "playing") {
-        const hit = crossedBoundary(boundaries, lastPos, pos, 0.75 + sim * 1.5);
+        const hit = storyMode && story?.markers ? null : crossedBoundary(boundaries, lastPos, pos, 0.75 + sim * 1.5);
         if (hit !== null) {
           rippleAge = 0;
           const w = bridge.getScoreWindow(Math.max(0, hit - 2), hit + 2);
@@ -392,19 +410,21 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
     // The native audio clock owns shots; /sky and the site share this path.
     let route = snap.route;
-    const storyMode = snap.ui === "storyboard";
-    if (storyMode && snap.itemId !== storyItem) void loadStory(snap.itemId);
     const currentSection = story ? storyboardAt(story, snap.positionSec) : null;
     if (storyMode && !reduced()) route = `storyboard-${currentSection?.pose ?? 0}`;
     // Reduced motion keeps the current framing while still showing captions.
     if (reduced() && storyMode) route = poseRoute;
-    const targetTint = reduced() ? 0 : storyboardTint(snap.ui, currentSection?.energy ?? 0);
-    colourMix = storyMode ? approach(colourMix,targetTint,dt,2) : 0;
+    const targetTint = reduced() ? 0 : storyboardTint(snap.ui, structure?.dropped ? .04 : (currentSection?.energy ?? 0)+.1*(structure?.layers ?? 0));
+    colourMix = storyMode ? (snapStoryPose ? targetTint : approach(colourMix,targetTint,dt,2)) : 0;
     const tint = colourMix;
     u.uAccent.value.copy(fixedPalette[0]).lerp(storyPalette[0], tint);
     u.uAccent2.value.copy(fixedPalette[1]).lerp(storyPalette[1], tint);
     updateCaption(snap,now);
     // ---- pose (route camera move, ease-in-out)
+    const scaleTarget=structure?.dropped ? 1.15 : 1-.045*(structure?.layers ?? 0);
+    markerScale=snapStoryPose ? scaleTarget : approach(markerScale,scaleTarget,dt,2);
+    markerAngle=snapStoryPose ? (structure?.angle ?? 0) : approach(markerAngle,structure?.angle ?? 0,dt,2);
+    if(snapStoryPose && !reduced()) { snapPose(route); snapStoryPose=false; }
     if (route !== poseRoute) glideTo(route, now);
     if (poseStart >= 0) {
       const t = (now - poseStart) / 1000 / poseSeconds;
@@ -414,7 +434,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
     // ---- integrated phases: speed changes never jump
     const motion = (1 - 0.15 * env.inhale) * (0.72 + 0.28 * pose.calm);
-    drift += dt * params.driftSpeed * (env.hold ? 1 : gains.drift) * motion;
+    drift += dt * (structure?.dropped ? .3 : 1) * params.driftSpeed * (env.hold ? 1 : gains.drift) * motion;
     spin += dt * params.spinSpeed * motion;
     twinkle += dt * (1.1 + (tempo.twinkleRate - 1.1) * c);
     flow += dt * (env.hold ? 1 : gains.drift) * motion;
@@ -429,20 +449,21 @@ async function start(options: StageOptions): Promise<StageController | null> {
     seedPhase.z = approach(seedPhase.z, seedTarget.z, dt, 1);
 
     // ---- uniforms
-    u.uCenter.value.set(pose.cx, pose.cy);
-    u.uRadius.value = pose.r;
+    u.uCenter.value.set(pose.cx + (!reduced() && structure ? Math.sin(markerAngle*.7)*.07 : 0), pose.cy);
+    u.uRadius.value = pose.r * (reduced() ? 1 : markerScale);
+    u.uMarker.value.set(anticipation,bloom,structure?.layers ?? 0,structure?.dropped?1:0);
     u.uCalm.value = pose.calm;
     u.uMotion.value = pose.calm;
     u.uSpin.value = spin;
     u.uDrift.value = drift;
     u.uTwinkle.value = twinkle;
     u.uDisturb.value = disturb;
-    u.uRimGain.value = Math.min(1 + CAPS.rim - .12 * presence.pulse, gains.rim * (1 + 0.04 * env.inhale));
+    u.uRimGain.value = Math.min(1 + CAPS.rim - .12 * presence.pulse, gains.rim * (1 + 0.04 * env.inhale) + anticipation*.04);
     u.uDensity.value = gains.density;
     u.uSparkle.value = params.sparkle * gains.sparkle;
     u.uAtmoThick.value = params.atmoThickness * gains.atmosphere;
     u.uEdge.value = gains.edge;
-    u.uColour.value = env.colour;
+    u.uColour.value = env.colour * (structure ? (structure.dropped ? .06 : Math.min(1,.65+.09*structure.layers)) : 1);
     u.uDim.value = env.dim;
     u.uOrbit.value = orbit;
     u.uFlow.value = flow;
@@ -452,7 +473,13 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uRipple.value.z = rippleAge >= 0 ? params.rippleStrength * rippleStrength : 0;
     const grid = beatGrid(bridge.getItemMeta()?.bpm, bridge.getItemMeta()?.beatStartAtSec, snap.positionSec);
     u.uBeat.value.set(grid.bar, grid.beat, reduced() ? 0 : presence.pulse, low);
-    u.uBands.value.set(low, mid, high, reduced() ? 0 : presence.orbits);
+    const bandLevel=(name:string,value:number)=>structure?.band===name?1:structure?.left===name?value*.15:value;
+    u.uBands.value.set(bandLevel('low',low), bandLevel('mid',mid), bandLevel('high',high), reduced() ? 0 : presence.orbits);
+    if(hit && (hit.kind==='turn' || hit.minor) && !reduced()) {
+      rippleAge=0; rippleStrength=hit.minor ? .25 : .45;
+      u.uRipple.value.x=0; u.uRipple.value.z=params.rippleStrength*rippleStrength;
+      u.uRipple.value.y=Math.atan2(-pose.cy,-pose.cx)-1.1;
+    }
     // Ripple brightness only spends what is left of the +15% rim cap.
     u.uRippleLight.value = Math.min(1, rippleBudget(u.uRimGain.value) / 0.12);
     u.uSeedPhase.value.set(seedPhase.x, seedPhase.y, seedPhase.z);
@@ -519,6 +546,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       host!.dataset.particles=String(stats.particles);
       host!.dataset.pose=poseRoute;
       host!.dataset.palette=u.uAccent.value.getHexString()+","+u.uAccent2.value.getHexString();
+      host!.dataset.marker=u.uMarker.value.toArray().map(n=>n.toFixed(3)).join(",");
       host!.dataset.bands=u.uBands.value.toArray().map(n=>n.toFixed(3)).join(",");
     }
     frames++;
@@ -606,6 +634,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     bridge.subscribe("phase", () => schedule()),
     bridge.subscribe("seek", (s) => {
       presence.seek();
+      markerHit=null; snapStoryPose=true;
+      suppressUntil=story?markerState(story,s.positionSec).next?.at ?? -1:-1;
       rippleAge = -1;
       seekBoost = 1.3;
       disturb = 0;
@@ -619,7 +649,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
       u.uRipple.value.w = params.rippleSeconds * tempo.rippleScale;
       applySeed(s.itemId);
       macroFor = null;
-      lastPos = 0;
+      markerHit=null; markerAngle=0; snapStoryPose=true;
+      lastPos = s.positionSec;
       rippleAge = -1;
       if (bridge.getSnapshot().ui === "storyboard") void loadStory(s.itemId);
       schedule();
@@ -745,6 +776,12 @@ async function start(options: StageOptions): Promise<StageController | null> {
   schedule();
 
   return {
+    markerInfo() {
+      if(!story || storyItem!==bridge.getSnapshot().itemId) return null;
+      const pos=bridge.getSnapshot().positionSec;
+      const next=markerState(story,pos).next;
+      return {next,countdown:next?Math.max(0,next.at-pos):0};
+    },
     setVariant(v) {
       variant = v;
       params = { ...VARIANTS[v].params };

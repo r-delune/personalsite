@@ -44,11 +44,43 @@ export function shotFor(energy, dominant, previous) {
   const offset=dominant==='high'?1:0;
   return candidates.slice(offset).concat(candidates.slice(0,offset)).find(n=>n!==previous);
 }
+// Marker times remain authored; `at` is the nearest musical bar for reactions.
+export function classifyMarker(before, after) {
+  const change = (after.energy - before.energy) / Math.max(before.energy, .02);
+  const dominant = v => ['low','mid','high'].reduce((a,b)=>v[b]>v[a]?b:a,'low');
+  const from=dominant(before), band=dominant(after);
+  const kind = (before.energy < .04 && after.energy >= .04) || change > .25 + 1e-9 ? 'arrival'
+    : change < -.25 - 1e-9 ? 'drop' : from !== band ? 'shift' : 'turn';
+  return {kind, strength:round(Math.min(1,Math.abs(change))), band, from};
+}
+export function markerPoints(item, score) {
+  const clean = list => [...new Set((list || []).filter(n=>Number.isFinite(n)&&n>0&&n<item.duration))].sort((a,b)=>a-b);
+  const chapters=clean(item.tracklist?.map(c=>c.at));
+  const own=clean(item.boundariesSec), detected=clean(score?.boundaries);
+  if(chapters.length) return [
+    ...chapters.map(time=>({time,source:'chapter',minor:false})),
+    ...detected.filter(t=>!chapters.some(c=>Math.abs(c-t)<2)).map(time=>({time,source:'score',minor:true})),
+  ].sort((a,b)=>a.time-b.time);
+  const points=own.length?own:detected;
+  const source=own.length?(item.boundariesSource==='manual'?'manual':'feed'):'score';
+  return points.map(time=>({time,source,minor:false}));
+}
+function scoreMean(score, start, end) {
+  const means={};
+  for(const band of ['energy','low','mid','high']) {
+    const data=score?.data?.[band] || [];
+    const a=Math.max(0,Math.floor(start*4)), b=Math.min(data.length,Math.ceil(end*4));
+    let sum=0; for(let i=a;i<b;i++)sum+=data[i]/255;
+    means[band]=b>a?sum/(b-a):0;
+  }
+  return means;
+}
 export function makeStoryboard(item, score, palette) {
   const duration=item.duration;
   const validScore=score?.version===1 && Math.abs(score.duration-duration)<=2 && score.rateHz===4;
   const scored=validScore ? score : null;
-  const points=scored?.boundaries?.length ? scored.boundaries : item.boundariesSec?.length ? item.boundariesSec : [duration/4,duration/2,duration*3/4];
+  const selected=markerPoints(item,scored);
+  const points=selected.length?selected.filter(m=>!m.minor).map(m=>m.time):[duration/4,duration/2,duration*3/4];
   const clean=[0,...[...new Set(points.filter(n=>Number.isFinite(n)&&n>0&&n<duration))].sort((a,b)=>a-b),duration];
   const sections=[]; const shots=[]; let previous=-1;
   const bpm=Number.isFinite(item.bpm)&&item.bpm>0?item.bpm:null;
@@ -67,7 +99,20 @@ export function makeStoryboard(item, score, palette) {
     const at=i===0?0:bar?Math.max(0,origin+Math.round((start-origin)/bar)*bar):start;
     shots.push({at:round(at),pose});
   }
-  return {version:1,title:item.title,artist:item.artist||'Roam',bpm,beatStartAtSec:origin,palette,sections,shots};
+  const markers=selected.map(m=>({
+    ...m, at:round(bar?Math.min(duration,Math.max(0,origin+Math.round((m.time-origin)/bar)*bar)):m.time),
+    ...classifyMarker(scoreMean(scored,m.time-8,m.time),scoreMean(scored,m.time,m.time+8)),
+  })).sort((a,b)=>a.at-b.at||Number(a.minor)-Number(b.minor));
+  if(markers.length) {
+    let pose=0; shots[0].pose=pose;
+    for(let i=1;i<shots.length;i++) {
+      const m=markers.find(m=>!m.minor&&Math.abs(m.time-sections[i].start)<.02);
+      if(m?.kind==='arrival') pose=0;
+      if(m?.kind==='drop') pose=1;
+      shots[i].pose=pose;
+    }
+  }
+  return {markers,version:1,title:item.title,artist:item.artist||'Roam',bpm,beatStartAtSec:origin,palette,sections,shots};
 }
 export async function buildStoryboards(root=process.cwd()) {
   const read=(f)=>JSON.parse(readFileSync(resolve(root,f),'utf8'));
@@ -79,7 +124,7 @@ export async function buildStoryboards(root=process.cwd()) {
     if(item.scoreUrl?.startsWith('/data/')&&existsSync(resolve(root,'public'+item.scoreUrl)))score=read('public'+item.scoreUrl);
     const palette=await paletteFromArt(resolve(root,'public'+item.artwork));
     const output=JSON.stringify(makeStoryboard(item,score,palette))+'\n';
-    if(Buffer.byteLength(output)>=4096)throw new Error(`Storyboard ${item.id} exceeds 4 KiB; review source section count.`);
+    if(Buffer.byteLength(output)>=6144)throw new Error(`Storyboard ${item.id} exceeds 6 KiB; review source section count.`);
     const file=resolve(root,`public/data/storyboards/${item.id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`);
     if(!existsSync(file)||readFileSync(file,'utf8')!==output)writeFileSync(file,output);
   }
