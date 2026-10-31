@@ -737,3 +737,5 @@ html[data-ui="listen"] .room-hint {
   background: rgba(233, 237, 242, 0.94);
   z-index: -1;
 }
+
+[data-phase="playing"].cover-link img,[data-phase="playing"].room-cover img,[data-phase="playing"].shelf-cover img {box-shadow:0 0 24px rgb(169 197 229 / calc(.15 + var(--music-strength,.5) * .2));transition:box-shadow 400ms;}

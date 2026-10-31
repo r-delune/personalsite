@@ -525,6 +525,7 @@ export function bindPlayback() {
               0.5 *
                 Math.sin((((performance.now() / 1000) * bpm) / 120) * Math.PI))
       : 15;
+    document.documentElement.style.setProperty("--music-strength",String(height/100));
     if (Math.abs(height - lastSignal) > 1) {
       document.documentElement.style.setProperty("--bar-height", `${height}%`);
       lastSignal = height;

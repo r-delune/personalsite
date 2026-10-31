@@ -121,9 +121,7 @@ export function wakeHud() {
   clearTimeout(sleepTimer);
   sleepTimer = window.setTimeout(() => {
     if (
-      document
-        .querySelector(".play-hud-controls")
-        ?.contains(document.activeElement)
+      document.activeElement?.closest(".play-hud-controls,.play-hud-exit,.progress-hud")
     )
       return wakeHud();
     $hudAwake.set(false);
