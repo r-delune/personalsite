@@ -1,0 +1,32 @@
+{
+  "origin": "https://me.rdelune.dev",
+  "tlsCertificateValidated": true,
+  "homeStatus": 200,
+  "securityHeaders": {
+    "strict-transport-security": "max-age=31536000",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "permissions-policy": "camera=(), microphone=(), geolocation=()",
+    "content-security-policy": "frame-ancestors 'none'"
+  },
+  "homepageSHA256": "317ce0a4c3deff109b21de2fc7896bec9ba2529ba149309ae1bae69c18bbebed",
+  "indexingAllowed": true,
+  "httpRedirectStatus": 301,
+  "/sitemap.xml": {
+    "status": 200,
+    "cacheControl": "public, max-age=0, must-revalidate"
+  },
+  "/robots.txt": {
+    "status": 200,
+    "cacheControl": "public, max-age=0, must-revalidate"
+  },
+  "/sw.js": {
+    "status": 200,
+    "cacheControl": "no-cache, max-age=0, must-revalidate"
+  },
+  "/this-route-does-not-exist-verify-404": {
+    "status": 404,
+    "cacheControl": "no-store"
+  }
+}

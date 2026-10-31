@@ -17,7 +17,9 @@ export type RoutePose =
   | "writing"
   | "post"
   | "about"
-  | "other";
+  | "other"
+  // Play mode's slow camera shots (ui-mode.ts › STORY_SHOTS).
+  | `storyboard-${number}`;
 export type StageEvent =
   "phase" | "route" | "seek" | "itemchange" | "motionprefs" | "exclusions";
 export interface StageSnapshot {
@@ -266,6 +268,11 @@ export const stageWriter = createStageBridge();
 export const stageBridge: StageBridge = stageWriter.bridge;
 let bound = false;
 let refreshMotion = () => {};
+let recomputeExclusions = () => {};
+/** Recompute text exclusion zones now (e.g. when play mode hides content). */
+export function refreshExclusions() {
+  recomputeExclusions();
+}
 /** Sets the persisted "pause animation" preference and applies it now. */
 export function setAnimationPaused(paused: boolean) {
   try {
@@ -282,9 +289,11 @@ export function bindStageBridge() {
     scheduled = true;
     requestAnimationFrame(() => {
       scheduled = false;
-      const elements = Array.from(
-        document.querySelectorAll("[data-stage-exclude]"),
-      );
+      // Play mode hides every text block, so the scene gets the whole sky.
+      const elements =
+        document.documentElement.dataset.ui === "play"
+          ? []
+          : Array.from(document.querySelectorAll("[data-stage-exclude]"));
       // Nested marked groups are covered by their outer group.
       stageWriter.exclusions(
         elements.filter(
@@ -293,6 +302,7 @@ export function bindStageBridge() {
       );
     });
   };
+  recomputeExclusions = updateExclusions;
   const resize = new ResizeObserver(updateExclusions);
   const observePage = () => {
     mutations.disconnect();
