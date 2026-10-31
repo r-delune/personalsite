@@ -54,7 +54,7 @@ html[data-ui="storyboard"].hud-asleep * {
 /* Home leaves the sky open; navigation stays available during listening. */
 .home-sky { min-height: 100svh; }
 .home-overlay {
-  position: absolute; left: 50%; bottom: 140px; translate: -50% 0;
+  position: absolute; left: 50%; bottom: 170px; translate: -50% 0;
   width: min(670px, calc(100% - 64px)); text-align: center;
   transition: opacity 1s var(--ease-soft);
 }
@@ -65,7 +65,8 @@ html[data-ui="storyboard"].hud-asleep * {
 .home-progress { position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: #ffffff24; opacity: 0; }
 .home-listen:has([data-home-title]:not([hidden])) .home-progress { opacity: 1; }
 .home-progress i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
-body[data-section="home"] .site-footer { position: absolute; bottom: var(--player-h); left: 32px; right: 32px; margin: 0; padding: 18px 0; border: 0; }
+body[data-section="home"] .site-footer { position: absolute; bottom: 0; left: 32px; right: 32px; margin: 0; padding: 10px 0; border: 0; }
+html[data-ui="listen"] body[data-section="home"] .site-footer { bottom: var(--player-h); }
 body[data-section="home"] .stage-shade { opacity: 0; }
 html.home-asleep:not([data-ui="storyboard"]) .home-overlay { opacity: .35; }
 html.home-asleep:not([data-ui="storyboard"]) .rail,
@@ -74,9 +75,10 @@ html.home-asleep .home-overlay:has(:focus-visible),
 html.home-asleep .rail:has(:focus-visible),
 html.home-asleep .topbar:has(:focus-visible) { opacity: 1; }
 @media(max-width:767px) {
-  .home-overlay { width: calc(100% - 48px); bottom: 186px; }
+  .home-overlay { width: calc(100% - 48px); bottom: 224px; }
+  body[data-section="home"] .footer-links { margin-top: 0; gap: 0 14px; }
   .home-overlay h1 { font-size: 12px; max-width: 300px; margin: 0 auto 18px; }
-  body[data-section="home"] .site-footer { left: 24px; right: 24px; gap: 8px; padding: 12px 0; }
+  body[data-section="home"] .site-footer { left: 24px; right: 24px; gap: 8px; padding: 8px 0; }
 }
 
 /* ============================================================ sky hint */

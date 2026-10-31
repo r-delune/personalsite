@@ -14,6 +14,7 @@ import { analyse } from "./analyse";
 
 type Mode = "storyboard" | "browse";
 const q = new URLSearchParams(location.search);
+let forceHome = q.get("home") === "1";
 let mode: Mode = q.get("mode") === "browse" ? "browse" : "storyboard";
 
 for (const m of mixes)
@@ -38,11 +39,13 @@ const mmss = (s: number) => {
 };
 
 function applyMode() {
-  document.documentElement.dataset.ui = mode === "storyboard" ? "storyboard" : "browse";
-  stageWriter.ui(mode === "storyboard" ? "storyboard" : "browse");
+  const ui=forceHome ? "listen" : mode === "storyboard" ? "storyboard" : "browse";
+  document.documentElement.dataset.ui = ui;
+  stageWriter.ui(ui);
   stageWriter.route("home");
   const url = new URL(location.href);
   url.searchParams.set("mode", mode);
+  if(forceHome)url.searchParams.set("home","1");else url.searchParams.delete("home");
   history.replaceState(null, "", url);
 }
 
@@ -66,15 +69,20 @@ const playBtn = el("button", {}, "Play");
 const prevBtn = el("button", { title: "Previous (←)" }, "◀︎");
 const nextBtn = el("button", { title: "Next (→)" }, "▶︎");
 const modeSel = el("select", { title: "Camera" }) as HTMLSelectElement;
-for (const [v, label] of [["storyboard", "Storyboard camera"], ["browse", "Home camera"]]) modeSel.append(el("option", { value: v }, label));
+for (const [v, label] of [["storyboard", "Storyboard camera"], ["browse", "Browse (neutral)"]]) modeSel.append(el("option", { value: v }, label));
 modeSel.value = mode;
 modeSel.addEventListener("change", () => { mode = modeSel.value as Mode; applyMode(); });
+const homeToggle=el("input", {type:"checkbox",id:"sky-home"}) as HTMLInputElement;
+homeToggle.checked=forceHome;
+homeToggle.addEventListener("change",()=>{forceHome=homeToggle.checked;applyMode();});
+const homeLabel=el("label",{for:"sky-home",class:"sky-row"},"");
+homeLabel.append(homeToggle,document.createTextNode("Force home listening"));
 const transport = el("div", { class: "sky-row" });
 transport.append(prevBtn, playBtn, nextBtn, modeSel);
 
 const meters = el("div", { class: "sky-meters" });
 const bars: Record<string, HTMLElement> = {};
-for (const name of ["energy", "low", "mid", "high", "playing"]) {
+for (const name of ["energy", "low", "mid", "high", "playing", "journey"]) {
   const b = el("b");
   const track = el("i");
   track.append(b);
@@ -83,6 +91,7 @@ for (const name of ["energy", "low", "mid", "high", "playing"]) {
 }
 const perfLine = el("div", { class: "sky-note", id:"sky-performance" }, "Warming scene…");
 let controller: StageController | null = null;
+const journeyLine=el("div",{class:"sky-note",id:"sky-journey"},"Journey —");
 const markerLine = el("div", {class:"sky-note",id:"sky-next-marker"}, "Next marker: —");
 const dataLine = el("div", { class: "sky-note" }, "");
 const analyseBtn = el("button", {}, "Analyse songs");
@@ -120,7 +129,7 @@ function markCurrent() {
   for (const [k, b] of rows) b.setAttribute("aria-current", String(k === id));
 }
 
-panel.append(head, now, progress, timeLine, transport, meters, markerLine, dataLine, perfLine, analyseRow, list);
+panel.append(head, now, progress, timeLine, transport, homeLabel, meters, journeyLine, markerLine, dataLine, perfLine, analyseRow, list);
 root.append(panel);
 
 // ---- transport
@@ -206,7 +215,10 @@ analyseBtn.addEventListener("click", async () => {
 // ---- frame loop for the readout
 function tick() {
   const f = stageBridge.getFeatures();
-  for (const [k, b] of Object.entries(bars)) b.style.transform = `scaleX(${Math.max(0, Math.min(1, (f as Record<string, number>)[k] ?? 0))})`;
+  for (const [k, b] of Object.entries(bars)) if(k!=="journey") b.style.transform = `scaleX(${Math.max(0, Math.min(1, (f as Record<string, number>)[k] ?? 0))})`;
+  const journey=controller?.journeyInfo();
+  bars.journey.style.transform=`scaleX(${journey?.value ?? 0})`;
+  journeyLine.textContent=journey?`Journey ${(journey.value*100).toFixed(0)}% · peak ${journey.peakAt===null?'—':mmss(journey.peakAt)}${journey.ending>0?' · resolving':''}`:'Journey —';
   const marker=controller?.markerInfo();
   markerLine.textContent=marker?.next
     ? `Next ${mmss(marker.next.time)} · ${marker.next.kind} · ${marker.countdown.toFixed(1)}s · ${marker.next.source}${marker.next.minor?' (minor)':''}`

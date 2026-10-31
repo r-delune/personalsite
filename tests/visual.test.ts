@@ -59,7 +59,7 @@ test("boundary priority and ripple crossing ignore seeks", () => {
   assert.equal(sectionEaseSeconds(400), 6);
 });
 
-test("governor steps points down before DPR and holds tiers without oscillation", () => {
+test("governor steps points down before DPR and holds tiers without measured GPU headroom", () => {
   const g=new QualityGovernor(); let previous=1;
   for(let i=0;i<160;i++) { g.sample(40,.04); assert.ok(g.quality<=previous); previous=g.quality; }
   assert.equal(g.quality,.125); assert.equal(g.dpr(2),2);
@@ -187,8 +187,82 @@ test("approved playing caps, finite entrance/release, seek suppression and tempo
 
 test("GPU pressure steps counts down even when presentation holds 60 fps",()=>{
   const g=new QualityGovernor();
-  for(let i=0;i<100;i++)g.sample(16.7,1/60,10);
+  for(let i=0;i<100;i++)g.sample(16.7,1/60,22);
   assert.equal(g.quality,.75);assert.equal(g.dpr(2),2);
   for(let i=0;i<600;i++)g.sample(16.7,1/60,6);
   assert.equal(g.quality,.75);assert.equal(g.dpr(2),2);
+});
+
+
+test('quality restores DPR and every particle tier with fresh 20s of GPU headroom',()=>{
+  const g=new QualityGovernor();
+  for(let i=0;i<300;i++)g.sample(40,.04,15);
+  assert.equal(g.quality,.125);assert.equal(g.dpr(2),1.5);
+  // Reset presentation EMA on visibility restore, preserving draw tiers.
+  g.reset();
+  for(let i=0;i<1199;i++)g.sample(16.7,1/60,3);
+  assert.equal(g.dpr(2),1.5);
+  for(let i=0;i<2;i++)g.sample(16.7,1/60,3);
+  assert.equal(g.dpr(2),1.75);assert.equal(g.quality,.125);
+  for(let i=0;i<1210;i++)g.sample(16.7,1/60,3);
+  assert.equal(g.dpr(2),2);assert.equal(g.quality,.125);
+  for(const expected of [.25,.5,.75,1]) {
+    for(let i=0;i<1210;i++)g.sample(16.7,1/60,3);
+    assert.equal(g.quality,expected);
+  }
+});
+test('recovery needs continuous comfortable frames and never counts a background time jump',()=>{
+  const g=new QualityGovernor();
+  for(let i=0;i<40;i++)g.sample(40,.04,15);
+  const tier=g.quality;g.reset();
+  g.sample(16.7,120,2);assert.equal(g.quality,tier);
+  for(let i=0;i<1100;i++)g.sample(16.7,1/60,3);
+  g.sample(16.7,1/60,13); // no pressure, but insufficient upgrade margin
+  for(let i=0;i<1100;i++)g.sample(16.7,1/60,3);
+  assert.equal(g.quality,tier);
+  for(let i=0;i<120;i++)g.sample(16.7,1/60,3);
+  assert(g.quality>tier);
+  const recovered=g.quality;
+  for(let i=0;i<20;i++)g.sample(16.7,1/60,22); // short spike cannot oscillate
+  assert.equal(g.quality,recovered);
+});
+
+test('a failed recovery cannot oscillate at the same GPU load',()=>{
+  const g=new QualityGovernor();
+  for(let i=0;i<40;i++)g.sample(40,.04,30);
+  assert.equal(g.quality,.75);g.reset();
+  for(let i=0;i<1210;i++)g.sample(16.7,1/60,6);
+  assert.equal(g.quality,1);
+  for(let i=0;i<120;i++)g.sample(16.7,1/60,22);
+  assert.equal(g.quality,.75);
+  for(let i=0;i<3600;i++)g.sample(16.7,1/60,6);
+  assert.equal(g.quality,.75);
+  for(let i=0;i<1210;i++)g.sample(16.7,1/60,3);
+  assert.equal(g.quality,1);
+});
+test('recovery uses 70% of the frame budget, including comfortable 8ms frames',()=>{
+  const g=new QualityGovernor();
+  for(let i=0;i<40;i++)g.sample(40,.04,30);
+  assert.equal(g.quality,.75);g.reset();
+  for(let i=0;i<1210;i++)g.sample(16.7,1/60,8);
+  assert.equal(g.quality,1);
+});
+
+test('full quality never creates a recovery probe that blocks a later legitimate recovery',()=>{
+  const g=new QualityGovernor();
+  for(let i=0;i<1500;i++)g.sample(16.7,1/60,6);
+  for(let i=0;i<100;i++)g.sample(16.7,1/60,22);
+  assert.equal(g.quality,.75);
+  for(let i=0;i<1210;i++)g.sample(16.7,1/60,6);
+  assert.equal(g.quality,1);
+});
+
+test('a visibility reset allows a fresh measured probe after a previous failed upgrade',()=>{
+  const g=new QualityGovernor();
+  for(let i=0;i<40;i++)g.sample(40,.04,30);
+  g.reset();for(let i=0;i<1210;i++)g.sample(16.7,1/60,6);
+  for(let i=0;i<120;i++)g.sample(16.7,1/60,22);
+  assert.equal(g.quality,.75);
+  g.reset();for(let i=0;i<1210;i++)g.sample(16.7,1/60,6);
+  assert.equal(g.quality,1);
 });

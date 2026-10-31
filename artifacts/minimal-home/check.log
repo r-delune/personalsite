@@ -1,0 +1,57 @@
+
+> brian-personal-site@ precheck /Users/briandillon/Desktop/Code/rdelune/personalsite
+> node scripts/prepare-fixture.mjs
+
+roam-mix-2026: dropped 20 TODO tracklist lines (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
+year-24: dropped 19 TODO tracklist lines (7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
+year-23: dropped 17 TODO tracklist lines (7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23)
+year-22: dropped 17 TODO tracklist lines (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22)
+holiday-fizzler: dropped 10 TODO tracklist lines (6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
+autnote-1: dropped 17 TODO tracklist lines (7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23)
+dream-gathering-african-vibes: dropped 3 TODO tracklist lines (8, 10, 13)
+Prepared 19 eligible tracks for the preview player.
+
+> brian-personal-site@ check /Users/briandillon/Desktop/Code/rdelune/personalsite
+> node scripts/astro.mjs check
+
+22:49:45 [content] Syncing content
+22:49:45 [content] Astro config changed
+22:49:45 [content] Clearing content store
+22:49:45 [WARN] [glob-loader] No files found matching "**/*.{md,mdx}" in directory "src/content/projects"
+22:49:45 [content] Synced content
+22:49:45 [types] Generated 340ms
+22:49:45 [check] Getting diagnostics for Astro files in /Users/briandillon/Desktop/Code/rdelune/personalsite...
+[96mscripts/record-listening.mjs[0m:[93m17[0m:[93m51[0m - [93mwarning[0m[90m ts(2568): [0mProperty 'click' may not exist on type 'HTMLElement | SVGElement'. Did you mean 'onclick'?
+  Property 'click' does not exist on type 'SVGElement'.
+
+[7m17[0m  await page.locator('.play-toggle').evaluate(e=>e.click());const video=page.video();await page.close();await context.close();await rename(await video.path(),`${out}/recordings/modes-and-sky-${width}.webm`);console.log(`Recorded ${width}px`);
+[7m  [0m [93m                                                  ~~~~~[0m
+
+[96mscripts/verify-listening.mjs[0m:[93m41[0m:[93m50[0m - [93mwarning[0m[90m ts(2568): [0mProperty 'click' may not exist on type 'HTMLElement | SVGElement'. Did you mean 'onclick'?
+  Property 'click' does not exist on type 'SVGElement'.
+
+[7m41[0m await page.locator('.play-toggle').evaluate(e=>e.click());await context.close();await browser.close();
+[7m  [0m [93m                                                 ~~~~~[0m
+
+[96msrc/content.config.ts[0m:[93m69[0m:[93m28[0m - [93mwarning[0m[90m ts(6385): [0m'(params?: string | { normalize?: boolean | undefined; pattern?: RegExp | undefined; abort?: boolean | undefined; hostname?: RegExp | undefined; protocol?: RegExp | undefined; error?: string | ... 1 more ... | undefined; message?: string | undefined; } | undefined): ZodString' is deprecated.
+
+[7m69[0m           href: z.string().url(),
+[7m  [0m [93m                           ~~~[0m
+[96msrc/content.config.ts[0m:[93m37[0m:[93m31[0m - [93mwarning[0m[90m ts(6385): [0m'(params?: string | { normalize?: boolean | undefined; pattern?: RegExp | undefined; abort?: boolean | undefined; hostname?: RegExp | undefined; protocol?: RegExp | undefined; error?: string | ... 1 more ... | undefined; message?: string | undefined; } | undefined): ZodString' is deprecated.
+
+[7m37[0m       consultancy: z.string().url(),
+[7m  [0m [93m                              ~~~[0m
+[96msrc/content.config.ts[0m:[93m36[0m:[93m26[0m - [93mwarning[0m[90m ts(6385): [0m'(params?: string | { normalize?: boolean | undefined; pattern?: RegExp | undefined; abort?: boolean | undefined; hostname?: RegExp | undefined; protocol?: RegExp | undefined; error?: string | ... 1 more ... | undefined; message?: string | undefined; } | undefined): ZodString' is deprecated.
+
+[7m36[0m       github: z.string().url().optional(),
+[7m  [0m [93m                         ~~~[0m
+[96msrc/content.config.ts[0m:[93m35[0m:[93m28[0m - [93mwarning[0m[90m ts(6385): [0m'(params?: string | { normalize?: boolean | undefined; pattern?: RegExp | undefined; abort?: boolean | undefined; hostname?: RegExp | undefined; protocol?: RegExp | undefined; error?: string | ... 1 more ... | undefined; message?: string | undefined; } | undefined): ZodString' is deprecated.
+
+[7m35[0m       linkedin: z.string().url(),
+[7m  [0m [93m                           ~~~[0m
+
+Result (113 files): 
+- 0 errors
+- 0 warnings
+- 6 hints
+

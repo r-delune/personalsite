@@ -457,9 +457,14 @@ export class QualityGovernor {
   cadenceMs = 1000 / 60;
   private overload = 0;
   private resolution = 1;
+  private comfortable = 0;
+  private recoveryCooldown = 0;
+  private recoveryAge = Infinity;
+  private recoveryGpu = 0;
+  private recoveryCeiling = Infinity;
   private budgetMs: number;
   constructor(budgetMs = 1000 / 55) { this.budgetMs = budgetMs; }
-  reset() { this.ema = 0; this.overload = 0; }
+  reset() { this.ema = 0; this.overload = 0; this.comfortable=0; this.recoveryAge=Infinity; this.recoveryCeiling=Infinity; }
   observeCadence(intervalMs: number) {
     if (intervalMs > 4 && intervalMs < 120)
       this.cadenceMs += (intervalMs - this.cadenceMs) * .05;
@@ -468,13 +473,35 @@ export class QualityGovernor {
     const ms = Math.min(250, Math.max(0,frameMs));
     this.ema = this.ema ? this.ema+(ms-this.ema)*.08 : ms;
     const budget = Math.max(this.budgetMs,this.cadenceMs*1.12);
-    this.overload = (this.ema > budget*1.08 || (gpuMs !== null && gpuMs > 8)) ? this.overload + Math.min(dt,.25) : Math.max(0,this.overload-dt*.5);
+    const elapsed=Math.min(Math.max(0,dt),.25);
+    this.recoveryCooldown=Math.max(0,this.recoveryCooldown-elapsed);
+    this.recoveryAge+=elapsed;
+    const gpuPressure=this.budgetMs*.9;
+    const pressured=this.ema>budget*1.08 || (gpuMs!==null && gpuMs>gpuPressure);
+    this.overload=pressured?this.overload+elapsed:Math.max(0,this.overload-elapsed*.5);
+    // Presentation intervals include vsync, so headroom is measured using
+    // GPU time, not 70% of a 16.7ms presentation interval. A 70% recovery
+    // threshold and 90% pressure threshold share the same frame budget.
+    const comfortable=!pressured && this.ema<=budget && gpuMs!==null
+      && gpuMs<Math.min(this.budgetMs*.7,this.recoveryCeiling);
+    this.comfortable=comfortable?this.comfortable+elapsed:0;
     if (this.overload >= 1.5) {
+      // A failed upgrade earns no periodic retry at the same GPU load.
+      // Reconsider it only after the measured cost improves by 25%.
+      if(this.recoveryAge<10 && gpuMs!==null && gpuMs>gpuPressure)
+        this.recoveryCeiling=this.recoveryGpu*.75;
+      this.recoveryAge=Infinity;
       if (this.quality > .125) this.quality = this.quality > .75 ? .75 : this.quality > .5 ? .5 : this.quality > .25 ? .25 : .125;
       else this.resolution = Math.max(.7,this.resolution-.15);
-      this.overload = 0;
+      this.overload=0;this.comfortable=0;this.recoveryCooldown=20;
+    } else if(this.comfortable>=20 && this.recoveryCooldown<=0 && (this.resolution<1 || this.quality<1)) {
+      // Undo resolution pressure first, then restore one draw-range tier.
+      // Every step earns a fresh 20s; hidden/idle time never counts.
+      if(this.resolution<1)this.resolution=Math.min(1,Math.round((this.resolution+.15)*100)/100);
+      else if(this.quality<1)this.quality=this.quality<.25 ? .25 : this.quality<.5 ? .5 : this.quality<.75 ? .75 : 1;
+      this.recoveryAge=0;this.recoveryGpu=gpuMs!;this.recoveryCeiling=Infinity;
+      this.comfortable=0;this.recoveryCooldown=20;
     }
-    // Session-latched downward tiers: no oscillation or buffer reallocations.
     return this.quality;
   }
   dpr(baseDpr: number) { return this.resolution===1 ? baseDpr : Math.max(1,Math.round(baseDpr*this.resolution*4)/4); }

@@ -19,6 +19,7 @@ try {
   const playing=await page.evaluate(()=>({mode:document.documentElement.dataset.ui,overlay:getComputedStyle(document.querySelector('.home-overlay')).opacity,nav:getComputedStyle(document.querySelector('.topbar')).opacity,pose:document.querySelector('#stage').dataset.pose}));
   assert.equal(playing.mode,'listen');assert(Number(playing.overlay)<.4);assert(Number(playing.nav)>.6);
   assert.match(playing.pose,/storyboard-/);
+  assert(await page.locator('.home-listen').evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));}),'Listen stays clear of footer');
   await page.mouse.move(10,100);await page.waitForTimeout(1200);
   assert.equal(await page.locator('.home-overlay').evaluate(e=>getComputedStyle(e).opacity),'1');
   await page.keyboard.press('f');await page.waitForTimeout(1700);assert.equal(await page.getAttribute('html','data-ui'),'storyboard');

@@ -66,6 +66,7 @@ export interface StageStats {
   frames: number;
 }
 export interface StageController {
+  journeyInfo(): {value:number;peakAt:number|null;ending:number} | null;
   markerInfo(): { next: Marker | null; countdown: number } | null;
   setVariant(v: VariantId): void;
   setParam<K extends keyof SceneParams>(key: K, value: SceneParams[K]): void;
@@ -615,7 +616,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     // browser's real frame cadence.
     // Idle carries ambient motion now: 30 fps on desktop keeps it fluid.
     const due = now - lastRender >= (isActive ? 1000 / 60 : mobile ? 1000 / 20 : 1000 / 30) - 2;
-    if (!due && dt > 0) governor.observeCadence(dt * 1000);
+    if (dt > 0) governor.observeCadence(dt * 1000);
     if (due) {
       const frameMs = lastRender ? now - lastRender : 16.7;
       lastRender = now;
@@ -801,6 +802,12 @@ async function start(options: StageOptions): Promise<StageController | null> {
   schedule();
 
   return {
+    journeyInfo() {
+      if(!story || storyItem!==bridge.getSnapshot().itemId)return null;
+      const position=bridge.getSnapshot().positionSec,state=journeyAt(story,position);
+      if(!state)return null;
+      return {value:markerState(story,position).dropped?Math.min(.06,state.amount):state.amount,peakAt:story.peakAt??null,ending:state.ending};
+    },
     markerInfo() {
       if(!story || storyItem!==bridge.getSnapshot().itemId) return null;
       const pos=bridge.getSnapshot().positionSec;

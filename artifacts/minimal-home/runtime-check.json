@@ -1,0 +1,68 @@
+{
+  "retina": {
+    "viewport": {
+      "width": 1440,
+      "height": 900,
+      "dpr": 2
+    },
+    "fps": 60.013956734124214,
+    "frames": 747,
+    "now": 12750.5,
+    "gpuMs": 8.27,
+    "quality": 1,
+    "dpr": 2
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "viewport": {
+    "width": 2560,
+    "height": 1440,
+    "dpr": 1
+  },
+  "nativeAudio": true,
+  "samples": [
+    {
+      "fps": 59.9803343166175,
+      "gpuMs": 6.25,
+      "quality": 1,
+      "dpr": 1
+    },
+    {
+      "fps": 60.33630069238378,
+      "gpuMs": 6.25,
+      "quality": 1,
+      "dpr": 1
+    },
+    {
+      "fps": 60.276679841897234,
+      "gpuMs": 6.25,
+      "quality": 1,
+      "dpr": 1
+    },
+    {
+      "fps": 60.276679841897234,
+      "gpuMs": 6.28,
+      "quality": 1,
+      "dpr": 1
+    },
+    {
+      "fps": 59.28853754940712,
+      "gpuMs": 6.26,
+      "quality": 1,
+      "dpr": 1
+    },
+    {
+      "fps": 60.09852216748769,
+      "gpuMs": 6.27,
+      "quality": 1,
+      "dpr": 1
+    }
+  ],
+  "meanFps": 60.0428424016151,
+  "skyJourney": "Journey 100% · peak 3:19",
+  "browsePalette": "a9c5e5,a080b5",
+  "reduced": {
+    "poster": "poster",
+    "noSceneRuntime": true
+  },
+  "errors": []
+}
