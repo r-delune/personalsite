@@ -7,6 +7,12 @@ export interface Marker {
 }
 export interface Storyboard {
   version: 1;
+  /** Deflated 6-bit 1 Hz samples: whole item, then one array per chapter. */
+  journey?: string;
+  journeyHz?: 1;
+  peakAt?: number;
+  resolveAt?: number;
+  chapterStarts?: number[];
   markers?: Marker[];
   title: string;
   artist: string;
@@ -21,6 +27,8 @@ export function validStoryboard(value: unknown): value is Storyboard {
     && Array.isArray(s.palette) && s.palette.length===2 && s.palette.every(c=>/^#[a-f0-9]{6}$/i.test(c))
     && Array.isArray(s.sections) && s.sections.length>0 && s.sections.every(x=>Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.end>x.start&&x.energy>=0&&x.energy<=1)
     && (s.markers === undefined || (Array.isArray(s.markers) && s.markers.every(m=>Number.isFinite(m.time)&&Number.isFinite(m.at)&&['manual','feed','score','chapter'].includes(m.source)&&['arrival','drop','shift','turn'].includes(m.kind)&&m.strength>=0&&m.strength<=1&&typeof m.minor==='boolean'&&['low','mid','high'].includes(m.band)&&['low','mid','high'].includes(m.from))))
+    && (s.journey===undefined || (typeof s.journey==='string' && s.journeyHz===1 && Number.isFinite(s.peakAt) && Number.isFinite(s.resolveAt)))
+    && (s.chapterStarts===undefined || (Array.isArray(s.chapterStarts)&&s.chapterStarts.every((n,i,a)=>Number.isFinite(n)&&n>=0&&(i===0||n>a[i-1]))))
     && Array.isArray(s.shots) && s.shots.length===s.sections.length && s.shots.every(x=>Number.isFinite(x.at)&&Number.isInteger(x.pose)&&x.pose>=0&&x.pose<5);
 }
 export function storyboardAt(s: Storyboard, position: number) {
@@ -29,7 +37,7 @@ export function storyboardAt(s: Storyboard, position: number) {
   for(let i=1;i<s.shots.length;i++)if(position>=s.shots[i].at)shot=i;
   return {section,pose:s.shots[shot].pose,energy:s.sections[section].energy};
 }
-export const storyboardTint = (mode: string, energy: number) => mode==='storyboard'?Math.min(.6,Math.max(0,energy)*.6):0;
+export const storyboardTint = (mode: string, energy: number) => mode==='storyboard'?Math.min(1,Math.max(0,energy)):0;
 
 /** Persistent state is reconstructed from the clock, including on a seek. */
 export function markerState(s: Storyboard, position: number) {

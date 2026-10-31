@@ -33,6 +33,7 @@ import {
 import { CAPS, MAX_EXCLUSIONS, PALETTE, VARIANTS, variantFromString, type SceneParams, type VariantId } from "./params.ts";
 import type { BuiltScene } from "./scene.ts";
 import { validStoryboard, storyboardAt, storyboardTint, isListeningSurface, markerState, crossedMarker, markerAnticipation, type Marker, type Storyboard } from "./storyboard.ts";
+import {prepareJourney,journeyAt,journeyPose,crossedPeak} from "./journey.ts";
 import "./storyboard.css";
 
 export interface StageOptions {
@@ -123,6 +124,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const storyPalette = fixedPalette.map(c=>c.clone());
   let story: Storyboard | null = null, storyItem: string | null = null, storyRequest = 0;
   let markerHit: Marker | null = null, suppressUntil = -1;
+  let peakFired=false, peakEventAt=-1, cameraJourney=0, cameraDrop=0;
+  const homePose:Pose={cx:0,cy:0,r:1,calm:1},musicalPose:Pose={cx:0,cy:0,r:1,calm:1};
   let snapStoryPose = false, markerAngle = 0, markerScale = 1;
   let captionKey = "", captionUntil = 0, colourMix = 0;
   const caption = document.createElement("div");
@@ -143,11 +146,13 @@ async function start(options: StageOptions): Promise<StageController | null> {
       } catch { data = null; }
       storyCache.set(id, data);
     }
+    if(data) { try { await prepareJourney(data); } catch { data=null; } }
     if (destroyed || request !== storyRequest) return;
     story = data;
     if (story && bridge.getSnapshot().positionSec>2) {
       suppressUntil=markerState(story,bridge.getSnapshot().positionSec).next?.at ?? -1;
       snapStoryPose=true;
+      if(story.peakAt!==undefined && bridge.getSnapshot().positionSec>=story.peakAt)peakFired=true;
     }
     if (story) story.palette.forEach((c,i)=>storyPalette[i].set(c));
     if (reduced()) updateCaption(bridge.getSnapshot(),performance.now());
@@ -356,6 +361,13 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const storyMode = isListeningSurface(snap.ui,snap.route);
     if (storyMode && snap.itemId !== storyItem) void loadStory(snap.itemId);
     const structure = storyMode && story ? markerState(story,snap.positionSec) : null;
+    const journey=storyMode&&story?journeyAt(story,snap.positionSec):null;
+    const amount=journey ? (structure?.dropped ? Math.min(.06,journey.amount) : journey.amount) : null;
+    if(storyMode&&story&&phase==='playing'&&crossedPeak(story,lastPos,snap.positionSec,.75+sim*1.5,peakFired,seekBoost>0)) {
+      peakFired=true;peakEventAt=story.peakAt!;
+    }
+    const peakAge=peakEventAt<0?-1:snap.positionSec-peakEventAt;
+    const peakBloom=peakAge>=0&&peakAge<8&&!reduced()?Math.sin(peakAge/8*Math.PI):0;
     const anticipation = structure && phase==='playing' ? markerAnticipation(structure.next,snap.positionSec,story!.bpm,
       reduced() || structure.next?.at===suppressUntil) : 0;
     const hit = storyMode && story && phase==='playing'
@@ -404,23 +416,25 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const c = env.coupling;
     const gains = musicalGains(
       params,
-      { breath: breath * c, arc: arc * c, high: high * c, low: low * c, playing: c },
+      { breath: breath * c, arc: arc * c, high: high * c, low: low * c, playing: c, ...(amount===null?{}:{journey:amount}) },
       VARIANTS[variant].atmosphereCap,
     );
 
     // The native audio clock owns shots; /sky and the site share this path.
     let route = snap.route;
     const currentSection = story ? storyboardAt(story, snap.positionSec) : null;
-    if (storyMode && !reduced()) route = `storyboard-${currentSection?.pose ?? 0}`;
+    if (storyMode && !reduced()) route = `storyboard-${journey?0:currentSection?.pose ?? 0}`;
     // Reduced motion keeps the current framing while still showing captions.
     if (reduced() && storyMode) route = poseRoute;
-    const targetTint = reduced() ? 0 : storyboardTint(storyMode ? "storyboard" : snap.ui, structure?.dropped ? .04 : (currentSection?.energy ?? 0)+.1*(structure?.layers ?? 0));
-    colourMix = storyMode ? (snapStoryPose ? targetTint : approach(colourMix,targetTint,dt,2)) : 0;
-    const tint = colourMix;
+    const targetTint = journey ? (amount ?? 0) : reduced() ? 0 : storyboardTint(storyMode ? "storyboard" : snap.ui, structure?.dropped ? .04 : (currentSection?.energy ?? 0)+.1*(structure?.layers ?? 0));
+    colourMix = journey ? targetTint : storyMode ? (snapStoryPose ? targetTint : approach(colourMix,targetTint,dt,2)) : 0;
+    const tint = journey && storyMode ? 1 : colourMix;
     u.uAccent.value.copy(fixedPalette[0]).lerp(storyPalette[0], tint);
     u.uAccent2.value.copy(fixedPalette[1]).lerp(storyPalette[1], tint);
     updateCaption(snap,now);
     // ---- pose (route camera move, ease-in-out)
+    cameraJourney=snapStoryPose ? (amount ?? 0) : approach(cameraJourney,amount ?? 0,dt,2);
+    cameraDrop=snapStoryPose ? (structure?.dropped?1:0) : approach(cameraDrop,structure?.dropped?1:0,dt,2);
     const scaleTarget=structure?.dropped ? 1.15 : 1-.045*(structure?.layers ?? 0);
     markerScale=snapStoryPose ? scaleTarget : approach(markerScale,scaleTarget,dt,2);
     markerAngle=snapStoryPose ? (structure?.angle ?? 0) : approach(markerAngle,structure?.angle ?? 0,dt,2);
@@ -436,7 +450,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const motion = (1 - 0.15 * env.inhale) * (0.72 + 0.28 * pose.calm);
     drift += dt * (structure?.dropped ? .3 : 1) * params.driftSpeed * (env.hold ? 1 : gains.drift) * motion;
     spin += dt * params.spinSpeed * motion;
-    twinkle += dt * (1.1 + (tempo.twinkleRate - 1.1) * c);
+    twinkle += dt * (1.1 + (tempo.twinkleRate - 1.1) * c) * (journey?1+CAPS.sparkle*(1/3+2/3*(amount ?? 0))*c:1);
     flow += dt * (env.hold ? 1 : gains.drift) * motion;
     pulse += (dt * motion) / (REST_PULSE_SEC + (tempo.breathSec - REST_PULSE_SEC) * c);
     disturb = approach(disturb, 0, dt, 0.6);
@@ -449,9 +463,15 @@ async function start(options: StageOptions): Promise<StageController | null> {
     seedPhase.z = approach(seedPhase.z, seedTarget.z, dt, 1);
 
     // ---- uniforms
-    u.uCenter.value.set(pose.cx + (!reduced() && structure ? Math.sin(markerAngle*.7)*.07 : 0), pose.cy);
-    u.uRadius.value = pose.r * (reduced() ? 1 : markerScale);
-    u.uMarker.value.set(anticipation,bloom,structure?.layers ?? 0,structure?.dropped?1:0);
+    let framing=pose;
+    if(journey&&!reduced()) {
+      poseFor('home',width/Math.max(1,height),homePose);
+      framing=journeyPose(homePose,cameraJourney,cameraDrop,journey.ending,musicalPose);
+    }
+    u.uCenter.value.set(framing.cx + (!reduced() && structure ? Math.sin(markerAngle*.7)*.07*(1-(journey?.ending ?? 0)) : 0), framing.cy);
+    u.uRadius.value = framing.r * (reduced() || journey ? 1 : markerScale);
+    u.uJourney.value.set(amount ?? 0,peakBloom,amount===null?0:(1/3+2/3*amount)*c,journey?1:0);
+    u.uMarker.value.set(anticipation,Math.max(bloom,peakBloom),structure?.layers ?? 0,structure?.dropped?1:0);
     u.uCalm.value = pose.calm;
     u.uMotion.value = pose.calm;
     u.uSpin.value = spin;
@@ -463,21 +483,21 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uSparkle.value = params.sparkle * gains.sparkle;
     u.uAtmoThick.value = params.atmoThickness * gains.atmosphere;
     u.uEdge.value = gains.edge;
-    u.uColour.value = env.colour * (structure ? (structure.dropped ? .06 : Math.min(1,.65+.09*structure.layers)) : 1);
+    u.uColour.value = journey ? env.colour*colourMix : env.colour * (structure ? (structure.dropped ? .06 : Math.min(1,.65+.09*structure.layers)) : 1);
     u.uDim.value = env.dim;
     u.uOrbit.value = orbit;
     u.uFlow.value = flow;
     u.uPulse.value = pulse % 1024;
     u.uWave.value = 1 + CAPS.texture * Math.min(1, Math.max(0, breath)) * c;
     u.uRipple.value.x = rippleAge;
-    u.uRipple.value.z = rippleAge >= 0 ? params.rippleStrength * rippleStrength : 0;
+    u.uRipple.value.z = rippleAge >= 0 ? params.rippleStrength * rippleStrength * (journey?1/3+2/3*(amount ?? 0):1) : 0;
     const grid = beatGrid(bridge.getItemMeta()?.bpm, bridge.getItemMeta()?.beatStartAtSec, snap.positionSec);
-    u.uBeat.value.set(grid.bar, grid.beat, reduced() ? 0 : presence.pulse, low);
+    u.uBeat.value.set(grid.bar, grid.beat, reduced() ? 0 : presence.pulse*(journey?1/3+2/3*(amount ?? 0):1), low);
     const bandLevel=(name:string,value:number)=>structure?.band===name?1:structure?.left===name?value*.15:value;
-    u.uBands.value.set(bandLevel('low',low), bandLevel('mid',mid), bandLevel('high',high), reduced() ? 0 : presence.orbits);
+    u.uBands.value.set(bandLevel('low',low), bandLevel('mid',mid), bandLevel('high',high), reduced() ? 0 : presence.orbits*(journey?1/3+2/3*(amount ?? 0):1));
     if(hit && (hit.kind==='turn' || hit.minor) && !reduced()) {
       rippleAge=0; rippleStrength=hit.minor ? .25 : .45;
-      u.uRipple.value.x=0; u.uRipple.value.z=params.rippleStrength*rippleStrength;
+      u.uRipple.value.x=0; u.uRipple.value.z=params.rippleStrength*rippleStrength*(journey?1/3+2/3*(amount ?? 0):1);
       u.uRipple.value.y=Math.atan2(-pose.cy,-pose.cx)-1.1;
     }
     // Ripple brightness only spends what is left of the +15% rim cap.
@@ -546,6 +566,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
       host!.dataset.particles=String(stats.particles);
       host!.dataset.pose=poseRoute;
       host!.dataset.palette=u.uAccent.value.getHexString()+","+u.uAccent2.value.getHexString();
+      host!.dataset.journey=u.uJourney.value.x.toFixed(3);
+      host!.dataset.colour=u.uColour.value.toFixed(3);
+      host!.dataset.radius=u.uRadius.value.toFixed(3);
+      host!.dataset.density=u.uDensity.value.toFixed(3);
       host!.dataset.marker=u.uMarker.value.toArray().map(n=>n.toFixed(3)).join(",");
       host!.dataset.bands=u.uBands.value.toArray().map(n=>n.toFixed(3)).join(",");
     }
@@ -634,7 +658,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     bridge.subscribe("phase", () => schedule()),
     bridge.subscribe("seek", (s) => {
       presence.seek();
-      markerHit=null; snapStoryPose=true;
+      markerHit=null; peakEventAt=-1; snapStoryPose=true;
+      if(story?.peakAt!==undefined && s.positionSec>=story.peakAt)peakFired=true;
       suppressUntil=story?markerState(story,s.positionSec).next?.at ?? -1:-1;
       rippleAge = -1;
       seekBoost = 1.3;
@@ -649,7 +674,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       u.uRipple.value.w = params.rippleSeconds * tempo.rippleScale;
       applySeed(s.itemId);
       macroFor = null;
-      markerHit=null; markerAngle=0; snapStoryPose=true;
+      markerHit=null; markerAngle=0; snapStoryPose=true; peakFired=false;peakEventAt=-1;
       lastPos = s.positionSec;
       rippleAge = -1;
       if (isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)) void loadStory(s.itemId);

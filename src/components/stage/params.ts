@@ -80,7 +80,7 @@ const base: SceneParams = {
   atmoThickness: 0.035,
   dustAlpha: 0.32,
   sparkle: 0.22,
-  idleColour: 0.1,
+  idleColour: 0,
   breathDrift: 0.6,
   breathRim: 0.16,
   arcRim: 0.1,

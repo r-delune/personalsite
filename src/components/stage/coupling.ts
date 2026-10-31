@@ -313,7 +313,7 @@ export interface Gains {
  */
 export function musicalGains(
   p: SceneParams,
-  input: { breath: number; arc: number; high: number; low: number; playing: number },
+  input: { breath: number; arc: number; high: number; low: number; playing: number; journey?: number },
   atmosphereCap: number = CAPS.atmosphere,
 ): Gains {
   const c = (v: number) => Math.min(1, Math.max(0, v));
@@ -322,6 +322,14 @@ export function musicalGains(
     high = c(input.high),
     low = c(input.low),
     playing = c(input.playing);
+  if(input.journey!==undefined) {
+    const drive=(1/3+2/3*c(input.journey))*playing;
+    return {
+      drift:1+CAPS.drift*drive, rim:1+CAPS.rim*drive,
+      sparkle:1+CAPS.sparkle*drive, atmosphere:1+atmosphereCap*drive,
+      density:.72*(1+CAPS.density*drive),edge:p.highEdge*high*drive,
+    };
+  }
   return {
     drift: 1 + Math.min(CAPS.drift, p.breathDrift * breath),
     rim: 1 + Math.min(CAPS.rim, p.breathRim * breath + p.arcRim * arc + p.lowRim * low),

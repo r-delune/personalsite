@@ -65,7 +65,7 @@ html[data-ui="storyboard"].hud-asleep * {
 .home-progress { position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: #ffffff24; opacity: 0; }
 .home-listen:has([data-home-title]:not([hidden])) .home-progress { opacity: 1; }
 .home-progress i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; }
-body[data-section="home"] .site-footer { position: absolute; bottom: 0; left: 32px; right: 32px; margin: 0; padding: 18px 0; border: 0; }
+body[data-section="home"] .site-footer { position: absolute; bottom: var(--player-h); left: 32px; right: 32px; margin: 0; padding: 18px 0; border: 0; }
 body[data-section="home"] .stage-shade { opacity: 0; }
 html.home-asleep:not([data-ui="storyboard"]) .home-overlay { opacity: .35; }
 html.home-asleep:not([data-ui="storyboard"]) .rail,

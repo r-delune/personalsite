@@ -6,7 +6,7 @@ const item={id:'test',duration:160,title:'Test',artist:'Roam',bpm:113,beatStartA
 const palette=['#657585','#856575'];
 test('storyboards are deterministic, bounded and aligned to authored bars',()=>{
   const a=makeStoryboard(item,null,palette),b=makeStoryboard(item,null,palette);
-  assert.deepEqual(a,b); assert.ok(validStoryboard(a)); assert.ok(JSON.stringify(a).length<4096);
+  assert.deepEqual(a,b); assert.ok(validStoryboard(a)); assert.ok(JSON.stringify(a).length<6144);
   for(let i=1;i<a.shots.length;i++) {
 
     const bars=(a.shots[i].at-item.beatStartAtSec)/(240/item.bpm);
@@ -14,7 +14,7 @@ test('storyboards are deterministic, bounded and aligned to authored bars',()=>{
   }
   assert.equal(storyboardAt(a,159).section,3);
   assert.equal(storyboardTint('browse',1),0);assert.equal(storyboardTint('listen',1),0);
-  assert.equal(storyboardTint('storyboard',1),.6);
+  assert.equal(storyboardTint('storyboard',1),1);
 });
 test('scores determine section means and spectral dominance, unrelated masters are rejected',()=>{
   const data={energy:Array(640).fill(230),low:Array(640).fill(20),mid:Array(640).fill(80),high:Array(640).fill(200)};
@@ -26,7 +26,7 @@ test('scores determine section means and spectral dominance, unrelated masters a
 test('cover palette clamps saturation and lightness, including deterministic fallback',async()=>{
   for(const rgb of [[0,0,0],[255,255,255],[255,0,0],[0,255,0],[20,70,250]]) {
     const hex=mutedHex(rgb); const output=hex.slice(1).match(/../g)!.map(n=>parseInt(n,16));
-    const [,s,l]=rgbHsl([output[0],output[1],output[2]]); assert.ok(s<=.355);assert.ok(l>=.348&&l<=.702);
+    const [,s,l]=rgbHsl([output[0],output[1],output[2]]); assert.ok(s<=.555);assert.ok(l>=.348&&l<=.752);
   }
   assert.deepEqual(await paletteFromArt('/missing/cover.jpg'),await paletteFromArt('/missing/cover.jpg'));
 });

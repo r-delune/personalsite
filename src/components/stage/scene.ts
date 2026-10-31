@@ -64,6 +64,7 @@ function makeUniforms(mobile: boolean) {
     uRippleLight: { value: 1 },
     uOrbit: { value: 0 },
     uBeat: { value: new Vector4(0, 0, 0, 0) },
+    uJourney: { value: new Vector4(0,0,0,0) },
     uMarker: { value: new Vector4(0,0,0,0) },
     uBands: { value: new Vector4(0, 0, 0, 0) },
     /** Ambient texture clock (s, integrated; slows behind text and in calm poses). */
@@ -122,7 +123,7 @@ uniform float uMobile;
 uniform vec3 uLightDir, uSeedPhase, uAccent, uAccent2, uMoon, uMoonDark;
 uniform vec4 uRipple;
 uniform float uFlow, uPulse, uWave;
-uniform vec4 uBeat, uBands, uMarker;
+uniform vec4 uBeat, uBands, uMarker, uJourney;
 varying float vAlpha;
 varying vec3 vColor;
 // Point footprint in device px: core radius, edge softness, glow share.
@@ -213,6 +214,7 @@ void main(){
     size = (.7 + aSeed.z * aSeed.z * 1.3 + limb * .6) * mix(.6,1.,uMobile);
   } else if (kind < 3.5) {
     // ---- dust in three parallax depths, orbiting the moon
+    if(aSeed.z>mix(.72,uDensity,uJourney.w)) { hide(); return; }
     float k = kind < 1.5 ? .55 : kind < 2.5 ? 1. : 1.28;
     float spread = kind < 1.5 ? 1.7 : 1.;
     float rad = position.x, ang0 = position.y;
@@ -225,7 +227,7 @@ void main(){
     local += (flowA.xy * .045 + flowB.xy * .025) * uMotion;
     // pressure wave: one ring leaves the moon per pulse and travels outwards
     float rw = sin(uPulse * 6.2831853 - rad * 5.);
-    local *= (1. + .022 * rw * uWave * uMotion) * (1. - .045*uMarker.x + .12*uMarker.y + .025*uMarker.z);
+    local *= (1. + .022 * rw * uWave * uMotion) * (1. - .045*uMarker.x + .12*uMarker.y + .025*uMarker.z) * (1. + .6*uJourney.x*smoothstep(1.,3.4,rad));
     // spiral density arms that rotate slower than the dust passing through them
     float arm = .5 + .5 * cos(2. * (a - uFlow * .018) - rad * 3.2);
     // rare glints: a grain turns into the sun for a second or two
@@ -245,7 +247,7 @@ void main(){
     alpha += uDustAlpha * 1.1 * gl * uWave * mix(1., .15, excl);
     alpha *= mix(1., .58, excl);
     if (aSeed.x > mix(1., .68, excl)) { hide(); return; }
-    col = mix(uMoon * .9, mix(uAccent, uAccent2, aSeed.y), uColour * .35 * aSeed.z);
+    col = mix(uMoon * .9, mix(uAccent, uAccent2, aSeed.y), uColour * mix(.35,.9,uJourney.w) * mix(aSeed.z,1.,uJourney.w));
     col *= mix(1., .72, excl);
     if (kind < 1.5) {
       size = .6 + aSeed.z * aSeed.z * .6; // far: fine, crisp
@@ -327,7 +329,7 @@ uniform vec2 uParallax;
 uniform vec3 uLightDir, uAccent, uAccent2, uMoon, uBg;
 uniform vec4 uRipple;
 uniform float uFlow, uPulse, uWave;
-uniform vec4 uBeat, uBands, uMarker;
+uniform vec4 uBeat, uBands, uMarker, uJourney;
 varying vec2 vUv;
 float terrainHash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float terrainNoise(vec3 p){
@@ -406,13 +408,13 @@ void main(){
     float tilt = -.48 + fi * .34;
     vec2 o = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * d;
     float squash = .38 + fi * .11;
-    float radius = 1.24 + fi * .18 + uMarker.z * .035;
+    float radius = 1.24 + fi * .18 + uMarker.z * .035 + uJourney.x * 1.4;
     float bandEnergy = i==0 ? uBands.x : (i==1 ? uBands.y : uBands.z);
     float distance_ = abs(length(vec2(o.x, o.y / squash)) - radius);
     float width_ = px * (.32 + .38 * bandEnergy);
     float line_ = 1. - smoothstep(width_, width_ + px * 1.2, distance_);
     float visible = o.y < 0. ? 1. : (1. - inside);
-    atmo += mix(near, far, fi * .5) * line_ * visible * uBands.w * (.018 + .045 * bandEnergy) * mix(1., .15, excl);
+    atmo += mix(near, far, fi * .5) * (1. + .4*uJourney.z) * line_ * visible * uBands.w * (.018 + .045 * bandEnergy) * mix(1., .15, excl);
   }
   float pulseArc = pow(.5 + .5 * cos(ang - uBeat.x * 6.2831853), 8.);
   atmo += near * (shell + inner * .35) * litSide * uAtmoIntensity * uBeat.z

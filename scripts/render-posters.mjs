@@ -4,7 +4,7 @@
 //   pnpm exec playwright install chromium   (once, if Chrome is not installed)
 //   pnpm posters
 import { createRequire } from "node:module";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 const require = createRequire(import.meta.url);
 const astroRequire = createRequire(require.resolve("astro/package.json"));
 const sharp = astroRequire("sharp");
@@ -13,6 +13,7 @@ const groups = { home: "/", listen: "/music", mixes: "/mixes", read: "/about" };
 const sizes = { "": [1600, 1000, 1], "-mobile": [375, 812, 2] };
 mkdirSync("public/poster", { recursive: true });
 const browser = await launchVisualBrowser();
+const outputs=[];
 for (const [group, route] of Object.entries(groups).filter(([group])=>!process.argv.includes("--home-only")||group==="home")) {
   for (const [suffix, [width, height, scale]] of Object.entries(sizes)) {
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: scale });
@@ -29,9 +30,10 @@ for (const [group, route] of Object.entries(groups).filter(([group])=>!process.a
     // Export the framebuffer, excluding CSS shades, text and controls.
     const png = Buffer.from(await page.locator("#stage canvas").evaluate(canvas => canvas.toDataURL("image/png").split(",")[1]), "base64");
     const out = `public/poster/${group}${suffix}.avif`;
-    await sharp(png).avif({ quality: 50, effort: 6 }).toFile(out);
-    console.log(out);
+    outputs.push([out,await sharp(png).avif({ quality: 50, effort: 6 }).toBuffer()]);
     await page.close();
   }
 }
 await browser.close();
+// Batch writes after capture so Vite does not reload the next capture page.
+for(const [path,bytes] of outputs) { writeFileSync(path,bytes);console.log(path); }
