@@ -314,7 +314,7 @@ export function routeGroup(route: string): RouteGroup {
   if (route === "home") return "home";
   if (route.startsWith("storyboard-"))
     return `storyboard-${Number(route.slice(11)) % 3}` as RouteGroup;
-  if (route === "music" || route === "release") return "listen";
+  if (route === "listen" || route === "music" || route === "release") return "listen";
   if (route === "mixes" || route === "mix") return "mixes";
   return "read";
 }
