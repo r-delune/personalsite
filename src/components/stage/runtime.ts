@@ -24,6 +24,8 @@ import {
   sampleEnvelope,
   scoreMatchesDuration,
   seeded,
+  tempoProfile,
+  tempoBreath,
   type Phase,
   type Pose,
 } from "./coupling.ts";
@@ -65,7 +67,7 @@ export interface StageController {
   renderNow(): void;
   destroy(): void;
   /** Development-only diagnostics read from the actual uniforms and renderer. */
-  inspect?: () => { palette: string[]; light: number[]; rim: number; atmosphere: number; geometries: number; textures: number };
+  inspect?: () => { palette: string[]; light: number[]; rim: number; atmosphere: number; geometries: number; textures: number; tempo: ReturnType<typeof tempoProfile>; breath: number; high: number; twinkleRate: number; sparkle: number; rippleSeconds: number };
 }
 
 let active: Promise<StageController | null> | null = null;
@@ -138,6 +140,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   let boundaryItem: string | null | undefined;
   let boundaries: number[] = [];
   let lastPos = 0;
+  let tempo = tempoProfile(bridge.getItemMeta()?.bpm);
   let rippleAge = -1;
   let rippleSeed = 0;
   let orbit = 0;
@@ -184,7 +187,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uAtmoIntensity.value = params.atmoIntensity;
     u.uDustAlpha.value = params.dustAlpha;
     u.uRingAlpha.value = params.ringAlpha;
-    u.uRipple.value.w = params.rippleSeconds;
+    u.uRipple.value.w = params.rippleSeconds * tempo.rippleScale;
     built.composite.uniforms.uGrain.value = params.grain;
     built.composite.uniforms.uVignette.value = params.vignette;
     built.composite.uniforms.uExposure.value = params.exposure;
@@ -290,9 +293,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
       const scored = snap.scoreAvailable && !!macro;
       const pos = snap.positionSec;
       const tau = seekBoost > 0 ? 0.4 : 1;
-      breath = approach(breath, scored ? features.energy : 0, sim, 1.5 * tau);
+      breath = approach(breath, scored ? features.energy : !snap.scoreAvailable ? tempoBreath(tempo, pos) : 0, sim, 1.5 * tau);
       arc = approach(arc, scored && macro ? sampleEnvelope(macro, pos + ARC_LOOKAHEAD_SEC) : 0, sim, 1.5 * tau);
-      high = approach(high, scored ? features.high : 0, sim, 0.8);
+      high = approach(high, scored ? features.high : !snap.scoreAvailable ? tempo.shimmer : 0, sim, 0.8);
       low = approach(low, scored ? features.low : 0, sim, 1.2);
       if (phase === "playing") {
         const hit = crossedBoundary(boundaries, lastPos, pos, 0.75 + sim * 1.5);
@@ -329,11 +332,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const motion = (1 - 0.15 * env.inhale) * (0.72 + 0.28 * pose.calm);
     drift += dt * params.driftSpeed * (env.hold ? 1 : gains.drift) * motion;
     spin += dt * params.spinSpeed * motion;
-    twinkle += dt * 1.1;
+    twinkle += dt * (1.1 + (tempo.twinkleRate - 1.1) * c);
     disturb = approach(disturb, 0, dt, 0.6);
     if (rippleAge >= 0 && !env.hold) {
       rippleAge += dt;
-      if (rippleAge > params.rippleSeconds) rippleAge = -1;
+      if (rippleAge > params.rippleSeconds * tempo.rippleScale) rippleAge = -1;
     }
     seedPhase.x = approach(seedPhase.x, seedTarget.x, dt, 1);
     seedPhase.y = approach(seedPhase.y, seedTarget.y, dt, 1);
@@ -497,6 +500,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
       schedule();
     }),
     bridge.subscribe("itemchange", (s) => {
+      tempo = tempoProfile(bridge.getItemMeta()?.bpm);
+      u.uRipple.value.w = params.rippleSeconds * tempo.rippleScale;
       applySeed(s.itemId);
       macroFor = null;
       lastPos = 0;
@@ -639,6 +644,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
     },
     renderNow,
     inspect: import.meta.env.DEV ? () => ({
+      tempo: { ...tempo },
+      breath, high,
+      twinkleRate: 1.1 + (tempo.twinkleRate - 1.1) * env.coupling,
+      sparkle: u.uSparkle.value / params.sparkle,
+      rippleSeconds: u.uRipple.value.w,
       palette: [u.uAccent.value.getHexString(), u.uAccent2.value.getHexString()],
       light: u.uLightDir.value.toArray(),
       rim: u.uRimGain.value,

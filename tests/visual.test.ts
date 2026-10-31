@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  PhaseEnvelopes, QualityGovernor, activeBoundaries, crossedBoundary, macroEnvelope,
+  tempoProfile, tempoBreath, PhaseEnvelopes, QualityGovernor, activeBoundaries, crossedBoundary, macroEnvelope,
   musicalGains, scoreMatchesDuration, lunarPhase, moonLightZ, poseFor, rippleBudget, sampleEnvelope, sectionEaseSeconds, seeded, hashString,
 } from "../src/components/stage/coupling.ts";
 import { CAPS, VARIANTS } from "../src/components/stage/params.ts";
@@ -140,4 +140,35 @@ test("a different audio master cannot silently use an unrelated score clock", ()
   assert.equal(scoreMatchesDuration(3626.74,4214.36),false);
   assert.equal(scoreMatchesDuration(3626.74,3626.7),true);
   assert.equal(scoreMatchesDuration(3626.74,null),true);
+});
+
+
+test("tempo folds 40–260 BPM, stays bounded and defaults to 120", () => {
+  assert.deepEqual(tempoProfile(null), tempoProfile(120));
+  for (const bad of [0, -5, NaN, Infinity]) assert.deepEqual(tempoProfile(bad), tempoProfile(120));
+  assert.equal(tempoProfile(175).felt, 87.5);
+  let previous = 0;
+  for (let bpm = 40; bpm <= 260; bpm++) {
+    const t = tempoProfile(bpm);
+    assert.ok(t.felt >= 70 && t.felt <= 140);
+    assert.ok(t.drive >= previous && t.drive <= 1); previous = t.drive;
+    assert.ok(t.breathSec >= 480/140 && t.breathSec <= 480/70);
+    assert.ok(t.breathDepth >= .35 && t.breathDepth <= .55);
+    assert.ok(t.shimmer >= .12 && t.shimmer <= .4);
+    assert.ok(t.twinkleRate >= .6 && t.twinkleRate <= 2);
+    assert.ok(t.rippleScale >= .8 && t.rippleScale <= 1.25);
+    assert.equal(tempoBreath(t, 0), 0);
+    for (let f=0; f<=1; f+=.05) {
+      const a=tempoBreath(t,t.breathSec*f);
+      assert.ok(a >= 0 && a <= t.breathDepth);
+      assert.ok(Math.abs(a-tempoBreath(t,t.breathSec*(f+3))) < 1e-12);
+    }
+    for (const v of Object.values(VARIANTS)) {
+      const g=musicalGains(v.params,{breath:t.breathDepth,high:t.shimmer,low:1,arc:1,playing:1},v.atmosphereCap);
+      assert.ok(g.drift <= 1+CAPS.drift && g.rim <= 1+CAPS.rim);
+      assert.ok(g.sparkle <= 1+CAPS.sparkle && g.atmosphere <= 1+CAPS.atmosphere);
+      assert.ok(g.density <= 1 && g.density >= 1-CAPS.density);
+    }
+    assert.deepEqual(Object.keys(t).sort(), ['felt','drive','barSec','breathSec','breathDepth','shimmer','twinkleRate','rippleScale'].sort());
+  }
 });

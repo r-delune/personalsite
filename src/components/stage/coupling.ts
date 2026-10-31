@@ -26,6 +26,29 @@ export const smoothstep = (a: number, b: number, x: number) => {
 export const easeInOut = (t: number) =>
   t <= 0 ? 0 : t >= 1 ? 1 : t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2;
 
+/** Tempo sets slow character and time scales, never a beat grid. */
+export function tempoProfile(bpm: number | null | undefined) {
+  const raw = Number.isFinite(bpm) && bpm! > 0 ? bpm! : 120;
+  let felt = raw;
+  while (felt < 70) felt *= 2;
+  while (felt > 140) felt /= 2;
+  const drive = smoothstep(80, 150, raw);
+  const barSec = 240 / felt;
+  return {
+    felt, drive, barSec, breathSec: 2 * barSec,
+    breathDepth: 0.55 - 0.2 * drive,
+    shimmer: 0.12 + 0.28 * drive,
+    twinkleRate: 1.1 * (felt / 105) * (0.85 + 0.45 * drive),
+    rippleScale: Math.min(1.25, Math.max(0.8, barSec / 2.4)),
+  };
+}
+
+/** Raised cosine, deterministic across seeks; no beat-start assumption. */
+export function tempoBreath(tempo: ReturnType<typeof tempoProfile>, position: number) {
+  const t = Number.isFinite(position) ? position : 0;
+  return tempo.breathDepth * (1 - Math.cos(2 * Math.PI * (t % tempo.breathSec) / tempo.breathSec)) / 2;
+}
+
 // ---------------------------------------------------------------------------
 // Playback-state envelopes (SPEC §8.7 table)
 
