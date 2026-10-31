@@ -1,0 +1,88 @@
+import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
+const require=createRequire(import.meta.url);
+const sharp=createRequire(require.resolve('astro/package.json'))('sharp');
+
+export const round = (n) => Math.round(n * 100) / 100;
+export function rgbHsl([r,g,b]) {
+  [r,g,b] = [r,g,b].map(v=>v/255);
+  const hi=Math.max(r,g,b), lo=Math.min(r,g,b), d=hi-lo, l=(hi+lo)/2;
+  let h=0;
+  if(d) h=hi===r ? ((g-b)/d+6)%6 : hi===g ? (b-r)/d+2 : (r-g)/d+4;
+  return [h/6, d ? d/(1-Math.abs(2*l-1)) : 0, l];
+}
+export function mutedHex(rgb) {
+  let [h,s,l]=rgbHsl(rgb); s=Math.min(.35,s); l=Math.max(.35,Math.min(.7,l));
+  const c=(1-Math.abs(2*l-1))*s, x=c*(1-Math.abs((h*6)%2-1)), m=l-c/2;
+  const values=h<1/6?[c,x,0]:h<2/6?[x,c,0]:h<3/6?[0,c,x]:h<4/6?[0,x,c]:h<5/6?[x,0,c]:[c,0,x];
+  // Quantisation stays safely inside the requested limits.
+  return '#'+values.map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('');
+}
+export async function paletteFromArt(file) {
+  try {
+    const {data}=await sharp(file).resize(24,24,{fit:'fill'}).removeAlpha().toColourspace('srgb').raw().toBuffer({resolveWithObject:true});
+    // Two deterministic dominant quantised colour bins; ignore almost-black pixels.
+    const bins=new Map();
+    for(let i=0;i<data.length;i+=3) {
+      const rgb=[data[i],data[i+1],data[i+2]];
+      if(Math.max(...rgb)<28)continue;
+      const key=rgb.map(v=>v>>5).join(',');
+      const bin=bins.get(key)||{count:0,sum:[0,0,0]};
+      bin.count++; rgb.forEach((v,j)=>bin.sum[j]+=v); bins.set(key,bin);
+    }
+    const ranked=[...bins.entries()].sort((a,b)=>b[1].count-a[1].count||a[0].localeCompare(b[0]));
+    if(!ranked.length)throw new Error('No visible cover colours');
+    const a=ranked[0][1];
+    const b=ranked.find(([,bin])=>bin.sum.some((v,i)=>Math.abs(v/bin.count-a.sum[i]/a.count)>32))?.[1]||ranked[1]?.[1]||a;
+    return [a,b].map(bin=>mutedHex(bin.sum.map(v=>v/bin.count)));
+  } catch { return [[169,197,229],[160,128,181]].map(mutedHex); }
+}
+export function shotFor(energy, dominant, previous) {
+  const candidates=energy<.32?[4,0,3]:energy<.65?[0,3,2]:[1,2,3];
+  const offset=dominant==='high'?1:0;
+  return candidates.slice(offset).concat(candidates.slice(0,offset)).find(n=>n!==previous);
+}
+export function makeStoryboard(item, score, palette) {
+  const duration=item.duration;
+  const validScore=score?.version===1 && Math.abs(score.duration-duration)<=2 && score.rateHz===4;
+  const scored=validScore ? score : null;
+  const points=scored?.boundaries?.length ? scored.boundaries : item.boundariesSec?.length ? item.boundariesSec : [duration/4,duration/2,duration*3/4];
+  const clean=[0,...[...new Set(points.filter(n=>Number.isFinite(n)&&n>0&&n<duration))].sort((a,b)=>a-b),duration];
+  const sections=[]; const shots=[]; let previous=-1;
+  const bpm=Number.isFinite(item.bpm)&&item.bpm>0?item.bpm:null;
+  const bar=bpm?240/bpm:0, origin=item.beatStartAtSec||0;
+  for(let i=0;i<clean.length-1;i++) {
+    const start=clean[i], end=clean[i+1];
+    const means={};
+    for(const band of ['energy','low','mid','high']) {
+      const a=Math.floor(start*4), b=Math.ceil(end*4); let sum=0, count=0;
+      if(scored)for(let j=a;j<b&&j<scored.data[band].length;j++){sum+=scored.data[band][j]/255;count++;}
+      means[band]=count?sum/count:band==='energy'?[.24,.43,.72,.3][i%4]:.3;
+    }
+    const dominant=['low','mid','high'].sort((a,b)=>means[b]-means[a])[0];
+    sections.push({start:round(start),end:round(end),energy:round(means.energy),dominant});
+    const pose=shotFor(means.energy,dominant,previous); previous=pose;
+    const at=i===0?0:bar?Math.max(0,origin+Math.round((start-origin)/bar)*bar):start;
+    shots.push({at:round(at),pose});
+  }
+  return {version:1,title:item.title,artist:item.artist||'Roam',bpm,beatStartAtSec:origin,palette,sections,shots};
+}
+export async function buildStoryboards(root=process.cwd()) {
+  const read=(f)=>JSON.parse(readFileSync(resolve(root,f),'utf8'));
+  const items=[...read('src/fixtures/playable-tracks.json'),...read('src/fixtures/mixes.json').map(m=>({...m,artist:'Roam',artwork:m.cover,scoreUrl:m.score,boundariesSec:m.tracklist?.map(c=>c.at)||[]}))];
+  mkdirSync(resolve(root,'public/data/storyboards'),{recursive:true});
+  for(const item of items) {
+    if(!(item.duration>0))continue;
+    let score=null;
+    if(item.scoreUrl?.startsWith('/data/')&&existsSync(resolve(root,'public'+item.scoreUrl)))score=read('public'+item.scoreUrl);
+    const palette=await paletteFromArt(resolve(root,'public'+item.artwork));
+    const output=JSON.stringify(makeStoryboard(item,score,palette))+'\n';
+    if(Buffer.byteLength(output)>=4096)throw new Error(`Storyboard ${item.id} exceeds 4 KiB; review source section count.`);
+    const file=resolve(root,`public/data/storyboards/${item.id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`);
+    if(!existsSync(file)||readFileSync(file,'utf8')!==output)writeFileSync(file,output);
+  }
+  return items.length;
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)console.log(`Prepared ${await buildStoryboards()} storyboards.`);

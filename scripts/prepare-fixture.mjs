@@ -104,3 +104,6 @@ if (previous !== output)
 console.log(
   `Prepared ${tracks.length} eligible tracks for the preview player.`,
 );
+
+// Scores and covers are local; this never fetches media.
+await (await import("./build-storyboards.mjs")).buildStoryboards();

@@ -12,7 +12,8 @@
     "predev": "node scripts/prepare-fixture.mjs",
     "precheck": "node scripts/prepare-fixture.mjs",
     "test": "node scripts/test.mjs",
-    "check:site": "node scripts/check-site.mjs"
+    "check:site": "node scripts/check-site.mjs",
+    "storyboards": "node scripts/build-storyboards.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.2",

@@ -27,7 +27,6 @@ export const STORY_SHOTS = [
 ] as const;
 let bound = false,
   sleepTimer = 0,
-  shotTimer = 0,
   pauseTimer = 0;
 let lastInput = 0,
   lastExit = -Infinity,
@@ -150,17 +149,10 @@ export function enterPlayMode() {
       .querySelector<HTMLElement>(".play-hud")
       ?.focus({ preventScroll: true }),
   );
-  if (!reduced())
-    shotTimer = window.setInterval(() => {
-      if (!document.hidden && $player.get().playing) {
-        shot = (shot + 1) % STORY_SHOTS.length;
-        stageWriter.route(STORY_SHOTS[shot]);
-      }
-    }, 26000);
+
 }
 export function exitPlayMode() {
   if (!$playMode.get()) return;
-  clearInterval(shotTimer);
   clearTimeout(sleepTimer);
   clearTimeout(pauseTimer);
   document.documentElement.classList.remove("hud-asleep");

@@ -346,7 +346,9 @@ export type RouteGroup =
   | "read"
   | "storyboard-0"
   | "storyboard-1"
-  | "storyboard-2";
+  | "storyboard-2"
+  | "storyboard-3"
+  | "storyboard-4";
 export interface Pose {
   /** Planet centre x in half-height units (screen half-width = aspect). */
   cx: number;
@@ -360,7 +362,7 @@ export interface Pose {
 export function routeGroup(route: string): RouteGroup {
   if (route === "home") return "home";
   if (route.startsWith("storyboard-"))
-    return `storyboard-${Number(route.slice(11)) % 3}` as RouteGroup;
+    return `storyboard-${Number(route.slice(11)) % 5}` as RouteGroup;
   if (route === "listen" || route === "music" || route === "release") return "listen";
   if (route === "mixes" || route === "mix") return "mixes";
   return "read";
@@ -375,6 +377,8 @@ const POSES: Record<"desktop" | "tablet" | "mobile", Record<RouteGroup, PoseSpec
     listen: { ax: 0.92, bx: 0.04, cy: -1.24, r: 1.26, calm: 0.92 },
     mixes: { ax: 0.98, bx: 0.02, cy: -1.62, r: 1.22, calm: 0.85 },
     read: { ax: 1.04, bx: 0.02, cy: -1.36, r: 1.08, calm: 0.75 },
+    "storyboard-3": { ax: -.32, bx: 0, cy: -.18, r: 1.18, calm: 1 },
+    "storyboard-4": { ax: .22, bx: 0, cy: -.5, r: .38, calm: .85 },
     "storyboard-0": { ax: 0, bx: 0, cy: -0.04, r: 0.74, calm: 1 },
     "storyboard-1": { ax: 0, bx: 0, cy: -2.32, r: 1.92, calm: 1 },
     "storyboard-2": { ax: 0.42, bx: 0, cy: -0.5, r: 1.55, calm: 1 },
@@ -384,6 +388,8 @@ const POSES: Record<"desktop" | "tablet" | "mobile", Record<RouteGroup, PoseSpec
     listen: { ax: 0.98, bx: 0.06, cy: -1.32, r: 1.06, calm: 0.92 },
     mixes: { ax: 1.0, bx: 0.04, cy: -1.55, r: 1.06, calm: 0.85 },
     read: { ax: 1.08, bx: 0.04, cy: -1.42, r: 0.92, calm: 0.75 },
+    "storyboard-3": { ax: -.25, bx: 0, cy: -.18, r: .95, calm: 1 },
+    "storyboard-4": { ax: .22, bx: 0, cy: -.5, r: .32, calm: .85 },
     "storyboard-0": { ax: 0, bx: 0, cy: -0.06, r: 0.66, calm: 1 },
     "storyboard-1": { ax: 0, bx: 0, cy: -2.1, r: 1.7, calm: 1 },
     "storyboard-2": { ax: 0.36, bx: 0, cy: -0.55, r: 1.3, calm: 1 },
@@ -393,6 +399,8 @@ const POSES: Record<"desktop" | "tablet" | "mobile", Record<RouteGroup, PoseSpec
     listen: { ax: 1.08, bx: 0.02, cy: -1.48, r: 0.8, calm: 0.92 },
     mixes: { ax: 1.12, bx: 0, cy: -1.66, r: 0.82, calm: 0.85 },
     read: { ax: 1.2, bx: 0, cy: -1.62, r: 0.74, calm: 0.75 },
+    "storyboard-3": { ax: -.2, bx: 0, cy: -.15, r: .6, calm: 1 },
+    "storyboard-4": { ax: .2, bx: 0, cy: -.5, r: .26, calm: .85 },
     "storyboard-0": { ax: 0, bx: 0, cy: 0.04, r: 0.5, calm: 1 },
     "storyboard-1": { ax: 0, bx: 0, cy: -1.7, r: 1.18, calm: 1 },
     "storyboard-2": { ax: 0.3, bx: 0, cy: -0.4, r: 0.95, calm: 1 },

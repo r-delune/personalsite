@@ -31,7 +31,9 @@ import {
   type Pose,
 } from "./coupling.ts";
 import { CAPS, MAX_EXCLUSIONS, VARIANTS, variantFromString, type SceneParams, type VariantId } from "./params.ts";
-import type { BuiltScene } from "./scene.ts";
+import { PALETTE, type BuiltScene } from "./scene.ts";
+import { validStoryboard, storyboardAt, storyboardTint, type Storyboard } from "./storyboard.ts";
+import "./storyboard.css";
 
 export interface StageOptions {
   host?: HTMLElement;
@@ -113,6 +115,34 @@ async function start(options: StageOptions): Promise<StageController | null> {
     return null;
   }
   const u = built.uniforms;
+  const { Color } = await import("three");
+  const fixedPalette = [new Color(PALETTE.accent),new Color(PALETTE.accent2)];
+  const storyPalette = fixedPalette.map(c=>c.clone());
+  let story: Storyboard | null = null, storyItem: string | null = null, storyRequest = 0;
+  let captionKey = "", captionUntil = 0;
+  const caption = document.createElement("div");
+  caption.className = "story-caption";
+  caption.setAttribute("aria-hidden", "true");
+  document.body.append(caption);
+  const storyCache = new Map<string, Storyboard | null>();
+  const loadStory = async (id: string | null) => {
+    const request = ++storyRequest;
+    storyItem = id; story = null; captionKey = "";
+    if (!id) return;
+    let data = storyCache.get(id);
+    if (data === undefined) {
+      try {
+        const r = await fetch(`/data/storyboards/${id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`);
+        const json: unknown = r.ok ? await r.json() : null;
+        data = validStoryboard(json) ? json : null;
+      } catch { data = null; }
+      storyCache.set(id, data);
+    }
+    if (destroyed || request !== storyRequest) return;
+    story = data;
+    if (story) story.palette.forEach((c,i)=>storyPalette[i].set(c));
+    schedule();
+  };
   const baseDpr = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2);
   const governor = new QualityGovernor();
   const env = new PhaseEnvelopes(params.idleColour);
@@ -337,8 +367,33 @@ async function start(options: StageOptions): Promise<StageController | null> {
       VARIANTS[variant].atmosphereCap,
     );
 
+    // The native audio clock owns shots; /sky and the site share this path.
+    let route = snap.route;
+    const storyMode = snap.ui === "storyboard";
+    if (storyMode && snap.itemId !== storyItem) void loadStory(snap.itemId);
+    const currentSection = story ? storyboardAt(story, snap.positionSec) : null;
+    if (storyMode && !reduced()) route = `storyboard-${currentSection?.pose ?? 0}`;
+    // Reduced motion keeps the current framing while still showing captions.
+    if (reduced() && storyMode) route = poseRoute;
+    const tint = storyboardTint(snap.ui, currentSection?.energy ?? 0);
+    u.uAccent.value.copy(fixedPalette[0]).lerp(storyPalette[0], tint);
+    u.uAccent2.value.copy(fixedPalette[1]).lerp(storyPalette[1], tint);
+    if (storyMode && story && currentSection) {
+      const key = `${snap.itemId}:${currentSection.section}`;
+      if (captionKey !== key) {
+        const entering = !captionKey || captionKey.split(":").slice(0,-1).join(":") !== snap.itemId;
+        caption.replaceChildren();
+        if (entering) {
+          const title=document.createElement("strong"); title.textContent=story.title;
+          caption.append(title, document.createTextNode(story.artist));
+        } else caption.textContent = `${String(currentSection.section+1).padStart(2,"0")} / ${String(story.sections.length).padStart(2,"0")}`;
+        captionKey=key; captionUntil=now+4000;
+        setTimeout(()=>{ if(captionKey===key) caption.classList.remove("is-visible"); }, 4000);
+      }
+    } else { captionKey=""; captionUntil=0; }
+    caption.classList.toggle("is-visible", storyMode && now < captionUntil);
     // ---- pose (route camera move, ease-in-out)
-    if (snap.route !== poseRoute) glideTo(snap.route, now);
+    if (route !== poseRoute) glideTo(route, now);
     if (poseStart >= 0) {
       const t = (now - poseStart) / 1000 / poseSeconds;
       mixPose(poseFrom, poseTo, easeInOut(t), pose);
@@ -453,7 +508,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       env.rest();
       breath = arc = high = low = 0;
       rippleAge = -1;
-      snapPose(bridge.getSnapshot().route);
+      if (bridge.getSnapshot().ui !== "storyboard") snapPose(bridge.getSnapshot().route);
       step(performance.now(), 0);
       stats.tier = "still";
     }
@@ -535,12 +590,19 @@ async function start(options: StageOptions): Promise<StageController | null> {
       macroFor = null;
       lastPos = 0;
       rippleAge = -1;
+      if (bridge.getSnapshot().ui === "storyboard") void loadStory(s.itemId);
+      schedule();
+    }),
+    bridge.subscribe("ui", () => {
+      if (bridge.getSnapshot().ui === "storyboard") void loadStory(bridge.getSnapshot().itemId);
+      else { caption.classList.remove("is-visible"); captionKey=""; }
+      if (reduced()) renderNow();
       schedule();
     }),
     bridge.subscribe("route", (s) => {
       // Paused animation: never move the scene; apply the pose on resume.
       if (frozen()) return;
-      if (reduced()) snapPose(s.route);
+      if (reduced() && s.ui !== "storyboard") snapPose(s.route);
       else glideTo(s.route, performance.now());
       if (reduced()) renderNow();
       schedule();
@@ -687,6 +749,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }) : undefined,
     destroy() {
       destroyed = true;
+      storyRequest++;
+      caption.remove();
       observer.disconnect();
       cancelAnimationFrame(frame);
       unsubscribe.forEach((off) => off());
