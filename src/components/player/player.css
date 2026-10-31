@@ -779,6 +779,11 @@ html[data-ui="storyboard"] .player.capsule {
   color: #a3aebc;
   min-width: 34px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.capsule .player-progress[data-long-duration="true"] .t {
+  min-width: 7ch;
 }
 .capsule .player-progress .t-end {
   text-align: right;
@@ -1070,6 +1075,7 @@ html[data-ui="storyboard"] .player.capsule {
   right: auto;
   translate: -50% 0;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .play-hud-exit {
   min-height: 44px;

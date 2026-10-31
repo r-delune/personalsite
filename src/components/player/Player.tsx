@@ -696,7 +696,7 @@ export default function Player() {
             </button>
           )}
         </div>
-        <div class="player-progress">
+        <div class="player-progress" data-long-duration={duration >= 3600 ? "true" : undefined}>
           <span class="t">{time(shown)}</span>
           <Progress
             value={shown}
