@@ -68,6 +68,8 @@ function makeUniforms(mobile: boolean) {
     /** 0..1 share of the rim cap left for ripple brightness. */
     uRippleLight: { value: 1 },
     uOrbit: { value: 0 },
+    uBeat: { value: new Vector4(0, 0, 0, 0) },
+    uBands: { value: new Vector4(0, 0, 0, 0) },
     /** Ambient texture clock (s, integrated; slows behind text and in calm poses). */
     uFlow: { value: 0 },
     /** Rhythm phase in cycles: rest period at idle, tempo breath while playing. */
@@ -122,6 +124,7 @@ uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimG
 uniform vec3 uLightDir, uSeedPhase, uAccent, uAccent2, uMoon, uMoonDark;
 uniform vec4 uRipple;
 uniform float uFlow, uPulse, uWave;
+uniform vec4 uBeat, uBands;
 varying float vAlpha;
 varying vec3 vColor;
 // Point footprint in device px: core radius, edge softness, glow share.
@@ -189,6 +192,9 @@ void main(){
     alpha *= 1. - .38 * smoothstep(.45, .85, cloud) * day * uMotion * mix(1., .4, excl);
     float rim = pow(limb, 4.) * uRimAlpha * mix(.12, 1., day) * (uRimGain + rip * .12 * uRippleLight);
     rim *= 1. + .16 * lw * mix(1., .4, excl);
+    float barArc = pow(.5 + .5 * cos(atan(p.y, p.x) - uBeat.x * 6.2831853), 8.);
+    float beatSoft = .5 + .5 * cos(uBeat.y * 6.2831853);
+    rim += pow(limb, 4.) * uRimAlpha * day * uBeat.z * (.09 * barArc + .03 * beatSoft * uBeat.w) * mix(1., .3, excl);
     alpha += rim;
     vec3 surf = mix(uMoonDark, uMoon, day);
     vec3 rimCol = mix(uMoon, mix(uAccent, uAccent2, (1. - day) * .8), uColour * .85);
@@ -221,6 +227,9 @@ void main(){
     float tw = .5 + .5 * sin(uTwinkle * (.7 + aSeed.z * 2.4) + aSeed.x * 60.);
     alpha = uDustAlpha * (.25 + .75 * aSeed.z) * (1. + uSparkle * (tw * 2. - 1.));
     alpha *= mix(.7, 1.25, arm) * (1. + .22 * rw * uWave);
+    float sectionWave = uRipple.x < 0. ? 0. : exp(-pow((rad - 1. - uRipple.x / uRipple.w * 2.2) / .16, 2.))
+      * sin(clamp(uRipple.x / uRipple.w, 0., 1.) * 3.14159265) * uRipple.z;
+    alpha *= 1. + sectionWave * .28;
     alpha *= kind < 1.5 ? .55 : kind < 2.5 ? .85 : 1.;
     alpha *= smoothstep(1.0, 1.08, rad) * (1. - smoothstep(2.2, 3.4, rad * spread));
     alpha += uDustAlpha * 1.1 * gl * uWave * mix(1., .15, excl);
@@ -307,6 +316,7 @@ uniform vec2 uParallax;
 uniform vec3 uLightDir, uAccent, uAccent2, uMoon, uBg;
 uniform vec4 uRipple;
 uniform float uFlow, uPulse, uWave;
+uniform vec4 uBeat, uBands;
 varying vec2 vUv;
 void main(){
   vec2 ndc = vUv * 2. - 1.;
@@ -352,6 +362,24 @@ void main(){
   float aur = cur * band * (1. - litSide) * uAtmoIntensity * .55 * uWave * mix(1., .3, excl) * mix(.5, 1., uMotion);
   vec3 aurCol = mix(uMoon * .6, mix(uAccent2, uAccent, .5 + .5 * sin(ang * 3. + uFlow * .05)), uColour);
   atmo += aurCol * aur;
+  // Three analytic, antialiased tilted orbits in the existing body pass.
+  // Back arcs are occluded by the solid moon; no extra geometry or draw call.
+  for(int i=0; i<3; i++) {
+    float fi = float(i);
+    float tilt = -.48 + fi * .34;
+    vec2 o = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * d;
+    float squash = .38 + fi * .11;
+    float radius = 1.24 + fi * .18;
+    float bandEnergy = i==0 ? uBands.x : (i==1 ? uBands.y : uBands.z);
+    float distance_ = abs(length(vec2(o.x, o.y / squash)) - radius);
+    float width_ = px * (.32 + .38 * bandEnergy);
+    float line_ = 1. - smoothstep(width_, width_ + px * 1.2, distance_);
+    float visible = o.y < 0. ? 1. : (1. - inside);
+    atmo += mix(near, far, fi * .5) * line_ * visible * uBands.w * (.018 + .045 * bandEnergy) * mix(1., .15, excl);
+  }
+  float pulseArc = pow(.5 + .5 * cos(ang - uBeat.x * 6.2831853), 8.);
+  atmo += near * (shell + inner * .35) * litSide * uAtmoIntensity * uBeat.z
+    * (.09 * pulseArc + .03 * (.5 + .5 * cos(uBeat.y * 6.2831853)) * uBeat.w) * mix(1., .15, excl);
   vec3 col = (body * inside + atmo) * uDim;
   gl_FragColor = vec4(col, inside);
 }

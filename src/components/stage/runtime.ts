@@ -4,6 +4,7 @@
 import type { StageBridge, StageSnapshot } from "../../lib/stage-bridge";
 import {
   ARC_LOOKAHEAD_SEC,
+  PlayingPresence, beatGrid,
   DEFAULT_SEED,
   PhaseEnvelopes,
   poseSecondsFor,
@@ -115,6 +116,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const baseDpr = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2);
   const governor = new QualityGovernor();
   const env = new PhaseEnvelopes(params.idleColour);
+  const presence = new PlayingPresence();
 
   // ---- state
   let width = 0,
@@ -134,6 +136,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     arc = 0,
     high = 0,
     low = 0,
+    mid = 0,
     seekBoost = 0;
   let macro: Float32Array | null = null;
   let macroFor: string | null = null;
@@ -143,6 +146,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   let tempo = tempoProfile(bridge.getItemMeta()?.bpm);
   let rippleAge = -1;
   let rippleSeed = 0;
+  let rippleStrength = 1;
   // Ambient texture clocks (integrated so tempo/state changes never jump).
   let flow = 0,
     pulse = 0;
@@ -292,6 +296,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
     env.step(dt, phase, Math.max(0, (now - snap.phaseSince) / 1000));
 
+    if (!reduced()) presence.step(dt, phase);
+
     // ---- musical inputs (score-driven; identical on every device)
     if (!env.hold) {
       const scored = snap.scoreAvailable && !!macro;
@@ -300,11 +306,18 @@ async function start(options: StageOptions): Promise<StageController | null> {
       breath = approach(breath, scored ? features.energy : !snap.scoreAvailable ? tempoBreath(tempo, pos) : 0, sim, 1.5 * tau);
       arc = approach(arc, scored && macro ? sampleEnvelope(macro, pos + ARC_LOOKAHEAD_SEC) : 0, sim, 1.5 * tau);
       high = approach(high, scored ? features.high : !snap.scoreAvailable ? tempo.shimmer : 0, sim, 0.8);
-      low = approach(low, scored ? features.low : 0, sim, 1.2);
+      low = approach(low, scored ? features.low : tempo.breathDepth, sim, 1.2);
+      mid = approach(mid, scored ? features.mid : tempo.shimmer, sim, .8);
       if (phase === "playing") {
         const hit = crossedBoundary(boundaries, lastPos, pos, 0.75 + sim * 1.5);
         if (hit !== null) {
           rippleAge = 0;
+          const w = bridge.getScoreWindow(Math.max(0, hit - 2), hit + 2);
+          if (w) {
+            const a = w.data.energy[Math.max(0, Math.floor((hit - 1) * w.rateHz))] ?? 0;
+            const b = w.data.energy[Math.min(w.data.energy.length - 1, Math.floor((hit + 1) * w.rateHz))] ?? a;
+            rippleStrength = .45 + .55 * Math.abs(b - a) / 255;
+          } else rippleStrength = .6;
           // Start where the limb is on screen and travel across it.
           const toScreen = Math.atan2(-pose.cy, -pose.cx);
           u.uRipple.value.y = toScreen - 1.1 + (seeded(rippleSeed, Math.round(hit)) - 0.5) * 0.4;
@@ -357,7 +370,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uDrift.value = drift;
     u.uTwinkle.value = twinkle;
     u.uDisturb.value = disturb;
-    u.uRimGain.value = Math.min(1.15, gains.rim * (1 + 0.04 * env.inhale));
+    u.uRimGain.value = Math.min(1 + CAPS.rim - .12 * presence.pulse, gains.rim * (1 + 0.04 * env.inhale));
     u.uDensity.value = gains.density;
     u.uSparkle.value = params.sparkle * gains.sparkle;
     u.uAtmoThick.value = params.atmoThickness * gains.atmosphere;
@@ -369,7 +382,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uPulse.value = pulse % 1024;
     u.uWave.value = 1 + CAPS.texture * Math.min(1, Math.max(0, breath)) * c;
     u.uRipple.value.x = rippleAge;
-    u.uRipple.value.z = rippleAge >= 0 ? params.rippleStrength : 0;
+    u.uRipple.value.z = rippleAge >= 0 ? params.rippleStrength * rippleStrength : 0;
+    const grid = beatGrid(bridge.getItemMeta()?.bpm, bridge.getItemMeta()?.beatStartAtSec, snap.positionSec);
+    u.uBeat.value.set(grid.bar, grid.beat, reduced() ? 0 : presence.pulse, low);
+    u.uBands.value.set(low, mid, high, reduced() ? 0 : presence.orbits);
     // Ripple brightness only spends what is left of the +15% rim cap.
     u.uRippleLight.value = Math.min(1, rippleBudget(u.uRimGain.value) / 0.12);
     u.uSeedPhase.value.set(seedPhase.x, seedPhase.y, seedPhase.z);
@@ -503,13 +519,16 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const unsubscribe = [
     bridge.subscribe("phase", () => schedule()),
     bridge.subscribe("seek", (s) => {
+      presence.seek();
+      rippleAge = -1;
       seekBoost = 1.3;
-      disturb = Math.max(disturb, 0.6);
+      disturb = 0;
       lastPos = s.positionSec;
       if (reduced() && !frozen()) renderNow();
       schedule();
     }),
     bridge.subscribe("itemchange", (s) => {
+      presence.seek();
       tempo = tempoProfile(bridge.getItemMeta()?.bpm);
       u.uRipple.value.w = params.rippleSeconds * tempo.rippleScale;
       applySeed(s.itemId);

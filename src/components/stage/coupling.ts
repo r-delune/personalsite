@@ -49,6 +49,30 @@ export function tempoBreath(tempo: ReturnType<typeof tempoProfile>, position: nu
   return tempo.breathDepth * (1 - Math.cos(2 * Math.PI * (t % tempo.breathSec) / tempo.breathSec)) / 2;
 }
 
+/** Beat grid uses authored BPM; unknown tempo uses the folded 120 BPM profile. */
+export function beatGrid(bpm: number | null | undefined, start: number | null | undefined, position: number) {
+  const tempo = Number.isFinite(bpm) && bpm! > 0 ? bpm! : tempoProfile(null).felt;
+  const beats = (Math.max(0, position) - (Number.isFinite(start) ? start! : 0)) * tempo / 60;
+  return { bar: ((beats / 4 % 1) + 1) % 1, beat: ((beats % 1) + 1) % 1 };
+}
+
+/** Finite 1.5s play / 2s orbit entrance, 1.5s release. Seeks suppress the
+ * beat overlay, then fade it back, rather than flashing at the new phase. */
+export class PlayingPresence {
+  value = 0;
+  seekGate = 1;
+  orbitValue = 0;
+  seek() { this.seekGate = 0; }
+  step(dt: number, phase: Phase) {
+    if (phase === "buffering") return;
+    this.value = Math.max(0, Math.min(1, this.value + (phase === "playing" ? dt / 1.5 : -dt / 1.5)));
+    this.orbitValue = Math.max(0, Math.min(1, this.orbitValue + (phase === "playing" ? dt / 2 : -dt / 1.5)));
+    this.seekGate = Math.min(1, this.seekGate + dt / 1.5);
+  }
+  get pulse() { return smoothstep(0, 1, this.value) * smoothstep(0, 1, this.seekGate); }
+  get orbits() { return smoothstep(0, 1, this.orbitValue); }
+}
+
 // ---------------------------------------------------------------------------
 // Playback-state envelopes (SPEC §8.7 table)
 
@@ -301,9 +325,9 @@ export function musicalGains(
   return {
     drift: 1 + Math.min(CAPS.drift, p.breathDrift * breath),
     rim: 1 + Math.min(CAPS.rim, p.breathRim * breath + p.arcRim * arc + p.lowRim * low),
-    sparkle: 1 + Math.min(CAPS.sparkle, 0.06 * playing + p.highSparkle * high),
+    sparkle: 1 + Math.min(CAPS.sparkle, 0.12 * playing + p.highSparkle * high),
     atmosphere: 1 + Math.min(atmosphereCap, p.arcAtmo * arc),
-    density: 1 + Math.min(CAPS.density, p.arcDensity * arc) - CAPS.density,
+    density: Math.min(1, 0.88 * (1 + Math.min(CAPS.density, p.arcDensity * Math.max(arc, playing * .5)))),
     edge: p.highEdge * high,
   };
 }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  tempoProfile, tempoBreath, PhaseEnvelopes, QualityGovernor, activeBoundaries, crossedBoundary, macroEnvelope,
+  PlayingPresence, beatGrid, tempoProfile, tempoBreath, PhaseEnvelopes, QualityGovernor, activeBoundaries, crossedBoundary, macroEnvelope,
   musicalGains, scoreMatchesDuration, lunarPhase, moonLightZ, poseFor, rippleBudget, sampleEnvelope, sectionEaseSeconds, seeded, hashString,
 } from "../src/components/stage/coupling.ts";
 import { CAPS, VARIANTS } from "../src/components/stage/params.ts";
@@ -167,8 +167,24 @@ test("tempo folds 40–260 BPM, stays bounded and defaults to 120", () => {
       const g=musicalGains(v.params,{breath:t.breathDepth,high:t.shimmer,low:1,arc:1,playing:1},v.atmosphereCap);
       assert.ok(g.drift <= 1+CAPS.drift && g.rim <= 1+CAPS.rim);
       assert.ok(g.sparkle <= 1+CAPS.sparkle && g.atmosphere <= 1+CAPS.atmosphere);
-      assert.ok(g.density <= 1 && g.density >= 1-CAPS.density);
+      assert.ok(g.density <= 1 && g.density >= .88);
     }
     assert.deepEqual(Object.keys(t).sort(), ['felt','drive','barSec','breathSec','breathDepth','shimmer','twinkleRate','rippleScale'].sort());
   }
+});
+
+
+test("approved playing caps, finite entrance/release, seek suppression and tempo grid", () => {
+  assert.deepEqual([CAPS.drift,CAPS.rim,CAPS.sparkle,CAPS.density,CAPS.atmosphere], [.6,.4,.35,.25,.35]);
+  const p = new PlayingPresence();
+  p.step(1.5, "playing");
+  assert.equal(p.pulse, 1);
+  assert.ok(p.orbits > .8 && p.orbits < 1);
+  p.step(.5, "playing"); assert.equal(p.orbits, 1);
+  p.seek(); assert.equal(p.pulse, 0);
+  p.step(.1, "playing"); assert.ok(p.pulse < .02);
+  p.step(1.5, "paused"); assert.equal(p.pulse, 0); assert.equal(p.orbits, 0);
+  assert.deepEqual(beatGrid(null, null, 1), beatGrid(120, 0, 1));
+  assert.deepEqual(beatGrid(120, .25, .25), {bar:0,beat:0});
+  assert.deepEqual(beatGrid(120, .25, 2.25), {bar:0,beat:0});
 });
