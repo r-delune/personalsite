@@ -6,6 +6,7 @@ import type { JSX } from "preact";
 import {
   $player,
   currentTrack,
+  playingElement,
   getMedia,
   toggle,
   seek,
@@ -322,9 +323,7 @@ export default function Player() {
     const bind = () => {
       observer?.disconnect();
       setOffscreen(false);
-      const row = Array.from(
-        document.querySelectorAll<HTMLElement>("[data-row][data-track-id]"),
-      ).find((el) => el.dataset.trackId === state.id);
+      const row = playingElement();
       if (row) {
         observer = new IntersectionObserver(([entry]) =>
           setOffscreen(!entry.isIntersecting),
@@ -459,11 +458,7 @@ export default function Player() {
         <button
           class="np-chip"
           onClick={() => {
-            const row = Array.from(
-              document.querySelectorAll<HTMLElement>(
-                "[data-row][data-track-id]",
-              ),
-            ).find((el) => el.dataset.trackId === state.id);
+            const row = playingElement();
             row?.scrollIntoView({
               behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
                 ? "instant"

@@ -364,6 +364,21 @@ function registerPageMedia() {
     }
   } catch {}
 }
+/** Locate an item on detail pages or its containing catalogue card/row. */
+export function playingElement(): HTMLElement | undefined {
+  const item = currentTrack();
+  if (!item) return;
+  return Array.from(document.querySelectorAll<HTMLElement>("[data-row]")).find(
+    (row) =>
+      row.dataset.trackId === item.id ||
+      Array.from(row.querySelectorAll<HTMLElement>("[data-track-id]")).some(
+        (button) => button.dataset.trackId === item.id,
+      ) ||
+      Array.from(row.querySelectorAll<HTMLAnchorElement>("a[href]")).some(
+        (link) => link.pathname === item.href,
+      ),
+  );
+}
 function syncButtons() {
   const s = $player.get();
   document.documentElement.dataset.phase = s.phase;
@@ -529,10 +544,7 @@ export function bindPlayback() {
       ".rail a[data-playing-section]",
     );
     if (section && section.pathname === location.pathname) {
-      const item = currentTrack();
-      const row = Array.from(
-        document.querySelectorAll<HTMLElement>("[data-track-id]"),
-      ).find((el) => el.dataset.trackId === item?.id);
+      const row = playingElement();
       if (row) {
         event.preventDefault();
         row.scrollIntoView({

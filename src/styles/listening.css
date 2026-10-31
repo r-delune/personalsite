@@ -715,3 +715,25 @@ html[data-ui="listen"] .room-hint {
     transition: none;
   }
 }
+
+.room-shelf ul {
+  gap: 14px;
+}
+.shelf-item {
+  width: 68px;
+}
+.shelf-play {
+  background: transparent;
+  isolation: isolate;
+}
+.shelf-play::before {
+  content: "";
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  left: 8px;
+  top: 8px;
+  border-radius: 50%;
+  background: rgba(233, 237, 242, 0.94);
+  z-index: -1;
+}

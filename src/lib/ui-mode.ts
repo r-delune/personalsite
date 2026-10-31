@@ -18,6 +18,8 @@ export const $ui = atom<UIMode>("browse");
 export const $playMode = atom(false);
 export const $hudAwake = atom(false);
 export const STORYBOARD_AUTO = true;
+const FORM_FIELDS =
+  "main input:not([type=range]):not([type=button]):not([type=hidden]),main textarea,main select";
 export const STORY_SHOTS = [
   "storyboard-0",
   "storyboard-1",
@@ -47,6 +49,19 @@ function setMode(mode: UIMode) {
   if (changed) {
     modeAnimations.forEach((animation) => animation.cancel());
     modeAnimations = [];
+  }
+  if (changed && mode === "listen") {
+    const active = document.activeElement as HTMLElement | null;
+    if (active?.closest(".room-featured")) {
+      const keyboard = active.matches(":focus-visible");
+      active.blur();
+      if (keyboard)
+        requestAnimationFrame(() =>
+          document
+            .querySelector<HTMLElement>(".room-now button")
+            ?.focus({ preventScroll: true }),
+        );
+    }
   }
   $ui.set(mode);
   document.documentElement.dataset.ui = mode;
@@ -118,7 +133,8 @@ export function wakeHud() {
 export function enterPlayMode() {
   if (
     $playMode.get() ||
-    document.querySelector("dialog[open],main input,main textarea,main select")
+    document.querySelector("dialog[open]") ||
+    document.querySelector(FORM_FIELDS)
   )
     return;
   const active = document.activeElement as HTMLElement | null;
@@ -348,9 +364,7 @@ export function bindPlayMode() {
           "dialog[open],.volume-control.is-open",
         ),
         contentFocused: !!active?.closest("main,.player,.rail,.topbar"),
-        hasForm: !!document.querySelector(
-          "main input,main textarea,main select",
-        ),
+        hasForm: !!document.querySelector(FORM_FIELDS),
         idleMs: performance.now() - lastInput,
         sinceExitMs: performance.now() - lastExit,
       })
