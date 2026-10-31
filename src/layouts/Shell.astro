@@ -61,6 +61,8 @@ const nav = [
   { name: "Work", href: "/work" },
   ...(posts.length ? [{ name: "Writing", href: "/writing" }] : []),
   { name: "About", href: "/about" },
+  // Dev only: the background viewer at /sky (src/lab). Never in production.
+  ...(import.meta.env.DEV ? [{ name: "Sky", href: "/sky" }] : []),
 ];
 const pageMedia = mixes
   .filter((m) => m.src)

@@ -68,6 +68,12 @@ function makeUniforms(mobile: boolean) {
     /** 0..1 share of the rim cap left for ripple brightness. */
     uRippleLight: { value: 1 },
     uOrbit: { value: 0 },
+    /** Ambient texture clock (s, integrated; slows behind text and in calm poses). */
+    uFlow: { value: 0 },
+    /** Rhythm phase in cycles: rest period at idle, tempo breath while playing. */
+    uPulse: { value: 0 },
+    /** Ambient texture amplitude (1 at rest; CAPS.texture above that). */
+    uWave: { value: 1 },
     /** Pointer parallax in half-height units (desktop, fine pointer). */
     uParallax: { value: new Vector2(0, 0) },
     uExcl: { value: Array.from({ length: MAX_EXCLUSIONS }, () => new Vector4()) },
@@ -115,6 +121,7 @@ uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimG
   uDensity, uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;
 uniform vec3 uLightDir, uSeedPhase, uAccent, uAccent2, uMoon, uMoonDark;
 uniform vec4 uRipple;
+uniform float uFlow, uPulse, uWave;
 varying float vAlpha;
 varying vec3 vColor;
 // Point footprint in device px: core radius, edge softness, glow share.
@@ -127,6 +134,12 @@ float ripple(float ang){
   float da = abs(mod(ang - front + 3.14159265, 6.2831853) - 3.14159265);
   float env = smoothstep(0., .5, uRipple.x) * (1. - smoothstep(uRipple.w * .55, uRipple.w, uRipple.x));
   return exp(-da * da * 5.) * env * uRipple.z;
+}
+// Two counter-travelling wave trains around the limb; one crest per pulse.
+float limbWave(float ang){
+  float t = uPulse * 6.2831853;
+  return sin(ang * 5. - t + sin(ang * 2. + uFlow * .07) * 1.2) * .65
+    + sin(ang * 9. + t * .5 - uFlow * .05) * .35;
 }
 void main(){
   float kind = aSeed.w;
@@ -161,12 +174,21 @@ void main(){
     pos = uCenter + p.xy * uRadius + uParallax * .25;
     float rip = ripple(atan(p.y, p.x)) * smoothstep(.7, 1., limb);
     pos += normalize(p.xy + 1e-5) * uRadius * .013 * rip;
+    float lw = limbWave(atan(p.y, p.x)) * smoothstep(.78, 1., limb) * uWave;
+    pos += normalize(p.xy + 1e-5) * uRadius * .0045 * lw * uMotion;
     float excl = exclusion(toCss(pos));
     keep = min(baseKeep, keep + rip * .12 * baseKeep);
     keep *= mix(1., .68, excl);
     if (aSeed.x > keep) { hide(); return; }
     alpha = uSurfaceAlpha * mix(.06, 1., day) * mix(.2, 1., terr * terr) * (.55 + .45 * aSeed.y);
+    // weather: soft shadow bands drifting over the lit side (alpha only, so no point popping)
+    vec3 cq = position * 3.2 + uSeedPhase.yzx;
+    float lon = uFlow * .06;
+    float cloud = .5 + .5 * sin(cq.x * 1.3 + sin(cq.y * 2.1 + lon) * 1.6 + lon * 1.7)
+      * sin(cq.z * 1.7 + sin(cq.x * 1.4 - lon * .8) * 1.4 - lon);
+    alpha *= 1. - .38 * smoothstep(.45, .85, cloud) * day * uMotion * mix(1., .4, excl);
     float rim = pow(limb, 4.) * uRimAlpha * mix(.12, 1., day) * (uRimGain + rip * .12 * uRippleLight);
+    rim *= 1. + .16 * lw * mix(1., .4, excl);
     alpha += rim;
     vec3 surf = mix(uMoonDark, uMoon, day);
     vec3 rimCol = mix(uMoon, mix(uAccent, uAccent2, (1. - day) * .8), uColour * .85);
@@ -185,14 +207,23 @@ void main(){
     float speed = (.55 + aSeed.y * .9) / (rad * rad) * (kind < 1.5 ? .35 : 1.);
     float a = ang0 + uSeedPhase.x + uDrift * speed;
     vec2 local = vec2(cos(a), sin(a) * mix(1., .86, position.z)) * rad * spread;
+    // pressure wave: one ring leaves the moon per pulse and travels outwards
+    float rw = sin(uPulse * 6.2831853 - rad * 5.);
+    local *= 1. + .022 * rw * uWave * uMotion;
+    // spiral density arms that rotate slower than the dust passing through them
+    float arm = .5 + .5 * cos(2. * (a - uFlow * .018) - rad * 3.2);
+    // rare glints: a grain turns into the sun for a second or two
+    float gl = kind > 1.5 ? pow(max(0., sin(uTwinkle * (.18 + .12 * aSeed.z) + aSeed.x * 97.)), 48.) * step(.82, aSeed.y) : 0.;
     pos = uCenter * k + vec2(uAspect, 0.) * (1. - k) * .35 + local * uRadius + uParallax * k * k;
     float excl = exclusion(toCss(pos));
     float wob = (.012 + .03 * uDisturb) * uMotion * mix(1., .72, excl);
     pos += vec2(sin(uDrift * 9. + aSeed.x * 40.), cos(uDrift * 7.7 + aSeed.y * 30.)) * wob * uRadius;
     float tw = .5 + .5 * sin(uTwinkle * (.7 + aSeed.z * 2.4) + aSeed.x * 60.);
     alpha = uDustAlpha * (.25 + .75 * aSeed.z) * (1. + uSparkle * (tw * 2. - 1.));
+    alpha *= mix(.7, 1.25, arm) * (1. + .22 * rw * uWave);
     alpha *= kind < 1.5 ? .55 : kind < 2.5 ? .85 : 1.;
     alpha *= smoothstep(1.0, 1.08, rad) * (1. - smoothstep(2.2, 3.4, rad * spread));
+    alpha += uDustAlpha * 1.1 * gl * uWave * mix(1., .15, excl);
     alpha *= mix(1., .58, excl);
     if (aSeed.x > mix(1., .68, excl)) { hide(); return; }
     col = mix(uMoon * .9, mix(uAccent, uAccent2, aSeed.y), uColour * .35 * aSeed.z);
@@ -209,6 +240,7 @@ void main(){
       glow = .14;
       alpha *= .7;
     }
+    size *= 1. + .6 * gl;
   } else {
     // ---- variant B: tilted debris ring whose orbit follows the mix
     if (uRingAlpha <= 0.) { hide(); return; }
@@ -274,6 +306,7 @@ uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippl
 uniform vec2 uParallax;
 uniform vec3 uLightDir, uAccent, uAccent2, uMoon, uBg;
 uniform vec4 uRipple;
+uniform float uFlow, uPulse, uWave;
 varying vec2 vUv;
 void main(){
   vec2 ndc = vUv * 2. - 1.;
@@ -292,12 +325,15 @@ void main(){
   vec3 body = uBg * .92 + uMoon * (.006 + .05 * pow(lam, 1.4)) * mix(1., .72, excl)
     + uAccent2 * .012 * uColour * (1. - lam);
   // atmosphere: view-angle scattering just inside and a thin shell outside
-  float th = uAtmoThick;
+  float ang = atan(d.y, d.x);
+  float tp = uPulse * 6.2831853;
+  float lw = sin(ang * 5. - tp + sin(ang * 2. + uFlow * .07) * 1.2) * .65
+    + sin(ang * 9. + tp * .5 - uFlow * .05) * .35;
+  float th = uAtmoThick * (1. + .22 * lw * uWave * uMotion * mix(1., .4, excl));
   float out_ = max(r - 1., 0.);
   float sharp = 1. + uEdge * 1.5;
   float shell = exp(-pow(out_ / th, sharp)) * smoothstep(1. - px, 1. + px, r);
   float inner = pow(clamp(r, 0., 1.), 10.) * inside;
-  float ang = atan(d.y, d.x);
   float rip = 0.;
   if (uRipple.x >= 0.) {
     float front = uRipple.y + uRipple.x / uRipple.w * 2.2;
@@ -310,6 +346,12 @@ void main(){
   vec3 near = mix(uMoon * .9, uAccent, uColour);
   vec3 far = mix(uMoon * .55, uAccent2, uColour);
   vec3 atmo = mix(near, far, depth) * glow * mix(1., .58, excl);
+  // aurora: slow curtains hanging off the dark limb
+  float cur = pow(.5 + .5 * sin(ang * 13. + sin(ang * 4. - uFlow * .09) * 2.2 + uFlow * .11), 4.);
+  float band = exp(-pow(out_ / (th * 2.2), 1.2)) * smoothstep(1. - px, 1. + px * 2., r);
+  float aur = cur * band * (1. - litSide) * uAtmoIntensity * .55 * uWave * mix(1., .3, excl) * mix(.5, 1., uMotion);
+  vec3 aurCol = mix(uMoon * .6, mix(uAccent2, uAccent, .5 + .5 * sin(ang * 3. + uFlow * .05)), uColour);
+  atmo += aurCol * aur;
   vec3 col = (body * inside + atmo) * uDim;
   gl_FragColor = vec4(col, inside);
 }

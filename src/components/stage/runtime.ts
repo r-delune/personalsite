@@ -29,7 +29,7 @@ import {
   type Phase,
   type Pose,
 } from "./coupling.ts";
-import { MAX_EXCLUSIONS, VARIANTS, variantFromString, type SceneParams, type VariantId } from "./params.ts";
+import { CAPS, MAX_EXCLUSIONS, VARIANTS, variantFromString, type SceneParams, type VariantId } from "./params.ts";
 import type { BuiltScene } from "./scene.ts";
 
 export interface StageOptions {
@@ -143,6 +143,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
   let tempo = tempoProfile(bridge.getItemMeta()?.bpm);
   let rippleAge = -1;
   let rippleSeed = 0;
+  // Ambient texture clocks (integrated so tempo/state changes never jump).
+  let flow = 0,
+    pulse = 0;
+  const REST_PULSE_SEC = 5.2;
   let orbit = 0;
   let seedOverride: number | null = import.meta.env.DEV && query.has("seed") ? Number(query.get("seed")) || 0 : options.seed ?? null;
   const seedPhase = { x: 0, y: 0, z: 0 };
@@ -333,6 +337,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     drift += dt * params.driftSpeed * (env.hold ? 1 : gains.drift) * motion;
     spin += dt * params.spinSpeed * motion;
     twinkle += dt * (1.1 + (tempo.twinkleRate - 1.1) * c);
+    flow += dt * (env.hold ? 1 : gains.drift) * motion;
+    pulse += (dt * motion) / (REST_PULSE_SEC + (tempo.breathSec - REST_PULSE_SEC) * c);
     disturb = approach(disturb, 0, dt, 0.6);
     if (rippleAge >= 0 && !env.hold) {
       rippleAge += dt;
@@ -359,6 +365,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uColour.value = env.colour;
     u.uDim.value = env.dim;
     u.uOrbit.value = orbit;
+    u.uFlow.value = flow;
+    u.uPulse.value = pulse % 1024;
+    u.uWave.value = 1 + CAPS.texture * Math.min(1, Math.max(0, breath)) * c;
     u.uRipple.value.x = rippleAge;
     u.uRipple.value.z = rippleAge >= 0 ? params.rippleStrength : 0;
     // Ripple brightness only spends what is left of the +15% rim cap.
@@ -454,7 +463,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     // Active: at most 60 fps (no 120 Hz burn on ProMotion; the UI shares the
     // GPU). Idle: 20 fps. Frames that skip rendering teach the governor the
     // browser's real frame cadence.
-    const due = now - lastRender >= (isActive ? 1000 / 60 : 1000 / 20) - 2;
+    // Idle carries ambient motion now: 30 fps on desktop keeps it fluid.
+    const due = now - lastRender >= (isActive ? 1000 / 60 : mobile ? 1000 / 20 : 1000 / 30) - 2;
     if (!due && dt > 0) governor.observeCadence(dt * 1000);
     if (due) {
       const frameMs = lastRender ? now - lastRender : 16.7;

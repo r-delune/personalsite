@@ -59,11 +59,13 @@ export const CAPS = {
   density: 0.12,
   atmosphere: 0.15,
   atmosphereC: 0.15,
+  /** Ambient texture amplitude while playing (D-069). */
+  texture: 0.2,
 } as const;
 
 const base: SceneParams = {
-  driftSpeed: 0.022,
-  spinSpeed: 0.006,
+  driftSpeed: 0.03,
+  spinSpeed: 0.009,
   surfaceAlpha: 0.26,
   rimAlpha: 0.62,
   atmoIntensity: 0.3,

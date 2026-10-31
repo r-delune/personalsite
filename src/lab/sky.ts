@@ -1,0 +1,217 @@
+// /sky (dev only): the background scene full-screen with the real player,
+// every song and mix, a live readout of what the scene receives, and a
+// one-click analysis that writes a visual score for each song.
+import tracks from "../fixtures/playable-tracks.json";
+import { mixes } from "../lib/catalogue";
+import { $player, bindPlayback, getMedia, pause, playTrack, registerDevMedia, seek, type MediaItem } from "../lib/player";
+import { stageBridge, stageWriter } from "../lib/stage-bridge";
+import { initStage } from "../components/stage/runtime";
+import { analyse } from "./analyse";
+
+type Mode = "storyboard" | "browse";
+const q = new URLSearchParams(location.search);
+let mode: Mode = q.get("mode") === "browse" ? "browse" : "storyboard";
+
+for (const m of mixes)
+  if (m.src)
+    registerDevMedia({
+      id: m.id, kind: "mix", title: m.title, artist: "Roam", src: m.src, duration: m.duration,
+      artwork: m.artwork, href: m.href, scoreUrl: m.scoreUrl, tracklist: m.tracklist,
+      boundariesSec: m.tracklist.map((c) => c.at),
+    });
+const order: string[] = [...tracks.map((t) => t.id), ...mixes.filter((m) => m.src).map((m) => m.id)];
+
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, string> = {}, text = "") => {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text) node.textContent = text;
+  return node;
+};
+const mmss = (s: number) => {
+  s = Math.max(0, Math.round(s));
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), r = s % 60;
+  return h ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
+};
+
+function applyMode() {
+  document.documentElement.dataset.ui = mode === "storyboard" ? "storyboard" : "browse";
+  stageWriter.ui(mode === "storyboard" ? "storyboard" : "browse");
+  stageWriter.route("home");
+  const url = new URL(location.href);
+  url.searchParams.set("mode", mode);
+  history.replaceState(null, "", url);
+}
+
+// ---- panel
+const root = document.getElementById("sky")!;
+const panel = el("section", { class: "sky-panel", "aria-label": "Sky controls" });
+const head = el("div", { class: "sky-head" });
+head.append(el("strong", {}, "Sky"), el("a", { href: "/" }, "← site"));
+const now = el("div", { class: "sky-now" }, "Pick a song");
+const progress = el("div", { class: "sky-progress", title: "Click to seek" });
+const progressBar = el("b");
+progress.append(progressBar);
+progress.addEventListener("click", (e) => {
+  const d = $player.get().duration;
+  if (!d) return;
+  const r = progress.getBoundingClientRect();
+  seek(((e.clientX - r.left) / r.width) * d);
+});
+const timeLine = el("div", { class: "sky-note" }, "");
+const playBtn = el("button", {}, "Play");
+const prevBtn = el("button", { title: "Previous (←)" }, "◀︎");
+const nextBtn = el("button", { title: "Next (→)" }, "▶︎");
+const modeSel = el("select", { title: "Camera" }) as HTMLSelectElement;
+for (const [v, label] of [["storyboard", "Storyboard camera"], ["browse", "Home camera"]]) modeSel.append(el("option", { value: v }, label));
+modeSel.value = mode;
+modeSel.addEventListener("change", () => { mode = modeSel.value as Mode; applyMode(); });
+const transport = el("div", { class: "sky-row" });
+transport.append(prevBtn, playBtn, nextBtn, modeSel);
+
+const meters = el("div", { class: "sky-meters" });
+const bars: Record<string, HTMLElement> = {};
+for (const name of ["energy", "low", "mid", "high", "playing"]) {
+  const b = el("b");
+  const track = el("i");
+  track.append(b);
+  meters.append(el("span", {}, name), track);
+  bars[name] = b;
+}
+const dataLine = el("div", { class: "sky-note" }, "");
+const analyseBtn = el("button", {}, "Analyse songs");
+const analyseNote = el("span", { class: "sky-note" }, "");
+const analyseRow = el("div", { class: "sky-row" });
+analyseRow.append(analyseBtn, analyseNote);
+
+const list = el("ul", { class: "sky-list" });
+const rows = new Map<string, HTMLButtonElement>();
+function renderList() {
+  list.replaceChildren();
+  rows.clear();
+  let group = "";
+  for (const id of order) {
+    const m = getMedia(id);
+    if (!m) continue;
+    const g = m.kind === "mix" ? "MIXES" : "SONGS";
+    if (g !== group) { list.append(el("li", { class: "group" }, g)); group = g; }
+    const b = el("button") as HTMLButtonElement;
+    const meta = el("span", { class: "meta" });
+    const bits = [m.bpm ? `${m.bpm} bpm` : "", mmss(m.duration)].filter(Boolean).join(" · ");
+    meta.append(document.createTextNode(bits + " "));
+    if (m.scoreUrl) meta.append(el("span", { class: "scored", title: "Has a visual score" }, "●"));
+    b.append(el("span", {}, m.title), meta);
+    b.addEventListener("click", () => void playTrack(id, 0));
+    const li = el("li");
+    li.append(b);
+    list.append(li);
+    rows.set(id, b);
+  }
+  markCurrent();
+}
+function markCurrent() {
+  const id = $player.get().id;
+  for (const [k, b] of rows) b.setAttribute("aria-current", String(k === id));
+}
+
+panel.append(head, now, progress, timeLine, transport, meters, dataLine, analyseRow, list);
+root.append(panel);
+
+// ---- transport
+const step = (dir: number) => {
+  const i = order.indexOf($player.get().id);
+  const target = order[(i < 0 ? 0 : i + dir + order.length) % order.length];
+  void playTrack(target, 0);
+};
+const togglePlay = () => {
+  const s = $player.get();
+  if (!s.id) return void playTrack(order[0], 0);
+  if (s.playing || s.pending) pause();
+  else void playTrack(s.id);
+};
+playBtn.addEventListener("click", togglePlay);
+prevBtn.addEventListener("click", () => step(-1));
+nextBtn.addEventListener("click", () => step(1));
+$player.subscribe((s) => {
+  const m = getMedia(s.id);
+  now.textContent = m ? `${m.title}` : "Pick a song";
+  playBtn.textContent = s.playing || s.pending ? "Pause" : "Play";
+  markCurrent();
+  if (m) {
+    const parts = [
+      m.scoreUrl ? "visual score ✓" : "no score: tempo only",
+      m.bpm ? `${m.bpm} bpm` : "",
+      m.boundariesSec?.length ? `${m.boundariesSec.length} sections` : "",
+    ].filter(Boolean);
+    dataLine.textContent = parts.join(" · ");
+  }
+});
+
+// ---- keyboard and auto-hide
+let hidden = false, idleTimer = 0;
+const setHidden = (v: boolean) => { hidden = v; document.body.classList.toggle("ui-hidden", v); };
+addEventListener("keydown", (e) => {
+  if ((e.target as Element).closest("select,input")) return;
+  if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+  else if (e.key === "ArrowRight") step(1);
+  else if (e.key === "ArrowLeft") step(-1);
+  else if (e.key.toLowerCase() === "h") setHidden(!hidden);
+  else if (e.key.toLowerCase() === "f") void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+});
+addEventListener("pointermove", () => {
+  if (hidden && document.body.classList.contains("auto-hidden")) {
+    document.body.classList.remove("auto-hidden");
+    setHidden(false);
+  }
+  clearTimeout(idleTimer);
+  idleTimer = window.setTimeout(() => {
+    if ($player.get().playing && !hidden) { document.body.classList.add("auto-hidden"); setHidden(true); }
+  }, 4000);
+});
+
+// ---- analysis: the dev server proxies the audio host; scores land in public/data/tracks
+analyseBtn.addEventListener("click", async () => {
+  const todo = tracks.filter((t) => !getMedia(t.id)?.scoreUrl);
+  if (!todo.length) { analyseNote.textContent = "All songs have scores."; return; }
+  analyseBtn.disabled = true;
+  let done = 0, failed = 0;
+  for (const t of todo) {
+    analyseNote.textContent = `${done + failed + 1}/${todo.length} ${t.title}…`;
+    try {
+      const res = await fetch(`/__lab/audio?u=${encodeURIComponent(t.src)}`);
+      if (!res.ok) throw new Error(`audio ${res.status}`);
+      const score = await analyse(await res.arrayBuffer());
+      const saved = await fetch(`/__lab/score/${t.id}`, { method: "POST", body: JSON.stringify(score) });
+      if (!saved.ok) throw new Error(`save ${saved.status}`);
+      const m = getMedia(t.id) as MediaItem;
+      registerDevMedia({ ...m, scoreUrl: `/data/tracks/${t.id}.score.json` });
+      done++;
+    } catch (error) {
+      console.warn("Score failed", t.title, error);
+      failed++;
+    }
+    renderList();
+  }
+  const index = await fetch("/__lab/score-index", { method: "POST" }).then((r) => r.json()).catch(() => null);
+  analyseNote.textContent = `${done} scored${failed ? `, ${failed} failed (see console)` : ""}${index ? ` · ${index.linked}/${index.total} linked` : ""}`;
+  analyseBtn.disabled = false;
+});
+
+// ---- frame loop for the readout
+function tick() {
+  const f = stageBridge.getFeatures();
+  for (const [k, b] of Object.entries(bars)) b.style.transform = `scaleX(${Math.max(0, Math.min(1, (f as Record<string, number>)[k] ?? 0))})`;
+  const s = $player.get();
+  progressBar.style.transform = `scaleX(${s.duration ? s.time / s.duration : 0})`;
+  timeLine.textContent = s.id ? `${mmss(s.time)} / ${mmss(s.duration)} · ${s.phase}` : "";
+  requestAnimationFrame(tick);
+}
+
+async function main() {
+  bindPlayback();
+  applyMode();
+  renderList();
+  await initStage({ host: document.getElementById("stage")! });
+  requestAnimationFrame(tick);
+  Object.assign(window, { __sky: { playTrack, pause, order } });
+}
+void main();

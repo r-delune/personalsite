@@ -1,5 +1,5 @@
 import "./prepare-mixes.mjs";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const feed = JSON.parse(
   readFileSync("src/fixtures/showcase.sample.json", "utf8"),
@@ -84,6 +84,10 @@ for (const album of feed.albums) {
       duration: track.duration_seconds || 0,
       artwork: `/artwork/optimized/${slug(album.name)}.webp`,
       href: `/music/${slug(album.name)}`,
+      // Visual score built in the dev /sky view (src/lab/analyse.ts).
+      ...(existsSync(`public/data/tracks/${track.id}.score.json`)
+        ? { scoreUrl: `/data/tracks/${track.id}.score.json` }
+        : {}),
     });
   }
 }
