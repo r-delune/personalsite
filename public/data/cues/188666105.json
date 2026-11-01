@@ -1,0 +1,43 @@
+{
+ "version": 1,
+ "id": "188666105",
+ "saved": "2026-11-01T04:46:55.723Z",
+ "markers": [
+  {
+   "at": 12,
+   "kind": "turn",
+   "strength": 0.5,
+   "source": "auto"
+  },
+  {
+   "at": 27,
+   "kind": "arrival",
+   "strength": 1,
+   "source": "edited"
+  },
+  {
+   "at": 45,
+   "kind": "drop",
+   "strength": 1,
+   "source": "edited"
+  },
+  {
+   "at": 54,
+   "kind": "shift",
+   "strength": 0.65,
+   "source": "auto"
+  },
+  {
+   "at": 74,
+   "kind": "peak",
+   "strength": 1,
+   "source": "auto"
+  },
+  {
+   "at": 87,
+   "kind": "turn",
+   "strength": 0.77,
+   "source": "auto"
+  }
+ ]
+}

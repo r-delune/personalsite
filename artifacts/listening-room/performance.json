@@ -1,0 +1,10 @@
+{
+  "browse": {
+    "renderCallsPerSecond": 59.93407251880038
+  },
+  "storyboard": {
+    "renderCallsPerSecond": 59.95802938014865
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "note": "Headless Chrome WebGL clear calls measured over 4s with real audio; a scheduling proxy, not a sustained hardware frame-time benchmark."
+}

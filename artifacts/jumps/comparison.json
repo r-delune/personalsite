@@ -1,0 +1,35 @@
+{
+  "before": {
+    "samples": 967,
+    "flags": 51,
+    "captureFps": 30.030030030029867,
+    "threshold": "max(0.8/255, 4× running median)",
+    "note": "Explicit viewport resize is an intended discontinuity; other flags require review.",
+    "candidateFlags": 51,
+    "jumpFlags": 3,
+    "intendedResize": 1,
+    "continuousMotion": 47
+  },
+  "after": {
+    "samples": 1195,
+    "flags": 2,
+    "candidateFlags": 2,
+    "jumpFlags": 0,
+    "intendedResize": 2,
+    "continuousMotion": 0,
+    "captureFps": 30.030030030029046,
+    "threshold": "max(0.8/255, 4× running median)",
+    "note": "All raw candidate pairs are retained. Local motion distinguishes sustained glides from isolated cuts; explicit resize is intentional."
+  },
+  "performance": {
+    "playingSamples": 930,
+    "medianFps": 60,
+    "medianGpuMs": 3.98
+  },
+  "limitations": [
+    "Native audio excerpts, not full-length track/mix playback.",
+    "Single Mac Chrome run; phone sizes are viewport emulation.",
+    "Final detector additionally checks poster dissolve and delayed storyboard arrival.",
+    "Every raw candidate and its image pair is retained; local neighbour analysis distinguishes sustained glides from impulses."
+  ]
+}

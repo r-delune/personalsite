@@ -8,6 +8,7 @@ import {
   currentTrack,
   playingElement,
   getMedia,
+  playTrack,
   toggle,
   seek,
   next,
@@ -187,8 +188,15 @@ export function Progress(props: {
   );
 }
 
-export default function Player() {
+export default function Player({ home: initialHome = false }: { home?: boolean }) {
   const state = useStore($player);
+  const [home, setHome] = useState(initialHome);
+  useEffect(() => {
+    const sync = () => setHome(location.pathname === "/");
+    sync();
+    document.addEventListener("astro:page-load", sync);
+    return () => document.removeEventListener("astro:page-load", sync);
+  }, []);
   const playMode = useStore($playMode);
   const hudAwake = useStore($hudAwake);
   const track = currentTrack();
@@ -221,34 +229,9 @@ export default function Player() {
   useEffect(() => setPreview(null), [state.id]);
   const [sheetOpen, setSheetOpen] = useState(false);
   const sheetRef = useRef<HTMLDialogElement>(null);
-  const [roomVisible, setRoomVisible] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const touched = useRef(0);
   const sheetTouch = useRef(0);
-  useEffect(() => {
-    let observer: IntersectionObserver | undefined;
-    const observe = () => {
-      observer?.disconnect();
-      setRoomVisible(false);
-      const room = document.querySelector(".room-now");
-      if (room) {
-        observer = new IntersectionObserver(
-          ([entry]) =>
-            setRoomVisible(
-              entry.isIntersecting && entry.intersectionRatio > 0.3,
-            ),
-          { threshold: [0, 0.3, 0.5] },
-        );
-        observer.observe(room);
-      }
-    };
-    observe();
-    document.addEventListener("astro:page-load", observe);
-    return () => {
-      observer?.disconnect();
-      document.removeEventListener("astro:page-load", observe);
-    };
-  }, [state.id]);
   useEffect(() => {
     touched.current = performance.now();
     const scroll = () => {
@@ -307,7 +290,7 @@ export default function Player() {
   useEffect(() => {
     if (!state.id) return;
     try {
-      if (!localStorage.getItem("player-keyboard-hint")) {
+      if (matchMedia("(hover: hover) and (pointer: fine)").matches && !localStorage.getItem("player-keyboard-hint")) {
         toast("Space: play/pause · ←/→: seek · M: mute · F: focus", {
           id: "keyboard-hint",
         });
@@ -357,6 +340,7 @@ export default function Player() {
 
   const hud = (
     <div
+      id="focus-mode"
       class={`play-hud ${playMode ? "is-on" : ""} ${hudAwake ? "is-awake" : ""}`}
       role="region"
       aria-label="Focus mode"
@@ -422,9 +406,9 @@ export default function Player() {
       <button
         class="play-hud-exit micro"
         onClick={exitPlayMode}
-        aria-label="Leave play mode"
+        aria-label="Exit focus mode"
       >
-        <CollapseIcon /> <span>Esc</span>
+        <CollapseIcon /> <span>Close</span>
       </button>
       {track && (
         <div class="play-hud-time micro">
@@ -448,6 +432,13 @@ export default function Player() {
       <>
         {hud}
         <ToastHost />
+        {home && idleFeatured && <div class="player capsule is-ready" data-stage-exclude aria-label="Audio player" inert={playMode}>
+          <div class="player-meta">
+            <span class="player-art"><Artwork src={idleFeatured.artwork} /></span>
+            <a href={idleFeatured.href} class="player-text"><span class="player-title">{idleFeatured.title}</span><span class="player-artist">{idleFeatured.artist}</span></a>
+          </div>
+          <button class="ready-listen" onClick={() => playTrack(idleFeatured.id)} aria-label={`Listen to ${idleFeatured.title}`}><PlayIcon /> Listen</button>
+        </div>}
       </>
     );
   return (
@@ -583,7 +574,7 @@ export default function Player() {
         )}
       </dialog>
       <div
-        class={`player capsule ${showLoading ? "is-slow-loading" : ""} ${roomVisible ? "is-room-visible" : ""} ${collapsed ? "is-collapsed" : ""} ${state.playing ? "is-playing" : ""} ${state.pending ? "is-pending" : ""}`}
+        class={`player capsule ${showLoading ? "is-slow-loading" : ""} ${collapsed ? "is-collapsed" : ""} ${state.playing ? "is-playing" : ""} ${state.pending ? "is-pending" : ""}`}
         data-stage-exclude
         data-phase={state.phase}
         style={{
@@ -603,7 +594,7 @@ export default function Player() {
         }}
         ref={ref}
         aria-label="Audio player"
-        inert={playMode || roomVisible}
+        inert={playMode}
       >
         {collapsed && (
           <button
@@ -751,8 +742,10 @@ export default function Player() {
           <button
             class="icon-btn focus-btn"
             onClick={togglePlayMode}
-            aria-label="Play mode (F)"
-            title="Play mode · F"
+            aria-label="Expand visuals"
+            title="Focus mode · F"
+            aria-expanded={playMode}
+            aria-controls="focus-mode"
           >
             <ExpandIcon />
           </button>

@@ -40,10 +40,27 @@ export async function paletteFromArt(file) {
     return [a,b].map(bin=>mutedHex(bin.sum.map(v=>v/bin.count)));
   } catch { return [[169,197,229],[160,128,181]].map(mutedHex); }
 }
-export function shotFor(energy, dominant, previous) {
-  const candidates=energy<.32?[4,0,3]:energy<.65?[0,3,2]:[1,2,3];
-  const offset=dominant==='high'?1:0;
-  return candidates.slice(offset).concat(candidates.slice(0,offset)).find(n=>n!==previous);
+export function shotFor(energy, dominant, previous, counts = [0,0,0,0,0]) {
+  const preferred=energy<.32?[4,0,3,2,1]:energy<.65?[0,3,2,4,1]:[1,2,3,0,4];
+  if(dominant==='high')preferred.push(preferred.shift());
+  // Balance all five views, retaining spectral/energy preference on ties.
+  return preferred.filter(n=>n!==previous).sort((a,b)=>counts[a]-counts[b])[0];
+}
+export function validCueEdits(cues, duration = Infinity) {
+  return cues?.version===1 && Array.isArray(cues.markers) && cues.markers.length<=200
+    && cues.markers.filter(m=>m.kind==='peak').length<=1
+    && cues.markers.every(m=>Number.isFinite(m.at)&&m.at>=0&&m.at<duration
+      && ['arrival','drop','shift','turn','peak'].includes(m.kind)
+      && Number.isFinite(m.strength)&&m.strength>=0&&m.strength<=1
+      && ['auto','edited'].includes(m.source));
+}
+export function preferredBeat(item, layers) {
+  const beat=layers?.version===1&&layers.rateHz===10?layers.beat:null;
+  const use=beat&&Number.isFinite(beat.bpm)&&beat.bpm>0&&Number.isFinite(beat.startSec)
+    && Number.isFinite(beat.confidence)&&beat.confidence>=.4&&beat.confidence<=1;
+  return {bpm:use?beat.bpm:Number.isFinite(item.bpm)&&item.bpm>0?item.bpm:null,
+    beatStartAtSec:use?beat.startSec:item.beatStartAtSec||0,
+    beatSource:use?'layers':'metadata'};
 }
 // Marker times remain authored; `at` is the nearest musical bar for reactions.
 export function classifyMarker(before, after) {
@@ -76,16 +93,24 @@ function scoreMean(score, start, end) {
   }
   return means;
 }
-export function makeStoryboard(item, score, palette) {
+/**
+ * @param {any} item
+ * @param {any} score
+ * @param {string[]} palette
+ * @param {{cues?: object|null, layers?: object|null}} [options]
+ */
+export function makeStoryboard(item, score, palette, options = {}) {
+  const {cues = null, layers = null}=options;
   const duration=item.duration;
   const validScore=score?.version===1 && Math.abs(score.duration-duration)<=2 && score.rateHz===4;
   const scored=validScore ? score : null;
-  const selected=markerPoints(item,scored);
-  const points=selected.length?selected.filter(m=>!m.minor).map(m=>m.time):[duration/4,duration/2,duration*3/4];
+  if(cues && !validCueEdits(cues,duration))throw new Error(`Invalid cue edits for ${item.id}`);
+  const selected=cues?cues.markers.map(m=>({time:m.at,at:m.at,source:m.source,minor:false,kind:m.kind,strength:m.strength})).sort((a,b)=>a.at-b.at):markerPoints(item,scored);
+  const points=cues?selected.map(m=>m.at):selected.length?selected.filter(m=>!m.minor).map(m=>m.time):[duration/4,duration/2,duration*3/4];
   const clean=[0,...[...new Set(points.filter(n=>Number.isFinite(n)&&n>0&&n<duration))].sort((a,b)=>a-b),duration];
-  const sections=[]; const shots=[]; let previous=-1;
-  const bpm=Number.isFinite(item.bpm)&&item.bpm>0?item.bpm:null;
-  const bar=bpm?240/bpm:0, origin=item.beatStartAtSec||0;
+  const sections=[]; const shots=[]; let previous=-1; const poseCounts=[0,0,0,0,0];
+  const {bpm,beatStartAtSec:origin,beatSource}=preferredBeat(item,layers);
+  const bar=bpm?240/bpm:0;
   for(let i=0;i<clean.length-1;i++) {
     const start=clean[i], end=clean[i+1];
     const means={};
@@ -95,25 +120,19 @@ export function makeStoryboard(item, score, palette) {
       means[band]=count?sum/count:band==='energy'?[.24,.43,.72,.3][i%4]:.3;
     }
     const dominant=['low','mid','high'].sort((a,b)=>means[b]-means[a])[0];
-    sections.push({start:round(start),end:round(end),energy:round(means.energy),dominant});
-    const pose=shotFor(means.energy,dominant,previous); previous=pose;
-    const at=i===0?0:bar?Math.max(0,origin+Math.round((start-origin)/bar)*bar):start;
-    shots.push({at:round(at),pose});
+    sections.push({start:cues?start:round(start),end:cues?end:round(end),energy:round(means.energy),dominant});
+    const pose=shotFor(means.energy,dominant,previous,poseCounts); previous=pose; poseCounts[pose]++;
+    const at=i===0?0:cues?start:bar?Math.max(0,origin+Math.round((start-origin)/bar)*bar):start;
+    shots.push({at:cues?at:round(at),pose});
   }
-  const markers=selected.map(m=>({
-    ...m, at:round(bar?Math.min(duration,Math.max(0,origin+Math.round((m.time-origin)/bar)*bar)):m.time),
-    ...classifyMarker(scoreMean(scored,m.time-8,m.time),scoreMean(scored,m.time,m.time+8)),
-  })).sort((a,b)=>a.at-b.at||Number(a.minor)-Number(b.minor));
-  if(markers.length) {
-    let pose=0; shots[0].pose=pose;
-    for(let i=1;i<shots.length;i++) {
-      const m=markers.find(m=>!m.minor&&Math.abs(m.time-sections[i].start)<.02);
-      if(m?.kind==='arrival') pose=0;
-      if(m?.kind==='drop') pose=1;
-      shots[i].pose=pose;
-    }
-  }
-  const build=makeJourney(scored,round(duration),sections);
+  const markers=selected.map(m=>{
+    const classified=classifyMarker(scoreMean(scored,m.time-8,m.time),scoreMean(scored,m.time,m.time+8));
+    return cues?{...classified,...m}:{...m,at:round(bar?Math.min(duration,Math.max(0,origin+Math.round((m.time-origin)/bar)*bar)):m.time),...classified};
+  }).sort((a,b)=>a.at-b.at||Number(a.minor)-Number(b.minor));
+  const peakOverride=markers.find(m=>m.kind==='peak')?.at;
+  // Moving ordinary cues must not move the automatically chosen climax.
+  const peakAt=peakOverride ?? (cues ? makeStoryboard(item,score,palette,{layers}).peakAt : undefined);
+  const build=makeJourney(scored,round(duration),sections,peakAt);
   const chapterValues=[];
   const chapterStarts=[...new Set((item.tracklist||[]).map(c=>c.at).filter(t=>t>=0&&t<duration).map(round))].sort((a,b)=>a-b);
   if(chapterStarts.length) {
@@ -125,22 +144,26 @@ export function makeStoryboard(item, score, palette) {
       chapterValues.push(...local.values);
     }
   }
-  return {journey:packJourney([...build.values,...chapterValues]),journeyHz:1,peakAt:build.peakAt,resolveAt:round(build.resolveAt),...(chapterStarts.length?{chapterStarts:chapterStarts.map(round)}:{}),markers,version:1,title:item.title,artist:item.artist||'Roam',bpm,beatStartAtSec:origin,palette,sections,shots};
+  return {journey:packJourney([...build.values,...chapterValues]),journeyHz:1,peakAt:build.peakAt,resolveAt:round(build.resolveAt),...(chapterStarts.length?{chapterStarts:chapterStarts.map(round)}:{}),markers,version:1,title:item.title,artist:item.artist||'Roam',bpm,beatStartAtSec:origin,beatSource,palette,sections,shots};
 }
 export async function buildStoryboards(root=process.cwd()) {
   const read=(f)=>JSON.parse(readFileSync(resolve(root,f),'utf8'));
   const items=[...read('src/fixtures/playable-tracks.json'),...read('src/fixtures/mixes.json').map(m=>({...m,artist:'Roam',artwork:m.cover,scoreUrl:m.score,boundariesSec:m.tracklist?.map(c=>c.at)||[]}))];
   mkdirSync(resolve(root,'public/data/storyboards'),{recursive:true});
+  const outputs=[];
   for(const item of items) {
     if(!(item.duration>0))continue;
     let score=null;
     if(item.scoreUrl?.startsWith('/data/')&&existsSync(resolve(root,'public'+item.scoreUrl)))score=read('public'+item.scoreUrl);
     const palette=await paletteFromArt(resolve(root,'public'+item.artwork));
-    const output=JSON.stringify(makeStoryboard(item,score,palette))+'\n';
+    const key=item.id.replace(/[^a-zA-Z0-9_-]/g,'-');
+    const optional=dir=>existsSync(resolve(root,`public/data/${dir}/${key}.json`))?read(`public/data/${dir}/${key}.json`):null;
+    const output=JSON.stringify(makeStoryboard(item,score,palette,{cues:optional('cues'),layers:optional('layers')}))+'\n';
     if(Buffer.byteLength(output)>=6144)throw new Error(`Storyboard ${item.id} exceeds 6 KiB; review source section count.`);
     const file=resolve(root,`public/data/storyboards/${item.id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`);
-    if(!existsSync(file)||readFileSync(file,'utf8')!==output)writeFileSync(file,output);
+    outputs.push({file,output});
   }
+  for(const {file,output} of outputs)if(!existsSync(file)||readFileSync(file,'utf8')!==output)writeFileSync(file,output);
   return items.length;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)console.log(`Prepared ${await buildStoryboards()} storyboards.`);

@@ -1,0 +1,18 @@
+[
+  {
+    "width": 1024,
+    "before": 3,
+    "after": 23,
+    "albumParent": "http://127.0.0.1:4363/music",
+    "mixParent": "http://127.0.0.1:4363/mixes",
+    "playbackRate": 0.1
+  },
+  {
+    "width": 393,
+    "before": 4,
+    "after": 24,
+    "albumParent": "http://127.0.0.1:4363/music",
+    "mixParent": "http://127.0.0.1:4363/mixes",
+    "playbackRate": 0.1
+  }
+]

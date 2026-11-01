@@ -1,16 +1,8 @@
 ---
 import Shell from "../layouts/Shell.astro";
-import { releases } from "../lib/catalogue";
-const featured = releases[0];
 ---
 <Shell>
-  <section class="home-sky" aria-label="Listen">
-    <div class="home-overlay" data-stage-exclude>
-      <h1>Brían Diolún makes music, mixes as Roam, and builds software at <a href="https://rdelune.dev" target="_blank" rel="noreferrer">rdelune ↗</a></h1>
-      <button class="home-listen room-play" data-track-id={featured.tracks[0].id} aria-label={`Listen to ${featured.title}`}>
-        <span data-home-action>Listen</span><span data-home-title hidden></span>
-        <span class="home-progress" aria-hidden="true"><i data-home-progress></i></span>
-      </button>
-    </div>
+  <section class="home-sky" aria-label="Ambient listening space">
+    <h1 class="sr-only">Brían Diolún — music, mixes, software</h1>
   </section>
 </Shell>

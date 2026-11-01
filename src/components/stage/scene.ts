@@ -26,6 +26,7 @@ import {
   type WebGLRenderer,
 } from "three";
 
+import { QualityFade, CullThreshold, ColourFront, EXCLUSION_FADE_STEP, COLOUR_HISTORY, CULL_BAND, LIFE_PHASE, LIFE_PERIOD } from "./coupling.ts";
 import { MAX_EXCLUSIONS, PALETTE } from "./params.ts";
 
 const linear = (hex: string) => new Color(hex); // three converts sRGB hex → linear
@@ -54,6 +55,19 @@ function makeUniforms(mobile: boolean) {
     uAtmoThick: { value: 0.05 },
     uEdge: { value: 0 },
     uColour: { value: 0.1 },
+    uColourFront: { value: 0 },
+    uColourHistory: { value: new Float32Array(COLOUR_HISTORY*4) },
+    uParticleMode: { value: 0 },
+    uParticlePalette: { value: [linear(PALETTE.accent),linear(PALETTE.accent2),linear(PALETTE.accent),linear(PALETTE.accent2),linear(PALETTE.moon)] },
+    uBandTint: { value: new Vector4(0,0,0,0) },
+    uLifeTime: { value: 0 },
+    uCullDensity: { value: .88 },
+    uCullDustDensity: { value: .72 },
+    uQualityFade: { value: new Vector4(1,1,1,0) },
+    uCullExcl: { value: Array.from({length:MAX_EXCLUSIONS},()=>new Vector4()) },
+    uPrevCullExcl: { value: Array.from({length:MAX_EXCLUSIONS},()=>new Vector4()) },
+    uCullExclCount: { value: 0 }, uPrevCullExclCount: { value: 0 },
+    uCullExclBlend: { value: 1 }, uCullExclStable: { value: 1 },
     uDim: { value: 1 },
     uLightDir: { value: new Vector3(0.5, 0.68, 0.3).normalize() },
     uSeedPhase: { value: new Vector3(0, 0, 0) },
@@ -66,6 +80,10 @@ function makeUniforms(mobile: boolean) {
     uBeat: { value: new Vector4(0, 0, 0, 0) },
     uJourney: { value: new Vector4(0,0,0,0) },
     uMarker: { value: new Vector4(0,0,0,0) },
+    uInstruments: { value: new Vector4(0,0,0,0) },
+    // air, brightness, layer presence × playback coupling, reserved
+    uLayerTexture: { value: new Vector4(0,0,0,0) },
+    uOnsets: { value: Array.from({length:4},()=>new Vector4(-1,0,0,0)) },
     uBands: { value: new Vector4(0, 0, 0, 0) },
     /** Ambient texture clock (s, integrated; slows behind text and in calm poses). */
     uFlow: { value: 0 },
@@ -98,23 +116,37 @@ vec2 toCss(vec2 p){
   vec2 ndc = vec2(p.x / uAspect, p.y);
   return vec2((ndc.x * .5 + .5) * uViewport.x, (.5 - ndc.y * .5) * uViewport.y);
 }
-// 1 inside/behind UI, smooth falloff over uExclPad CSS px, 0 beyond.
-float exclusion(vec2 css){
-  float f = 0.;
-  for (int i = 0; i < ${MAX_EXCLUSIONS}; i++) {
-    if (i >= uExclCount) break;
-    vec4 r = uExcl[i];
-    vec2 c = (r.xy + r.zw) * .5, h = (r.zw - r.xy) * .5;
-    vec2 q = abs(css - c) - h;
-    float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.);
-    f = max(f, 1. - smoothstep(0., uExclPad, d));
+uniform vec4 uCullExcl[12],uPrevCullExcl[12];
+uniform int uCullExclCount,uPrevCullExclCount;
+uniform float uCullExclBlend,uCullExclStable;
+// Share the fading text-protection field across particles, body and lens.
+vec2 exclusionFields(vec2 css) {
+  vec2 f=vec2(0.);
+  for(int i=0;i<12;i++) {
+    if(uCullExclStable>.5 && i>=uCullExclCount) break;
+    if(uCullExclStable<.5 && i<uPrevCullExclCount) {
+      vec4 r=uPrevCullExcl[i];vec2 q=abs(css-(r.xy+r.zw)*.5)-(r.zw-r.xy)*.5;
+      float d=length(max(q,0.))+min(max(q.x,q.y),0.);
+      f.x=max(f.x,1.-smoothstep(0.,uExclPad,d));
+    }
+    if(i<uCullExclCount) {
+      vec4 r=uCullExcl[i];vec2 q=abs(css-(r.xy+r.zw)*.5)-(r.zw-r.xy)*.5;
+      float d=length(max(q,0.))+min(max(q.x,q.y),0.);
+      f.y=max(f.y,1.-smoothstep(0.,uExclPad,d));
+    }
   }
-  return f;
+  return uCullExclStable>.5?vec2(f.y):f;
 }
+float exclusion(vec2 css) {
+  vec2 f=exclusionFields(css);
+  return mix(f.x,f.y,uCullExclBlend);
+}
+
 `;
 
 const POINTS_VERTEX = /* glsl */ `
 ${COMMON}
+attribute float aOrder;
 attribute vec4 aSeed; // x,y,z random; w kind: 0 surface, 1/2/3 dust depth, 4 ring
 uniform vec2 uParallax;
 uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,
@@ -122,8 +154,58 @@ uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimG
 uniform float uMobile;
 uniform vec3 uLightDir, uSeedPhase, uAccent, uAccent2, uMoon, uMoonDark;
 uniform vec4 uRipple;
+uniform vec4 uOnsets[4];
 uniform float uFlow, uPulse, uWave;
-uniform vec4 uBeat, uBands, uMarker, uJourney;
+uniform vec4 uBeat, uBands, uMarker, uJourney, uInstruments, uLayerTexture;
+uniform float uCullDensity,uCullDustDensity,uLifeTime,uParticleMode;
+uniform vec4 uQualityFade,uBandTint;
+uniform vec4 uColourHistory[${COLOUR_HISTORY}];
+uniform vec3 uParticlePalette[5];
+float softCull(float seed,float keep) { return smoothstep(seed-${CULL_BAND/2},seed+${CULL_BAND/2},keep); }
+vec2 pointExclusions(vec2 css) { return exclusionFields(css); }
+float exclusionCull(float seed,float keep,vec2 e) {
+  return mix(softCull(seed,keep*mix(1.,.68,e.x)),softCull(seed,keep*mix(1.,.68,e.y)),uCullExclBlend);
+}
+vec3 layerTemperature(vec3 tone) {
+  // Interpolate existing cover tones only; no hue is introduced.
+  vec3 cool=uAccent.b-uAccent.r>uAccent2.b-uAccent2.r?uAccent:uAccent2;
+  vec3 warm=uAccent.b-uAccent.r>uAccent2.b-uAccent2.r?uAccent2:uAccent;
+  return mix(tone,mix(warm,cool,uLayerTexture.y),abs(uLayerTexture.y-.5)*.24*uLayerTexture.z);
+}
+vec3 particleTone(float seed) {
+  int tone=int(floor(seed*5.));
+  for(int i=0;i<5;i++)if(tone==i)return layerTemperature(uParticlePalette[i]);
+  return layerTemperature(uParticlePalette[4]);
+}
+vec3 orbitMasks(vec2 p) {
+  vec3 masks=vec3(0.);
+  for(int i=0;i<3;i++) {
+    float fi=float(i),tilt=-.48+fi*.34;
+    vec2 o=mat2(cos(tilt),-sin(tilt),sin(tilt),cos(tilt))*p;
+    float radius=1.24+fi*.18+uMarker.z*.035+uJourney.x*1.4;
+    float distance_=abs(length(vec2(o.x,o.y/(.38+fi*.11)))-radius);
+    masks[i]=1.-smoothstep(.08,.2,distance_);
+  }
+  return masks;
+}
+// Temporal convolution of each seed's front crossings. Its own .6–1.2s
+// window handles arrivals, reversals and band-local shifts without GPU state.
+float particleColour(float distance_,float seed,vec3 masks) {
+  float trigger=.03+.84*clamp(distance_/2.4,0.,1.)+.08*seed;
+  float duration=.6+.6*fract(seed*7.13);
+  float sum=0.;
+  for(int i=0;i<${COLOUR_HISTORY-1};i++) {
+    vec4 a=uColourHistory[i],b=uColourHistory[i+1];
+    if(a.x>=duration)break;
+    float span=max(0.,min(duration,b.x)-min(duration,a.x));
+    float front=(a.y+b.y)*.5;
+    float colour=smoothstep(trigger-.02,trigger+.02,front);
+    float band=a.z<.5?0.:(a.z<1.5?masks.x:(a.z<2.5?masks.y:masks.z));
+    colour=max(colour,band*a.w);
+    sum+=span*colour;
+  }
+  return smoothstep(0.,1.,sum/duration);
+}
 varying float vAlpha;
 varying vec3 vColor;
 // Point footprint in device px: core radius, edge softness, glow share.
@@ -153,11 +235,16 @@ vec3 curlField(vec3 p){
 }
 void main(){
   float kind = aSeed.w;
+  // Mix independent seed components: density culling must not select a
+  // shared lifecycle phase or bias the visible field toward short periods.
+  float lifePeriod=4.+8.*fract(aSeed.z*${LIFE_PERIOD[0]}+aSeed.y*${LIFE_PERIOD[1]});
+  float lifePhase=6.2831853*fract(aSeed.x*${LIFE_PHASE[0]}+aSeed.y*${LIFE_PHASE[1]}+aSeed.z*${LIFE_PHASE[2]});
   vec2 pos;
   float alpha;
   vec3 col;
   float size;
   float soft = 0.; // extra edge softness (device px): depth of field
+  float coverage = 1.;
   float glow = 0.; // share of light in a wide halo
   if (kind < .5) {
     // ---- surface: a lit body, dense at the limb and thinning inwards
@@ -166,7 +253,8 @@ void main(){
     p = vec3(ca * p.x + sa * p.z, p.y, -sa * p.x + ca * p.z);
     float ct = cos(.38), st = sin(.38);
     p.yz = vec2(ct * p.y - st * p.z, st * p.y + ct * p.z);
-    if (p.z < 0.) { hide(); return; }
+    coverage *= smoothstep(-.04,.04,p.z);
+    if(coverage<.0005) {hide();return;}
     float limb = 1. - p.z;
     float lit = dot(p, uLightDir);
     float day = smoothstep(-.14, .4, lit);
@@ -179,17 +267,18 @@ void main(){
     float keep = mix(.34, 1., pow(limb, .55));
     // points cluster on the bright ground and thin out over the dark maria
     keep *= mix(.55, 1., terr);
-    float baseKeep = keep;
-    keep *= mix(1., uDensity, smoothstep(.55, .96, limb));
+    keep *= mix(1., uCullDensity, smoothstep(.55, .96, limb));
     pos = uCenter + p.xy * uRadius + uParallax * .25;
     float rip = ripple(atan(p.y, p.x)) * smoothstep(.7, 1., limb);
     pos += normalize(p.xy + 1e-5) * uRadius * .013 * rip;
     float lw = limbWave(atan(p.y, p.x)) * smoothstep(.78, 1., limb) * uWave;
+    lw *= mix(1.,.45+.55*uInstruments.x,uLayerTexture.z);
+    pos += normalize(p.xy+1e-5)*uRadius*.004*uInstruments.x*uLayerTexture.z*smoothstep(.78,1.,limb);
     pos += normalize(p.xy + 1e-5) * uRadius * .0045 * lw * uMotion;
-    float excl = exclusion(toCss(pos));
-    keep = min(baseKeep, keep + rip * .12 * baseKeep);
-    keep *= mix(1., .68, excl);
-    if (aSeed.x > keep) { hide(); return; }
+    vec2 excls=pointExclusions(toCss(pos));
+    float excl=mix(excls.x,excls.y,uCullExclBlend);
+    coverage *= exclusionCull(aSeed.x,keep,excls);
+    if(coverage<.0005) {hide();return;}
     alpha = uSurfaceAlpha * mix(.06, 1., day) * mix(.2, 1., terr * terr) * (.55 + .45 * aSeed.y);
     // weather: soft shadow bands drifting over the lit side (alpha only, so no point popping)
     vec3 cq = position * 3.2 + uSeedPhase.yzx;
@@ -204,9 +293,14 @@ void main(){
     rim += pow(limb, 4.) * uRimAlpha * day * uBeat.z * (.09 * barArc + .03 * beatSoft * uBeat.w) * mix(1., .3, excl);
     alpha += rim;
     vec3 surf = mix(uMoonDark, uMoon, day);
-    vec3 rimCol = mix(uMoon, mix(uAccent, uAccent2, (1. - day) * .8), uColour * .85);
+    float colour=uColour;
+    if(uParticleMode>.001)colour=mix(colour,particleColour(0.,aSeed.z,vec3(0.))*smoothstep(0.,.25,lit)*smoothstep(.55,.96,limb),uParticleMode);
+    vec3 tone=mix(mix(uAccent,uAccent2,(1.-day)*.8),particleTone(aSeed.y),uParticleMode);
+    tone*=mix(1.,mix(.55,1.,terr),uParticleMode);
+    vec3 rimCol = mix(uMoon, tone, colour * .85);
     col = mix(surf, rimCol, clamp(rim / max(alpha, 1e-3), 0., 1.));
-    col = mix(col, uAccent2, (1. - day) * uColour * .3);
+    col=mix(col,mix(surf,tone,colour),uParticleMode);
+    col = mix(col, uAccent2, (1. - day) * uColour * .3 * (1.-uParticleMode));
     // calm behind UI: alpha and contrast
     col *= mix(1., .72, excl);
     alpha *= mix(1., .58, excl);
@@ -214,7 +308,8 @@ void main(){
     size = (.7 + aSeed.z * aSeed.z * 1.3 + limb * .6) * mix(.6,1.,uMobile);
   } else if (kind < 3.5) {
     // ---- dust in three parallax depths, orbiting the moon
-    if(aSeed.z>mix(.72,uDensity,uJourney.w)) { hide(); return; }
+    coverage *= softCull(aSeed.z,uCullDustDensity);
+    if(coverage<.0005) {hide();return;}
     float k = kind < 1.5 ? .55 : kind < 2.5 ? 1. : 1.28;
     float spread = kind < 1.5 ? 1.7 : 1.;
     float rad = position.x, ang0 = position.y;
@@ -227,16 +322,31 @@ void main(){
     local += (flowA.xy * .045 + flowB.xy * .025) * uMotion;
     // pressure wave: one ring leaves the moon per pulse and travels outwards
     float rw = sin(uPulse * 6.2831853 - rad * 5.);
-    local *= (1. + .022 * rw * uWave * uMotion) * (1. - .045*uMarker.x + .12*uMarker.y + .025*uMarker.z) * (1. + .6*uJourney.x*smoothstep(1.,3.4,rad));
+    local *= (1. + .022 * rw * uWave * uMotion) * (1. - .045*uMarker.x + .12*uMarker.y + .10*uJourney.y + .025*uMarker.z) * (1. + .6*uJourney.x*smoothstep(1.,3.4,rad));
     // spiral density arms that rotate slower than the dust passing through them
     float arm = .5 + .5 * cos(2. * (a - uFlow * .018) - rad * 3.2);
     // rare glints: a grain turns into the sun for a second or two
     float gl = kind > 1.5 ? pow(max(0., sin(uTwinkle * (.18 + .12 * aSeed.z) + aSeed.x * 97.)), 48.) * step(.82, aSeed.y) : 0.;
+    // Each onset picks a sparse, stable cohort. Four independent smooth
+    // envelopes overlap without replacing particles mid-fade.
+    for(int i=0;i<4;i++) {
+      vec4 hit=uOnsets[i];
+      float age=max(0.,hit.x);
+      float envelope=smoothstep(0.,.1,age)*(1.-smoothstep(.15,1.5,age));
+      float pick=abs(fract(aSeed.x*17.13+aSeed.y*31.7+hit.z)-.5);
+      float cohort=1.-smoothstep(.00015,.00045,pick);
+      gl=max(gl,cohort*envelope*hit.y*.32);
+    }
+    // A narrow, slowly drifting ribbon illuminates existing dust grains.
+    float trailY=.2*sin(local.x*1.7-uFlow*.045)+.25*sin(uFlow*.022);
+    float trail=exp(-pow((local.y-trailY)/.055,2.))*(.5+.5*sin(local.x*1.2-uFlow*.03));
+    gl=max(gl,trail*uInstruments.w*uLayerTexture.z*.18);
     pos = uCenter * k + vec2(uAspect, 0.) * (1. - k) * .35 + local * uRadius + uParallax * k * k;
-    float excl = exclusion(toCss(pos));
+    vec2 excls=pointExclusions(toCss(pos));
+    float excl=mix(excls.x,excls.y,uCullExclBlend);
     float wob = (.012 + .03 * uDisturb) * uMotion * mix(1., .72, excl);
     pos += vec2(sin(uDrift * 9. + aSeed.x * 40.), cos(uDrift * 7.7 + aSeed.y * 30.)) * wob * uRadius;
-    float tw = .5 + .5 * sin(uTwinkle * (.7 + aSeed.z * 2.4) + aSeed.x * 60.);
+    float tw = .5 + .5 * sin(uLifeTime*6.2831853/lifePeriod+lifePhase);
     alpha = uDustAlpha * (.25 + .75 * aSeed.z) * (1. + uSparkle * (tw * 2. - 1.));
     alpha *= mix(.7, 1.25, arm) * (1. + .22 * rw * uWave);
     float sectionWave = uRipple.x < 0. ? 0. : exp(-pow((rad - 1. - uRipple.x / uRipple.w * 2.2) / .16, 2.))
@@ -246,8 +356,13 @@ void main(){
     alpha *= smoothstep(1.0, 1.08, rad) * (1. - smoothstep(2.2, 3.4, rad * spread));
     alpha += uDustAlpha * 1.1 * gl * uWave * mix(1., .15, excl);
     alpha *= mix(1., .58, excl);
-    if (aSeed.x > mix(1., .68, excl)) { hide(); return; }
-    col = mix(uMoon * .9, mix(uAccent, uAccent2, aSeed.y), uColour * mix(.35,.9,uJourney.w) * mix(aSeed.z,1.,uJourney.w));
+    coverage *= exclusionCull(aSeed.x,1.,excls);
+    if(coverage<.0005) {hide();return;}
+    vec2 planetLocal=(pos-uCenter-uParallax*.25)/uRadius;
+    float colour=uColour*.35*aSeed.z;
+    if(uParticleMode>.001)colour=mix(colour,particleColour(max(0.,length(planetLocal)-1.),aSeed.x,orbitMasks(planetLocal)),uParticleMode);
+    vec3 tone=mix(mix(uAccent,uAccent2,aSeed.y),particleTone(aSeed.y),uParticleMode);
+    col = mix(uMoon*.9,tone,colour);
     col *= mix(1., .72, excl);
     if (kind < 1.5) {
       size = .6 + aSeed.z * aSeed.z * .6; // far: fine, crisp
@@ -272,18 +387,28 @@ void main(){
     float ct = cos(2.32), st = sin(2.32);
     local = vec2(ct * local.x - st * local.y, st * local.x + ct * local.y);
     bool far = sin(a) < 0.;
-    if (far && length(local) < 1.) { hide(); return; }
+    coverage *= far?smoothstep(.96,1.04,length(local)):1.;
+    if(coverage<.0005) {hide();return;}
     pos = uCenter + local * uRadius + uParallax * .6;
     float rip = ripple(a);
-    float excl = exclusion(toCss(pos));
+    vec2 excls=pointExclusions(toCss(pos));
+    float excl=mix(excls.x,excls.y,uCullExclBlend);
     float front = far ? .45 : 1.;
     alpha = uRingAlpha * (.3 + .7 * aSeed.z) * front * (uRimGain + rip * .12 * uRippleLight);
     alpha *= mix(1., .58, excl);
-    col = mix(uMoon * .85, mix(uAccent, uAccent2, aSeed.y), uColour * .45);
+    vec2 planetLocal=(pos-uCenter-uParallax*.25)/uRadius;
+    float colour=uColour*.45;
+    if(uParticleMode>.001)colour=mix(colour,particleColour(max(0.,length(planetLocal)-1.),aSeed.x,orbitMasks(planetLocal)),uParticleMode);
+    col = mix(uMoon*.85,mix(mix(uAccent,uAccent2,aSeed.y),particleTone(aSeed.y),uParticleMode),colour);
     col *= mix(1., .72, excl);
     size = .9 + aSeed.z * .9;
   }
-  alpha *= uDim * mix(.8, 1., uCalm);
+  if(uQualityFade.w>.5 && aOrder>uQualityFade.x && aOrder<=uQualityFade.y)coverage*=uQualityFade.z;
+  alpha=min(1.,alpha*uDim*mix(.8,1.,uCalm))*coverage;
+  size*=sqrt(max(0.,coverage));
+  // Mean-one luminance lifecycle, independent of transport tempo and culling.
+  if(kind<.5 || kind>3.5)col*=1.+.15*sin(uLifeTime*6.2831853/lifePeriod+lifePhase);
+  if(alpha<.0005) {hide();return;}
   vAlpha = alpha;
   vColor = col;
   gl_Position = vec4(pos.x / uAspect, pos.y, 0., 1.);
@@ -323,13 +448,14 @@ void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }
 // Body (opaque, occludes far dust) + atmosphere (additive), premultiplied.
 const BODY_FRAGMENT = /* glsl */ `
 ${COMMON}
+uniform float uColourFront,uParticleMode;
 uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight, uSpin;
 uniform vec3 uSeedPhase;
 uniform vec2 uParallax;
 uniform vec3 uLightDir, uAccent, uAccent2, uMoon, uBg;
 uniform vec4 uRipple;
 uniform float uFlow, uPulse, uWave;
-uniform vec4 uBeat, uBands, uMarker, uJourney;
+uniform vec4 uBeat, uBands, uMarker, uJourney, uInstruments, uLayerTexture;
 varying vec2 vUv;
 float terrainHash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
 float terrainNoise(vec3 p){
@@ -392,14 +518,18 @@ void main(){
   }
   float glow = (shell + inner * .55) * mix(.12, 1., litSide) * uAtmoIntensity * (uRimGain + rip * .12 * uRippleLight);
   float depth = clamp(out_ / (th * 2.5), 0., 1.) + inside * .35;
-  vec3 near = mix(uMoon * .9, uAccent, uColour);
-  vec3 far = mix(uMoon * .55, uAccent2, uColour);
+  float frontShade=mix(uColour,smoothstep(.01,.09,uColourFront-max(0.,r-1.)/2.4-.035*(.5+.5*sin(ang*37.))),uParticleMode);
+  bool firstCool=uAccent.b-uAccent.r>uAccent2.b-uAccent2.r;
+  vec3 temperature=mix(firstCool?uAccent2:uAccent,firstCool?uAccent:uAccent2,uLayerTexture.y);
+  float temperatureMix=abs(uLayerTexture.y-.5)*.24*uLayerTexture.z;
+  vec3 near = mix(uMoon * .9, mix(uAccent,temperature,temperatureMix), frontShade);
+  vec3 far = mix(uMoon * .55, mix(uAccent2,temperature,temperatureMix), frontShade);
   vec3 atmo = mix(near, far, depth) * glow * mix(1., .58, excl);
   // aurora: slow curtains hanging off the dark limb
   float cur = pow(.5 + .5 * sin(ang * (13. + uMarker.z) + sin(ang * 4. - uFlow * .09) * 2.2 + uFlow * .11), 4.);
-  float band = exp(-pow(out_ / (th * 2.2), 1.2)) * smoothstep(1. - px, 1. + px * 2., r);
+  float band = exp(-pow(out_ / (th * 2.2 * mix(1.,.65+.35*uInstruments.z,uLayerTexture.z)), 1.2)) * smoothstep(1. - px, 1. + px * 2., r);
   float aur = cur * band * (1. - litSide) * uAtmoIntensity * .55 * uWave * mix(1., .3, excl) * mix(.5, 1., uMotion);
-  vec3 aurCol = mix(uMoon * .6, mix(uAccent2, uAccent, .5 + .5 * sin(ang * 3. + uFlow * .05)), uColour);
+  vec3 aurCol = mix(uMoon * .6, mix(uAccent2, uAccent, .5 + .5 * sin(ang * 3. + uFlow * .05)), frontShade);
   atmo += aurCol * aur;
   // Three analytic, antialiased tilted orbits in the existing body pass.
   // Back arcs are occluded by the solid moon; no extra geometry or draw call.
@@ -479,7 +609,9 @@ export interface BuiltScene {
   /** Fraction (0.125..1) of points drawn; buffers are allocated once. */
   setQuality(q: number): void;
   setSize(width: number, height: number, dpr: number): void;
-  render(): void;
+  render(dt?: number): void;
+  snapColour(): void;
+  drawQuality(): number;
   setBloom(enabled: boolean): void;
   gpuMs(): number | null;
   compile(): Promise<void>;
@@ -505,7 +637,9 @@ export function buildScene(
   const ring = mobile ? 2400 : 7000;
 
   // Main points: surface + mid/near dust + ring, in shuffled order so a draw
-  // range subsamples every class evenly.
+  // range subsamples every class evenly. Positions are sampled independently
+  // after the class shuffle: both the retained prefix and cut tail are
+  // spatially random. aOrder names this immutable order; no re-shuffle on recovery.
   const mainCount = surface + dustMid + dustNear + ring;
   const pos = new Float32Array(mainCount * 3);
   const seedAttr = new Float32Array(mainCount * 4);
@@ -540,6 +674,7 @@ export function buildScene(
   const mainGeometry = new BufferGeometry();
   mainGeometry.setAttribute("position", new BufferAttribute(pos, 3));
   mainGeometry.setAttribute("aSeed", new BufferAttribute(seedAttr, 4));
+  mainGeometry.setAttribute("aOrder",new BufferAttribute(Float32Array.from({length:mainCount},(_,i)=>(i+.5)/mainCount),1));
 
   const farPos = new Float32Array(dustFar * 3);
   const farSeed = new Float32Array(dustFar * 4);
@@ -547,6 +682,7 @@ export function buildScene(
   const farGeometry = new BufferGeometry();
   farGeometry.setAttribute("position", new BufferAttribute(farPos, 3));
   farGeometry.setAttribute("aSeed", new BufferAttribute(farSeed, 4));
+  farGeometry.setAttribute("aOrder",new BufferAttribute(Float32Array.from({length:dustFar},(_,i)=>(i+.5)/dustFar),1));
 
   const pointsMaterial = new ShaderMaterial({
     uniforms,
@@ -626,21 +762,53 @@ export function buildScene(
   postMesh.frustumCulled = false;
   post.add(postMesh);
 
+  const qualityFade=new QualityFade(),density=new CullThreshold(),dustDensity=new CullThreshold(.72),front=new ColourFront();
+  let requestedQuality=1,snapFront=false,exclusionsReady=false,lastParticleMode=0;
+  function copyExclusions(previous=false) {
+    const source=previous?uniforms.uCullExcl.value:uniforms.uExcl.value;
+    const target=previous?uniforms.uPrevCullExcl.value:uniforms.uCullExcl.value;
+    target.forEach((r,i)=>r.copy(source[i]));
+    if(previous)uniforms.uPrevCullExclCount.value=uniforms.uCullExclCount.value;
+    else uniforms.uCullExclCount.value=uniforms.uExclCount.value;
+  }
+  function exclusionsMatch() {
+    return uniforms.uCullExclCount.value===uniforms.uExclCount.value && uniforms.uCullExcl.value.every((r,i)=>i>=uniforms.uExclCount.value||r.equals(uniforms.uExcl.value[i]));
+  }
+  function organicStep(dt:number) {
+    qualityFade.step(requestedQuality,dt);
+    uniforms.uQualityFade.value.set(qualityFade.low,qualityFade.high,qualityFade.opacity,qualityFade.active?1:0);
+    if(qualityFade.draw!==lastQuality) {
+      gpu=null;if(pending){gl.deleteQuery(pending);pending=null;}
+      lastQuality=qualityFade.draw;
+    }
+    mainGeometry.setDrawRange(0,Math.round(mainCount*qualityFade.draw));
+    farGeometry.setDrawRange(0,Math.round(dustFar*qualityFade.draw));
+    const dustTarget=.72*(1-uniforms.uJourney.value.w)+uniforms.uDensity.value*uniforms.uJourney.value.w;
+    if(!exclusionsReady) {density.value=uniforms.uDensity.value;dustDensity.value=dustTarget;}
+    if(dt>0) {density.step(uniforms.uDensity.value);dustDensity.step(dustTarget);}
+    uniforms.uCullDensity.value=density.value;uniforms.uCullDustDensity.value=dustDensity.value;
+    if(!exclusionsReady) {copyExclusions();copyExclusions(true);exclusionsReady=true;}
+    if(dt>0&&uniforms.uCullExclBlend.value<1)uniforms.uCullExclBlend.value=Math.min(1,uniforms.uCullExclBlend.value+Math.min(EXCLUSION_FADE_STEP,dt/.5));
+    if(dt>0&&uniforms.uCullExclBlend.value>=1&&!exclusionsMatch()) {
+      copyExclusions(true);copyExclusions();uniforms.uCullExclBlend.value=0;
+    }
+    uniforms.uCullExclStable.value=uniforms.uCullExclBlend.value>=1&&exclusionsMatch()?1:0;
+    if(uniforms.uParticleMode.value>.5&&lastParticleMode<.5&&!snapFront)front.reset(0);
+    lastParticleMode=uniforms.uParticleMode.value;
+    const band=uniforms.uBandTint.value;
+    const texture=uniforms.uLayerTexture.value;
+    const reach=1-texture.z+texture.z*(.4+.6*uniforms.uInstruments.value.z);
+    front.step(uniforms.uColour.value*reach+uniforms.uMarker.value.y*.25,dt,band.x,band.y,snapFront);
+    snapFront=false;uniforms.uColourFront.value=front.value;
+    uniforms.uColourHistory.value.set(front.history);
+  }
   return {
     uniforms,
     composite,
     counts: { surface, dust: dustMid + dustNear + dustFar, ring },
-    setQuality(q) {
-      const f = Math.min(1, Math.max(0.125, q));
-      if(f!==lastQuality) {
-        // Never spend a new tier's budget using delayed measurements from
-        // the old tier. Discard the in-flight old-range timer safely.
-        gpu=null; if(pending){gl.deleteQuery(pending);pending=null;}
-        lastQuality=f;
-      }
-      mainGeometry.setDrawRange(0, Math.round(mainCount * f));
-      farGeometry.setDrawRange(0, Math.round(dustFar * f));
-    },
+    setQuality(q) { requestedQuality=Math.min(1,Math.max(.125,q)); },
+    drawQuality:()=>qualityFade.draw,
+    snapColour:()=>{snapFront=true;},
     setSize(width, height, dpr) {
       renderer.setPixelRatio(dpr);
       renderer.setSize(width, height, false);
@@ -654,7 +822,8 @@ export function buildScene(
     },
     setBloom(enabled) { bloomEnabled=enabled&&!mobile; uniforms.uBloom.value=bloomEnabled?1:0; },
     gpuMs: () => gpu,
-    render() {
+    render(dt=0) {
+      organicStep(dt);
       if(timer && pending && gl.getQueryParameter(pending,gl.QUERY_RESULT_AVAILABLE)) {
         if(!gl.getParameter(timer.GPU_DISJOINT_EXT)) {
           const ms=gl.getQueryParameter(pending,gl.QUERY_RESULT)/1e6;

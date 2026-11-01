@@ -49,14 +49,15 @@ export function bindAppNavigation() {
     if (target?.closest("[data-print]")) window.print();
     if (target?.closest(".menu-trigger")) {
       const dialog = document.querySelector<HTMLDialogElement>("#mobile-menu");
-      if (dialog && !dialog.open) {
-        routeClosedDialogs.delete(dialog);
-        dialog.showModal();
+      if (!dialog) return;
+      if(dialog.open) {
+        dialog.close();
+        return;
       }
+      routeClosedDialogs.delete(dialog);
+      dialog.showModal();
       document.documentElement.classList.add("menu-open");
-      document
-        .querySelector(".menu-trigger")
-        ?.setAttribute("aria-expanded", "true");
+      document.querySelector(".menu-trigger")?.setAttribute("aria-expanded", "true");
     }
     if (target?.closest(".menu-close"))
       document.querySelector<HTMLDialogElement>("#mobile-menu")?.close();

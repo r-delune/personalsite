@@ -19,7 +19,7 @@ export function smoothEnergy(score,duration,offset=0) {
     return (prefix[b]-prefix[a])/(b-a);
   });
 }
-export function makeJourney(score,duration,sections) {
+export function makeJourney(score,duration,sections,peakOverride) {
   const energy=smoothEnergy(score,duration);
   const finalStart=sections.at(-1)?.start ?? duration*.8;
   // Reserve the last section for resolution. A two-section item can have a
@@ -41,11 +41,12 @@ export function makeJourney(score,duration,sections) {
     if(best.start!==finalStart)for(let i=a;i<=b;i++)if(energy[i]>energy[peakAt])peakAt=i;
   }
   peakAt=Math.max(1,Math.min(Math.floor(duration)-1,peakAt));
+  if(Number.isFinite(peakOverride))peakAt=peakOverride;
   const resolveAt=Math.max(finalStart,peakAt);
   const lo=Math.min(...energy),hi=Math.max(...energy),span=Math.max(.001,hi-lo);
   let level=0, high=energy[0], dropSeconds=0;
   const values=energy.map((e,s)=>{
-    const normal=clamp((e-lo)/span),progress=clamp(s/peakAt);
+    const normal=clamp((e-lo)/span),progress=clamp(s/Math.max(.001,peakAt));
     high=Math.max(high,e);
     dropSeconds=e<high*.7?dropSeconds+1:0;
     const target=.8*progress+.2*normal*progress;
@@ -58,5 +59,8 @@ export function makeJourney(score,duration,sections) {
     return clamp(level*resolution);
   });
   values[0]=0;values[values.length-1]=0;
+  if(Number.isFinite(peakOverride)) {
+    values[Math.floor(peakAt)]=1;values[Math.ceil(peakAt)]=1;
+  }
   return {values,peakAt,resolveAt};
 }

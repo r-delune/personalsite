@@ -26,7 +26,7 @@ interface Props {
   article?: { datePublished: string; headline: string };
 }
 const descriptions: Record<string, string> = {
-  home: "Music by Brían Diolún, DJ mixes as Roam, and software work at rdelune. Listen to releases and mixes, explore projects, and read recent writing.",
+  home: "Brían Diolún makes music, mixes as Roam, and builds software at rdelune.",
   music: "Listen to original releases by Brían Diolún. Explore albums, artwork, and individual tracks.",
   mixes: "DJ mixes by Roam: explore the archive, browse tracklists, and listen with timestamped chapters.",
   work: "Software work and experience from Brían Diolún, with consultancy through rdelune.",
@@ -130,7 +130,7 @@ const pageMedia = mixes
         <span class="identity-mark">
           b<span>∕</span>d
         </span>
-        <span>Brían Diolún</span>
+        <span>Brían Diolún</span><span class="identity-descriptor">— music, mixes, software</span>
       </a>
       <div class="topbar-right">
         <a
@@ -142,6 +142,7 @@ const pageMedia = mixes
           rdelune <Icon name="external" size={14} />
         </a>
         <button
+          type="button"
           class="menu-trigger"
           aria-haspopup="dialog"
           aria-controls="mobile-menu"
@@ -192,49 +193,26 @@ const pageMedia = mixes
           </a>
         ))}
       </nav>
-      <button class="motion-toggle text-control" aria-pressed="false">
-        Pause animation
-      </button>
+      <div class="menu-preferences">
+        <span class="micro">Background</span>
+        <button class="motion-toggle text-control" aria-pressed="false">Pause background motion</button>
+      </div>
     </dialog>
     <main id="main" tabindex="-1" transition:name="content">
       <slot />
     </main>
     <footer data-stage-exclude class="site-footer">
-      <a href="/" class="footer-signature">
-        Brían Diolún <span>© {new Date().getFullYear()}</span>
-      </a>
+      <span class="footer-copyright">© {new Date().getFullYear()}</span>
       <div class="footer-links">
-        <a
-          href="https://www.mixcloud.com/brian-diolun/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Mixcloud ↗
-        </a>
-        <a
-          href="https://soundcloud.com/brian-d"
-          target="_blank"
-          rel="noreferrer"
-        >
-          SoundCloud ↗
-        </a>
-        <a href="https://rdelune.dev" target="_blank" rel="noreferrer">
-          rdelune ↗
-        </a>
+        <a href="https://rdelune.dev" target="_blank" rel="noreferrer">rdelune ↗</a>
+        <a href="https://soundcloud.com/brian-d" target="_blank" rel="noreferrer">SoundCloud ↗</a>
+        <a href="https://www.mixcloud.com/brian-diolun/" target="_blank" rel="noreferrer">Mixcloud ↗</a>
         {published.length > 0 && <a href="/rss.xml">RSS</a>}
         {enablePWA && <>
           <button class="text-control" data-pwa-install hidden>Install app</button>
           <span class="pwa-status" data-pwa-status role="status" hidden></span>
         </>}
-        <button class="motion-toggle text-control" aria-pressed="false">
-          <span class="motion-dot"></span>
-          <span class="motion-label">Pause animation</span>
-        </button>
-        {import.meta.env.DEV && (
-          <button class="framing-toggle text-control" aria-pressed="false">
-            Framing: fixed
-          </button>
-        )}
+
       </div>
     </footer>
     <script
@@ -242,7 +220,7 @@ const pageMedia = mixes
       type="application/json"
       set:html={JSON.stringify(pageMedia).replaceAll("<", "\\u003c")}
     />
-    <Player client:load transition:persist="player" transition:name="player" />
+    <Player home={section === "home"} client:load transition:persist="player" transition:name="player" />
     <script>
       import { bindPlayback } from "../lib/player";
       import { bindAppNavigation } from "../lib/navigation";

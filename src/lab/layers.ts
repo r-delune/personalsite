@@ -2,7 +2,7 @@
 // Splits the spectrum into sustained (harmonic) and transient (percussive)
 // parts with a median filter over time (HPSS-lite), then derives instrument-
 // like layers, onsets and a beat grid locked to the authored BPM.
-// Output is added to the track's score file as an optional `layers` block;
+// Output is saved separately to public/data/layers/<id>.json;
 // real stems exported from the project files can later fill the same block
 // with source "stems".
 
@@ -11,23 +11,8 @@ const HOP = 160; // 100 Hz analysis frames
 const N = 1024;
 const OUT_HZ = 10;
 
-export interface Layers {
-  version: 1;
-  source: "auto" | "stems";
-  rateHz: typeof OUT_HZ;
-  /** 0..255 per frame at rateHz. */
-  drums: number[];
-  bass: number[];
-  pads: number[];
-  lead: number[];
-  /** Noisiness / air (spectral flatness of the upper spectrum). */
-  air: number[];
-  /** Spectral centroid, normalised 0..255 (dark → bright). */
-  brightness: number[];
-  /** Strong transients: [seconds, strength 0..255]. */
-  onsets: [number, number][];
-  beat: { bpm: number | null; startSec: number | null; confidence: number };
-}
+import type { InstrumentLayers } from "../components/stage/layers";
+export type Layers = InstrumentLayers;
 
 function fft(re: Float32Array, im: Float32Array) {
   const n = re.length;

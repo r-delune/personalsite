@@ -98,17 +98,13 @@ a svg {
 }
 .stage canvas {
   opacity: 0;
-  transition: opacity 0.4s;
+  transition: opacity 0.65s ease;
 }
 .stage.is-ready canvas {
   opacity: 1;
 }
-.stage.is-ready .stage-poster {
-  opacity: 0;
-}
-.stage-poster {
-  transition: opacity 0.4s;
-}
+/* Keep the poster opaque underneath the incoming canvas: fading both
+   layers simultaneously would dim the scene halfway through the dissolve. */
 .stage-shade {
   position: absolute;
   inset: 0;

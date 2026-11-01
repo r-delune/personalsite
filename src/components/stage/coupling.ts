@@ -381,7 +381,7 @@ const POSES: Record<"desktop" | "tablet" | "mobile", Record<RouteGroup, PoseSpec
   // Content sits in a left column (rail + ≤1120px main); the planet lives
   // bottom-right and pulls away for reading.
   desktop: {
-    home: { ax: 0, bx: 0, cy: -.12, r: .76, calm: 1 },
+    home: { ax: 0, bx: 0, cy: .06, r: .72, calm: 1 },
     listen: { ax: 0.92, bx: 0.04, cy: -1.24, r: 1.26, calm: 0.92 },
     mixes: { ax: 0.98, bx: 0.02, cy: -1.62, r: 1.22, calm: 0.85 },
     read: { ax: 1.04, bx: 0.02, cy: -1.36, r: 1.08, calm: 0.75 },
@@ -392,7 +392,7 @@ const POSES: Record<"desktop" | "tablet" | "mobile", Record<RouteGroup, PoseSpec
     "storyboard-2": { ax: 0.42, bx: 0, cy: -0.5, r: 1.55, calm: 1 },
   },
   tablet: {
-    home: { ax: 0, bx: 0, cy: -.08, r: .7, calm: 1 },
+    home: { ax: 0, bx: 0, cy: .06, r: .68, calm: 1 },
     listen: { ax: 0.98, bx: 0.06, cy: -1.32, r: 1.06, calm: 0.92 },
     mixes: { ax: 1.0, bx: 0.04, cy: -1.55, r: 1.06, calm: 0.85 },
     read: { ax: 1.08, bx: 0.04, cy: -1.42, r: 0.92, calm: 0.75 },
@@ -403,7 +403,7 @@ const POSES: Record<"desktop" | "tablet" | "mobile", Record<RouteGroup, PoseSpec
     "storyboard-2": { ax: 0.36, bx: 0, cy: -0.55, r: 1.3, calm: 1 },
   },
   mobile: {
-    home: { ax: 0, bx: 0, cy: -.04, r: .4, calm: 1 },
+    home: { ax: 0, bx: 0, cy: .04, r: .4, calm: 1 },
     listen: { ax: 1.08, bx: 0.02, cy: -1.48, r: 0.8, calm: 0.92 },
     mixes: { ax: 1.12, bx: 0, cy: -1.66, r: 0.82, calm: 0.85 },
     read: { ax: 1.2, bx: 0, cy: -1.62, r: 0.74, calm: 0.75 },
@@ -529,4 +529,95 @@ export const DEFAULT_LIGHT_Z = 0.3;
  */
 export function moonLightZ(phase: number) {
   return 0.15 + 0.4 * -Math.cos(phase * Math.PI * 2);
+}
+
+// Organic visibility. Smoothstep's maximum slope is 1.5 / band. Reserving
+// part of the .1/frame budget for density leaves room for exclusion and size fades.
+export const CULL_BAND = .08;
+export const CULL_THRESHOLD_STEP = .025 * CULL_BAND / 1.5;
+export const EXCLUSION_FADE_STEP = .015;
+export function softCull(seed:number,threshold:number) {
+  const t=Math.max(0,Math.min(1,(threshold-seed+CULL_BAND/2)/CULL_BAND));
+  return t*t*(3-2*t);
+}
+export class CullThreshold {
+  value:number;
+  constructor(value=.88) {this.value=value;}
+  step(target:number) {
+    this.value+=Math.max(-CULL_THRESHOLD_STEP,Math.min(CULL_THRESHOLD_STEP,target-this.value));
+    return this.value;
+  }
+}
+export const LIFE_PHASE = [79.17,31.73,19.37] as const;
+export const LIFE_PERIOD = [43.13,11.73] as const;
+export function particleLifeSeeds(x:number,y:number,z:number) {
+  const fract=(n:number)=>n-Math.floor(n);
+  return {phase:fract(x*LIFE_PHASE[0]+y*LIFE_PHASE[1]+z*LIFE_PHASE[2]),period:fract(z*LIFE_PERIOD[0]+y*LIFE_PERIOD[1])};
+}
+export const particleLifecycle = (seconds:number,phase:number,periodSeed:number,amplitude=.15) =>
+  1+amplitude*Math.sin(seconds*Math.PI*2/(4+8*periodSeed)+phase*Math.PI*2);
+
+/** Draw ranges are changed only at zero opacity for the affected cohort.
+ * Requests received mid-fade are queued; buffers are never reallocated. */
+export class QualityFade {
+  draw=1; low=1; high=1; opacity=1; active=false;
+  private from=1; private to=1; private age=0; private finish=false;
+  step(target:number,dt:number) {
+    target=Math.max(.125,Math.min(1,target));
+    if(this.finish) {this.draw=this.to;this.active=false;this.finish=false;}
+    if(!this.active && target!==this.draw) {
+      this.from=this.draw;this.to=target;this.low=Math.min(this.from,this.to);this.high=Math.max(this.from,this.to);
+      this.draw=this.high;this.age=0;this.opacity=this.to>this.from?0:1;this.active=true;
+      return;
+    }
+    if(!this.active)return;
+    this.age=Math.min(1.5,this.age+Math.max(0,Math.min(.1,dt)));
+    const p=this.age/1.5,e=p*p*(3-2*p);
+    this.opacity=this.to>this.from?e:1-e;
+    // Keep the zero-opacity down-step frame in the draw range for one render.
+    if(this.age>=1.5)this.finish=true;
+  }
+  alpha(order:number) {if(order>this.draw)return 0;return this.active&&order>this.low&&order<=this.high?this.opacity:1;}
+}
+
+export const COLOUR_HISTORY = 16;
+/** Constant-size control history. The GPU uses a seeded .6–1.2s window to
+ * ease each particle's own front crossing, including reversals and shifts. */
+export class ColourFront {
+  readonly history=new Float32Array(COLOUR_HISTORY*4);
+  value=0;
+  private clock=0;private tick=0;private ready=false;
+  private samples=Array.from({length:COLOUR_HISTORY},()=>({time:0,front:0,band:0,strength:0}));
+  reset(target:number,band=0,strength=0) {
+    this.value=target;this.tick=this.clock;
+    this.samples.forEach((s,i)=>Object.assign(s,{time:this.clock-Math.max(0,i-1)*.1,front:target,band,strength}));
+    this.ready=true;
+  }
+  step(target:number,dt:number,band=0,strength=0,snap=false) {
+    target=Math.max(0,Math.min(1,target));
+    if(!this.ready||snap)this.reset(target,band,strength);
+    const elapsed=Math.max(0,Math.min(.1,dt)),oldTime=this.clock,oldValue=this.value;
+    this.clock+=elapsed;
+    this.value+=Math.max(-elapsed*.6,Math.min(elapsed*.6,target-this.value));
+    while(this.clock-this.tick>=.1) {
+      this.tick+=.1;
+      for(let i=COLOUR_HISTORY-1;i>1;i--)Object.assign(this.samples[i],this.samples[i-1]);
+      Object.assign(this.samples[1],{time:this.tick,front:oldValue+(this.value-oldValue)*(elapsed?(this.tick-oldTime)/elapsed:1),band,strength});
+    }
+    Object.assign(this.samples[0],{time:this.clock,front:this.value,band,strength});
+    this.samples.forEach((s,i)=>{const k=i*4;this.history[k]=Math.max(0,this.clock-s.time);this.history[k+1]=s.front;this.history[k+2]=s.band;this.history[k+3]=s.strength;});
+  }
+}
+/** CPU reference of the shader's temporal kernel, for continuity tests. */
+export function particleColour(history:Float32Array,threshold:number,duration:number,masks:readonly number[]=[0,0,0]) {
+  let sum=0;
+  for(let i=0;i<COLOUR_HISTORY-1;i++) {
+    const a=history[i*4],b=history[(i+1)*4];
+    const span=Math.max(0,Math.min(duration,b)-Math.min(duration,a));
+    const front=(history[i*4+1]+history[(i+1)*4+1])/2;
+    const t=Math.max(0,Math.min(1,(front-threshold+.02)/.04));
+    const band=Math.round(history[i*4+2])-1;
+    sum+=span*Math.max(t*t*(3-2*t),(masks[band]??0)*history[i*4+3]);
+  }
+  const x=Math.max(0,Math.min(1,sum/duration));return x*x*(3-2*x);
 }

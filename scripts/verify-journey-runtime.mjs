@@ -1,6 +1,7 @@
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';
 import {writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
+const out=process.env.VISUAL_ARTIFACT_DIR || 'artifacts/minimal-home';
 const browser=await launchVisualBrowser(),errors=[],samples=[];
 try {
   const page=await browser.newPage({viewport:{width:2560,height:1440},deviceScaleFactor:1});
@@ -26,7 +27,7 @@ try {
   assert.match(skyJourney,/Journey \d+% · peak/);
   await page.mouse.move(10,20);
   await page.waitForTimeout(400);
-  await page.screenshot({path:'artifacts/minimal-home/sky-journey.jpg',type:'jpeg',quality:90});
+  await page.screenshot({path:`${out}/sky-journey.jpg`,type:'jpeg',quality:90});
   await page.locator('#sky-home').uncheck();assert.equal(await page.getAttribute('html','data-ui'),'storyboard');
   await page.selectOption('select[title="Camera"]','browse');assert.equal(await page.getAttribute('html','data-ui'),'browse');
   await page.waitForTimeout(500);
@@ -50,11 +51,11 @@ try {
   await reduced.locator('.reduced-caption.is-visible').waitFor();
   assert(!requests.some(url=>/\/stage\/(?:runtime|scene)\.ts/.test(url)));
   const poster=await reduced.locator('#stage').getAttribute('data-renderer');assert.equal(poster,'poster');
-  await reduced.screenshot({path:'artifacts/minimal-home/home-reduced.jpg',type:'jpeg',quality:90});
+  await reduced.screenshot({path:`${out}/home-reduced.jpg`,type:'jpeg',quality:90});
   await reduced.close();
   assert.equal(errors.length,0,errors.join('\n'));
   const result={retina,gpu,viewport:{width:2560,height:1440,dpr:1},nativeAudio:true,samples,meanFps:samples.reduce((n,s)=>n+s.fps,0)/samples.length,skyJourney,browsePalette,reduced:{poster,noSceneRuntime:true},errors};
-  await writeFile('artifacts/minimal-home/runtime-check.json',JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
+  await writeFile(`${out}/runtime-check.json`,JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
   assert(result.meanFps>=55,'Native 1440p playing target');
   assert(retina.fps>=55,'Desktop Retina playing target');
   assert.equal(retina.quality,1);assert.equal(retina.dpr,2);

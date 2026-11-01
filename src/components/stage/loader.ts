@@ -22,7 +22,7 @@ export function launchStage() {
       button.disabled = reduced.matches || starting;
       button.setAttribute("aria-pressed", String(paused));
       const label = button.querySelector(".motion-label") || button;
-      label.textContent = reduced.matches ? "Reduced motion" : paused ? "Resume animation" : "Enable animation";
+      label.textContent = reduced.matches ? "Reduced motion" : paused ? "Resume background motion" : "Enable background motion";
     });
   };
   const load = async () => {

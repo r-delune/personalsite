@@ -30,6 +30,7 @@ export default defineConfig({
     ] },
   } },
   output: "static",
+  build: { format: "file" },
   integrations: [preact(), mdx(), stageLab(), launchAssets({ preview })],
   markdown: { shikiConfig: { theme: 'github-dark' } },
   vite: { plugins: [localMixPlugin()] },

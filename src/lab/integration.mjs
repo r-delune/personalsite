@@ -2,6 +2,7 @@
 // never see the routes, their scripts, styles or the helper endpoints.
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { validLayers } from "../components/stage/layers.ts";
 
 const AUDIO_HOSTS = new Set(["audio.rdelune.dev"]);
 const SCORE_DIR = "public/data/tracks";
@@ -14,13 +15,25 @@ const CUE_KINDS = new Set(["arrival", "drop", "shift", "turn", "peak"]);
 const safeId = (id) => decodeURIComponent(id).replace(/[^a-zA-Z0-9_-]/g, "-");
 const validCues = (c) =>
   c && c.version === 1 && Array.isArray(c.markers) && c.markers.length <= 200 &&
+  c.markers.filter(m => m.kind === "peak").length <= 1 &&
   c.markers.every((m) => Number.isFinite(m.at) && m.at >= 0 && CUE_KINDS.has(m.kind) &&
-    Number.isFinite(m.strength) && m.strength >= 0 && m.strength <= 1);
-const validLayers = (l) =>
-  l && l.version === 1 && l.rateHz === 10 && ["drums", "bass", "pads", "lead", "air", "brightness"].every((k) => Array.isArray(l[k])) &&
-  Array.isArray(l.onsets);
+    ["auto", "edited"].includes(m.source) && Number.isFinite(m.strength) && m.strength >= 0 && m.strength <= 1);
 const json = (res, value) => { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(value)); };
 const rebuild = async () => (await import("../../scripts/build-storyboards.mjs")).buildStoryboards();
+// An oversized/invalid storyboard must never leave a successful-looking save.
+async function persistInput(directory, id, value) {
+  mkdirSync(directory, {recursive:true});
+  const file=join(directory,`${safeId(id)}.json`);
+  const previous=existsSync(file)?readFileSync(file,'utf8'):null;
+  if(value===null) {if(previous!==null)unlinkSync(file);}
+  else writeFileSync(file,JSON.stringify(value)+'\n');
+  try {await rebuild();}
+  catch(error) {
+    if(previous===null) {if(existsSync(file))unlinkSync(file);}
+    else writeFileSync(file,previous);
+    await rebuild();throw error;
+  }
+}
 
 const body = (req) =>
   new Promise((resolve, reject) => {
@@ -95,23 +108,18 @@ export function stageLab() {
               const cues = JSON.parse(await body(req));
               if (!validCues(cues)) { res.statusCode = 422; return res.end("Cues failed validation."); }
               cues.markers.sort((a, b) => a.at - b.at);
-              mkdirSync(CUE_DIR, { recursive: true });
-              writeFileSync(join(CUE_DIR, `${safeId(cue[1])}.json`), JSON.stringify(cues, null, 1) + "\n");
-              await rebuild().catch((e) => console.warn("[cues] storyboard rebuild failed", e));
+              await persistInput(CUE_DIR,cue[1],cues);
               return json(res, { ok: true });
             }
             if (cue && req.method === "DELETE") {
-              const file = join(CUE_DIR, `${safeId(cue[1])}.json`);
-              if (existsSync(file)) unlinkSync(file);
-              await rebuild().catch((e) => console.warn("[cues] storyboard rebuild failed", e));
+              await persistInput(CUE_DIR,cue[1],null);
               return json(res, { ok: true });
             }
             const layer = url.pathname.match(/^\/__lab\/layers\/([^/]+)$/);
             if (layer && req.method === "POST") {
               const layers = JSON.parse(await body(req));
               if (!validLayers(layers)) { res.statusCode = 422; return res.end("Layers failed validation."); }
-              mkdirSync(LAYER_DIR, { recursive: true });
-              writeFileSync(join(LAYER_DIR, `${safeId(layer[1])}.json`), JSON.stringify(layers) + "\n");
+              await persistInput(LAYER_DIR,layer[1],layers);
               return json(res, { ok: true });
             }
             if (req.method === "POST" && url.pathname === "/__lab/score-index") {

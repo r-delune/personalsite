@@ -83,7 +83,8 @@ test("poses keep the planet clear of the content", () => {
   for(const aspect of [1.6,375/812]) {
     const home=poseFor('home',aspect);
     assert.equal(home.cx,0);
-    assert.ok(home.cy<0 && home.cy>-.2);
+    assert.ok(home.cy>=0 && home.cy<.15);
+    assert.ok((1-home.cy+home.r)/2<.86, "home limb leaves the lower player/footer area clear");
     assert.ok(home.r<Math.min(1,aspect));
   }
 });
@@ -265,4 +266,18 @@ test('a visibility reset allows a fresh measured probe after a previous failed u
   assert.equal(g.quality,.75);
   g.reset();for(let i=0;i<1210;i++)g.sample(16.7,1/60,6);
   assert.equal(g.quality,1);
+});
+
+import { VisualSmoother } from "../src/components/stage/smoothing.ts";
+test("visual controls settle identically at 30 and 60 Hz without a seek cut", () => {
+  const settle=(hz:number)=>{
+    const filter=new VisualSmoother();filter.scalar('radius',0,0);
+    const first=filter.scalar('radius',1,1/hz,.4);
+    assert(first>0&&first<.1);
+    let value=first;for(let i=1;i<hz;i++)value=filter.scalar('radius',1,1/hz,.4);
+    return value;
+  };
+  assert(Math.abs(settle(30)-settle(60))<1e-12);
+  const filter=new VisualSmoother();filter.scalar('density',.5,0);
+  assert.equal(filter.scalar('density',1,0),.5);
 });

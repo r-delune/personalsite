@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { pwaEnabled, pageKey, isExcluded } from "../src/pwa/policy.mjs";
+import { pwaEnabled, pageKey, isExcluded, pageURLFromFile } from "../src/pwa/policy.mjs";
+test("offline route keys match both flat Cloudflare HTML and directory exports", () => {
+  for (const [file, expected] of [["index.html", "/"], ["music/index.html", "/music"], ["music.html", "/music"], ["writing/post.html", "/writing/post"]])
+    assert.equal(pageURLFromFile(file), expected);
+});
 test("PWA is production-only unless staging explicitly opts in", () => {
   assert.equal(pwaEnabled("production"), true);
   assert.equal(pwaEnabled("production", { PUBLIC_PWA_ENABLED: "0" }), false);

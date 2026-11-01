@@ -7,7 +7,7 @@ import { build } from "esbuild";
 import { init, parse } from "es-module-lexer";
 import { injectManifest } from "workbox-build";
 import { htmlFiles } from "./launch-assets.mjs";
-import { pwaEnabled, isExcluded, OFFLINE_BUDGET } from "../src/pwa/policy.mjs";
+import { pwaEnabled, isExcluded, OFFLINE_BUDGET, pageURLFromFile } from "../src/pwa/policy.mjs";
 
 export async function buildPWA(directory, { enabled, preview = false } = {}) {
   const root = resolve(directory);
@@ -77,8 +77,7 @@ export async function buildPWA(directory, { enabled, preview = false } = {}) {
   }
   for (const file of await htmlFiles(root)) {
     const rel = relative(root, file).replaceAll("\\", "/");
-    const url =
-      "/" + rel.replace(/(?:^|\/)index\.html$/, "").replace(/\/$/, "");
+    const url = pageURLFromFile(rel);
     const html = await readFile(file, "utf8");
     if (rel === "404.html" || isExcluded(url)) continue;
     if (

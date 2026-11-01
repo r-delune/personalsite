@@ -1,0 +1,82 @@
+{
+  "sizes": [
+    {
+      "width": 1440,
+      "height": 900,
+      "readyBox": {
+        "x": 267.828125,
+        "y": 827,
+        "width": 1085.78125,
+        "height": 61
+      },
+      "errors": [],
+      "stage": {
+        "astroTransitionPersist": "stage",
+        "astroTransitionScope": "astro-czgasr3s-3",
+        "astroCid-7ikttaw7": "",
+        "renderer": "webgl",
+        "frames": "511",
+        "variant": "a"
+      }
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "readyBox": {
+        "x": 310,
+        "y": 1007,
+        "width": 1120,
+        "height": 61
+      },
+      "errors": [],
+      "stage": {
+        "astroTransitionPersist": "stage",
+        "astroTransitionScope": "astro-czgasr3s-3",
+        "astroCid-7ikttaw7": "",
+        "renderer": "webgl",
+        "frames": "507",
+        "variant": "a"
+      }
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "readyBox": {
+        "x": 238.078125,
+        "y": 647,
+        "width": 965.125,
+        "height": 61
+      },
+      "errors": [],
+      "stage": {
+        "astroTransitionPersist": "stage",
+        "astroTransitionScope": "astro-czgasr3s-3",
+        "astroCid-7ikttaw7": "",
+        "renderer": "webgl",
+        "frames": "476",
+        "variant": "a"
+      }
+    },
+    {
+      "width": 375,
+      "height": 812,
+      "readyBox": {
+        "x": 24,
+        "y": 739,
+        "width": 327,
+        "height": 61
+      },
+      "errors": [],
+      "stage": {
+        "astroTransitionPersist": "stage",
+        "astroTransitionScope": "astro-czgasr3s-3",
+        "astroCid-7ikttaw7": "",
+        "renderer": "webgl",
+        "frames": "459",
+        "variant": "a"
+      }
+    }
+  ],
+  "firstPaint": "correct home poster and ready player without JavaScript",
+  "reducedMotion": "poster with usable ready player"
+}

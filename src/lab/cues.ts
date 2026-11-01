@@ -334,6 +334,7 @@ async function save() {
   if (!res.ok) { status.textContent = `Save failed: ${await res.text()}`; return; }
   doc.savedJson = JSON.stringify(doc.cues);
   doc.hasSaved = true;
+  dispatchEvent(new CustomEvent("stage:musicdata",{detail:{id:doc.id}}));
   changed();
 }
 function revert() {
@@ -345,6 +346,7 @@ function revert() {
 async function resetToAuto() {
   if (!doc) return;
   if (doc.hasSaved) await fetch(`/__lab/cues/${encodeURIComponent(doc.id)}`, { method: "DELETE" });
+  dispatchEvent(new CustomEvent("stage:musicdata",{detail:{id:doc.id}}));
   docs.delete(doc.id);
   await open(doc.id, false);
   markTag(doc!.id, "auto");
@@ -366,6 +368,7 @@ async function analyseOne(id: string) {
   const L = await analyseLayers(await audio.arrayBuffer(), m.bpm ?? null, m.duration);
   const res = await fetch(`/__lab/layers/${encodeURIComponent(id)}`, { method: "POST", body: JSON.stringify(L) });
   if (!res.ok) throw new Error(`save ${res.status}`);
+  dispatchEvent(new CustomEvent("stage:musicdata",{detail:{id}}));
   const d = docs.get(id);
   if (d) {
     d.layers = L;

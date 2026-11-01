@@ -3,6 +3,5 @@
 .story-caption strong { display:block; font-size:clamp(18px,2.2vw,28px); font-weight:400; font-family:"Geist Variable",ui-sans-serif,system-ui,sans-serif; letter-spacing:0; }
 @media(prefers-reduced-motion:reduce) { .story-caption { transition:none; } }
 
-body[data-section="home"] .story-caption { top: 112px; bottom: auto; font-size: 10px; }
-body[data-section="home"] .story-caption strong { font-size: 16px; }
-html[data-ui="storyboard"] body[data-section="home"] .story-caption { top: auto; bottom: max(120px,18vh); }
+body[data-section="home"] .story-caption { top: auto; bottom: max(148px, calc(var(--player-h) + 70px)); font-size: 10px; }
+body[data-section="home"] .story-caption strong { font-size: 14px; }

@@ -26,8 +26,7 @@ export const STORY_SHOTS = [
   "storyboard-2",
 ] as const;
 let bound = false,
-  sleepTimer = 0,
-  pauseTimer = 0;
+  sleepTimer = 0;
 let lastInput = 0,
   lastExit = -Infinity,
   shot = 0;
@@ -46,19 +45,7 @@ function setMode(mode: UIMode) {
   );
   refreshExclusions();
 }
-function syncHome() {
-  const button=document.querySelector<HTMLButtonElement>('.home-listen');
-  if(!button)return;
-  const state=$player.get(), item=currentTrack();
-  button.dataset.trackId=item?.id ?? featuredTrackId();
-  button.querySelector('[data-home-action]')!.textContent=state.playing?'Pause':'Listen';
-  const title=button.querySelector<HTMLElement>('[data-home-title]')!;
-  title.hidden=!item; title.textContent=item?.title ?? '';
-  button.setAttribute('aria-label',`${state.playing?'Pause':'Listen to'} ${item?.title ?? 'featured release'}`);
-  button.querySelector<HTMLElement>('[data-home-progress]')!.style.transform=`scaleX(${state.duration?Math.min(1,state.time/state.duration):0})`;
-}
 function syncMode() {
-  syncHome();
   if (!$playMode.get())
     setMode(
       location.pathname === "/" && !!currentTrack() ? "listen" : "browse",
@@ -104,7 +91,6 @@ export function enterPlayMode() {
 export function exitPlayMode() {
   if (!$playMode.get()) return;
   clearTimeout(sleepTimer);
-  clearTimeout(pauseTimer);
   document.documentElement.classList.remove("hud-asleep");
   $playMode.set(false);
   $hudAwake.set(false);
@@ -114,8 +100,9 @@ export function exitPlayMode() {
     .querySelectorAll<HTMLElement>("main,.rail,.topbar,.site-footer")
     .forEach((el) => (el.inert = false));
   syncMode();
-  if (restoreFocus?.isConnected) restoreFocus.focus({ preventScroll: true });
+  const target=restoreFocus;
   restoreFocus = null;
+  queueMicrotask(()=>{if(target?.isConnected)target.focus({preventScroll:true});});
 }
 export function togglePlayMode() {
   if ($playMode.get()) exitPlayMode();
@@ -168,12 +155,12 @@ export function bindPlayMode() {
   bindReducedStoryCaptions();
   lastInput = performance.now();
   syncMode();
-  let down: { x: number; y: number; button: number } | null = null;
+  let down: { x: number; y: number; button: number; hudAsleep: boolean } | null = null;
   document.addEventListener(
     "pointerdown",
     (e) => {
       lastInput = performance.now();
-      down = { x: e.clientX, y: e.clientY, button: e.button };
+      down = { x: e.clientX, y: e.clientY, button: e.button, hudAsleep:$playMode.get()&&!$hudAwake.get() };
     },
     { capture: true, passive: true },
   );
@@ -181,6 +168,8 @@ export function bindPlayMode() {
     const start = down;
     down = null;
     const target = e.target as Element;
+    // The navigation handler owns this control, regardless of listener order.
+    if(target.closest(".menu-trigger"))return;
     const dialog = document.querySelector("dialog[open]");
     const volume = document.querySelector(".volume-control.is-open");
     if (
@@ -197,7 +186,7 @@ export function bindPlayMode() {
     )
       return;
     const valid = skyGesture({
-      excluded: $playMode.get() ? false : !isSky(e.target),
+      excluded: !isSky(e.target),
       button: start?.button ?? e.button,
       modified: e.metaKey || e.ctrlKey || e.shiftKey || e.altKey,
       distance: start
@@ -205,14 +194,19 @@ export function bindPlayMode() {
         : 0,
       selected: !!String(getSelection() || ""),
     });
-    if (valid) goUp();
+    if (valid) {
+      if($playMode.get()&&start?.hudAsleep)wakeHud();
+      else goUp();
+    }
   });
   document.addEventListener("keydown", (e) => {
     lastInput = performance.now();
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "Escape") {
       e.preventDefault();
-      goUp();
+      if(closeOverlay())return;
+      if($playMode.get())exitPlayMode();
+      else if(parentRoute(location.pathname))goUp();
       return;
     }
     if (
@@ -220,15 +214,10 @@ export function bindPlayMode() {
     )
       return;
     if ($playMode.get()) {
-      if (e.code === "Space" && !currentTrack()) playModeToggle();
-      if (
-        e.key === "Tab" ||
-        e.code === "Space" ||
-        e.key.startsWith("Arrow") ||
-        "jlm".includes(e.key.toLowerCase())
-      )
-        wakeHud();
-      else exitPlayMode();
+      if (e.key.toLowerCase() === "f" && !e.repeat) {
+        e.preventDefault();
+        exitPlayMode();
+      } else wakeHud();
       return;
     }
     if (e.key.toLowerCase() === "f" && !e.repeat) {
@@ -236,34 +225,18 @@ export function bindPlayMode() {
       enterPlayMode();
     }
   });
-  let anchor = { x: 0, y: 0 };
-  $playMode.subscribe((on) => {
-    if (on) anchor = lastPointer;
-  });
-  let lastPointer = { x: 0, y: 0 };
-  window.addEventListener(
-    "pointermove",
-    (e) => {
-      lastPointer = { x: e.clientX, y: e.clientY };
-      lastInput = performance.now();
-      document.documentElement.classList.remove("home-asleep");
-      if (
-        $playMode.get() &&
-        Math.hypot(e.clientX - anchor.x, e.clientY - anchor.y) > 10
-      )
-        exitPlayMode();
-    },
-    { passive: true },
-  );
-  for (const name of ["wheel", "touchstart"] as const)
-    window.addEventListener(
-      name,
-      () => {
-        lastInput = performance.now();
-        exitPlayMode();
-      },
-      { passive: true },
-    );
+  // Moving a pointer or using touch reveals the controls; focus mode only
+  // ends through its exit control, Escape/F, navigation or a sky click.
+  window.addEventListener("pointermove", () => {
+    lastInput=performance.now();
+    document.documentElement.classList.remove("home-asleep");
+    if($playMode.get())wakeHud();
+  }, {passive:true});
+  for(const name of ["wheel","touchstart"] as const)
+    window.addEventListener(name,()=>{
+      lastInput=performance.now();
+      if($playMode.get())wakeHud();
+    },{passive:true});
   let previous = location.pathname;
   document.addEventListener("astro:before-preparation", ((
     e: Event & { navigationType?: string },
@@ -286,20 +259,11 @@ export function bindPlayMode() {
   });
   $player.subscribe((s) => {
     syncMode();
-    clearTimeout(pauseTimer);
-    if ($playMode.get() && !s.playing && !s.pending)
-      pauseTimer = window.setTimeout(
-        exitPlayMode,
-        s.phase === "ended" ? 0 : 2000,
-      );
+    if($playMode.get()&&!s.playing&&!s.pending)wakeHud();
   });
-  window.setInterval(() => {
-    const focused=document.activeElement;
-    const asleep=location.pathname==='/' && $player.get().playing && !$playMode.get()
-      && performance.now()-lastInput>=4000 && !document.querySelector('dialog[open]')
-      && !(focused?.matches(':focus-visible') && focused.closest('.home-overlay,.rail,.topbar'));
-    document.documentElement.classList.toggle('home-asleep',asleep);
-  }, 500);
+  window.setInterval(() => document.documentElement.classList.toggle('home-asleep',
+    location.pathname==='/' && $player.get().playing && !$playMode.get()
+    && performance.now()-lastInput>=4000 && !document.querySelector(':focus-visible,dialog[open]')), 500);
   bindSkyHint();
 }
 function bindSkyHint() {

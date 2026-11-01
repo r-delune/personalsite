@@ -11,13 +11,19 @@ assert(pages.length, "Build emitted no HTML pages");
 for (const path of pages) {
   const html = await readFile(path, "utf8");
   const head = html.split("</head>")[0];
+  const builtPath = relative(root, path).replaceAll("\\", "/");
+  const posterGroup = builtPath === "index.html" ? "home" : /^music(?:\/|\.html)/.test(builtPath) ? "listen" : /^mixes(?:\/|\.html)/.test(builtPath) ? "mixes" : "read";
+  assert(html.includes(`/poster/${posterGroup}.avif`), `${path}: incorrect first-paint poster`);
+  const publicText = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "");
+  assert(!/Framing:|\b(?:fps|GPU|DPR)\b/.test(publicText), `${path}: debug readout on public page`);
+  assert(!/href=["']\/(?:sky|cues)(?:\/|["'])/.test(html), `${path}: development navigation on public page`);
   const is404 = relative(root, path) === "404.html";
-  const isOffline = relative(root, path).replaceAll("\\", "/") === "offline/index.html";
+  const isOffline = ["offline/index.html", "offline.html"].includes(relative(root, path).replaceAll("\\", "/"));
   assert(/<html\b[^>]*\blang="[^"]+"/.test(html), `${path}: missing document language`);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${path}: expected one primary heading`);
   assert(/<main\b[^>]*\bid="main"/.test(html) && /href="#main"/.test(html), `${path}: missing main landmark or skip link`);
   for (const image of html.matchAll(/<img\b[^>]*>/g))
-    assert(/\balt="[^"]*"/.test(image[0]), `${path}: image missing alt text`);
+    assert(/\salt(?:=(?:"[^"]*"|'[^']*'|[^\s>]+))?(?=[\s/>])/.test(image[0]), `${path}: image missing alt text`);
   assert(/<meta name="description" content="[^"]+"/.test(head), `${path}: missing description`);
   assert(/property="og:image" content="https:\/\//.test(head), `${path}: missing social image`);
   assert(/http-equiv="content-security-policy"/i.test(head), `${path}: missing CSP`);

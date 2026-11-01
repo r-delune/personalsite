@@ -1,5 +1,9 @@
 export const CACHE_PREFIX = "bd-pwa-";
 export const OFFLINE_BUDGET = 3 * 1024 * 1024;
+export function pageURLFromFile(file) {
+  return "/" + file.replaceAll("\\", "/")
+    .replace(/(?:^|\/)index\.html$/, "").replace(/\.html$/, "").replace(/\/$/, "");
+}
 export function pwaEnabled(mode, env = {}) {
   return (
     mode !== "development" &&

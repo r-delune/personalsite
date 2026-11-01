@@ -3,7 +3,10 @@
 // the real scene (scripts/render-posters.mjs), so the swap is invisible.
 import { routePose } from "../../lib/stage-bridge";
 import { routeGroup } from "./coupling.ts";
-const group = routeGroup(routePose(Astro.url.pathname));
+// File-format builds expose output names such as /index.html and /music.html.
+// Normalize those before choosing the first-paint poster.
+const pagePath = Astro.url.pathname.replace(/(?:\/index)?\.html$/, "");
+const group = routeGroup(routePose(pagePath));
 ---
 <div id="stage" class="stage" aria-hidden="true" transition:persist="stage" transition:name="stage">
   <picture class="stage-poster"><source media="(max-width:767px)" srcset={`/poster/${group}-mobile.avif`}/><img src={`/poster/${group}.avif`} alt="" width="1600" height="1000" fetchpriority="high"/></picture>
