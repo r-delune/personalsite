@@ -183,3 +183,182 @@ a.cv-earlier-title:hover {
 .work-intro p {
   max-width: 64ch;
 }
+
+/* A compact personal page, with the full CV available on demand. */
+.about-page {
+  max-width: 850px;
+}
+.about-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 22px;
+  font-size: 12px;
+  color: #b1c4dc;
+}
+.about-jumps a {
+  padding-block: 8px;
+}
+.about-page section,
+.about-page #cv {
+  scroll-margin-top: 96px;
+}
+.about-page .about-intro {
+  margin: 28px 0;
+  gap: 24px;
+}
+.about-page h2 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: -0.02em;
+}
+.about-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.about-work-intro {
+  color: #9da8b7;
+  font-size: 13px;
+  line-height: 1.8;
+  margin: 12px 0 20px;
+  max-width: 64ch;
+}
+.about-work-intro a {
+  color: var(--accent);
+}
+.cv-disclosure {
+  border-top: 1px solid #ffffff26;
+}
+.cv-disclosure:last-child {
+  border-bottom: 1px solid #ffffff26;
+}
+.cv-disclosure > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 17px 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 13px;
+  color: #d4d9e0;
+  transition: color 180ms ease;
+}
+.cv-disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+.cv-disclosure > summary:hover {
+  color: var(--accent);
+}
+.cv-disclosure > summary:focus-visible,
+.about-jumps a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+/* Two strokes let the plus become a minus without changing glyphs. */
+.disclosure-mark {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  color: #91a0b3;
+}
+.disclosure-mark::before,
+.disclosure-mark::after {
+  content: "";
+  position: absolute;
+  inset: 5.5px 1px auto;
+  height: 1px;
+  background: currentColor;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+.disclosure-mark::after {
+  transform: rotate(90deg);
+}
+.cv-disclosure[open] > summary .disclosure-mark::after {
+  transform: rotate(0deg);
+  opacity: 0;
+}
+/* Native details keeps keyboard and no-script behavior. Browsers without
+   intrinsic-size transitions retain the normal instant disclosure. */
+@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+  .cv-disclosure {
+    interpolate-size: allow-keywords;
+  }
+  .cv-disclosure::details-content {
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+      height 360ms cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 220ms ease,
+      content-visibility 360ms allow-discrete;
+  }
+  .cv-disclosure[open]::details-content {
+    height: auto;
+    opacity: 1;
+  }
+}
+html:has(.about-page) {
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.about-page) {
+    scroll-behavior: auto;
+  }
+  .cv-disclosure::details-content,
+  .disclosure-mark::before,
+  .disclosure-mark::after,
+  .cv-disclosure > summary {
+    transition: none;
+  }
+}
+.cv-disclosure-body {
+  padding-bottom: 18px;
+}
+.cv-disclosure-body > .cv-label:first-child {
+  margin-top: 0;
+}
+.about-contact {
+  margin-top: 28px;
+}
+.about-contact .profile-links {
+  display: flex;
+  margin-top: 12px;
+  gap: 4px 22px;
+  overflow-wrap: anywhere;
+}
+.about-contact .profile-links a {
+  padding-block: 8px;
+}
+@media (max-width: 767px) {
+  .about-page .about-intro {
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: 16px;
+  }
+  .about-page .about-portrait {
+    width: 72px;
+    height: 72px;
+  }
+}
+@media print {
+  .cv-disclosure::details-content {
+    transition: none;
+  }
+  .about-jumps,
+  .disclosure-mark {
+    display: none;
+  }
+  .about-page h2,
+  .about-copy p,
+  .about-work-intro,
+  .cv-disclosure > summary {
+    color: #111;
+  }
+  .cv-disclosure {
+    border-color: #ccc;
+  }
+}

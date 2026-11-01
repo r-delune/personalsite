@@ -1,65 +1,69 @@
 ---
 import Shell from "../layouts/Shell.astro";
+import CV from "../components/CV.astro";
 import { workContent } from "../lib/content";
 const { cv } = await workContent();
 const external = { target: "_blank", rel: "noreferrer" };
 ---
 
 <Shell title="About — Brían Diolún" section="about">
-  <div class="page-column inner-page reading-page">
+  <div class="page-column inner-page reading-page about-page">
     <header class="page-header">
       <h1 data-stage-exclude class="page-title">Brían Diolún.</h1>
       <p data-stage-exclude class="fact-line route-body">
-        Music as Brían Diolún. Mixes as Roam.
-        <br />
-        Software at <a href="https://rdelune.dev" {...external}>rdelune ↗</a>
+        Music as Brían Diolún. Mixes as Roam. Software at <a href={cv.contact.consultancy} {...external}>rdelune ↗</a>
       </p>
+      <nav class="about-jumps" aria-label="On this page" data-stage-exclude>
+        <a href="#bio">Bio</a>
+        <a href="#work">Work & CV</a>
+        <a href="#contact">Contact</a>
+      </nav>
     </header>
-    <section data-stage-exclude class="about-copy about-intro" data-row>
-      <img
-        class="about-portrait"
-        src="/images/brian.jpg"
-        width="256"
-        height="256"
-        alt="Brían Diolún"
-      />
+
+    <section id="bio" data-stage-exclude class="about-copy about-intro" data-row aria-labelledby="bio-heading">
+      <img class="about-portrait" src="/images/brian.jpg" width="256" height="256" alt="Brían Diolún" />
       <div>
-        <h2>Bio</h2>
-        <p>
-          I'm Brían, Brian Dillon on paper. I make music as Brían Diolún, play
-          mixes as Roam, and build software for a living.
-        </p>
-        <p>
-          I did an MA in Music Technology in Cork, put out a few records, then
-          moved into software in 2015. Since then I've built web, mobile and
-          audio products, assistive technology, and two health-tech platforms at
-          University College Cork. These days I run rdelune, a small
-          engineering and privacy practice.
-        </p>
-        <p>
-          This site is where the two halves meet: the releases, an archive of
-          mixes you can scrub through, my <a href="/work">work</a>, and the
-          occasional piece of writing.
-        </p>
+        <h2 id="bio-heading">Bio</h2>
+        <p>I'm Brían, Brian Dillon on paper. I make music as Brían Diolún, play mixes as Roam, and build software for a living.</p>
+        <p>I studied Music Technology in Cork, put out a few records, then moved into software in 2015. This site brings those parts together: <a href="/music">releases</a>, <a href="/mixes">mixes</a>, and the occasional piece of writing.</p>
+        <p>Away from the desk I run trails and long distances, up to 100 km so far. <a href="https://itra.run/RunnerSpace/dillon.brian.4195938" {...external}>Race history ↗</a></p>
       </div>
     </section>
-    <section data-stage-exclude class="about-copy" data-row>
-      <h2>Running</h2>
-      <p>
-        Away from the desk I run trails and long distances, up to 100 km so
-        far.
-      </p>
-      <a
-        class="micro"
-        href="https://itra.run/RunnerSpace/dillon.brian.4195938"
-        {...external}>Race history on ITRA ↗</a
-      >
+
+    <section id="work" data-stage-exclude class="about-work" aria-labelledby="work-heading">
+      <div class="about-section-heading">
+        <h2 id="work-heading">Work & CV</h2>
+        <div class="work-actions">
+          {cv.contact.pdf && <a href={cv.contact.pdf} download>CV (PDF) ↓</a>}
+          <button class="text-control" data-print>Print</button>
+        </div>
+      </div>
+      <p class="about-work-intro">I build web, mobile and audio products, most recently as founding engineer on two health-tech platforms at University College Cork. I now run <a href={cv.contact.consultancy} {...external}>rdelune ↗</a>, a small engineering and privacy practice.</p>
+      <div id="cv"><CV /></div>
     </section>
-    <div data-stage-exclude class="profile-links" data-row>
-      <a href={`mailto:${cv.contact.email}`}>{cv.contact.email}</a>
-      <a href={cv.contact.linkedin} {...external}>LinkedIn ↗</a>
-      <a href="https://www.mixcloud.com/brian-diolun/" {...external}>Mixcloud ↗</a>
-      <a href="https://soundcloud.com/brian-d" {...external}>SoundCloud ↗</a>
-    </div>
+
+    <section id="contact" data-stage-exclude class="about-contact" aria-labelledby="contact-heading">
+      <h2 id="contact-heading">Contact</h2>
+      <div class="profile-links">
+        <a href={`mailto:${cv.contact.email}`}>{cv.contact.email}</a>
+        <a href={cv.contact.linkedin} {...external}>LinkedIn ↗</a>
+        {cv.contact.github && <a href={cv.contact.github} {...external}>GitHub ↗</a>}
+        <a href="https://www.mixcloud.com/brian-diolun/" {...external}>Mixcloud ↗</a>
+        <a href="https://soundcloud.com/brian-d/" {...external}>SoundCloud ↗</a>
+      </div>
+    </section>
   </div>
 </Shell>
+
+<script>
+  // Open every section for printing, then restore the reader's choices.
+  let closed: HTMLDetailsElement[] = [];
+  addEventListener("beforeprint", () => {
+    closed = Array.from(document.querySelectorAll<HTMLDetailsElement>(".cv-disclosure:not([open])"));
+    closed.forEach((section) => { section.open = true; });
+  });
+  addEventListener("afterprint", () => {
+    closed.forEach((section) => { section.open = false; });
+    closed = [];
+  });
+</script>

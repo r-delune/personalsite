@@ -1,0 +1,157 @@
+---
+import { workContent } from "../lib/content";
+const { cv, projects } = await workContent();
+const main = cv.roles.filter((role) => !role.earlier);
+const earlier = cv.roles.filter((role) => role.earlier);
+const external = { target: "_blank", rel: "noreferrer" };
+---
+
+<div class="cv-sections">
+  <details class="cv-disclosure">
+    <summary>Experience<span class="disclosure-mark" aria-hidden="true"></span></summary>
+    <div class="cv-disclosure-body">
+      <div class="cv-roles">
+        {main.map((role) => (
+          <article class="cv-role" data-row>
+            <span class="micro">{role.years}</span>
+            <div>
+              <h3>{role.title}</h3>
+              <p class="cv-org">{role.organisation}</p>
+              {role.context && <p class="cv-context">{role.context}</p>}
+              <p>{role.summary}</p>
+              {role.highlights.length > 0 && (
+                <ul class="cv-highlights">
+                  {role.highlights.map((item) => <li>{item}</li>)}
+                </ul>
+              )}
+              {(role.links.length > 0 || role.caseStudies.length > 0) && (
+                <div class="case-chips">
+                  {role.caseStudies.map((slug) => (
+                    <a href={`/work/${slug}`}>
+                      {projects.find((p) => p.data.slug === slug)?.data.title} →
+                    </a>
+                  ))}
+                  {role.links.map((link) => (
+                    <a href={link.href} {...external}>{link.label} ↗</a>
+                  ))}
+                </div>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <h3 class="cv-label">Earlier</h3>
+      {earlier.map((role) => (
+        <div class="cv-skill cv-earlier" data-row>
+          <span class="micro">{role.years}</span>
+          <div>
+            <span class="cv-earlier-title">
+              {role.title}, {role.organisation}
+            </span>
+            <span class="cv-earlier-summary">
+              {role.summary}
+              {role.links.map((link) => (
+                <>
+                  {" "}
+                  <a href={link.href} {...external}>{link.label} ↗</a>
+                </>
+              ))}
+            </span>
+          </div>
+        </div>
+      ))}
+
+    </div>
+  </details>
+  <details class="cv-disclosure">
+    <summary>Skills<span class="disclosure-mark" aria-hidden="true"></span></summary>
+    <div class="cv-disclosure-body">
+
+      {cv.skills.map((skill) => (
+        <div class="cv-skill" data-row>
+          <span class="micro">{skill.group}</span>
+          <span>{skill.items.join(" · ")}</span>
+        </div>
+      ))}
+
+    </div>
+  </details>
+  <details class="cv-disclosure">
+    <summary>Speaking & publications<span class="disclosure-mark" aria-hidden="true"></span></summary>
+    <div class="cv-disclosure-body">
+      {cv.talks.length > 0 && (
+        <>
+          <h3 class="cv-label">Speaking</h3>
+          {cv.talks.map((talk) => (
+            <div class="cv-skill" data-row>
+              <span class="micro">{talk.year}</span>
+              <div>
+                <span class="cv-earlier-title">“{talk.title}”</span>
+                <span class="cv-earlier-summary">{talk.detail}</span>
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+
+      {cv.publications.length > 0 && (
+        <>
+          <h3 class="cv-label">Publications</h3>
+          {cv.publications.map((pub) => (
+            <div class="cv-skill cv-publication" data-row>
+              <span class="micro">{pub.year ?? ""}</span>
+              <div>
+                <a class="cv-earlier-title" href={pub.href} {...external}>
+                  {pub.title} ↗
+                </a>
+                <span class="cv-earlier-summary">
+                  {pub.venue} · {pub.authors}
+                </span>
+              </div>
+            </div>
+          ))}
+        </>
+      )}
+
+    </div>
+  </details>
+  <details class="cv-disclosure">
+    <summary>Education<span class="disclosure-mark" aria-hidden="true"></span></summary>
+    <div class="cv-disclosure-body">
+
+      {cv.certifications.map((cert) => (
+        <div class="cv-skill" data-row>
+          <span class="micro">{cert.year}</span>
+          <div>
+            <span class="cv-earlier-title">{cert.title}</span>
+            <span class="cv-earlier-summary">{cert.issuer}</span>
+          </div>
+        </div>
+      ))}
+      {cv.education.map((education) => (
+        <div class="cv-skill" data-row>
+          <span class="micro">{education.years}</span>
+          <div>
+            <span class="cv-earlier-title">{education.title}</span>
+            <span class="cv-earlier-summary">{education.institution}</span>
+          </div>
+        </div>
+      ))}
+
+    </div>
+  </details>
+</div>
+
+    {projects.length > 0 && (
+      <section data-stage-exclude class="case-studies">
+        <h2>Case studies</h2>
+        {projects.map((project) => (
+          <a class="project-row" data-row href={`/work/${project.data.slug}`}>
+            <span>{project.data.title}</span>
+            <span class="micro">{project.data.year}</span>
+            <span>→</span>
+          </a>
+        ))}
+      </section>
+    )}

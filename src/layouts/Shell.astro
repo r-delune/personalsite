@@ -18,6 +18,7 @@ import "../components/player/player.css";
 import { pwaEnabled } from "../pwa/policy.mjs";
 interface Props {
   title?: string;
+  redirectTo?: string;
   section?: string;
   description?: string;
   image?: string;
@@ -32,11 +33,11 @@ const descriptions: Record<string, string> = {
   writing: "Writing by Brían Diolún on music, software, and current projects.",
   about: "About Brían Diolún: musician, DJ as Roam, and software consultant at rdelune.",
 };
-const { title = "Brían Diolún — Music, mixes & software", section = "home", description = descriptions[section] || descriptions.home, image = "/social/default.png", noindex = false, article } = Astro.props;
+const { title = "Brían Diolún — Music, mixes & software", section = "home", description = descriptions[section] || descriptions.home, image = "/social/default.png", noindex = false, article, redirectTo } = Astro.props;
 // Astro.site can come through empty (e.g. a dev server started before the
 // config changed); fall back to the same production origin the config uses.
 const siteBase = Astro.site ?? new URL(siteOrigin(import.meta.env.PUBLIC_SITE_URL || undefined));
-const canonical = new URL(Astro.url.pathname.replace(/\/$/, "") || "/", siteBase);
+const canonical = new URL(redirectTo?.split("#")[0] || Astro.url.pathname.replace(/\/$/, "") || "/", siteBase);
 const socialImage = new URL(image, siteBase);
 const preventIndexing = isPreview || noindex;
 const enablePWA = pwaEnabled(import.meta.env.MODE, import.meta.env);
@@ -58,7 +59,6 @@ const posts = await visiblePosts(),
 const nav = [
   { name: "Music", href: "/music" },
   { name: "Mixes", href: "/mixes" },
-  { name: "Work", href: "/work" },
   ...(posts.length ? [{ name: "Writing", href: "/writing" }] : []),
   { name: "About", href: "/about" },
   // Dev only: the background viewer at /sky (src/lab). Never in production.
@@ -88,6 +88,7 @@ const pageMedia = mixes
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    {redirectTo && <meta http-equiv="refresh" content={`0;url=${redirectTo}`} />}
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
