@@ -1,11 +1,26 @@
 // Registers /lab and /sky while running `astro dev` only. Production builds
 // never see the routes, their scripts, styles or the helper endpoints.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const AUDIO_HOSTS = new Set(["audio.rdelune.dev"]);
 const SCORE_DIR = "public/data/tracks";
 const FIXTURE = "src/fixtures/playable-tracks.json";
+// Cue edits (Brian's adjustments over the automatic markers) and per-song
+// instrument layers. Both are optional inputs to scripts/build-storyboards.mjs.
+const CUE_DIR = "public/data/cues";
+const LAYER_DIR = "public/data/layers";
+const CUE_KINDS = new Set(["arrival", "drop", "shift", "turn", "peak"]);
+const safeId = (id) => decodeURIComponent(id).replace(/[^a-zA-Z0-9_-]/g, "-");
+const validCues = (c) =>
+  c && c.version === 1 && Array.isArray(c.markers) && c.markers.length <= 200 &&
+  c.markers.every((m) => Number.isFinite(m.at) && m.at >= 0 && CUE_KINDS.has(m.kind) &&
+    Number.isFinite(m.strength) && m.strength >= 0 && m.strength <= 1);
+const validLayers = (l) =>
+  l && l.version === 1 && l.rateHz === 10 && ["drums", "bass", "pads", "lead", "air", "brightness"].every((k) => Array.isArray(l[k])) &&
+  Array.isArray(l.onsets);
+const json = (res, value) => { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(value)); };
+const rebuild = async () => (await import("../../scripts/build-storyboards.mjs")).buildStoryboards();
 
 const body = (req) =>
   new Promise((resolve, reject) => {
@@ -46,6 +61,7 @@ export function stageLab() {
         injectRoute({ pattern: "/lab", entrypoint: "./src/lab/lab.astro" });
         // /sky was started but never finished; only register it once the page exists.
         if (existsSync("src/lab/sky.astro")) injectRoute({ pattern: "/sky", entrypoint: "./src/lab/sky.astro" });
+        injectRoute({ pattern: "/cues", entrypoint: "./src/lab/cues.astro" });
       },
       "astro:server:setup": ({ server }) => {
         server.middlewares.use(async (req, res, next) => {
@@ -73,6 +89,30 @@ export function stageLab() {
               writeFileSync(join(SCORE_DIR, `${save[1]}.score.json`), JSON.stringify(score) + "\n");
               res.setHeader("Content-Type", "application/json");
               return res.end(JSON.stringify({ ok: true }));
+            }
+            const cue = url.pathname.match(/^\/__lab\/cues\/([^/]+)$/);
+            if (cue && req.method === "POST") {
+              const cues = JSON.parse(await body(req));
+              if (!validCues(cues)) { res.statusCode = 422; return res.end("Cues failed validation."); }
+              cues.markers.sort((a, b) => a.at - b.at);
+              mkdirSync(CUE_DIR, { recursive: true });
+              writeFileSync(join(CUE_DIR, `${safeId(cue[1])}.json`), JSON.stringify(cues, null, 1) + "\n");
+              await rebuild().catch((e) => console.warn("[cues] storyboard rebuild failed", e));
+              return json(res, { ok: true });
+            }
+            if (cue && req.method === "DELETE") {
+              const file = join(CUE_DIR, `${safeId(cue[1])}.json`);
+              if (existsSync(file)) unlinkSync(file);
+              await rebuild().catch((e) => console.warn("[cues] storyboard rebuild failed", e));
+              return json(res, { ok: true });
+            }
+            const layer = url.pathname.match(/^\/__lab\/layers\/([^/]+)$/);
+            if (layer && req.method === "POST") {
+              const layers = JSON.parse(await body(req));
+              if (!validLayers(layers)) { res.statusCode = 422; return res.end("Layers failed validation."); }
+              mkdirSync(LAYER_DIR, { recursive: true });
+              writeFileSync(join(LAYER_DIR, `${safeId(layer[1])}.json`), JSON.stringify(layers) + "\n");
+              return json(res, { ok: true });
             }
             if (req.method === "POST" && url.pathname === "/__lab/score-index") {
               res.setHeader("Content-Type", "application/json");
