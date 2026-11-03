@@ -8,8 +8,29 @@ with `node scripts/generate-social.mjs`.
 The separate Cloudflare Pages project is `rdelune-personalsite`. Publish the checked
 `dist` artifact using Wrangler Direct Upload; Cloudflare does not rebuild it.
 Production uses `pnpm build`. Ordinary previews use `pnpm build:preview`.
+Sky and Writing are development-only sections. Both are marked **DEV ONLY** in
+the local desktop and mobile menus. Static builds (including previews) exclude
+their routes, Writing posts and RSS; publication checks enforce that exclusion.
+Their source remains in `src/lab` for future restoration. Hiding a menu item alone
+is not sufficient to restore or pause publication.
 Production builds reject `PREVIEW=1`. Configure `PUBLIC_MIX_MEDIA_BASE` with an
 HTTPS media origin for published mixes; local preview media stays local.
+
+## Published album catalogue
+
+Run `pnpm catalogue:sync` to refresh the full published Roam Studio catalogue
+from `https://audio.rdelune.dev/showcase.json` before preparing a release.
+It checks every published MP3 for audio MIME and byte-range seeking, downloads
+optimized artwork, then updates `src/content/showcase.json`. The snapshot includes
+only active albums with published tracks and excludes private editorial fields.
+Artist aliases are preserved; the owner's “Brian Diolún” credit is displayed as
+“Brían Diolún”. Shared songs remain listed on each album with one stable player
+identity. Build checks validate each release page, published track and cover.
+
+Ordinary builds use the checked-in snapshot and artwork without network access.
+`node scripts/check-media.mjs --remote` rechecks the snapshot's album audio as
+well as published mixes before deployment. The deployment workflow runs this
+check. A failed sync must be resolved before preparing a fresh release.
 
 The build checks rendered copy, metadata, JSON, indexing, internal links and
 accessibility basics (language, primary heading, skip link, main landmark and alt text).
@@ -59,7 +80,7 @@ registration/generation, but does not remove a worker already installed in a
 visitor's browser; repair that worker at `/sw.js` when needed.
 
 The manifest has a stable `/` identity and standalone display. The worker caches
-published HTML and its static dependencies, plus small posters/artwork/data.
+published HTML and its static dependencies, plus small posters, artwork and waveforms. Larger covers and visual scores are cached on request rather than all downloaded during installation.
 The build enforces a 3 MiB raw precache budget and excludes audio, lab routes,
 sample posts and local media. Optional renderer chunks stay out of the eager
 precache and can be cached after they are actually requested. Cache versions

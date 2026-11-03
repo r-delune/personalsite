@@ -5,8 +5,11 @@ const browser=await launchVisualBrowser();
 try {
  const page=await browser.newPage();await page.goto(`${labUrl}/lab?mock=0`);
  await page.waitForFunction(()=>window.__lab?.stats());
- await page.getByLabel('Follow real app bridge (local mix)').check();await page.waitForTimeout(800);
- await page.getByRole('button',{name:'Play',exact:true}).click();await page.waitForTimeout(3500);
+ await page.getByText('Simulation & diagnostics',{exact:true}).click();
+ await page.getByLabel('Use local mix audio').check();
+ await page.waitForFunction(()=>window.__lab.state.realAudio||document.querySelector('.lab-status').textContent.includes('unavailable'));
+ assert(await page.getByLabel('Use local mix audio').isChecked(),await page.locator('.lab-status').textContent());
+ await page.getByRole('button',{name:'Play preview',exact:true}).click();await page.waitForTimeout(3500);
  const result=await page.evaluate(async()=>{
    const {stageBridge}=await import('/src/lib/stage-bridge.ts');
    const {scoreMatchesDuration}=await import('/src/components/stage/coupling.ts');

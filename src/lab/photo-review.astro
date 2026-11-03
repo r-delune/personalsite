@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>Photo review · local development</title>
+  </head>
+  <body>
+    <main>
+      <a href="/">← Home</a>
+      <p class="eyebrow">Local development</p>
+      <h1>Photo & place review</h1>
+      <p>Photos wait 14 days. Places are approximate, with exclusion areas removed. Saving a track decision takes effect on the next build.</p>
+      <p id="message" role="status">Loading your local collection…</p>
+      <h2>Track suggestions</h2>
+      <p>Dates must describe when a track was written. Review the nearby photo before approving its place.</p>
+      <div id="suggestions"></div>
+      <h2>Photos</h2>
+      <div id="photos"></div>
+    </main>
+    <script>
+      const message = document.querySelector<HTMLElement>('#message')!;
+      const placeLabel = (place: {lat: number; lon: number} | null) => place ? `${place.lat}, ${place.lon} · approx. 10 km` : 'No location';
+      function text(tag: string, value: string) { const el = document.createElement(tag); el.textContent = value; return el; }
+      try {
+        const response = await fetch('/__photos/review');
+        if (!response.ok) throw new Error('Could not load local review data.');
+        const data = await response.json();
+        for (const suggestion of data.suggestions) {
+          const row = document.createElement('article');
+          row.append(text('h3', suggestion.title), text('p', `Written ${suggestion.writtenAt} · ${placeLabel(suggestion.location)}`));
+          const link = document.createElement('a'); link.href = `#photo-${suggestion.photoId}`; link.textContent = 'Review matching photo'; row.append(link);
+          const status = text('p', `Decision: ${suggestion.status}`); row.append(status);
+          for (const [label, value] of [['Approve place', 'approved'], ['Reject', 'rejected'], ['Reset', 'pending']]) {
+            const button = text('button', label) as HTMLButtonElement; button.type = 'button';
+            button.addEventListener('click', async () => {
+              button.disabled = true;
+              try {
+                const saved = await fetch('/__photos/decision', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({trackId: suggestion.trackId, photoId: suggestion.photoId, status: value}) });
+                if (!saved.ok) throw new Error('Save failed. Reload and try again.');
+                status.textContent = `Decision: ${value}`; message.textContent = 'Decision saved locally.';
+              } catch (error) { message.textContent = String(error); }
+              finally { button.disabled = false; }
+            });
+            row.append(button);
+          }
+          document.querySelector('#suggestions')!.append(row);
+        }
+        for (const photo of data.photos) {
+          const row = document.createElement('article'); row.id = `photo-${photo.id}`;
+          const image = document.createElement('img'); image.src = `/__photos/image/${photo.id}.webp`; image.alt = 'Imported photo for privacy review'; image.loading = 'lazy'; image.width = photo.width; image.height = photo.height;
+          const readyAt = photo.takenAt ? new Date(new Date(photo.takenAt).getTime() + 14 * 86400000) : null;
+          const state = !readyAt ? 'Held · missing capture date' : readyAt.getTime() > Date.now() ? `Held until ${readyAt.toISOString()}` : 'Eligible for publication';
+          row.append(image, text('p', state), text('p', `Taken: ${photo.takenAt || 'unknown'} · ${placeLabel(photo.location)}`));
+          document.querySelector('#photos')!.append(row);
+        }
+        message.textContent = `${data.photos.length} photos · ${data.suggestions.length} track suggestions. ${data.photos.length ? '' : 'Run the photo import script to begin.'}`;
+      } catch (error) { message.textContent = String(error); }
+    </script>
+    <style>
+      :global(body) { margin: 0; background: #11161a; color: #e5e8e5; font: 16px/1.6 system-ui, sans-serif; }
+      main { max-width: 1080px; margin: auto; padding: 48px 24px; }
+      h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.1; }
+      h2 { margin-top: 48px; } a { color: #afd1bd; }
+      .eyebrow { text-transform: uppercase; letter-spacing: .15em; font-size: 12px; margin-top: 40px; }
+      #message { padding: 16px; border: 1px solid #54675c; }
+      #photos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 20px; }
+      :global(article) { border: 1px solid #354239; padding: 20px; margin-bottom: 16px; overflow-wrap: anywhere; }
+      :global(img) { display: block; width: 100%; height: 250px; object-fit: contain; }
+      :global(button) { margin: 6px 12px 6px 0; padding: 10px 16px; background: #c2dcc9; color: #14251b; border: 0; cursor: pointer; }
+      :global(button:focus-visible), :global(a:focus-visible) { outline: 3px solid #efd88a; outline-offset: 3px; }
+    </style>
+  </body>
+</html>

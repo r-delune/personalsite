@@ -37,7 +37,7 @@
       .songs .tag.edited { color: var(--arrival); opacity: .9; }
 
       .inspector { position: fixed; top: 14px; right: 14px; width: 260px; padding: 12px; box-sizing: border-box;
-        display: flex; flex-direction: column; gap: 9px; }
+        display: flex; flex-direction: column; gap: 9px; max-height: calc(100dvh - 290px); overflow-y: auto; }
       .inspector h1 { margin: 0; font-size: 14px; font-weight: 500; color: #fff; }
       .inspector .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
       .inspector .note { color: var(--dim); }

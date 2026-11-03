@@ -3,7 +3,7 @@ import { ClientRouter } from "astro:transitions";
 import Stage from "../components/stage/Stage.astro";
 import Player from "../components/player/Player";
 import Icon from "../components/Icon.astro";
-import { visiblePosts, realPosts, isPreview } from "../lib/content";
+import { realPosts, isPreview } from "../lib/content";
 import { mixes } from "../lib/catalogue";
 import { siteOrigin } from "../../scripts/site-config.mjs";
 import "@fontsource-variable/geist";
@@ -33,7 +33,7 @@ const descriptions: Record<string, string> = {
   writing: "Writing by Brían Diolún on music, software, and current projects.",
   about: "About Brían Diolún: musician, DJ as Roam, and software consultant at rdelune.",
 };
-const { title = "Brían Diolún — Music, mixes & software", section = "home", description = descriptions[section] || descriptions.home, image = "/social/default.png", noindex = false, article, redirectTo } = Astro.props;
+const { title = "rdeluna by rdelune — Brían Diolún", section = "home", description = descriptions[section] || descriptions.home, image = "/social/default.png", noindex = false, article, redirectTo } = Astro.props;
 // Astro.site can come through empty (e.g. a dev server started before the
 // config changed); fall back to the same production origin the config uses.
 const siteBase = Astro.site ?? new URL(siteOrigin(import.meta.env.PUBLIC_SITE_URL || undefined));
@@ -44,7 +44,7 @@ const enablePWA = pwaEnabled(import.meta.env.MODE, import.meta.env);
 const person = {
   "@type": "Person", "@id": new URL("/about#person", siteBase).href,
   name: "Brían Diolún", alternateName: "Roam", url: new URL("/about", siteBase).href,
-  sameAs: ["https://www.mixcloud.com/brian-diolun/", "https://soundcloud.com/brian-d", "https://rdelune.dev"],
+  sameAs: ["https://www.mixcloud.com/brian-diolun/", "https://soundcloud.com/brian-d", "https://rdelune.dev", "https://www.linkedin.com/in/brian-dillon-08015b64/"],
 };
 const structuredData = article ? {
   "@context": "https://schema.org", "@type": "BlogPosting", ...article,
@@ -54,15 +54,15 @@ const structuredData = article ? {
 } : section === "home" ? {
   "@context": "https://schema.org", "@type": "WebSite", name: "Brían Diolún", url: canonical.href,
 } : null;
-const posts = await visiblePosts(),
-  published = await realPosts();
-const nav = [
+const published = await realPosts();
+const nav: { name: string; href: string; devOnly?: boolean }[] = [
   { name: "Music", href: "/music" },
   { name: "Mixes", href: "/mixes" },
-  ...(posts.length ? [{ name: "Writing", href: "/writing" }] : []),
+  ...(import.meta.env.DEV ? [{ name: "Local", href: "/unreleased", devOnly: true }] : []),
+  ...(import.meta.env.DEV ? [{ name: "Writing", href: "/writing", devOnly: true }] : []),
   { name: "About", href: "/about" },
   // Dev only: the background viewer at /sky (src/lab). Never in production.
-  ...(import.meta.env.DEV ? [{ name: "Sky", href: "/sky" }] : []),
+  ...(import.meta.env.DEV ? [{ name: "Sky", href: "/sky", devOnly: true }] : []),
 ];
 const pageMedia = mixes
   .filter((m) => m.src)
@@ -126,11 +126,8 @@ const pageMedia = mixes
     </a>
     <Stage />
     <header class="topbar">
-      <a href="/" class="identity" aria-label="Brían Diolún home">
-        <span class="identity-mark">
-          b<span>∕</span>d
-        </span>
-        <span>Brían Diolún</span><span class="identity-descriptor">— music, mixes, software</span>
+      <a href="/" class="identity" aria-label="rdeluna by rdelune home">
+        <span>rdeluna</span><span class="identity-descriptor">by rdelune</span>
       </a>
       <div class="topbar-right">
         <a
@@ -163,6 +160,8 @@ const pageMedia = mixes
       {nav.map((item, i) => (
         <a
           href={item.href}
+          class:list={{ "nav-dev-only": item.devOnly }}
+          title={item.devOnly ? "Development only — excluded from published builds" : undefined}
           data-astro-prefetch
           aria-current={
             section === item.name.toLowerCase() ? "page" : undefined
@@ -170,6 +169,7 @@ const pageMedia = mixes
         >
           <span class="nav-index">{String(i + 1).padStart(2, "0")}</span>
           <span>{item.name}</span>
+          {item.devOnly && <span class="nav-dev-badge">DEV ONLY</span>}
         </a>
       ))}
     </nav>
@@ -184,12 +184,15 @@ const pageMedia = mixes
         {nav.map((item, i) => (
           <a
             href={item.href}
+            class:list={{ "nav-dev-only": item.devOnly }}
+            title={item.devOnly ? "Development only — excluded from published builds" : undefined}
             aria-current={
               section === item.name.toLowerCase() ? "page" : undefined
             }
           >
             <span class="micro">{String(i + 1).padStart(2, "0")}</span>
             {item.name}
+            {item.devOnly && <span class="nav-dev-badge">DEV ONLY</span>}
           </a>
         ))}
       </nav>
@@ -202,11 +205,13 @@ const pageMedia = mixes
       <slot />
     </main>
     <footer data-stage-exclude class="site-footer">
-      <span class="footer-copyright">© {new Date().getFullYear()}</span>
       <div class="footer-links">
+        <span class="footer-copyright">© {new Date().getFullYear()}</span>
+        <a href="/about#work-with-me">Work with me</a>
         <a href="https://rdelune.dev" target="_blank" rel="noreferrer">rdelune ↗</a>
         <a href="https://soundcloud.com/brian-d" target="_blank" rel="noreferrer">SoundCloud ↗</a>
         <a href="https://www.mixcloud.com/brian-diolun/" target="_blank" rel="noreferrer">Mixcloud ↗</a>
+        <a href="https://www.linkedin.com/in/brian-dillon-08015b64/" target="_blank" rel="noreferrer">LinkedIn ↗</a>
         {published.length > 0 && <a href="/rss.xml">RSS</a>}
         {enablePWA && <>
           <button class="text-control" data-pwa-install hidden>Install app</button>

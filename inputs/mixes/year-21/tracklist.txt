@@ -1,0 +1,22 @@
+# Tracklist for '22 — imported from Mixcloud (https://www.mixcloud.com/brian-diolun/22/) on 2026-10-30.
+# Format (SPEC §10.4): mm:ss Artist - Title [Label]   or   h:mm:ss Artist - Title
+# Lines containing TODO are dropped before publication.
+# No usable cue times on Mixcloud. Replace each TODO with the track's start time (mm:ss) to publish it.
+
+~00:00 Polysick - Pesci  # suggested 1.00
+~01:48 Azymuth - Zé é Parana  # suggested 0.49
+~03:40 Benny Goodman - Where Or When  # suggested 0.46
+~08:40 Lone - Jaded  # suggested 0.61
+~10:14 Ulla - Hope Sonata  # suggested 0.99
+~17:00 Amiina - Kola  # suggested 0.49
+~23:54 Ichiko Aoba - Porcelain (roots ver.)  # suggested 0.35
+~28:25 Kassa Tessera - Fanno  # suggested 0.48
+~36:31 Nala Sinephro - Space 1  # suggested 0.36
+~40:01 Alva Noto - Xerrox Phaser Acat 1  # suggested 0.48
+~43:36 Cocteau Twins - Lazy Calm  # suggested 0.55
+~45:28 Isao Tomita - Clair De Lune  # suggested 0.52
+~51:14 Freescha - Lift  # suggested 1.00
+~53:28 Inca Ore - Churpa Champorrado  # suggested 1.00
+~55:00 Philip Selway - Pyramid Song  # suggested 0.76
+~56:44 Dino Sabatini - Lewa  # suggested 1.00
+~59:15 D'eon - Soul of Christ, Sanctify Me  # suggested 0.68

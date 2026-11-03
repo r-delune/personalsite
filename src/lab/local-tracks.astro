@@ -1,0 +1,61 @@
+---
+export const prerender = false;
+import Shell from "../layouts/Shell.astro";
+import { time } from "../lib/format";
+const port = Astro.request.headers.get("x-local-server-port");
+if (!port || !/^\d+$/.test(port)) throw new Error("Local server port unavailable.");
+const response = await fetch(`http://127.0.0.1:${port}/__local-tracks/catalogue`);
+if (!response.ok) throw new Error("Local library unavailable. Check LOCAL_TRACKS_DIR and ffprobe.");
+const tracks = await response.json();
+const groups = [...new Set<string>(tracks.map((track: { group: string }) => track.group))];
+const ready = tracks.filter((track: { storyboardReady: boolean }) => track.storyboardReady).length;
+---
+<Shell title="Unreleased tracks — Brían Diolún" section="local" noindex>
+  <div class="page-column inner-page">
+    <header class="page-header">
+      <h1 class="page-title" data-stage-exclude>Unreleased tracks</h1>
+      <p class="micro route-body" data-stage-exclude>{tracks.length} TRACKS · DEV ONLY</p>
+      <p>Listen to local drafts, grouped by folder. These tracks stay on this computer.</p>
+      <p>{ready} automatic storyboards ready. Choose <strong>Demo</strong> to listen with visuals; press <kbd>Esc</kbd> to return.</p>
+      {!tracks.length && <p>Set LOCAL_TRACKS_DIR in .env.local and restart the dev server to load your tracks.</p>}
+    </header>
+    {groups.map(group => <section id={group} data-stage-exclude>
+      <h2>{group}</h2>
+      <div class="track-list">
+        {tracks.filter((track: { group: string }) => track.group === group).map((track: { id: string; title: string; duration: number; storyboardReady: boolean }, index: number) => <div class="local-track-item">
+          <button class="track-row" data-row data-track-id={track.id}>
+          <span class="micro">{String(index + 1).padStart(2, "0")}</span>
+          <span>{track.title}</span>
+          <span class="micro">{time(track.duration)}</span>
+          <span data-play-glyph>▶</span>
+          </button>
+          <button class="text-control local-demo" data-local-demo-id={track.id} disabled={!track.storyboardReady} aria-label={`Demo ${track.title}`} title={track.storyboardReady ? "Play with music-driven visuals" : "Storyboard analysis pending"}>{track.storyboardReady ? "Demo ↗" : "Pending"}</button>
+        </div>)}
+      </div>
+    </section>)}
+  </div>
+  <script id="local-track-catalogue" type="application/json" set:html={JSON.stringify(tracks).replaceAll("<", "\\u003c")} />
+</Shell>
+<script>
+  import { registerDevMedia, playTrack, $player, type MediaItem } from "../lib/player";
+  import { enterPlayMode } from "../lib/ui-mode";
+  function registerLocalTracks() {
+    if (!import.meta.env.DEV) return;
+    const data = document.getElementById("local-track-catalogue");
+    if (data) for (const track of JSON.parse(data.textContent || "[]") as MediaItem[]) registerDevMedia(track);
+  }
+  registerLocalTracks();
+  document.addEventListener("astro:page-load", registerLocalTracks);
+  document.addEventListener("click", async (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>("[data-local-demo-id]");
+    const id = button?.dataset.localDemoId;
+    if (!import.meta.env.DEV || !id || button.disabled) return;
+    if ($player.get().id !== id || !$player.get().playing) await playTrack(id);
+    if ($player.get().id === id && $player.get().playing) enterPlayMode();
+  });
+</script>
+<style>
+  .local-track-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 18px; }
+  .local-demo { min-width: 60px; min-height: 44px; }
+  .local-demo:disabled { opacity: .4; cursor: default; }
+</style>

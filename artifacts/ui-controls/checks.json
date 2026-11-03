@@ -1,0 +1,36 @@
+{
+  "results": [
+    {
+      "size": {
+        "width": 465,
+        "height": 890
+      },
+      "menuHover": "rgba(255, 255, 255, 0.063)",
+      "focusHover": "rgba(255, 255, 255, 0.07)",
+      "headerStable": true,
+      "errors": []
+    },
+    {
+      "size": {
+        "width": 375,
+        "height": 812
+      },
+      "menuHover": "rgba(255, 255, 255, 0.063)",
+      "focusHover": "rgba(255, 255, 255, 0.07)",
+      "headerStable": true,
+      "errors": []
+    },
+    {
+      "size": {
+        "width": 1440,
+        "height": 900
+      },
+      "menuHover": "rgba(255, 255, 255, 0.063)",
+      "focusHover": "rgba(255, 255, 255, 0.07)",
+      "headerStable": true,
+      "errors": []
+    }
+  ],
+  "touch": "passed",
+  "reducedMotion": "passed"
+}

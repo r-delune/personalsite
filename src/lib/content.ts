@@ -9,6 +9,8 @@ export async function visiblePosts() {
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 export async function realPosts() {
+  // Writing is paused for publication, including feeds, until explicitly restored.
+  if (!import.meta.env.DEV) return [];
   return (await getCollection("posts"))
     .filter((p) => !p.data.draft && !p.data.sample)
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());

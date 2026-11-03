@@ -1,27 +1,32 @@
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-import { homedir } from "node:os";
-import { join } from "node:path";
-const runtime = join(
-  homedir(),
-  ".cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin/node",
-);
 const result = spawnSync(
-  existsSync(runtime) ? runtime : process.execPath,
+  process.execPath,
   [
     "--experimental-strip-types",
     "--test",
     "tests/stage-bridge.test.ts",
     "tests/phase2b.test.ts",
     "tests/visual.test.ts",
+    "tests/moon-glow.test.ts",
     "tests/organic.test.ts",
     "tests/storyboard.test.ts",
     "tests/layers.test.ts",
+    "tests/rhythm.test.ts",
     "tests/journey.test.ts",
     "tests/navigation.test.ts",
+    "tests/showcase.test.ts",
+    "tests/local-tracks.test.ts",
+    "tests/phone-access.test.mjs",
     "tests/pwa.test.ts",
     "tests/launch.test.ts",
     "tests/listening.test.ts",
+    "tests/player-redesign.test.ts",
+    "tests/mix-ingest.test.ts",
+    "tests/moments.test.ts",
+    "tests/director.test.ts",
+    "tests/signatures.test.ts",
+    "tests/inscriptions.test.ts",
+    "tests/section-hits.test.ts",
   ],
   { stdio: "inherit" },
 );

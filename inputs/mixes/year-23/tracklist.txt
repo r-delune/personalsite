@@ -4,20 +4,20 @@
 # No usable cue times on Mixcloud. Replace each TODO with the track's start time (mm:ss) to publish it.
 # Note: Mixcloud had artist/title swapped; flipped back. Check #12 (Rhucle), which was already the right way round.
 
-TODO The Mike Mainieri Quartet - La Plus Que Lente
-TODO Caoimhín Ó Raghallaigh - Lithosphere
-TODO Ulla - Falling Water Lullaby
-TODO Fila Brazilia - Tone Poem
-TODO Maxime Denuc - Papillons
-TODO Loscil - Black Tusk
-TODO Brian Eno - Lizard Point
-TODO The Caretaker - Temporary Bliss State
-TODO Kapa Boy - Not Allowed
-TODO Lawrence - Music For Plants II
-TODO Efdemin - Oh Lovely Appearance of Death
-TODO Rhucle - Normal
-TODO Aleksi Perälä - FICA3295050
-TODO Mark Fell - Intra-8
-TODO Terry Thaemlitz - Trucker
-TODO Christina Chatfield - Concatenate II
-TODO Nuno Canavarro - Oma
+~00:00 The Mike Mainieri Quartet - La Plus Que Lente  # suggested 1.00
+~01:34 Caoimhín Ó Raghallaigh - Lithosphere  # suggested 0.33
+~03:26 Ulla - Falling Water Lullaby  # suggested 0.80
+~05:15 Fila Brazilia - Tone Poem  # suggested 0.78
+~11:12 Maxime Denuc - Papillons  # suggested 0.66
+~13:38 Loscil - Black Tusk  # suggested 0.51
+~15:37 Brian Eno - Lizard Point  # suggested 1.00
+~25:04 The Caretaker - Temporary Bliss State  # suggested 0.82
+~27:49 Kapa Boy - Not Allowed  # suggested 0.71
+~30:40 Lawrence - Music For Plants II  # suggested 0.83
+~33:36 Efdemin - Oh Lovely Appearance of Death  # suggested 0.47
+~37:52 Rhucle - Normal  # suggested 0.77
+~43:00 Aleksi Perälä - FICA3295050  # suggested 1.00
+~44:40 Mark Fell - Intra-8  # suggested 0.53
+~46:28 Terry Thaemlitz - Trucker  # suggested 0.47
+~48:05 Christina Chatfield - Concatenate II  # suggested 1.00
+~50:28 Nuno Canavarro - Oma  # suggested 0.44

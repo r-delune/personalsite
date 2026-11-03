@@ -10,6 +10,7 @@ import { $player, bindPlayback, getMedia, pause, playTrack, registerDevMedia, se
 import { stageWriter } from "../lib/stage-bridge";
 import { initStage } from "../components/stage/runtime";
 import { analyseLayers, type Layers } from "./layers";
+import { SIGNATURES, type Signature } from '../components/stage/signatures';
 
 // ---- catalogue (client-safe; catalogue.ts imports server-only modules)
 const base = import.meta.env.PUBLIC_MIX_MEDIA_BASE?.replace(/\/$/, "") || "";
@@ -41,10 +42,12 @@ const KIND_HELP: Record<Kind, string> = {
 interface Cue { at: number; kind: Kind; strength: number; source: "auto" | "edited" }
 interface Score { rateHz: number; duration: number; data: Record<string, number[]> }
 interface Story {
+  signature?:Signature;
   bpm: number | null; beatStartAtSec: number | null; peakAt?: number | null;
   markers?: { at: number; time?: number; kind: string; strength: number; minor?: boolean }[];
 }
 interface Doc {
+  signature?:Signature;signatureStrength?:number;
   id: string; title: string; duration: number;
   auto: Cue[]; cues: Cue[]; savedJson: string; hasSaved: boolean;
   score: Score | null; layers: Layers | null; story: Story | null;
@@ -105,7 +108,7 @@ async function load(id: string): Promise<Doc> {
   const key = safe(id);
   const [story, saved, score, layers] = await Promise.all([
     getJson<Story>(`/data/storyboards/${key}.json`),
-    getJson<{ version: 1; markers: Cue[] }>(`/data/cues/${key}.json`),
+    getJson<{ version: 1; markers: Cue[];signature?:Signature;signatureStrength?:number }>(`/data/cues/${key}.json`),
     media.scoreUrl ? getJson<Score>(media.scoreUrl) : Promise.resolve(null),
     getJson<Layers>(`/data/layers/${key}.json`),
   ]);
@@ -119,7 +122,8 @@ async function load(id: string): Promise<Doc> {
   const d: Doc = {
     id, title: media.title, duration: media.duration,
     auto, cues: (saved?.markers ?? auto).map((c) => ({ ...c })),
-    savedJson: JSON.stringify(saved?.markers ?? auto), hasSaved: !!saved,
+    signature:saved?.signature,signatureStrength:saved?.signatureStrength,
+    savedJson: JSON.stringify({markers:saved?.markers??auto,signature:saved?.signature,signatureStrength:saved?.signatureStrength}), hasSaved: !!saved,
     score, layers, story,
     bpm: useLayersBeat ? layers!.beat.bpm : story?.bpm ?? media.bpm ?? null,
     beatStart: (useLayersBeat ? layers!.beat.startSec : story?.beatStartAtSec ?? media.beatStartAtSec) ?? 0,
@@ -128,7 +132,8 @@ async function load(id: string): Promise<Doc> {
   docs.set(id, d);
   return d;
 }
-const isDirty = (d: Doc) => JSON.stringify(d.cues) !== d.savedJson;
+const draft=(d:Doc)=>({markers:d.cues,signature:d.signature,signatureStrength:d.signatureStrength});
+const isDirty = (d: Doc) => JSON.stringify(draft(d)) !== d.savedJson;
 const beatLen = (d: Doc) => (d.bpm ? 60 / d.bpm : 0);
 function snap(d: Doc, t: number, mode: "beat" | "bar" | "free") {
   const b = beatLen(d);
@@ -194,6 +199,12 @@ const layerRow = el("div", { class: "row" });
 layerRow.append(layersBtn, layersAllBtn);
 
 const sel = el("div", { class: "sel" });
+const signatureLabel=el('label',{},'Climax signature ');
+const signatureSelect=el('select',{'aria-label':'Climax signature'});
+signatureSelect.append(el('option',{value:'automatic'},'Automatic / heritage'));
+for(const kind of SIGNATURES)signatureSelect.append(el('option',{value:kind},kind==='corona'?'corona (soft storm fallback)':kind));
+signatureSelect.onchange=()=>{if(doc){doc.signature=signatureSelect.value==='automatic'?undefined:signatureSelect.value as Signature;changed();}};
+signatureLabel.append(signatureSelect);
 sel.hidden = true;
 const selTime = el("div");
 const kindRow = el("div", { class: "kinds" });
@@ -220,7 +231,39 @@ const auditionBtn = el("button", { title: "Enter" }, "Audition") as HTMLButtonEl
 const deleteBtn = el("button", { title: "⌫" }, "Delete") as HTMLButtonElement;
 selActions.append(auditionBtn, deleteBtn);
 sel.append(selTime, kindRow, kindHelp, strengthLabel, selActions);
-inspector.append(title, info, status, actions, layerRow, layersNote, sel);
+const chapterReview=el("section", {"aria-label":"Suggested mix chapters"});
+inspector.append(title, info, status, actions, signatureLabel, chapterReview, layerRow, layersNote, sel);
+async function refreshChapterReview(id:string) {
+  chapterReview.replaceChildren();
+  const mix=mixes.find(m=>m.id===id);if(!mix)return;
+  type Suggestion={at:number;artist:string;title:string;confidence:number;line:number;raw:string};
+  const data=await getJson<{suggestions:Suggestion[]}>(`/__lab/mix-chapters/${mix.slug}`);
+  if(doc?.id!==id||!data?.suggestions.length)return;
+  chapterReview.append(el("h2",{},"Proposed track changes"),el("p",{class:"note"},"Audition each suggestion. Confirming adds it to the player’s tracklist; saving visual cues above does not."));
+  for(const s of data.suggestions) {
+    const row=el("div",{class:"row"});
+    row.append(el("span",{},`${mmss(s.at)} · ${s.artist} — ${s.title} · ${Math.round(s.confidence*100)}% salience`));
+    const audition=el("button",{},"Listen"),confirm=el("button",{},"Confirm track");
+    audition.addEventListener("click",()=>{void playTrack(id,Math.max(0,s.at-8));});
+    if(/TODO|unidentified/i.test(s.artist+" "+s.title)) {
+      confirm.disabled=true;confirm.title="Name the artist and title in tracklist.txt before confirming.";
+    }
+    confirm.addEventListener("click",async()=> {
+      confirm.disabled=true;
+      try {
+        const response=await fetch(`/__lab/mix-chapters/${mix.slug}`,{method:"POST",body:JSON.stringify({line:s.line,raw:s.raw})});
+        if(!response.ok)throw new Error(await response.text());
+        const updated=await response.json();
+        registerDevMedia({...getMedia(id)!,tracklist:updated.chapters,boundariesSec:updated.chapters.map((c:{at:number})=>c.at)});
+        $player.set({...$player.get()});
+        window.dispatchEvent(new Event("stage:musicdata"));
+        await refreshChapterReview(id);
+        status.textContent="Chapter confirmed.";
+      }catch(error){status.textContent=String(error);confirm.disabled=false;}
+    });
+    row.append(audition,confirm);chapterReview.append(row);
+  }
+}
 
 // Timeline
 const tBar = el("div", { class: "bar" });
@@ -250,7 +293,9 @@ function changed() {
 }
 function refreshInspector() {
   if (!doc) return;
+  if(chapterReview.dataset.item!==doc.id) {chapterReview.dataset.item=doc.id;void refreshChapterReview(doc.id);}
   title.textContent = doc.title;
+  signatureSelect.value=doc.signature??'automatic';
   const counts = KINDS.map((k) => [k, doc!.cues.filter((c) => c.kind === k).length] as const).filter(([, n]) => n);
   info.textContent = [
     doc.bpm ? `${Math.round(doc.bpm * 100) / 100} bpm, beat grid from ${doc.beatSource}` : "no tempo: cues won't snap",
@@ -329,17 +374,17 @@ async function save() {
   if (!doc || !isDirty(doc)) return;
   status.textContent = "Saving…";
   const res = await fetch(`/__lab/cues/${encodeURIComponent(doc.id)}`, {
-    method: "POST", body: JSON.stringify({ version: 1, id: doc.id, saved: new Date().toISOString(), markers: doc.cues }),
+    method: "POST", body: JSON.stringify({ version: 1, id: doc.id, saved: new Date().toISOString(), ...draft(doc) }),
   });
   if (!res.ok) { status.textContent = `Save failed: ${await res.text()}`; return; }
-  doc.savedJson = JSON.stringify(doc.cues);
+  doc.savedJson = JSON.stringify(draft(doc));
   doc.hasSaved = true;
   dispatchEvent(new CustomEvent("stage:musicdata",{detail:{id:doc.id}}));
   changed();
 }
 function revert() {
   if (!doc) return;
-  doc.cues = JSON.parse(doc.savedJson);
+  const saved=JSON.parse(doc.savedJson);doc.cues=saved.markers;doc.signature=saved.signature;doc.signatureStrength=saved.signatureStrength;
   select(-1);
   changed();
 }

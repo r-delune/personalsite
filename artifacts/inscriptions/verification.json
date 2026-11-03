@@ -1,0 +1,83 @@
+{
+  "date": "2026-11-01T14:27:42.685Z",
+  "mode": "silent transport, real stage renderer",
+  "assertions": [
+    {
+      "label": "short-title",
+      "age": 2.9164999999999983,
+      "count": 6144,
+      "rect": [
+        135.94470456932976,
+        397.5,
+        120,
+        65
+      ],
+      "active": true
+    },
+    {
+      "label": "two-lines",
+      "age": 2.916599999999999,
+      "count": 6144,
+      "rect": [
+        19.94471511403046,
+        378.5,
+        352,
+        103
+      ],
+      "active": true
+    },
+    {
+      "label": "chapter",
+      "age": 2.9165999999999985,
+      "count": 6144,
+      "rect": [
+        54.93944592241195,
+        397.5,
+        282,
+        65
+      ],
+      "active": true
+    },
+    {
+      "label": "phone-465",
+      "age": 2.916499999999997,
+      "count": 3072,
+      "rect": [
+        175.51915863779166,
+        104.23084136220834,
+        88,
+        49
+      ],
+      "active": true
+    },
+    {
+      "label": "phone-375",
+      "age": 2.916499999999998,
+      "count": 3072,
+      "rect": [
+        143.5,
+        98.93065176476445,
+        88,
+        49
+      ],
+      "active": true
+    },
+    {
+      "test": "pause/resume, seek cancellation and reduced-motion fallback across all viewport captures",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "captures": [
+    "short-title.png",
+    "short-title.webm",
+    "two-lines.png",
+    "two-lines.webm",
+    "chapter.png",
+    "chapter.webm",
+    "phone-465.png",
+    "phone-465.webm",
+    "phone-375.png",
+    "phone-375.webm"
+  ]
+}

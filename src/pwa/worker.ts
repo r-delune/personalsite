@@ -58,6 +58,15 @@ registerRoute(
 precacheAndRoute(self.__WB_MANIFEST, { ignoreURLParametersMatching: [/^t$/] });
 
 registerRoute(
+  ({ url }) =>
+    url.origin === self.location.origin && url.pathname.startsWith("/data/") && url.pathname.endsWith(".json"),
+  new CacheFirst({
+    cacheName: `${CACHE_PREFIX}${__BUILD_ID__}-visual-data`,
+    plugins: [new ExpirationPlugin({ maxEntries: 32, maxAgeSeconds: 30 * 86400 })],
+  }),
+);
+
+registerRoute(
   ({ request, url }) =>
     url.origin === self.location.origin &&
     ["script", "style", "font"].includes(request.destination),

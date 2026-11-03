@@ -1,6 +1,6 @@
 /** Browser-independent rules used by sky navigation and storyboard. */
 export const SKY_EXCLUSIONS =
-  "a,button,input,select,textarea,label,summary,dialog,video,audio,img,svg,figure,p,h1,h2,h3,h4,li,dt,dd,table,pre,code,blockquote,[role=slider],[role=button],[contenteditable],[data-stage-exclude],[data-panel],[data-no-sky],.player,.play-hud,.topbar,.site-footer,.toast-host";
+  "a,button,input,select,textarea,label,summary,dialog,video,audio,img,svg,figure,p,h1,h2,h3,h4,li,dt,dd,table,pre,code,blockquote,[role=slider],[role=button],[contenteditable],[data-stage-exclude],[data-no-sky],.player,.play-hud,.topbar,.site-footer,.toast-host";
 export function parentRoute(path: string): string | null {
   const parts = path.replace(/\/+$/, "").split("/").filter(Boolean);
   if (!["music", "mixes", "writing", "work"].includes(parts[0])) return null;

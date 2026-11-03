@@ -1,0 +1,103 @@
+
+> brian-personal-site@ build /Users/briandillon/Desktop/Code/rdelune/personalsite
+> node scripts/build.mjs
+
+Published 0 eligible photos and 0 approved track locations.
+roam-mix-2026: excluded 20 unconfirmed/TODO tracklist lines (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
+long-distance-runaround: excluded 28 unconfirmed/TODO tracklist lines (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29)
+year-24: excluded 19 unconfirmed/TODO tracklist lines (7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25)
+year-23: excluded 17 unconfirmed/TODO tracklist lines (7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23)
+year-21: excluded 17 unconfirmed/TODO tracklist lines (6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22)
+year-20: excluded 22 unconfirmed/TODO tracklist lines (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26)
+holiday-fizzler: excluded 10 unconfirmed/TODO tracklist lines (6, 7, 8, 9, 10, 11, 12, 13, 14, 15)
+autnote-1: excluded 17 unconfirmed/TODO tracklist lines (7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23)
+dream-gathering-african-vibes: excluded 3 unconfirmed/TODO tracklist lines (8, 10, 13)
+roam-mix-1-early: excluded 8 unconfirmed/TODO tracklist lines (2, 3, 4, 5, 6, 7, 8, 9)
+Prepared 121 eligible tracks for the preview player.
+Verified waveform/score provenance and duration against mix metadata.
+19:52:16 [WARN] [config] Shiki syntax highlighting uses inline styles that are not compatible with Content Security Policy (CSP). Consider using Prism syntax highlighting instead, or disable CSP if Shiki is required.
+19:52:16 [content] Syncing content
+19:52:16 [WARN] [glob-loader] No files found matching "**/*.{md,mdx}" in directory "src/content/projects"
+19:52:16 [content] Synced content
+19:52:16 [types] Generated 374ms
+19:52:16 [build] output: "static"
+19:52:16 [build] mode: "static"
+19:52:16 [build] directory: /Users/briandillon/Desktop/Code/rdelune/personalsite/dist/
+19:52:16 [build] Collecting build info...
+19:52:16 [build] ✓ Completed in 422ms.
+19:52:16 [build] Building static entrypoints...
+19:52:18 [vite] ✓ built in 1.91s
+19:52:19 [WARN] [vite] [plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+19:52:19 [WARN] [vite] [33m[INEFFECTIVE_DYNAMIC_IMPORT] [0mnode_modules/.pnpm/three@0.187.0/node_modules/three/build/three.module.js is dynamically imported by src/components/stage/runtime.ts but also statically imported by src/components/stage/inscription-targets.ts, src/components/stage/scene.ts, dynamic import will not move module into another chunk.
+
+19:52:19 [vite] ✓ built in 802ms
+19:52:19 [build] Rearranging server assets...
+
+ generating static routes 
+19:52:19 [WARN] [content] The collection "projects" does not exist or is empty. Please check your content config file for errors.
+19:52:19   ├─ /404.html (+12ms) 
+19:52:19   ├─ /about.html19:52:19 [WARN] [content] The collection "projects" does not exist or is empty. Please check your content config file for errors.
+19:52:19 [WARN] [content] The collection "projects" does not exist or is empty. Please check your content config file for errors.
+ (+5ms) 
+19:52:19   ├─ /mixes/year-20-sleep.html (+1ms) (file not created, response body was empty)
+19:52:19   ├─ /mixes/year-22.html (+0ms) (file not created, response body was empty)
+19:52:19   ├─ /mixes/roam-mix-2026.html (+3ms) 
+19:52:19   ├─ /mixes/long-distance-runaround.html (+3ms) 
+19:52:19   ├─ /mixes/year-24.html (+4ms) 
+19:52:19   ├─ /mixes/year-23.html (+2ms) 
+19:52:19   ├─ /mixes/year-21.html (+3ms) 
+19:52:19   ├─ /mixes/year-20.html (+2ms) 
+19:52:19   ├─ /mixes/holiday-fizzler.html (+2ms) 
+19:52:19   ├─ /mixes/autnote-6.html (+2ms) 
+19:52:19   ├─ /mixes/roam-mix-1.html (+1ms) 
+19:52:19   ├─ /mixes/autnote-1.html (+2ms) 
+19:52:19   ├─ /mixes/bank-holiday-chillout.html (+1ms) 
+19:52:19   ├─ /mixes/dream-gathering-african-vibes.html (+2ms) 
+19:52:19   ├─ /mixes/roam-mix-1-early.html (+1ms) 
+19:52:19   ├─ /mixes.html (+5ms) 
+19:52:19   ├─ /music/vu.html (+2ms) 
+19:52:19   ├─ /music/flu-flu-ka-chu.html (+1ms) 
+19:52:19   ├─ /music/role-pools.html (+1ms) 
+19:52:19   ├─ /music/suas-anseo.html (+2ms) 
+19:52:19   ├─ /music/true-blue.html (+1ms) 
+19:52:19   ├─ /music/plants-savages.html (+2ms) 
+19:52:19   ├─ /music/rona-jams-vol-1.html (+1ms) 
+19:52:19   ├─ /music/rona-tapes-forever-sunday.html (+1ms) 
+19:52:19   ├─ /music/the-luminous-bazaar.html (+2ms) 
+19:52:19   ├─ /music/wirey-mesh.html (+2ms) 
+19:52:19   ├─ /music/disco-layter.html (+1ms) 
+19:52:19   ├─ /music/snow.html (+1ms) 
+19:52:19   ├─ /music/unda-wu-wu.html (+1ms) 
+19:52:19   ├─ /music/ready-up-the-shape-vol-3.html (+2ms) 
+19:52:19   ├─ /music/datum-fellow.html (+1ms) 
+19:52:19   ├─ /music/jezeletta.html (+1ms) 
+19:52:19   ├─ /music/sun-interfaces.html (+1ms) 
+19:52:19   ├─ /music/the-other-side-of-august.html (+1ms) 
+19:52:19   ├─ /music/anna-doni.html (+1ms) 
+19:52:19   ├─ /music/telodyne-celcia.html (+1ms) 
+19:52:19   ├─ /music/banana-bread.html (+1ms) 
+19:52:19   ├─ /music/ready-up-the-shape-vol-1.html (+2ms) 
+19:52:19   ├─ /music/dream-returner.html (+1ms) 
+19:52:19   ├─ /music/outrageous-ones.html (+1ms) 
+19:52:19   ├─ /music/key-earl34.html (+1ms) 
+19:52:19   ├─ /music/back-to-sleep.html (+1ms) 
+19:52:19   ├─ /music/earli.html (+1ms) 
+19:52:19   ├─ /music/grunglor-paripus.html (+1ms) 
+19:52:19   ├─ /music/raindrop-window-vol-1.html (+1ms) 
+19:52:19   ├─ /music.html (+3ms) 
+19:52:19   ├─ /offline.html (+3ms) 
+19:52:19   ├─ /work.html (+1ms) 
+19:52:19   ├─ /index.html (+3ms) 
+19:52:19 ✓ Completed in 135ms.
+
+19:52:19 [build] ✓ Completed in 2.88s.
+19:52:19 [build] 49 page(s) built in 3.31s
+19:52:19 [build] Complete!
+PWA: 48 pages, 143 assets, 2.76 MiB. Audio excluded; updates wait for closed sessions.
+Rendered production copy contains no TODO(copy).
+Verified metadata, JSON, CSP, indexing, internal links and accessibility basics across 49 HTML pages.
+Verified PWA identity, icons, offline routes, exclusions, update headers and 2896417-byte cache budget.

@@ -37,7 +37,7 @@ const { mix, index } = Astro.props as {
     {mix.year ? `${mix.dateApprox ? "c. " : ""}${mix.year}` : "TODO(copy)"}
   </span>
   <span class="micro mix-duration">{time(mix.duration)}</span>
-  <button
+  {mix.src ? <button
     class="row-play"
     data-track-id={mix.id}
     disabled={!mix.src}
@@ -48,7 +48,7 @@ const { mix, index } = Astro.props as {
     }
   >
     <span data-play-glyph>▶</span>
-  </button>
+  </button> : <a class="row-play" href={mix.mixcloudUrl} target="_blank" rel="noreferrer" aria-label={`Listen to ${mix.title} on Mixcloud`} title="Listen on Mixcloud">↗</a>}
   <a
     class="row-link"
     data-astro-prefetch

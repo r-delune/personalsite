@@ -1492,3 +1492,367 @@ html[data-ui="storyboard"] .toast-host {
   top: calc(88px + env(safe-area-inset-top));
   bottom: auto;
 }
+
+/* ============================== bottom-left dock (wide, tall screens)
+   A compact card under the index rail instead of a full-width strip. */
+@media (min-width: 1200px) and (min-height: 660px) {
+  .player.capsule:not(.is-collapsed) {
+    left: 3.1vw;
+    right: auto;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+    /* Fits between the rail's left edge and the content column. */
+    width: clamp(196px, calc(15.5vw - 20px), 272px);
+    min-height: 0;
+    transform: none;
+    padding: 11px 8px 4px 11px;
+    border: 1px solid #ffffff1c;
+    border-radius: 10px;
+    background: rgba(11, 12, 14, 0.82);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.8);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "meta meta"
+      "progress progress"
+      "transport tools";
+    gap: 6px 4px;
+  }
+  .capsule:not(.is-collapsed) .player-meta { grid-area: meta; min-width: 0; }
+  .capsule:not(.is-collapsed) .player-progress { grid-area: progress; gap: 10px; }
+  .capsule:not(.is-collapsed) .transport { grid-area: transport; justify-self: start; margin-left: -8px; }
+  .capsule:not(.is-collapsed) .player-tools { grid-area: tools; justify-self: end; }
+  .capsule:not(.is-collapsed) .player-art,
+  .capsule:not(.is-collapsed) .player-meta img {
+    width: 36px;
+    height: 36px;
+    border-radius: 3px;
+  }
+  .capsule:not(.is-collapsed) .player-title,
+  .capsule:not(.is-collapsed) .player-artist {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .capsule:not(.is-collapsed) .player-progress .t {
+    min-width: 30px;
+  }
+  .capsule:not(.is-collapsed) .transport .icon-btn,
+  .capsule:not(.is-collapsed) .transport .play-toggle,
+  .capsule:not(.is-collapsed) .volume-control > button,
+  .capsule:not(.is-collapsed) .focus-btn {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+    min-height: 32px;
+  }
+  /* Idle "Listen" card on the home page: one row. */
+  .player.capsule.is-ready:not(.is-collapsed) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: none;
+    padding: 8px 6px 8px 10px;
+  }
+  .player.capsule.is-collapsed {
+    left: 3.1vw;
+    right: auto;
+    bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+}
+
+/* D-084: a typographic footer line. Kept separate from focus-mode controls. */
+:root { --page-gutter: 88px; --dock-bottom: calc(12px + env(safe-area-inset-bottom)); }
+.topbar { padding-inline: var(--page-gutter); }
+.rail { left: var(--page-gutter); }
+.site-footer,
+body[data-section="home"] .site-footer {
+  position: fixed; left: var(--page-gutter); right: var(--page-gutter);
+  bottom: var(--dock-bottom); margin: 0; padding: 0; min-height: 44px;
+  border: 0; justify-content: flex-end; z-index: 15; color: var(--fg-muted);
+  font-size: 10px; line-height: 14px;
+}
+.footer-links, body[data-section="home"] .footer-links { flex-wrap: wrap; justify-content: flex-end; gap: 0 16px; }
+.footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-copyright { color: var(--fg-muted); }
+.player.player-dock {
+  position: fixed; left: var(--page-gutter); right: auto; bottom: var(--dock-bottom);
+  width: min(360px, calc(48vw - var(--page-gutter))); min-height: 44px;
+  display: block; padding: 0; border: 0; border-radius: 0; background: transparent;
+  box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  animation: none; transform: none; color: var(--fg-muted); font-size: 10px;
+  line-height: 14px; text-shadow: 0 1px 3px var(--bg), 0 0 6px var(--bg);
+  transition: opacity 300ms ease-out;
+}
+.dock-line { display: flex; align-items: center; gap: 6px; height: 44px; }
+.player-dock button, .player-dock a { background: transparent; color: inherit; padding: 0; border: 0; border-radius: 0; min-height: 44px; font: inherit; text-shadow: inherit; }
+.player-dock button:hover, .player-dock a:hover { color: var(--fg); }
+.dock-play { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 74%; }
+.dock-glyph { flex-shrink: 0; }
+.dock-title { position: relative; display: grid; min-width: 0; text-align: left; }
+.dock-title > span { grid-area: 1/1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock-secondary, .dock-elapsed, .dock-times { font: 10px 'Geist Mono Variable', monospace; font-variant-numeric: tabular-nums; color: var(--fg-muted); }
+.dock-secondary { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dock-elapsed { margin-left: auto; }
+.player-dock .dock-toggle { display: none; min-width: 44px; }
+.dock-hairline { position: absolute; left: 0; right: 0; bottom: 4px; height: 1px; background: color-mix(in srgb, var(--fg) 30%, transparent); overflow: hidden; }
+.dock-hairline > span { display: block; height: 1px; background: color-mix(in srgb, var(--fg) 70%, transparent); transform-origin: left; }
+.dock-details { position: absolute; bottom: calc(100% + 24px); left: 0; width: 100%; opacity: 0; transform: translateY(3px); visibility: hidden; pointer-events: none; transition: opacity 300ms ease-out, transform 300ms ease-out, visibility 0s 300ms; }
+.player-dock[data-expanded="true"] .dock-details { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+.dock-actions { display: flex; align-items: center; gap: 12px; }
+.dock-actions button { min-width: 44px; }
+.dock-actions .dock-times { margin-right: auto; white-space: nowrap; }
+.dock-actions a { white-space: nowrap; display: inline-flex; align-items: center; }
+.player-dock .dock-scrub { position: absolute; left: 0; right: 0; bottom: 44px; height: 24px; pointer-events: none; opacity: 0; visibility: hidden; transition: opacity 180ms ease-out, visibility 0s 180ms; }
+.player-dock[data-expanded="true"] .dock-scrub { pointer-events: auto; opacity: 1; visibility: visible; transition-delay: 0s; }
+.dock-scrub .dock-hairline { bottom: 12px; }
+.dock-scrub input { position: absolute; inset: 0; width: 100%; height: 24px; margin: 0; opacity: 0; cursor: pointer; }
+.dock-scrub:focus-within { outline: 1px solid var(--accent); outline-offset: 2px; }
+.dock-incoming { animation: dock-in 300ms ease-out; }
+.dock-outgoing { animation: dock-out 300ms ease-out forwards; }
+@keyframes dock-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dock-out { from { opacity: 1; } to { opacity: 0; } }
+.player-dock.is-pending .dock-glyph { opacity: .45; }
+.player-dock.is-pending .dock-hairline::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, var(--fg-muted), transparent); animation: dock-shimmer 2.4s ease-out infinite; }
+@keyframes dock-shimmer { 0%,100% { opacity: 0; } 50% { opacity: .5; } }
+html[data-ui="storyboard"] .player-dock { opacity: 0; pointer-events: none; }
+@media (max-width: 767px) { :root { --page-gutter: 24px; } }
+@media (hover: none), (pointer: coarse) { .player-dock .dock-toggle { display: block; } .dock-scrub, .dock-scrub input { height: 44px; } .dock-scrub .dock-hairline { bottom: 22px; } }
+@media (max-width: 480px) {
+  :root { --page-gutter: 16px; }
+  .player.player-dock { width: auto; right: var(--page-gutter); bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .site-footer, body[data-section="home"] .site-footer { bottom: calc(12px + env(safe-area-inset-bottom)); min-height: 44px; }
+  .footer-links, body[data-section="home"] .footer-links { justify-content: flex-start; gap: 0 14px; }
+  .footer-links a { min-height: 22px; }
+  .player-dock .dock-toggle { display: block; }
+  .dock-play { max-width: 66%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-dock .dock-details { transform: none; }
+  .player-dock.is-pending .dock-hairline::after { animation: none; display: none; }
+}
+
+.dock-context { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Temporary scene captions recede while visitors use the expanded controls. */
+body:has(.player-dock[data-expanded="true"]) .story-caption { opacity: 0; transition: opacity 300ms ease-out; }
+
+/* A stable reservation keeps the final reading content above the fixed footer. */
+body:not([data-section="home"]) main { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+@media (max-width: 480px) {
+  html { scroll-padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
+  body:not([data-section="home"]) main { padding-bottom: calc(128px + env(safe-area-inset-bottom)); }
+}
+.player-dock .dock-play, .dock-actions a { min-width: 44px; }
+
+/* The full-screen HUD owns its caption; scene captions would duplicate it. */
+html[data-ui="storyboard"] .story-caption { opacity: 0; visibility: hidden; }
+.dock-actions { flex-wrap: wrap; }
+
+@media (max-width: 480px) {
+  .footer-links a { min-height: 44px; }
+  .player.player-dock { bottom: calc(var(--footer-h, 44px) + 24px + env(safe-area-inset-bottom)); }
+  html { scroll-padding-bottom: calc(var(--footer-h, 44px) + 84px + env(safe-area-inset-bottom)); }
+  body:not([data-section="home"]) main { padding-bottom: calc(var(--footer-h, 44px) + 84px + env(safe-area-inset-bottom)); }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .player-dock .dock-scrub { height: 44px; bottom: 44px; }
+  .player-dock .dock-details { bottom: calc(100% + 44px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .player-dock .dock-scrub { transition: none; }
+}
+
+/* Shuffle: a die that tumbles to a new face on every roll. */
+.dock-shuffle { min-width: 32px; min-height: 32px; padding: 0 4px; background: none; border: 0; color: var(--fg-muted); opacity: .55; cursor: pointer; transition: opacity 200ms ease-out, color 200ms ease-out; }
+.dock-shuffle:hover, .dock-shuffle:focus-visible { opacity: 1; }
+.dock-shuffle[aria-pressed="true"] { opacity: 1; color: var(--fg, currentColor); }
+.dock-die { display: inline-block; font-size: 15px; line-height: 1; animation: die-roll 520ms cubic-bezier(.3, 1.4, .5, 1); }
+.dock-shuffle[aria-pressed="false"] .dock-die { animation: none; }
+@keyframes die-roll {
+  0% { transform: translateY(-5px) rotate(-200deg) scale(.7); opacity: 0; }
+  60% { transform: translateY(1px) rotate(12deg) scale(1.08); opacity: 1; }
+  100% { transform: none; }
+}
+.shuffle-all { font: inherit; letter-spacing: inherit; text-transform: none; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; opacity: .7; transition: opacity 200ms ease-out; }
+.shuffle-all:hover, .shuffle-all:focus-visible { opacity: 1; }
+.shuffle-all-die { display: inline-block; transition: transform 400ms cubic-bezier(.3, 1.4, .5, 1); }
+.shuffle-all:hover .shuffle-all-die { transform: rotate(90deg); }
+.play-hud-sky-title {
+  position: absolute;
+  top: 76px;
+  right: max(28px, 3.1vw);
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease, color 160ms ease;
+}
+.play-hud.is-on.is-awake .play-hud-sky-title { opacity: .8; pointer-events: auto; }
+.play-hud-sky-title:hover, .play-hud-sky-title:focus-visible { color: var(--accent); }
+.play-hud-sky-title:disabled { opacity: .35; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .dock-die { animation: none; } .shuffle-all:hover .shuffle-all-die { transform: none; } }
+
+/* ===== D-086: focus-mode sequence, dust-title handoff and orbit playhead ===== */
+/* Entering: the page dissolves (1.1 s), the orbit draws itself round the moon,
+   the song name forms in dust, and only then do the quiet controls arrive. */
+.play-hud.is-on .play-hud-controls,
+.play-hud.is-on .play-hud-time,
+.play-hud.is-on .play-hud-exit,
+.play-hud.is-on .play-hud-sky-title {
+  animation: hud-enter 0.9s var(--ease-soft) 1.2s backwards;
+}
+@keyframes hud-enter { from { opacity: 0; transform: translateY(6px); } }
+
+/* One title at a time: while the name is written in the sky the type steps
+   back; when the dust has dissolved, a small signature takes its place. */
+.play-hud-caption {
+  left: max(28px, 3.1vw);
+  right: auto;
+  bottom: 30px;
+  translate: none;
+  width: auto;
+  max-width: min(38vw, 420px);
+  align-items: flex-start;
+  text-align: left;
+  gap: 5px;
+  transition: opacity 2s var(--ease-soft);
+}
+.play-hud.is-on .play-hud-caption { animation: caption-in 1.6s var(--ease-soft) 1.4s both; }
+html.sky-inscription-active .play-hud-caption { opacity: 0 !important; transition: opacity 0.5s var(--ease-soft); }
+.play-hud-kicker { display: none; }
+.play-hud-title {
+  font-size: clamp(17px, 1.5vw, 22px);
+  font-weight: 300;
+  letter-spacing: -0.015em;
+  text-shadow: 0 1px 18px rgba(0, 0, 0, 0.6);
+}
+.play-hud-sub {
+  text-transform: lowercase;
+  letter-spacing: 0.16em;
+  color: #8f9bab;
+}
+
+/* The straight scrubber stays for keyboard and screen readers only. */
+.play-hud .progress-hud { opacity: 0; transition: opacity 0.3s var(--ease-soft); }
+.play-hud .progress-hud:focus-within { opacity: 1; }
+
+.orbit {
+  position: fixed;
+  left: var(--moon-x, 50vw);
+  top: var(--moon-y, 50vh);
+  width: calc(var(--moon-r, 30vh) * 2.36);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-soft);
+}
+.play-hud.is-on .orbit { opacity: 0.6; transition: opacity 1.4s var(--ease-soft) 0.3s; }
+.play-hud.is-on.is-awake .orbit { opacity: 1; transition-delay: 0s; }
+.orbit svg { width: 100%; height: 100%; overflow: visible; rotate: -90deg; }
+.orbit circle { fill: none; }
+.orbit-track { stroke: rgba(235, 238, 245, 0.1); stroke-width: 0.14; stroke-dasharray: 1; }
+.orbit-fill { stroke: rgba(240, 236, 250, 0.5); stroke-width: 0.16; transition: stroke-dasharray 0.25s linear; }
+.play-hud.is-on .orbit-track { animation: orbit-draw 2.2s var(--ease-soft) 0.35s backwards; }
+.play-hud.is-on .orbit-fill { animation: orbit-reveal 1.2s var(--ease-soft) 1.4s backwards; }
+@keyframes orbit-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes orbit-reveal { from { stroke-opacity: 0; } }
+.orbit-hit { stroke: rgba(235, 238, 245, 0.28); stroke-width: 1; transition: stroke 0.6s var(--ease-soft); }
+.orbit-hit.is-down { stroke: rgba(160, 175, 215, 0.28); }
+.orbit-hit.is-past { stroke: rgba(235, 238, 245, 0.12); }
+.orbit-hit.is-near { stroke: rgba(255, 246, 232, 0.85); }
+.orbit-dot.orbit-dot { fill: #fff; stroke: none; filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 12px rgba(220, 205, 255, 0.55)); }
+.play-hud.is-on .orbit-dot { animation: orbit-reveal 1s var(--ease-soft) 2.2s backwards; }
+.orbit-hitarea.orbit-hitarea { stroke: transparent; stroke-width: 18; pointer-events: none; }
+.play-hud.is-on.is-awake .orbit-hitarea { pointer-events: stroke !important; cursor: pointer; }
+.orbit-tip {
+  position: absolute;
+  translate: -50% -180%;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(10, 12, 16, 0.6);
+  color: #e6e9ee;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .play-hud.is-on .orbit-track,
+  .play-hud.is-on .orbit-fill,
+  .play-hud.is-on .orbit-dot,
+  .play-hud.is-on .play-hud-controls,
+  .play-hud.is-on .play-hud-time,
+  .play-hud.is-on .play-hud-exit { animation: none; }
+}
+
+/* Focus transport is ink made from grains, without a button plate. The canvas
+   animates its own arrival/departure; fading the container would hide the flight. */
+.play-hud .play-hud-controls.particle-transport {
+  position: fixed;
+  inset: auto auto calc(52px + env(safe-area-inset-bottom)) 50%;
+  translate: -50% 0;
+  width: 240px;
+  height: 64px;
+  display: grid;
+  grid-template-columns: repeat(3, 80px);
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  opacity: 1 !important;
+  transform: none !important;
+  animation: none !important;
+  transition: none;
+  pointer-events: none;
+}
+.transport-grains {
+  position: absolute;
+  left: -40px;
+  top: -40px;
+  width: 320px;
+  height: 144px;
+  pointer-events: none;
+}
+.particle-transport .grain-button {
+  position: relative;
+  width: 80px;
+  height: 64px;
+  min-width: 64px;
+  min-height: 64px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: #e8deca;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+.particle-transport[data-awake="false"] .grain-button { pointer-events: none; }
+.particle-transport .grain-button:hover { background: none; }
+.particle-transport .grain-button:focus-visible { outline: 1px dotted #e8deca; outline-offset: -8px; border-radius: 12px; }
+.grain-fallback { font-size: 22px; line-height: 1; }
+.particle-transport[data-painted="true"] .grain-fallback { visibility: hidden; }
+.play-hud .play-hud-time {
+  position: fixed;
+  inset: auto auto calc(32px + env(safe-area-inset-bottom)) 50%;
+  translate: -50% 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+/* Orbit seeking is visible. The straight input is exposed only on keyboard focus. */
+.play-hud .progress-hud:not(:focus-within) { clip-path: inset(50%); pointer-events: none; }
+.play-hud .progress-hud:focus-within { clip-path: none; pointer-events: auto; }
+/* Reduced-motion visitors retain one static caption, without the particle title. */
+html[data-ui="storyboard"] .story-caption.reduced-caption { visibility: visible; }

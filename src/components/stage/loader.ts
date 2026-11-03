@@ -1,3 +1,4 @@
+import { setAnimationPaused } from "../../lib/stage-bridge";
 // Keep Three.js, scene construction and GPU allocation behind user preferences.
 // The lab imports runtime directly so still rendering and its controls are intact.
 type Connection = EventTarget & { saveData?: boolean };
@@ -19,10 +20,10 @@ export function launchStage() {
     host.querySelector("source")?.setAttribute("srcset", `/poster/${group}-mobile.avif`);
     host.querySelector("img")?.setAttribute("src", `/poster/${group}.avif`);
     document.querySelectorAll<HTMLButtonElement>(".motion-toggle").forEach((button) => {
-      button.disabled = reduced.matches || starting;
+      button.disabled = reduced.matches;
       button.setAttribute("aria-pressed", String(paused));
       const label = button.querySelector(".motion-label") || button;
-      label.textContent = reduced.matches ? "Reduced motion" : paused ? "Resume background motion" : "Enable background motion";
+      label.textContent = reduced.matches ? "Reduced motion" : paused ? "Resume background motion" : starting ? "Pause background motion" : "Enable background motion";
     });
   };
   const load = async () => {
@@ -36,11 +37,11 @@ export function launchStage() {
       const { initStage } = await import("./runtime");
       // Preferences may change while the deferred chunk downloads.
       if (reduced.matches || paused || (connection?.saveData && !optedIn)) return;
-      document.removeEventListener("click", onToggle, true);
       const controller = await initStage();
       activated = !!controller;
       if (!activated) document.addEventListener("click", onToggle, true);
       else {
+        document.removeEventListener("click", onToggle, true);
         document.removeEventListener("astro:page-load", syncPoster);
         reduced.removeEventListener("change", onPreference);
         connection?.removeEventListener("change", onPreference);
@@ -53,11 +54,15 @@ export function launchStage() {
     }
   };
   const onToggle = (event: Event) => {
-    if (!(event.target as Element).closest?.(".motion-toggle") || reduced.matches || starting) return;
+    if (!(event.target as Element).closest?.(".motion-toggle") || reduced.matches) return;
+    // The preference remains usable while the renderer downloads/compiles.
+    // Own this click until activation so the runtime cannot toggle it twice.
+    event.stopImmediatePropagation();
     optedIn = true;
-    paused = false;
-    try { localStorage.setItem("scene-paused", "false"); } catch {}
-    void load();
+    paused = starting ? !paused : false;
+    setAnimationPaused(paused);
+    syncPoster();
+    if(!paused&&!starting)void load();
   };
   const onPreference = () => { void load(); };
   document.addEventListener("click", onToggle, true);

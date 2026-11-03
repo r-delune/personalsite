@@ -1,3 +1,5 @@
+import { mountDirectorPanel } from './director-panel';
+import { MOODS, MOOD_NAMES, isMixMood } from "../components/stage/moods";
 // /sky (dev only): the background scene full-screen with the real player,
 // every song and mix, a live readout of what the scene receives, and a
 // one-click analysis that writes a visual score for each song.
@@ -91,6 +93,16 @@ for (const name of ["energy", "low", "mid", "high", "playing", "journey"]) {
 }
 const perfLine = el("div", { class: "sky-note", id:"sky-performance" }, "Warming scene…");
 let controller: StageController | null = null;
+const moodSelect=el("select",{"aria-label":"Mix mood"}) as HTMLSelectElement;
+moodSelect.append(el("option",{value:"auto"},"Mix mood · automatic"));
+for(const name of MOOD_NAMES)moodSelect.append(el("option",{value:name},MOODS[name].label));
+moodSelect.value=isMixMood(q.get("mood"))?q.get("mood")!:"auto";
+moodSelect.addEventListener("change",()=>{
+  controller?.setMood(isMixMood(moodSelect.value)?moodSelect.value:null);
+  const url=new URL(location.href);if(moodSelect.value==='auto')url.searchParams.delete('mood');else url.searchParams.set('mood',moodSelect.value);
+  history.replaceState(null,'',url);
+});
+const moodNote=el("div",{class:"sky-note"},"Moods apply to mixes; releases retain their own tuning.");
 const journeyLine=el("div",{class:"sky-note",id:"sky-journey"},"Journey —");
 const markerLine = el("div", {class:"sky-note",id:"sky-next-marker"}, "Next marker: —");
 const dataLine = el("div", { class: "sky-note" }, "");
@@ -129,8 +141,9 @@ function markCurrent() {
   for (const [k, b] of rows) b.setAttribute("aria-current", String(k === id));
 }
 
-panel.append(head, now, progress, timeLine, transport, homeLabel, meters, journeyLine, markerLine, dataLine, perfLine, analyseRow, list);
+panel.append(head, now, progress, timeLine, transport, homeLabel, moodSelect, moodNote, meters, journeyLine, markerLine, dataLine, perfLine, analyseRow, list);
 root.append(panel);
+mountDirectorPanel(panel,()=>controller,()=>$player.get().time);
 
 // ---- transport
 const step = (dir: number) => {
@@ -149,6 +162,7 @@ prevBtn.addEventListener("click", () => step(-1));
 nextBtn.addEventListener("click", () => step(1));
 $player.subscribe((s) => {
   const m = getMedia(s.id);
+  moodSelect.disabled=m?.kind!=="mix";
   now.textContent = m ? `${m.title}` : "Pick a song";
   playBtn.textContent = s.playing || s.pending ? "Pause" : "Play";
   markCurrent();
@@ -237,6 +251,19 @@ async function main() {
     perfLine.textContent=`${s.fps.toFixed(1)} fps · GPU ${s.gpuMs===null?"unavailable":s.gpuMs.toFixed(2)+" ms"} · DPR ${s.dpr} · ${s.particles.toLocaleString()} points · ${s.tier}`;
   } });
   requestAnimationFrame(tick);
-  Object.assign(window, { __sky: { playTrack, pause, order } });
+  Object.assign(window, { __sky: { controller, playTrack, pause, order, state: () => $player.get(), media: getMedia } });
 }
 void main();
+
+// Inscription diagnostics use the production placement and existing dust pass.
+const inscriptionRow=el("div",{class:"sky-row"});
+const inscriptionInput=el("input",{"aria-label":"Inscription text",value:"Ehten",maxlength:"57"}) as HTMLInputElement;
+const inscriptionCount=el("select",{"aria-label":"Inscription cohort size"}) as HTMLSelectElement;
+for(const n of [6144,3072,2048])inscriptionCount.append(el("option",{value:String(n)},String(n)));
+const inscriptionAssembly=el("input",{type:"number",min:"1.6",max:"2.4",step:".2",value:"2.2","aria-label":"Assembly seconds"}) as HTMLInputElement;
+inscriptionAssembly.style.width="50px";
+const inscriptionDebug=el("input",{type:"checkbox","aria-label":"Placement debug"}) as HTMLInputElement;
+const inscriptionButton=el("button",{},"Inscribe");
+inscriptionButton.addEventListener("click",()=>void controller?.inscribe(inscriptionInput.value,{cohort:Number(inscriptionCount.value),assembly:Number(inscriptionAssembly.value),debug:inscriptionDebug.checked}));
+inscriptionRow.append(inscriptionInput,inscriptionButton,inscriptionCount,inscriptionAssembly,inscriptionDebug);
+panel.insertBefore(inscriptionRow,panel.lastElementChild);

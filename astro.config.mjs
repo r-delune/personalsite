@@ -5,7 +5,10 @@ import { launchAssets } from "./scripts/launch-assets.mjs";
 import preact from "@astrojs/preact";
 import mdx from '@astrojs/mdx';
 import { localMixPlugin } from './scripts/local-mix-plugin.mjs';
+import { photoReview } from './src/lab/photo-integration.mjs';
 import { stageLab } from './src/lab/integration.mjs';
+import { developmentSections } from './scripts/development-sections.mjs';
+import { localTracks } from './scripts/local-tracks.mjs';
 
 // Astro takes a config object, not a function: read the mode from the CLI so
 // `--mode preview` and `.env.<mode>` files keep working.
@@ -21,6 +24,10 @@ if (argv.includes("build") && mode !== "preview" && env.PREVIEW === "1")
 export default defineConfig({
   site: siteOrigin(process.env.PUBLIC_SITE_URL || env.PUBLIC_SITE_URL),
   trailingSlash: "never",
+  redirects: {
+    "/mixes/year-22": "/mixes/year-21",
+    "/mixes/year-20-sleep": "/mixes/holiday-fizzler",
+  },
   security: { csp: {
     directives: ["default-src 'self'", "base-uri 'none'", "object-src 'none'", "worker-src 'self'", "manifest-src 'self'", "form-action 'none'", "img-src 'self' data: https:", `media-src 'self' https:${preview ? " http://127.0.0.1:4357 http://localhost:4357" : ""}`, "connect-src 'self' https:"],
     scriptDirective: { resources: ["'self'"] },
@@ -30,10 +37,19 @@ export default defineConfig({
     ] },
   } },
   output: "static",
-  build: { format: "file" },
-  integrations: [preact(), mdx(), stageLab(), launchAssets({ preview })],
+  // Cloudflare serves the matching rules in public/_redirects.
+  build: { format: "file", redirects: false },
+  integrations: [preact(), mdx(), stageLab(), photoReview(), developmentSections(), localTracks({ directory: process.env.LOCAL_TRACKS_DIR || env.LOCAL_TRACKS_DIR }), launchAssets({ preview })],
   markdown: { shikiConfig: { theme: 'github-dark' } },
-  vite: { plugins: [localMixPlugin()] },
+  vite: {
+    plugins: [localMixPlugin()],
+    server: {
+      ...(process.env.PHONE_DEV_SERVER === '1' ? { strictPort: true } : {}),
+      // Accept only the explicitly configured private Tailscale hostname.
+      ...(env.LOCAL_REMOTE_HOST && /^[a-z0-9-]+\.[a-z0-9-]+\.ts\.net$/.test(env.LOCAL_REMOTE_HOST)
+        ? { allowedHosts: [env.LOCAL_REMOTE_HOST] } : {}),
+    },
+  },
   devToolbar: { enabled: false },
   prefetch: { prefetchAll: false, defaultStrategy: "hover" },
 });

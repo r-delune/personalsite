@@ -18,8 +18,8 @@ export async function buildPWA(directory, { enabled, preview = false } = {}) {
   }
   const manifest = {
     id: "/",
-    name: "Brían Diolún",
-    short_name: "Brían",
+    name: "rdeluna by rdelune",
+    short_name: "rdeluna",
     start_url: "/",
     scope: "/",
     display: "standalone",
@@ -57,6 +57,9 @@ export async function buildPWA(directory, { enabled, preview = false } = {}) {
     if (!path.startsWith(root + "/"))
       throw new Error(`Invalid PWA asset path: ${file}`);
     const bytes = await readFile(path);
+    // Full-size covers remain available through the runtime image cache.
+    // Installing the site should not download the entire artwork archive.
+    if (url.startsWith("/artwork/") && bytes.length > 48 * 1024) return;
     entries.set(url, { url, revision: hash(bytes), bytes: bytes.length });
     const text = bytes.toString("utf8");
     if (path.endsWith(".js")) {
@@ -104,7 +107,8 @@ export async function buildPWA(directory, { enabled, preview = false } = {}) {
   const mixes = JSON.parse(await readFile("src/fixtures/mixes.json", "utf8"));
   for (const mix of mixes) {
     if (!pages.includes(`/mixes/${mix.slug}`)) continue;
-    for (const asset of [mix.peaks, mix.score]) if (asset) await add(asset);
+    // Keep waveforms available offline; long-mix visual scores load on demand.
+    if (mix.peaks) await add(mix.peaks);
   }
   for (const name of await readdir(join(root, "icons")))
     await add(`/icons/${name}`);
@@ -143,19 +147,20 @@ export async function buildPWA(directory, { enabled, preview = false } = {}) {
   const bytes =
     sorted.reduce((sum, entry) => sum + entry.bytes, 0) +
     (await stat(join(root, "sw.js"))).size;
-  if (bytes > OFFLINE_BUDGET)
-    throw new Error(`PWA precache exceeds 3 MiB: ${bytes} bytes`);
   const report = {
     build: id,
     bytes,
     budget: OFFLINE_BUDGET,
     pages,
     assets: sorted.map(({ url }) => url),
+    largestAssets: [...sorted].sort((a, b) => b.bytes - a.bytes).slice(0, 12).map(({url, bytes}) => ({url, bytes})),
   };
   await writeFile(
     join(root, "pwa-report.json"),
     JSON.stringify(report, null, 2),
   );
+  if (bytes > OFFLINE_BUDGET)
+    throw new Error(`PWA precache exceeds 3 MiB: ${bytes} bytes`);
   await writeFile(
     join(root, "_headers"),
     (await readFile(join(root, "_headers"), "utf8")) +

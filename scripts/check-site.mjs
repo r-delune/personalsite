@@ -3,11 +3,23 @@ import { readFile, stat } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { htmlFiles } from "./launch-assets.mjs";
 import { siteOrigin } from "./site-config.mjs";
+import { projectShowcase, albumSlug } from "./showcase.mjs";
 
 const preview = process.argv.includes("--preview");
 const root = "dist";
 const pages = await htmlFiles(root);
 assert(pages.length, "Build emitted no HTML pages");
+const showcase = projectShowcase(JSON.parse(await readFile("src/content/showcase.json", "utf8")));
+for (const album of showcase.albums) {
+  const slug = albumSlug(album.name);
+  const html = await readFile(join(root, `music/${slug}.html`), "utf8");
+  await stat(join(root, `artwork/optimized/${slug}.webp`));
+  for (const track of album.tracks)
+    assert(html.includes(`data-track-id="${track.id}"`), `${album.name}: missing published track ${track.id}`);
+}
+for (const path of ["unreleased", "unreleased.html", "writing", "writing.html", "sky", "sky.html", "rss.xml", "lab", "lab.html", "cues", "cues.html", "photo-review", "photo-review.html"]) {
+  await assert.rejects(stat(join(root, path)), { code: "ENOENT" }, `${path}: development content must not be published`);
+}
 for (const path of pages) {
   const html = await readFile(path, "utf8");
   const head = html.split("</head>")[0];
@@ -16,7 +28,9 @@ for (const path of pages) {
   assert(html.includes(`/poster/${posterGroup}.avif`), `${path}: incorrect first-paint poster`);
   const publicText = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "");
   assert(!/Framing:|\b(?:fps|GPU|DPR)\b/.test(publicText), `${path}: debug readout on public page`);
-  assert(!/href=["']\/(?:sky|cues)(?:\/|["'])/.test(html), `${path}: development navigation on public page`);
+  assert(!/href=["']\/(?:unreleased|sky|cues|writing|lab|photo-review|rss\.xml)(?:\/|["'?#])/.test(html), `${path}: development navigation on public page`);
+  assert(!html.includes("/__local-tracks/") && !html.includes("local-track-catalogue"), `${path}: local tracks leaked into build`);
+  assert(!html.includes("nav-dev-badge"), `${path}: development menu badge on public page`);
   const is404 = relative(root, path) === "404.html";
   const isOffline = ["offline/index.html", "offline.html"].includes(relative(root, path).replaceAll("\\", "/"));
   assert(/<html\b[^>]*\blang="[^"]+"/.test(html), `${path}: missing document language`);

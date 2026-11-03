@@ -1,5 +1,5 @@
 import { useStore } from "@nanostores/preact";
-import { useEffect, useRef } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { $toasts, dismissToast } from "../../lib/toast";
 import type { ToastEntry } from "../../lib/listening-state";
 function Message({ entry }: { entry: ToastEntry }) {
@@ -64,9 +64,11 @@ function Message({ entry }: { entry: ToastEntry }) {
 }
 export default function ToastHost() {
   const entries = useStore($toasts);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   return (
     <div class="toast-host" data-no-sky>
-      {entries.slice(-2).map((entry) => (
+      {mounted && entries.slice(-2).map((entry) => (
         <Message key={entry.id} entry={entry} />
       ))}
     </div>

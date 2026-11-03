@@ -5,3 +5,6 @@
 
 body[data-section="home"] .story-caption { top: auto; bottom: max(148px, calc(var(--player-h) + 70px)); font-size: 10px; }
 body[data-section="home"] .story-caption strong { font-size: 14px; }
+
+/* Preserve live announcements while grains take the visual caption role. */
+.sky-inscription-active .play-hud-caption { opacity: 0 !important; }

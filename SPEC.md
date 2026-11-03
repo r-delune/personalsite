@@ -223,12 +223,11 @@ Document semantics in src/lib/stage-bridge.md. A dev-only ?bridge overlay shows 
 - Media Session API: title, artist, artwork, play/pause/seek/prev/next handlers. Global shortcuts, Media Session and player buttons always target the active item, never a staged mix (D-034).
 - Native output removes the Web Audio dependency; silent-switch, background and lock-screen behavior still requires real-device M2 checks.
 
-### 7.2 Player bar (persistent)
-- Hidden until something has been loaded, then slides in. Controls use an outlined Play button and thin 1–2px seek track; thumb appears on hover/focus/drag and is always visible on touch. Desktop volume is an icon with an accessible focus/hover slider, hidden on mobile. Desktop target height is 56px before safe-area padding; it may grow with content or zoom. `--player-h` tracks the measured outer height (§4.3).
-- Shows: artwork thumb · title + artist/series (mono) · prev/play/next · seek slider · elapsed/total (mono) · volume (desktop only, since it is often read-only on iOS) · link to the item's page.
-- **Mobile layout:** two rows, with safe-area padding below. First row: linked title/artist and prev/play/next, with artwork only if space permits. Second row: elapsed time, seek slider, total time. Hide volume. Allow wrapping and increased height at large text sizes; do not squeeze all controls into a 56px row. Keep transport touch targets at least 44×44px and reserve space using the measured height.
-- For mixes, it shows the current tracklist entry ("now: Artist — Title") when a tracklist exists.
-- Shows loading and buffering states. Uses `aria-live="polite"` **only** for track changes and errors, never for time updates.
+### 7.2 Player line (persistent, D-084)
+- Box-free typography on the footer baseline; 88px shared desktop gutter, 16px on phones. Copyright belongs to the footer link group. No collapsed artwork, volume UI, waveform or equaliser.
+- Idle home: SVG play glyph + featured title as one button, named “Play Ehten by roam”, followed by muted mono “· roam”. Active playback adds elapsed time and a 1px progress hairline. Confirmed mix chapters replace the title with “Artist – Title”, with the mix name as secondary text; crossfade text over 300ms.
+- Hover/focus on desktop or tap on touch reveals in-place previous/next (chapter navigation for chaptered mixes), accessible scrubber, elapsed/total, item-page link and retained focus-mode action. Collapse after 1.5s away, never while focus or scrubbing remains. Phone targets are ≥44px, the hairline spans the available width, and the line sits above footer links with bottom safe-area padding.
+- Use existing colour tokens and stage text exclusions plus text shadow for contrast. Pending glyph dims with a subtle opacity shimmer; reduced motion removes shimmer and movement. Inline error secondary button says “couldn’t load · retry”. Text changes, not clock ticks, announce politely. Native audio, queue, Media Session, D-023/D-026 staging, shortcuts and hidden-render pause behavior remain unchanged.
 - **Resume (mixes only):** saves `{slug, position}` to `localStorage` at most every 5s and on pause, wrapped in try/catch. A later visit shows an inline, dismissible "Resume <title> at 42:10" choice and only plays when the visitor clicks. It never interrupts an active session or blocks the page.
 - **Keyboard:** `Space` play/pause, `J`/`L` ±15s, `M` mute. **Ignored** when focus is in an input, textarea, contenteditable, select, or on a button, link or slider, so native behaviour is preserved there.
 
@@ -546,3 +545,6 @@ Empty-sky primary clicks under 6px of movement, without modifiers or selection, 
 Player CSS is consolidated in components/player/player.css. Desktop capsule is at most 560px; fullscreen controls use a compact centred cluster and scrubber. The page reserves a constant 80px. Desktop album pages show the complete compact tracklist beside the sleeve; phones stack them with 44px rows. Phones open a modal now-playing sheet with scrubber, transport and authored mix chapters; swipe down dismisses. On long pages the idle capsule collapses to a progress ring.
 
 Playback phase is exposed on html, capsule and active catalogue controls/covers. Score energy or a BPM fallback drives now-playing bars. Rail dots, accented rows/covers, tab title/favicon and an offscreen now-playing chip supplement motion. Loading indication waits 350ms; slow-load and playback errors use the shared toast host. At most two notifications are visible; errors remain queued until dismissed. Keyboard: Space, arrows ±10s, Shift+arrows previous/next, M mute, F focus. Native Media Session handlers remain active. Saved mix positions offer Resume; timestamp links use ?t=.
+
+### Persistent player refinement (D-084)
+D-084 supersedes the capsule, scroll ring and mobile-sheet layout described above. The focus-mode HUD remains available; everyday listening expands within the footer line. See §7.2.

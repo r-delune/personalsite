@@ -1,0 +1,9 @@
+# Detected suggestions only. Supply artist/title and remove ~ to confirm.
+~00:00 TODO - TODO  # suggested 1.00
+~04:29 TODO - TODO  # suggested 1.00
+~08:26 TODO - TODO  # suggested 1.00
+~11:16 TODO - TODO  # suggested 0.73
+~15:29 TODO - TODO  # suggested 0.48
+~21:45 TODO - TODO  # suggested 1.00
+~24:03 TODO - TODO  # suggested 0.61
+~26:31 TODO - TODO  # suggested 0.60

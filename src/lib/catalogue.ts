@@ -1,5 +1,5 @@
 import type { Chapter } from "./tracklist.mjs";
-import feed from "../fixtures/showcase.sample.json";
+import feed from "../content/showcase.json";
 import mixData from "../fixtures/mixes.json";
 import { isPreview } from "./content";
 export { time } from "./format";
@@ -12,6 +12,7 @@ export const slugify = (s: string) =>
     .replace(/^-|-$/g, "");
 export const releases = feed.albums
   .filter((a) => a.active !== false)
+  .sort((a, b) => (b.release_date || "").localeCompare(a.release_date || ""))
   .map((a) => ({
     slug: slugify(a.name),
     title: a.name,
@@ -31,15 +32,18 @@ export const releases = feed.albums
       })),
   }))
   .filter((a) => a.tracks.length);
-export const tracks = releases.flatMap((a) => a.tracks);
+export const tracks = releases.flatMap((a) => a.tracks).filter((track, index, all) =>
+  all.findIndex((other) => other.id === track.id) === index,
+);
 const mediaBase =
   import.meta.env.PUBLIC_MIX_MEDIA_BASE?.replace(/\/$/, "") || "";
 export const mixes = mixData
   .map((mix) => ({
     ...mix,
+    published: (mix as typeof mix & { published?: boolean }).published,
     tracklist: mix.tracklist as Chapter[],
     src:
-      mix.filename && mediaBase && (isPreview || /^https:\/\//.test(mediaBase))
+      mix.filename && mediaBase && (isPreview || mix.published !== false) && (isPreview || /^https:\/\//.test(mediaBase))
         ? `${mediaBase}/${mediaBase.endsWith("/__local-media") ? mix.filename : mix.streamFilename || mix.filename}`
         : "",
     scoreUrl: mix.score ?? null,
@@ -49,7 +53,7 @@ export const mixes = mixData
     href: `/mixes/${mix.slug}`,
   }))
   .filter(
-    (mix) => isPreview || (mix.src && !mix.title.includes("TODO(") && mix.year),
+    (mix) => isPreview || ((mix.src ? mix.published !== false : !!mix.mixcloudUrl) && !mix.title.includes("TODO(") && mix.year),
   );
 export const visibleYearRange = (items: { year: string | null }[]) => {
   const years = items.flatMap((i) =>

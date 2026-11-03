@@ -1,28 +1,52 @@
 import { readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { resolveMixMood } from "../src/components/stage/moods.ts";
 import { parseTracklist, validateTracklist } from "../src/lib/tracklist.mjs";
 // Build-time ingest projection: only named, validated chapters reach HTML/client JSON.
-const mixes = JSON.parse(readFileSync("src/content/mixes.json", "utf8")).map(
-  (mix) => {
+export function prepareMixes(
+  root = process.cwd(),
+  { write = true, items = null, tracklists = new Map() } = {},
+) {
+  const mixes = (
+    items ??
+    JSON.parse(readFileSync(join(root, "src/content/mixes.json"), "utf8"))
+  ).map((mix) => {
     const { tracklistFile, tracklist = [], ...rest } = mix;
+    let suggestedCues = [];
     let chapters = validateTracklist(tracklist, mix.duration);
     if (tracklistFile) {
       const result = parseTracklist(
-        readFileSync(tracklistFile, "utf8"),
+        tracklists.get(tracklistFile) ??
+          readFileSync(join(root, tracklistFile), "utf8"),
         mix.duration,
       );
       chapters = result.chapters;
+      suggestedCues = result.suggestions;
       if (result.droppedLines.length)
         console.log(
-          `${mix.slug}: dropped ${result.droppedLines.length} TODO tracklist lines (${result.droppedLines.join(", ")})`,
+          `${mix.slug}: excluded ${result.droppedLines.length} unconfirmed/TODO tracklist lines (${result.droppedLines.join(", ")})`,
         );
     }
-    return { ...rest, tracklist: chapters };
-  },
-);
-const path = "src/fixtures/mixes.json",
-  output = JSON.stringify(mixes, null, 2) + "\n";
-let previous = "";
-try {
-  previous = readFileSync(path, "utf8");
-} catch {}
-if (previous !== output) writeFileSync(path, output);
+    return {
+      ...rest,
+      mood: resolveMixMood(mix),
+      tracklist: chapters,
+      ...(suggestedCues.length ? { suggestedCues } : {}),
+    };
+  });
+  const path = join(root, "src/fixtures/mixes.json"),
+    output = JSON.stringify(mixes, null, 2) + "\n";
+  let previous = "";
+  try {
+    previous = readFileSync(path, "utf8");
+  } catch {}
+  if (write && previous !== output) writeFileSync(path, output);
+
+  return mixes;
+}
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(resolve(process.argv[1])).href
+)
+  prepareMixes();

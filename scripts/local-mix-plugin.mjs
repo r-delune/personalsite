@@ -1,5 +1,6 @@
 import { createReadStream, readFileSync, statSync } from "node:fs";
 import { Transform } from "node:stream";
+import { join } from "node:path";
 // Dev-only, loopback media delivery from one explicitly configured file. Never
 // copied to public/ or included in a build. No arbitrary path routing.
 export function localMixPlugin() {
@@ -8,16 +9,24 @@ export function localMixPlugin() {
     apply: "serve",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (req.url?.split("?")[0] !== "/__local-media/ROAM_MIX_2026.mp3")
-          return next();
+        const pathname=req.url?.split("?")[0]||"";
+        if(!pathname.startsWith("/__local-media/"))return next();
+        let filename;try{filename=decodeURIComponent(pathname.slice("/__local-media/".length));}catch{res.statusCode=400;return res.end();}
+        if(!/^[a-zA-Z0-9_.-]+$/.test(filename)){res.statusCode=400;return res.end();}
         if (!["GET", "HEAD"].includes(req.method || "")) {
           res.statusCode = 405;
           res.end();
           return;
         }
-        let path = process.env.LOCAL_MIX_FILE;
+        let path;
+        if(filename!=="ROAM_MIX_2026.mp3") {
+          try {
+            const item=JSON.parse(readFileSync("src/content/mixes.json","utf8")).find(m=>m.streamFilename===filename||m.filename===filename);
+            if(item)path=JSON.parse(readFileSync(join(".mix-ingest",`${item.slug}.json`),"utf8")).streamPath;
+          }catch{}
+        }else path=process.env.LOCAL_MIX_FILE;
         try {
-          path ||= readFileSync(".env.local", "utf8")
+          if(filename==="ROAM_MIX_2026.mp3")path ||= readFileSync(".env.local", "utf8")
             .match(/^LOCAL_MIX_FILE=(.*)$/m)?.[1]
             ?.trim()
             .replace(/^['"]|['"]$/g, "");
@@ -62,7 +71,7 @@ export function localMixPlugin() {
               "Content-Length, Content-Range, Accept-Ranges",
             );
           }
-          res.setHeader("Content-Type", "audio/mpeg");
+          res.setHeader("Content-Type", filename.endsWith(".m4a") ? "audio/mp4" : filename.endsWith(".aac") ? "audio/aac" : "audio/mpeg");
           res.setHeader("Accept-Ranges", "bytes");
           res.setHeader("Content-Length", end - start + 1);
           res.setHeader("Cache-Control", "no-store");

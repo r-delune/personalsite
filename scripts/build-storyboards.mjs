@@ -1,4 +1,10 @@
+import { scoreSections } from './director-score.mjs';
+import signatureMap from '../inputs/signatures.json' with {type:'json'};
+import { isSignature } from '../src/components/stage/signatures.ts';
+import { MOODS, resolveMixMood } from '../src/components/stage/moods.ts';
 import { makeJourney, packJourney } from './storyboard-journey.mjs';
+import { detectMoments, leadsForSections } from './moments.mjs';
+import { computeHits, applyHits, REFINED_FILE } from './section-hits.mjs';
 import { existsSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -48,6 +54,8 @@ export function shotFor(energy, dominant, previous, counts = [0,0,0,0,0]) {
 }
 export function validCueEdits(cues, duration = Infinity) {
   return cues?.version===1 && Array.isArray(cues.markers) && cues.markers.length<=200
+    && (cues.signature===undefined||isSignature(cues.signature))
+    && (cues.signatureStrength===undefined||(Number.isFinite(cues.signatureStrength)&&cues.signatureStrength>=0&&cues.signatureStrength<=1))
     && cues.markers.filter(m=>m.kind==='peak').length<=1
     && cues.markers.every(m=>Number.isFinite(m.at)&&m.at>=0&&m.at<duration
       && ['arrival','drop','shift','turn','peak'].includes(m.kind)
@@ -75,6 +83,14 @@ export function markerPoints(item, score) {
   const clean = list => [...new Set((list || []).filter(n=>Number.isFinite(n)&&n>0&&n<item.duration))].sort((a,b)=>a-b);
   const chapters=clean(item.tracklist?.map(c=>c.at));
   const own=clean(item.boundariesSec), detected=clean(score?.boundaries);
+  const isMix=item.kind==='mix'||item.id?.startsWith('mix:');
+  const proposals=(item.suggestedCues||[]).filter(c=>Number.isFinite(c.at)&&c.at>0&&c.at<item.duration);
+  if(isMix) {
+    const internal=[...proposals.map(c=>({time:c.at,source:'suggested',minor:true,confidence:c.confidence??.5})),
+      ...detected.filter(t=>!proposals.some(c=>Math.abs(c.at-t)<2)).map(time=>({time,source:'score',minor:true}))]
+      .filter(m=>!chapters.some(t=>Math.abs(t-m.time)<2));
+    return [...chapters.map(time=>({time,source:'chapter',minor:false})),...internal].sort((a,b)=>a.time-b.time);
+  }
   if(chapters.length) return [
     ...chapters.map(time=>({time,source:'chapter',minor:false})),
     ...detected.filter(t=>!chapters.some(c=>Math.abs(c-t)<2)).map(time=>({time,source:'score',minor:true})),
@@ -105,8 +121,10 @@ export function makeStoryboard(item, score, palette, options = {}) {
   const validScore=score?.version===1 && Math.abs(score.duration-duration)<=2 && score.rateHz===4;
   const scored=validScore ? score : null;
   if(cues && !validCueEdits(cues,duration))throw new Error(`Invalid cue edits for ${item.id}`);
-  const selected=cues?cues.markers.map(m=>({time:m.at,at:m.at,source:m.source,minor:false,kind:m.kind,strength:m.strength})).sort((a,b)=>a.at-b.at):markerPoints(item,scored);
-  const points=cues?selected.map(m=>m.at):selected.length?selected.filter(m=>!m.minor).map(m=>m.time):[duration/4,duration/2,duration*3/4];
+  const mixMood=item.id?.startsWith("mix:")?resolveMixMood(item):null;
+  let selected=cues?cues.markers.map(m=>({time:m.at,at:m.at,source:m.source,minor:false,kind:m.kind,strength:m.strength})).sort((a,b)=>a.at-b.at):markerPoints(item,scored);
+  if(mixMood&&cues)selected=[...selected,...markerPoints(item,scored).filter(m=>m.source==='chapter'&&!selected.some(c=>c.time===m.time)).map(m=>({...m,at:m.time}))].sort((a,b)=>a.time-b.time);
+  const points=mixMood?(item.tracklist||[]).filter(c=>!c.suggested).map(c=>c.at):cues?selected.map(m=>m.at):selected.length?selected.filter(m=>!m.minor).map(m=>m.time):[duration/4,duration/2,duration*3/4];
   const clean=[0,...[...new Set(points.filter(n=>Number.isFinite(n)&&n>0&&n<duration))].sort((a,b)=>a-b),duration];
   const sections=[]; const shots=[]; let previous=-1; const poseCounts=[0,0,0,0,0];
   const {bpm,beatStartAtSec:origin,beatSource}=preferredBeat(item,layers);
@@ -120,21 +138,33 @@ export function makeStoryboard(item, score, palette, options = {}) {
       means[band]=count?sum/count:band==='energy'?[.24,.43,.72,.3][i%4]:.3;
     }
     const dominant=['low','mid','high'].sort((a,b)=>means[b]-means[a])[0];
-    sections.push({start:cues?start:round(start),end:cues?end:round(end),energy:round(means.energy),dominant});
-    const pose=shotFor(means.energy,dominant,previous,poseCounts); previous=pose; poseCounts[pose]++;
-    const at=i===0?0:cues?start:bar?Math.max(0,origin+Math.round((start-origin)/bar)*bar):start;
-    shots.push({at:cues?at:round(at),pose});
+    sections.push({start:cues||mixMood?start:round(start),end:cues||mixMood?end:round(end),energy:round(means.energy),dominant});
+    const pose=mixMood?MOODS[mixMood].poses[i%5]:shotFor(means.energy,dominant,previous,poseCounts); previous=pose; poseCounts[pose]++;
+    const at=i===0?0:(cues||mixMood)?start:bar?Math.max(0,origin+Math.round((start-origin)/bar)*bar):start;
+    shots.push({at:cues||mixMood?at:round(at),pose});
   }
   const markers=selected.map(m=>{
     const classified=classifyMarker(scoreMean(scored,m.time-8,m.time),scoreMean(scored,m.time,m.time+8));
-    return cues?{...classified,...m}:{...m,at:round(bar?Math.min(duration,Math.max(0,origin+Math.round((m.time-origin)/bar)*bar)):m.time),...classified};
+    return cues?{...classified,...m}:{...m,...classified,strength:m.minor?Math.min(.15,(m.confidence??classified.strength)*.15):classified.strength,at:m.source==='chapter'?m.time:round(bar?Math.min(duration,Math.max(0,origin+Math.round((m.time-origin)/bar)*bar)):m.time)};
   }).sort((a,b)=>a.at-b.at||Number(a.minor)-Number(b.minor));
+  // Moments: accents inside sections (entries, builds, breakdowns). They never
+  // create sections or shots; builds that land on a section change lend it a lead-in.
+  if(scored) {
+    const sectionTimes=markers.filter(m=>!m.minor).map(m=>m.at);
+    const leads=leadsForSections(scored,duration,sectionTimes);
+    for(const m of markers)if(!m.minor&&leads.has(m.at)&&!m.lead)m.lead=leads.get(m.at);
+    const validLayers=layers?.version===1&&layers.rateHz===10?layers:null;
+    for(const m of detectMoments({score:scored,layers:validLayers,duration,bpm,beatStartAtSec:origin,sectionTimes:markers.map(m=>m.at)}))
+      markers.push({time:m.at,source:'score',minor:false,...m});
+    markers.sort((a,b)=>a.at-b.at||Number(a.minor)-Number(b.minor));
+  }
   const peakOverride=markers.find(m=>m.kind==='peak')?.at;
   // Moving ordinary cues must not move the automatically chosen climax.
   const peakAt=peakOverride ?? (cues ? makeStoryboard(item,score,palette,{layers}).peakAt : undefined);
   const build=makeJourney(scored,round(duration),sections,peakAt);
+  scoreSections(sections,scored,item.releaseSlug||item.albumSlug||item.albums?.[0]?.href||item.href||item.slug||item.id||"unknown",build.peakAt,beatSource==='layers',options.evidenceLog);
   const chapterValues=[];
-  const chapterStarts=[...new Set((item.tracklist||[]).map(c=>c.at).filter(t=>t>=0&&t<duration).map(round))].sort((a,b)=>a-b);
+  const chapterStarts=[...new Set((item.tracklist||[]).filter(c=>!c.suggested).map(c=>c.at).filter(t=>t>=0&&t<duration))].sort((a,b)=>a-b);
   if(chapterStarts.length) {
     if(chapterStarts[0]!==0)chapterStarts.unshift(0);
     for(let i=0;i<chapterStarts.length;i++) {
@@ -144,7 +174,33 @@ export function makeStoryboard(item, score, palette, options = {}) {
       chapterValues.push(...local.values);
     }
   }
-  return {journey:packJourney([...build.values,...chapterValues]),journeyHz:1,peakAt:build.peakAt,resolveAt:round(build.resolveAt),...(chapterStarts.length?{chapterStarts:chapterStarts.map(round)}:{}),markers,version:1,title:item.title,artist:item.artist||'Roam',bpm,beatStartAtSec:origin,beatSource,palette,sections,shots};
+  const slug=item.slug||item.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const signature=options.signature??cues?.signature??signatureMap[slug];
+  if(signature!==undefined&&!isSignature(signature))throw new Error(`Invalid signature for ${item.id}`);
+  const result={...(mixMood?{mood:mixMood}:{}),...(signature!==undefined?{signature}:{}),...(cues?.signatureStrength!==undefined?{signatureStrength:cues.signatureStrength}:{}),journey:packJourney([...build.values,...chapterValues]),journeyHz:1,peakAt:build.peakAt,resolveAt:round(build.resolveAt),...(chapterStarts.length?{chapterStarts}:{}),markers,version:1,title:item.title,artist:item.artist||'Roam',bpm,beatStartAtSec:origin,beatSource,palette,sections,shots};
+  // Section hits (D-085): precise strike times; onset-refined when cached.
+  if(scored&&!mixMood)applyHits(result,computeHits(result,scored,options.refinedHits?.src===item.src?options.refinedHits:null));
+  // Full suggestions remain in their sidecar/editor. Only optional internal
+  // gestures may be pruned to honour the storyboard budget; never chapters.
+  while(Buffer.byteLength(JSON.stringify(result))+1>=6144) {
+    let weakest=-1;
+    result.markers.forEach((m,i)=>{if(m.minor&&(weakest<0||m.strength<result.markers[weakest].strength))weakest=i;});
+    if(weakest<0)result.markers.forEach((m,i)=>{if(m.moment&&(weakest<0||m.strength<result.markers[weakest].strength))weakest=i;});
+    if(weakest<0)break;result.markers.splice(weakest,1);
+  }
+  // Long unscored mixes can exceed the budget after director textures are
+  // added. Their per-release texture nudges are optional: the renderer already
+  // derives a default from character. Preserve every authored chapter and shot.
+  if(!scored)for(let i=result.sections.length-1;i>=0&&Buffer.byteLength(JSON.stringify(result))+1>=6144;i--)
+    delete result.sections[i].texture;
+  // These values match renderer defaults. Omit redundant fields to preserve
+  // every authored chapter, shot and meaningful character/act within the budget.
+  for(const section of result.sections) {
+    if(Buffer.byteLength(JSON.stringify(result))+1<6144)break;
+    if(section.act==='rise')delete section.act;
+    if(!section.texture&&section.character===(section.energy<.3?'still':'flowing'))delete section.character;
+  }
+  return result;
 }
 export async function buildStoryboards(root=process.cwd()) {
   const read=(f)=>JSON.parse(readFileSync(resolve(root,f),'utf8'));
@@ -155,10 +211,15 @@ export async function buildStoryboards(root=process.cwd()) {
     if(!(item.duration>0))continue;
     let score=null;
     if(item.scoreUrl?.startsWith('/data/')&&existsSync(resolve(root,'public'+item.scoreUrl)))score=read('public'+item.scoreUrl);
+    if(item.cueSuggestions?.startsWith('/data/')&&existsSync(resolve(root,'public'+item.cueSuggestions))) {
+      const proposals=read('public'+item.cueSuggestions);
+      if(!score||proposals.sourceSha256===score.sourceSha256)item.suggestedCues=proposals.cues;
+    }
     const palette=await paletteFromArt(resolve(root,'public'+item.artwork));
     const key=item.id.replace(/[^a-zA-Z0-9_-]/g,'-');
     const optional=dir=>existsSync(resolve(root,`public/data/${dir}/${key}.json`))?read(`public/data/${dir}/${key}.json`):null;
-    const output=JSON.stringify(makeStoryboard(item,score,palette,{cues:optional('cues'),layers:optional('layers')}))+'\n';
+    const refinedHits=existsSync(resolve(root,REFINED_FILE))?read(REFINED_FILE).tracks?.[item.id]??null:null;
+    const output=JSON.stringify(makeStoryboard(item,score,palette,{refinedHits,cues:optional('cues'),layers:optional('layers'),evidenceLog:entry=>{if(process.env.DIRECTOR_EVIDENCE==='1')console.log(JSON.stringify({id:item.id,...entry}));}}))+'\n';
     if(Buffer.byteLength(output)>=6144)throw new Error(`Storyboard ${item.id} exceeds 6 KiB; review source section count.`);
     const file=resolve(root,`public/data/storyboards/${item.id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`);
     outputs.push({file,output});

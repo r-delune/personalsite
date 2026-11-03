@@ -1,9 +1,11 @@
-import "./prepare-mixes.mjs";
+import { prepareMixes } from "./prepare-mixes.mjs";
+prepareMixes();
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
-const feed = JSON.parse(
-  readFileSync("src/fixtures/showcase.sample.json", "utf8"),
-);
+import { projectShowcase } from "./showcase.mjs";
+const feed = projectShowcase(JSON.parse(
+  readFileSync("src/content/showcase.json", "utf8"),
+));
 assert(Array.isArray(feed.albums), "Fixture must contain upstream albums");
 const slug = (s) =>
   s
@@ -65,7 +67,9 @@ for (const album of feed.albums) {
         new URL(track.r2_url).protocol === "https:",
       `Published ${track.id} requires an upstream r2_url`,
     );
-    assert(!seen.has(track.id), `Duplicate track id ${track.id}`);
+    // The same published song can belong to multiple albums. Keep one stable
+    // player identity; projectShowcase rejects conflicting media for that ID.
+    if (seen.has(track.id)) continue;
     seen.add(track.id);
     tracks.push({
       peaksUrl: null,
@@ -84,6 +88,12 @@ for (const album of feed.albums) {
       duration: track.duration_seconds || 0,
       artwork: `/artwork/optimized/${slug(album.name)}.webp`,
       href: `/music/${slug(album.name)}`,
+      albums: feed.albums.filter((a) => a.tracks.some((t) => t.id === track.id)).map((a) => ({
+        href: `/music/${slug(a.name)}`,
+        artwork: `/artwork/optimized/${slug(a.name)}.webp`,
+        artist: a.artist_name || "",
+        trackIds: a.tracks.map((t) => String(t.id)),
+      })),
       // Visual score built in the dev /sky view (src/lab/analyse.ts).
       ...(existsSync(`public/data/tracks/${track.id}.score.json`)
         ? { scoreUrl: `/data/tracks/${track.id}.score.json` }

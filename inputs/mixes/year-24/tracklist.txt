@@ -4,22 +4,22 @@
 # No usable cue times on Mixcloud. Replace each TODO with the track's start time (mm:ss) to publish it.
 # Note: Mixcloud cue times were evenly spaced every 200 s (placeholders), not real cues.
 
-TODO Fantastic Man - Antiboudi
-TODO Michael Benedikt - Pasta At Night
-TODO Broadcast - Come Back To Me (Demo)
-TODO Djrum - A Tune For Us
-TODO Datassette - Rain On Acanthus Leaves (live)
-TODO Greg Foat & Gigi Masin - Viento Calido
-TODO Robert Ashley - Purposeful Lady Slow
-TODO Brainwaltzera - Caniburr.Lane.6
-TODO Taku Sagimoto - Mirrors
-TODO Darkstar - Blurred
-TODO Calibre - Five Minute Flame
-TODO Blaze Williams - Election Day
-TODO Tetsu Inoue - Background Story
-TODO Astrid Sonne - Everything Is Unreal
-TODO Mop Mop - Playground Love
-TODO Plaid - Dancers
-TODO Space Dimension Controller - Love Quadrant
-TODO Boards Of Canada - 5.9.78
-TODO Mayumi Miyata - 双調調子
+~00:00 Fantastic Man - Antiboudi  # suggested 1.00
+~02:56 Michael Benedikt - Pasta At Night  # suggested 0.36
+~07:44 Broadcast - Come Back To Me (Demo)  # suggested 0.45
+~09:15 Djrum - A Tune For Us  # suggested 0.70
+~12:31 Datassette - Rain On Acanthus Leaves (live)  # suggested 1.00
+~14:57 Greg Foat & Gigi Masin - Viento Calido  # suggested 0.64
+~16:29 Robert Ashley - Purposeful Lady Slow  # suggested 0.81
+~22:44 Brainwaltzera - Caniburr.Lane.6  # suggested 1.00
+~24:19 Taku Sagimoto - Mirrors  # suggested 0.55
+~26:58 Darkstar - Blurred  # suggested 0.74
+~30:03 Calibre - Five Minute Flame  # suggested 0.42
+~34:37 Blaze Williams - Election Day  # suggested 0.46
+~38:05 Tetsu Inoue - Background Story  # suggested 0.66
+~39:51 Astrid Sonne - Everything Is Unreal  # suggested 0.52
+~42:27 Mop Mop - Playground Love  # suggested 1.00
+~47:09 Plaid - Dancers  # suggested 0.93
+~51:45 Space Dimension Controller - Love Quadrant  # suggested 1.00
+~53:46 Boards Of Canada - 5.9.78  # suggested 0.58
+~55:50 Mayumi Miyata - 双調調子  # suggested 0.91

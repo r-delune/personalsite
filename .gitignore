@@ -16,3 +16,28 @@ dist/
 # Wrangler local state and credentials are never release source.
 .wrangler/
 .dev.vars
+
+# Private photos, exact exclusions, review inputs, and generated public copies.
+.photo-pipeline/
+public/photos/
+__pycache__/
+
+# Local mix master paths and staging manifests (never source audio).
+/inputs/mixes/sources.json
+/.mix-ingest/
+
+# Other accepted lossless/AAC mix containers.
+*.aac
+*.aif
+*.aifc
+*.caf
+_to_delete/
+/.local-tracks/
+
+# Sandbox verification and generated caches.
+coverage/
+.cache/
+.pnpm-store/
+.pytest_cache/
+test-results/
+playwright-report/

@@ -1,0 +1,34 @@
+{
+  "viewport": {
+    "width": 1527,
+    "height": 851,
+    "dpr": 2
+  },
+  "source": "Fixed quality=1; real scores, silent /lab transport, Chrome headless. Before = director=0 in current renderer; not a pre-patch binary.",
+  "measurements": [],
+  "errors": [],
+  "allocationSample": {
+    "seconds": 3,
+    "intervalBytes": 512,
+    "directorAllocations": [],
+    "note": "Sampling of hot functions; absence of sampled allocation is evidence, not a proof about every engine."
+  },
+  "references": [
+    {
+      "id": "188598993",
+      "title": "Ehten"
+    },
+    {
+      "id": "188459743",
+      "title": "M4Lday"
+    },
+    {
+      "id": "366",
+      "title": "Sepia"
+    },
+    {
+      "id": "188666072",
+      "title": "Push"
+    }
+  ]
+}

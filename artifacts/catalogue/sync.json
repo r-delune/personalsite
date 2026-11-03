@@ -1,0 +1,614 @@
+{
+  "source": "https://audio.rdelune.dev/showcase.json",
+  "checkedAt": "2026-11-01T10:25:33.394Z",
+  "generatedAt": "2026-10-10T07:20:23.737945Z",
+  "albums": 29,
+  "tracks": 121,
+  "audio": [
+    {
+      "id": 140,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 160,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 161,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 187,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 196,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 213,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 228,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 259,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 261,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 290,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 338,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 342,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 345,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 351,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 363,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 364,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 366,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 367,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 383,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 390,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 405,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 438,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 447,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 454,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 456,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 475,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 493,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 504,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 505,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 510,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 525,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 539,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 542,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 548,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 5665,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 9279,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 9337,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 9496,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 9609,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 10314,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 14226,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 16572,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 111765937,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 112793527,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 113853554,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188459743,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188469208,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188470557,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188470585,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188472026,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188473400,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188473452,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188473513,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188473529,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188477884,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188477903,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188482496,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188496408,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188496718,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188514929,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188526121,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188526390,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188598983,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188598986,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188598990,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188598992,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188598993,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188598995,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188598998,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188599000,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188631883,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188631886,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188631893,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188631895,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188631900,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188648371,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188648374,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188648375,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188648376,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188648379,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188648381,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188648801,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188664860,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188664861,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188664863,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188664865,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188665976,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188665978,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188665979,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188666071,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188666072,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188666081,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188666090,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188666091,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188666092,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188666103,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188666104,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188666105,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188666110,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188666116,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188666117,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188683681,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188683691,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188701251,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188718851,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188736449,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188736451,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188736458,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188736468,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188736474,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188736476,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188754081,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188754093,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188754094,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188754097,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188754098,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188754099,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188754100,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188754101,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188754103,
+      "status": 206,
+      "type": "audio/mpeg"
+    },
+    {
+      "id": 188754111,
+      "status": 206,
+      "type": "audio/mpeg"
+    }
+  ]
+}

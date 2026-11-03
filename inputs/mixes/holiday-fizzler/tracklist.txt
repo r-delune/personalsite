@@ -3,13 +3,13 @@
 # Lines containing TODO are dropped before publication.
 # No usable cue times on Mixcloud. Replace each TODO with the track's start time (mm:ss) to publish it.
 
-TODO Midori Takada - Mr. Henri Rousseau's Dream
-TODO Brian Eno - Thursday Afternoon (edit)
-TODO Alice Coltrane - Krishna Krishna
-TODO The Caretaker - Mental Caverns Without Sunshine
-TODO Aphex Twin - Rhubarb
-TODO Loscil - Endless Falls
-TODO Huerco S / Penchant - NMQ-HYT
-TODO Kara-Lis Coverdale - Grafts (excerpt)
-TODO William Basinski - dlp 1.1
-TODO Global Communication - 12:18
+~00:00 Midori Takada - Mr. Henri Rousseau's Dream  # suggested 1.00
+~19:50 Brian Eno - Thursday Afternoon (edit)  # suggested 1.00
+~22:59 Alice Coltrane - Krishna Krishna  # suggested 0.90
+~25:49 The Caretaker - Mental Caverns Without Sunshine  # suggested 0.94
+~30:50 Aphex Twin - Rhubarb  # suggested 1.00
+~36:51 Loscil - Endless Falls  # suggested 0.75
+~1:07:33 Huerco S / Penchant - NMQ-HYT  # suggested 0.99
+~1:09:05 Kara-Lis Coverdale - Grafts (excerpt)  # suggested 1.00
+~1:11:38 William Basinski - dlp 1.1  # suggested 1.00
+~1:14:37 Global Communication - 12:18  # suggested 1.00

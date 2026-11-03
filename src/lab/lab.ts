@@ -1,4 +1,3 @@
-import { Pane } from "tweakpane";
 import mixes from "../fixtures/mixes.json";
 // /lab (dev only): replays a mix's visual score through a real bridge
 // instance, with transport, state switches, live parameters, a frame-time
@@ -55,9 +54,11 @@ let score: { rateHz: number; duration: number; data: Record<string, number[]>; b
 let macro: Float32Array | null = null;
 let engine: typeof import("../lib/player") | null = null;
 let audioError = "";
+let refreshPanel = () => {};
 async function enableRealAudio(enabled: boolean) {
-  state.realAudio = followingApp = enabled;
-  if (!enabled) { engine?.pause(); return; }
+  if (!enabled) { state.realAudio=followingApp=false; engine?.pause(); return; }
+  const response=await fetch(AUDIO_URL,{method:"HEAD"});
+  if(!response.ok)throw new Error("Local mix audio is unavailable. The silent preview still works; use Sky to listen to your published tracks.");
   engine = await import("../lib/player");
   engine.registerDevMedia({
     id: ITEM_ID, kind: "mix", title: "ROAM MIX 2026", artist: "Roam",
@@ -65,6 +66,9 @@ async function enableRealAudio(enabled: boolean) {
     scoreUrl: SCORE_URL, boundariesSec: chapters.map((c) => c.at), tracklist: chapters,
   });
   engine.bindPlayback();
+  state.realAudio=followingApp=true;
+  state.speed=1;
+  audioError="";
   if (state.playing) await engine.playTrack(ITEM_ID, state.pos);
 }
 function realPlay() {
@@ -119,9 +123,9 @@ function layoutMock(route: RoutePose) {
   const g = routeGroup(route);
   const left = small ? 16 : Math.max(180, w * 0.14);
   const col = small ? w - 32 : Math.min(760, w * 0.5);
-  if (!small) box(32, 120, 120, 200, "rail");
-  box(left, small ? 96 : 130, col, small ? 120 : 110, "title");
-  if (g === "home") box(left, small ? 236 : 270, col * 0.8, small ? 160 : 150, "intro");
+  if (!small) box(32, 120, 120, 200, "Layout guide · navigation");
+  box(left, small ? 96 : 130, col, small ? 120 : 110, "Layout guide · title");
+  if (g === "home") box(left, small ? 236 : 270, col * 0.8, small ? 160 : 150, "Layout guide · introduction");
   if (g === "listen") box(left, small ? 236 : 270, small ? col : Math.min(1080, w * 0.62), small ? 380 : 300, "release grid");
   if (g === "mixes") {
     box(left, small ? 236 : 270, small ? col : Math.min(1120, w * 0.64), small ? 300 : 260, "rows + scrubber");
@@ -133,7 +137,7 @@ function layoutMock(route: RoutePose) {
 }
 
 // ---- timeline strip
-const strip = el("canvas", { class: "lab-strip", height: "72" }) as HTMLCanvasElement;
+const strip = el("canvas", { class: "lab-strip", height: "72", tabindex:"0", role:"slider", "aria-label":"Score timeline", "aria-valuemin":"0", "aria-valuemax":String(state.duration) }) as HTMLCanvasElement;
 const stripBack = document.createElement("canvas");
 let stripDirty = true;
 function drawStrip() {
@@ -198,6 +202,12 @@ strip.addEventListener("pointerdown", (e) => {
 });
 strip.addEventListener("pointermove", (e) => dragging && stripSeek(e));
 strip.addEventListener("pointerup", () => (dragging = false));
+strip.addEventListener("pointercancel", () => (dragging = false));
+strip.addEventListener("keydown",e=>{
+  if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;
+  e.preventDefault();
+  seek(e.key==="Home"?0:e.key==="End"?state.duration:state.pos+(e.key==="ArrowRight"?1:-1)*(e.shiftKey?30:5));
+});
 
 // ---- panel
 const hud = el("pre", { class: "lab-hud" });
@@ -206,8 +216,8 @@ let lastStats: StageStats | null = null;
 function onStats(s: StageStats) {
   lastStats = s;
   if (state.realAudio && score && liveBridge && !scoreMatchesDuration(score.duration, liveBridge.getSnapshot().durationSec))
-    audioError = "Audio/score duration mismatch: coupling disabled. Use the matching 60:26 master or regenerate its score.";
-  else audioError = "";
+    audioError = "The local audio does not match this score; score-driven motion is disabled.";
+  else if(state.realAudio) audioError = "";
   hud.textContent =
     `${fmt(state.pos)} / ${fmt(state.duration)}  ×${state.speed}  ${phaseNow()}\n` +
     `${s.fps.toFixed(0)} fps  ${s.frameMs.toFixed(1)} ms  q ${s.quality.toFixed(2)}  dpr ${s.dpr}  ${s.tier}\n` +
@@ -215,8 +225,9 @@ function onStats(s: StageStats) {
 }
 
 function select<T extends string>(label: string, options: readonly T[], value: T, on: (v: T) => void) {
-  const wrap = el("label", {}, label);
-  const s = el("select") as HTMLSelectElement;
+  const wrap = el("label", {class:"lab-field"});
+  wrap.append(el("span",{},label));
+  const s = el("select",{"aria-label":label}) as HTMLSelectElement;
   for (const o of options) s.append(el("option", { value: o }, o));
   s.value = value;
   s.addEventListener("change", () => on(s.value as T));
@@ -224,88 +235,134 @@ function select<T extends string>(label: string, options: readonly T[], value: T
   return wrap;
 }
 function toggle(label: string, value: boolean, on: (v: boolean) => void) {
-  const wrap = el("label", {}, label);
-  const c = el("input", { type: "checkbox" }) as HTMLInputElement;
+  const wrap = el("label", {class:"lab-check"});
+  wrap.append(el("span",{},label));
+  const c = el("input", { type: "checkbox", "aria-label":label }) as HTMLInputElement;
   c.checked = value;
   c.addEventListener("change", () => on(c.checked));
   wrap.prepend(c);
   return wrap;
 }
 
+const PARAM_LABELS: Record<keyof SceneParams, string> = {
+  driftSpeed:"Dust movement", spinSpeed:"Moon rotation", surfaceAlpha:"Surface brightness",
+  rimAlpha:"Moon edge brightness", atmoIntensity:"Atmosphere brightness", atmoThickness:"Atmosphere width",
+  dustAlpha:"Dust brightness", sparkle:"Shimmer", idleColour:"Colour at rest",
+  breathDrift:"Energy → dust movement", breathRim:"Energy → moon edge", arcRim:"Build → moon edge",
+  arcDensity:"Build → particle density", arcAtmo:"Build → atmosphere", highSparkle:"High notes → shimmer",
+  highEdge:"High notes → atmosphere edge", lowRim:"Bass → moon edge", rippleStrength:"Ripple strength",
+  rippleSeconds:"Ripple duration (seconds)", ringAlpha:"Debris ring brightness (B)", ringTurnsPerItem:"Ring turns per mix (B)",
+  grain:"Film grain", vignette:"Darkened corners", exposure:"Overall brightness",
+};
 function buildPanel(root: HTMLElement) {
-  const panel = el("aside", { class: "lab-panel" });
-  const play = el("button", {}, "Play");
+  const panel = el("aside", { class: "lab-panel", "aria-label":"Scene lab controls", "data-no-sky":"" });
+  const links=el("nav",{class:"lab-links","aria-label":"Lab tools"});
+  for(const [href,label] of [["/","← Site"],["/sky","Listen in Sky"],["/cues","Edit music cues"]])links.append(el("a",{href},label));
+  const guide=el("div",{class:"lab-guide"});
+  guide.append(el("p",{},"A silent preview for tuning how the scene looks. Changes here are temporary."));
+  const steps=el("ol");
+  for(const text of ["Play the preview, then drag the bottom timeline to jump through the mix.","Choose a look. Drag a slider or type a number to adjust it.","Layout guides show where page text sits. The dashed boxes are not text fields."])steps.append(el("li",{},text));
+  guide.append(steps);
+  const status=el("p",{class:"lab-note lab-status",role:"status"});
+  const play = el("button", {type:"button"}, "Play preview");
   play.addEventListener("click", () => {
+    if(state.pos>=state.duration)seek(0);
     state.playing = !state.playing;
-    play.textContent = state.playing ? "Pause" : "Play";
     if (state.realAudio) realPlay();
+    refreshPanel();
   });
+  const start=el("button",{type:"button"},"Back to start");start.addEventListener("click",()=>seek(0));
+  const transport=el("div",{class:"lab-actions"});transport.append(play,start);
+  const position=el("input",{type:"range",min:"0",max:String(state.duration),step:"0.1","aria-label":"Preview position"}) as HTMLInputElement;
+  position.addEventListener("input",()=>seek(Number(position.value)));
+  const clock=el("output",{class:"lab-clock"});
+  const positionLabel=el("label",{class:"lab-position"});positionLabel.append(el("span",{},"Position"),clock,position);
   const variant = variantFromString(q.get("visual"));
-  let reduced = false,
-    frozen = false;
-  const sliders = el("div", { class: "lab-sliders" });
-  let pane: Pane | null = null;
-  const fillSliders = () => {
-    pane?.dispose();
-    const p = controller?.params();
-    if (!p) return;
-    pane = new Pane({ container: sliders, title: "Scene parameters" });
-    for (const key of Object.keys(PARAM_RANGES) as (keyof SceneParams)[]) {
-      const [min, max, step] = PARAM_RANGES[key];
-      pane.addBinding(p, key, { min, max, step }).on("change", (event) => {
-        controller?.setParam(key, Number(event.value));
-      });
+  let selectedVariant=variant, reduced=false, frozen=false;
+  const sliders=el("div",{class:"lab-sliders"});
+  const fillSliders=()=>{
+    const openGroups=new Map(Array.from(sliders.querySelectorAll<HTMLDetailsElement>("details")).map(group=>[group.querySelector("summary")?.textContent,group.open]));
+    sliders.replaceChildren();
+    const values=controller?.params();
+    if(!values){sliders.append(el("p",{class:"lab-note"},"Scene controls are loading…"));return;}
+    const groups: [string,(keyof SceneParams)[],boolean][] = [
+      ["Scene appearance",["driftSpeed","spinSpeed","surfaceAlpha","rimAlpha","atmoIntensity","atmoThickness","dustAlpha","sparkle"],true],
+      ["Colour, ring & finish",["idleColour","ringAlpha","ringTurnsPerItem","grain","vignette","exposure"],false],
+      ["Music response · advanced",["breathDrift","breathRim","arcRim","arcDensity","arcAtmo","highSparkle","highEdge","lowRim","rippleStrength","rippleSeconds"],false],
+    ];
+    for(const [title,keys,open] of groups){
+      const group=el("details",{class:"lab-group"});group.open=openGroups.get(title) ?? open;group.append(el("summary",{},title));
+      for(const key of keys){
+        const [min,max,step]=PARAM_RANGES[key], label=PARAM_LABELS[key];
+        const row=el("div",{class:"lab-param"});
+        const id=`param-${key}`;
+        const name=el("label",{for:id},label);
+        const range=el("input",{type:"range",min:String(min),max:String(max),step:String(step),value:String(values[key]),"aria-label":`${label} slider`}) as HTMLInputElement;
+        const number=el("input",{type:"number",id,min:String(min),max:String(max),step:String(step),value:String(values[key]),"aria-label":label}) as HTMLInputElement;
+        const apply=(value:number,commit=false)=>{
+          if(!Number.isFinite(value))return;
+          const next=Number((min+Math.round((Math.min(max,Math.max(min,value))-min)/step)*step).toFixed(5));
+          controller?.setParam(key,next);range.value=String(next);
+          if(commit||document.activeElement!==number)number.value=String(next);
+        };
+        range.addEventListener("input",()=>apply(range.valueAsNumber));
+        number.addEventListener("input",()=>apply(number.valueAsNumber));
+        number.addEventListener("change",()=>apply(number.valueAsNumber,true));
+        number.addEventListener("blur",()=>{
+          if(Number.isFinite(number.valueAsNumber))apply(number.valueAsNumber,true);
+          else number.value=String(controller?.params()[key] ?? values[key]);
+        });
+        number.addEventListener("keydown",e=>{if(e.key==="Enter"){apply(number.valueAsNumber,true);number.blur();}});
+        row.append(name,range,number);group.append(row);
+      }
+      sliders.append(group);
     }
   };
-  const pitch = el("p", { class: "lab-pitch" }, VARIANTS[variant].pitch);
-  panel.append(
-    el("h1", {}, "Stage lab"),
-    play,
-    select("Speed", ["1", "2", "5", "10", "20"] as const, String(state.speed) as "1", (v) => {
-      state.speed = Number(v);
-      // Native app playback keeps its actual media clock at ×1.
-      if (state.realAudio) state.speed = 1;
-    }),
-    select("Phase", PHASES, state.phase, (v) => (state.phase = v)),
-    select("Route", ROUTES, writer.bridge.getSnapshot().route, (v) => {
-      writer.route(v);
-      layoutMock(v);
-    }),
-    select("Variant", ["a", "b", "c"] as const, variant, (v: VariantId) => {
-      controller?.setVariant(v);
-      pitch.textContent = VARIANTS[v].pitch;
-      fillSliders();
-      const url = new URL(location.href);
-      url.searchParams.set("visual", v);
-      history.replaceState(null, "", url);
-    }),
-    pitch,
-    toggle("Score available", state.scored, (v) => {
-      state.scored = v;
-      setItem();
-    }),
-    toggle("Reduced motion", false, (v) => writer.motion((reduced = v), frozen)),
-    toggle("Pause animation", false, (v) => writer.motion(reduced, (frozen = v))),
-    toggle("Mock page content", state.mock, (v) => {
-      state.mock = v;
-      layoutMock(writer.bridge.getSnapshot().route);
-    }),
-    el("p", { class: "lab-note" }, "The selected mix has no confirmed chapters yet; violet ticks are detected score boundaries."),
-    toggle("Follow real app bridge (local mix)", false, (v) => {
-      void enableRealAudio(v).catch((error) => { audioError = String(error); });
-    }),
-    (() => {
-      const wrap = el("label", {}, "Seed");
-      const input = el("input", { type: "number", value: q.get("seed") || "", placeholder: "item hash" }) as HTMLInputElement;
-      input.addEventListener("change", () => controller?.setSeed(input.value ? Number(input.value) : null));
-      wrap.append(input);
-      return wrap;
-    })(),
-    hud,
-    el("h2", {}, "Parameters"),
-    sliders,
-  );
-  root.append(panel, strip, mock);
+  const speed=select("Preview speed",["1","2","5","10","20"] as const,String(state.speed) as "1",v=>{state.speed=Number(v);});
+  const phase=select("Test playback state",PHASES,state.phase,v=>{state.phase=v;});
+  const route=select("Page framing",ROUTES,writer.bridge.getSnapshot().route,v=>{writer.route(v);layoutMock(v);});
+  const looks=select("Look",["a","b","c"] as const,variant,(v:VariantId)=>{
+    selectedVariant=v;controller?.setVariant(v);fillSliders();
+    const url=new URL(location.href);url.searchParams.set("visual",v);history.replaceState(null,"",url);
+  });
+  for(const option of looks.querySelectorAll("option"))option.textContent=VARIANTS[option.value as VariantId].name;
+  const reset=el("button",{type:"button",class:"lab-reset"},"Reset this look");
+  reset.addEventListener("click",()=>{controller?.setVariant(selectedVariant);controller?.setSeed(null);seedInput.value="";fillSliders();});
+  const scoreControl=toggle("Use music score",state.scored,v=>{state.scored=v;setItem();});
+  const reducedControl=toggle("Test reduced motion",false,v=>writer.motion((reduced=v),frozen));
+  const frozenControl=toggle("Freeze scene",false,v=>writer.motion(reduced,(frozen=v)));
+  const mockControl=toggle("Show page layout guides",state.mock,v=>{state.mock=v;layoutMock(writer.bridge.getSnapshot().route);});
+  const advanced=el("details",{class:"lab-group"});advanced.append(el("summary",{},"Simulation & diagnostics"));
+  const audioControl=toggle("Use local mix audio",false,v=>{
+    void enableRealAudio(v).then(refreshPanel).catch(error=>{
+      state.realAudio=followingApp=false;(audioControl.querySelector("input") as HTMLInputElement).checked=false;
+      audioError=error instanceof Error?error.message:String(error);refreshPanel();
+    });
+  });
+  const seed=el("label",{class:"lab-field"});seed.append(el("span",{},"Particle pattern seed"));
+  const seedInput=el("input",{type:"number",value:q.get("seed")||"",placeholder:"Automatic","aria-label":"Particle pattern seed"}) as HTMLInputElement;
+  seedInput.addEventListener("change",()=>controller?.setSeed(seedInput.value?Number(seedInput.value):null));seed.append(seedInput);
+  advanced.append(phase,scoreControl,reducedControl,frozenControl,seed,audioControl,
+    el("p",{class:"lab-note"},"Local audio requires the configured mix file. In audio mode, its native clock controls playback state and speed. Use Sky for your published tracks."),hud);
+  panel.append(links,el("h1",{},"Scene lab"),guide,status,transport,positionLabel,speed,looks,route,mockControl,
+    el("p",{class:"lab-note"},"Drag a slider or type a value. Reset restores this look’s defaults; reload clears your changes."),reset,sliders,advanced);
+  const timeline=el("div",{class:"lab-timeline"});timeline.append(el("p",{},"Drag to scrub · violet marks: section changes · pale line: energy over the mix"),strip);
+  root.append(panel,timeline,mock);
+  refreshPanel=()=>{
+    play.textContent=state.playing?"Pause preview":"Play preview";
+    clock.textContent=`${fmt(state.pos)} / ${fmt(state.duration)}`;
+    if(document.activeElement!==position)position.value=String(state.pos);
+    position.max=String(state.duration);
+    strip.setAttribute("aria-valuemax",String(state.duration));strip.setAttribute("aria-valuenow",String(Math.floor(state.pos)));
+    strip.setAttribute("aria-valuetext",fmt(state.pos));
+    for(const row of [speed,phase,route,scoreControl,reducedControl,frozenControl]){
+      row.classList.toggle("is-disabled",state.realAudio);
+      const input=row.querySelector<HTMLInputElement|HTMLSelectElement>("input,select");if(input)input.disabled=state.realAudio;
+    }
+    if(state.realAudio)(speed.querySelector("select") as HTMLSelectElement).value="1";
+    const message=audioError||(state.realAudio&&liveBridge?.getSnapshot().phase==="error"?"Local audio could not play. Turn it off to return to silent preview.":frozen?"Scene frozen · unfreeze to see parameter changes":reduced?"Reduced-motion test · static preview":state.realAudio?"Local audio is on. Use the transport to play or pause.":controller?"Silent preview · no audio · changes are not saved":"Starting the scene…");
+    if(status.textContent!==message)status.textContent=message;
+  };
   return fillSliders;
 }
 
@@ -334,6 +391,7 @@ async function main() {
     onFrame: posterMode ? undefined : onStats,
   });
   fill();
+  refreshPanel();
   layoutMock(writer.bridge.getSnapshot().route);
   addEventListener("resize", () => layoutMock(writer.bridge.getSnapshot().route));
   if (q.has("play")) state.playing = true;
@@ -341,11 +399,15 @@ async function main() {
   const tick = (now: number) => {
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    if (state.realAudio && liveBridge) state.pos = liveBridge.getSnapshot().positionSec;
+    if (state.realAudio && liveBridge) {
+      const live=liveBridge.getSnapshot();
+      state.pos=live.positionSec;
+      state.playing=["playing","loading","buffering"].includes(live.phase);
+    }
     else if (state.playing) state.pos = Math.min(state.duration, state.pos + dt * state.speed);
     if (state.pos >= state.duration) state.playing = false;
     if (!state.realAudio) writer.transport(phaseNow(), state.pos, state.duration);
-    if (!posterMode && now - stripAt >= 50) { drawStrip(); stripAt = now; }
+    if (!posterMode && now - stripAt >= 50) { drawStrip(); refreshPanel(); stripAt = now; }
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);

@@ -38,12 +38,13 @@ export class LayerEnvelopes {
     this.previous = position;
     this.events.forEach(e => {e.age = -1; e.strength = 0;});
   }
-  step(layers: InstrumentLayers | null, position: number, dt: number, playing: boolean, hold = false) {
+  step(layers: InstrumentLayers | null, position: number, dt: number, playing: boolean, hold = false, profile: 'gentle'|'standard'|'driving' = 'standard') {
     if (hold) return;
     this.mix = approach(this.mix, layers ? 1 : 0, dt, .6);
     for (const k of LAYER_NAMES) {
-      const target = layers && playing ? sampleLayer(layers[k], position) : 0;
-      const attack = k === 'drums' ? .06 : k === 'pads' ? .12 : .1;
+      const raw = layers && playing ? sampleLayer(layers[k], position) : 0;
+      const target = Math.min(1,raw*(profile==='gentle'?.75:profile==='driving'?1.1:1));
+      const attack = profile==='gentle'?.12:profile==='driving'?.06:k === 'drums' ? .06 : k === 'pads' ? .12 : .1;
       const release = k === 'drums' ? .6 : k === 'pads' ? .85 : .7;
       this.values[k] = approach(this.values[k], target, dt, target > this.values[k] ? attack : release);
     }

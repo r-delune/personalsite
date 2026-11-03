@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import { mkdir, readdir } from "node:fs/promises";
+import { mkdir } from "node:fs/promises";
 const require = createRequire(import.meta.url);
 const sharp = createRequire(require.resolve("astro/package.json"))("sharp");
 await mkdir("public/icons", { recursive: true });
@@ -12,13 +12,5 @@ for (const size of [180, 192, 512])
     .png()
     .toFile(`public/icons/icon-${size}.png`);
 await sharp(svg).png().toFile("public/icons/maskable-512.png");
-// Release covers render at a few hundred CSS pixels; keep the original files,
-// but ship appropriately sized artwork to the page, player and offline cache.
-await mkdir("public/artwork/optimized", { recursive: true });
-for (const name of await readdir("public/artwork")) {
-  if (!name.endsWith(".jpg")) continue;
-  await sharp(`public/artwork/${name}`)
-    .resize({ width: 640, withoutEnlargement: true })
-    .webp({ quality: 82 })
-    .toFile(`public/artwork/optimized/${name.replace(/\.jpg$/, ".webp")}`);
-}
+// Release artwork is fetched and optimized by catalogue:sync. Do not overwrite
+// current covers with the original three-album prototype artwork here.

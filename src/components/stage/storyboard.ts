@@ -1,16 +1,30 @@
+import { isMixMood, type MixMood } from "./moods.ts";
+import { isSignature, type Signature } from './signatures.ts';
 // Data and pure selection shared by the real scene and tests.
+export type Character = 'still'|'flowing'|'driving'|'bright'|'deep';
+export type Act = 'intro'|'rise'|'peak'|'release'|'outro';
+export interface StorySection { start:number; end:number; energy:number; dominant:string; character?:Character; texture?:number[]; act?:Act; pulse?:boolean }
 export interface Marker {
+  confidence?: number;
   time: number; at: number;
-  source: 'manual' | 'feed' | 'score' | 'chapter' | 'auto' | 'edited'; minor: boolean;
+  source: 'manual' | 'feed' | 'score' | 'chapter' | 'suggested' | 'auto' | 'edited'; minor: boolean;
   kind: 'arrival' | 'drop' | 'shift' | 'turn' | 'peak'; strength: number;
   band: string; from: string;
+  /** Detected accent inside a section (never a scene change). */
+  moment?: 'entry' | 'build' | 'breakdown';
+  /** Seconds of build-up before `at`; visuals swell across it. */
+  lead?: number;
 }
 export interface Storyboard {
   version: 1;
+  inscription?: string;
+  mood?: MixMood;
   /** Deflated 6-bit 1 Hz samples: whole item, then one array per chapter. */
   journey?: string;
   journeyHz?: 1;
   peakAt?: number;
+  signature?: Signature;
+  signatureStrength?: number;
   resolveAt?: number;
   chapterStarts?: number[];
   markers?: Marker[];
@@ -20,17 +34,24 @@ export interface Storyboard {
   beatStartAtSec?: number;
   beatSource?: 'layers' | 'metadata';
   palette: [string,string];
-  sections: { start: number; end: number; energy: number; dominant: string }[];
+  sections: StorySection[];
   shots: { at: number; pose: number }[];
+  /** Section hits (D-085): [at, mag, dir -1|0|1, conf, inhale s, section 0|1]. */
+  hits?: number[][];
 }
+export const validHits = (h: unknown, duration: number) => h===undefined || (Array.isArray(h) && h.length<=64 && h.every((x:any,i:number,a:any[])=>Array.isArray(x)&&x.length===6&&x.every(Number.isFinite)
+  &&x[0]>0&&x[0]<duration&&(i===0||x[0]>a[i-1][0])&&x[1]>=0&&x[1]<=1&&[-1,0,1].includes(x[2])&&x[3]>=0&&x[3]<=1&&x[4]>=0&&x[4]<=2&&(x[5]===0||x[5]===1)));
 export function validStoryboard(value: unknown): value is Storyboard {
   const s=value as Storyboard;
-  return s?.version===1 && typeof s.title==='string' && typeof s.artist==='string'
+  return s?.version===1 && (s.inscription===undefined||(typeof s.inscription==='string'&&s.inscription.length<=24)) && (s.mood===undefined||isMixMood(s.mood)) && typeof s.title==='string' && typeof s.artist==='string'
     && Array.isArray(s.palette) && s.palette.length===2 && s.palette.every(c=>/^#[a-f0-9]{6}$/i.test(c))
-    && Array.isArray(s.sections) && s.sections.length>0 && s.sections.every(x=>Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.end>x.start&&x.energy>=0&&x.energy<=1)
-    && (s.markers === undefined || (Array.isArray(s.markers) && s.markers.every(m=>Number.isFinite(m.time)&&Number.isFinite(m.at)&&['manual','feed','score','chapter','auto','edited'].includes(m.source)&&['arrival','drop','shift','turn','peak'].includes(m.kind)&&m.strength>=0&&m.strength<=1&&typeof m.minor==='boolean'&&['low','mid','high'].includes(m.band)&&['low','mid','high'].includes(m.from))))
+    && Array.isArray(s.sections) && s.sections.length>0 && s.sections.every(x=>Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.end>x.start&&x.energy>=0&&x.energy<=1&&(x.character===undefined||['still','flowing','driving','bright','deep'].includes(x.character))&&(x.texture===undefined||(Array.isArray(x.texture)&&x.texture.length===5&&x.texture.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))&&(x.act===undefined||['intro','rise','peak','release','outro'].includes(x.act))&&(x.pulse===undefined||typeof x.pulse==='boolean'))
+    && (s.markers === undefined || (Array.isArray(s.markers) && s.markers.every(m=>Number.isFinite(m.time)&&Number.isFinite(m.at)&&['manual','feed','score','chapter','suggested','auto','edited'].includes(m.source)&&['arrival','drop','shift','turn','peak'].includes(m.kind)&&m.strength>=0&&m.strength<=1&&(m.confidence===undefined||(Number.isFinite(m.confidence)&&m.confidence>=0&&m.confidence<=1))&&typeof m.minor==='boolean'&&['low','mid','high'].includes(m.band)&&['low','mid','high'].includes(m.from)&&(m.lead===undefined||(Number.isFinite(m.lead)&&m.lead>0&&m.lead<=40))&&(m.moment===undefined||['entry','build','breakdown'].includes(m.moment)))))
     && (s.journey===undefined || (typeof s.journey==='string' && s.journeyHz===1 && Number.isFinite(s.peakAt) && Number.isFinite(s.resolveAt)))
     && (s.chapterStarts===undefined || (Array.isArray(s.chapterStarts)&&s.chapterStarts.every((n,i,a)=>Number.isFinite(n)&&n>=0&&(i===0||n>a[i-1]))))
+    && (s.signature===undefined||isSignature(s.signature))
+    && (s.signatureStrength===undefined||(Number.isFinite(s.signatureStrength)&&s.signatureStrength>=0&&s.signatureStrength<=1))
+    && validHits(s.hits, s.sections[s.sections.length-1].end)
     && Array.isArray(s.shots) && s.shots.length===s.sections.length && s.shots.every(x=>Number.isFinite(x.at)&&Number.isInteger(x.pose)&&x.pose>=0&&x.pose<5);
 }
 export function storyboardAt(s: Storyboard, position: number) {
@@ -51,10 +72,14 @@ export function markerState(s: Storyboard, position: number) {
     if(m.minor) continue;
     strength=m.strength;
     if(!m.strength)continue;
-    if(m.kind==='arrival') { layers=Math.min(4,layers+m.strength); drop*=1-m.strength; }
-    if(m.kind==='drop') { layers*=1-m.strength; drop=m.strength; }
+    // Moments lift or settle the scene gently; section markers own the big moves.
+    const weight=m.moment ? .5 : 1;
+    if(m.kind==='arrival') { layers=Math.min(4,layers+m.strength*weight); drop*=1-m.strength; }
+    if(m.kind==='drop') { layers*=1-m.strength*weight; drop=m.strength*(m.moment ? .7 : 1); }
     if(m.kind==='peak') { layers=Math.max(layers,4*m.strength); drop*=1-m.strength; }
     if(m.kind==='shift') { band=m.band; left=m.from; bandStrength=m.strength; }
+    // An instrument entering in a new register tints the scene towards it.
+    if(m.moment==='entry'&&m.band!==m.from) { band=m.band; left=m.from; bandStrength=m.strength*.6; }
   }
   const last=s.sections[s.sections.length-1];
   const ending=position>=last.start && s.sections.length>1
@@ -68,7 +93,8 @@ export function crossedMarker(s: Storyboard, previous: number, position: number,
 }
 export function markerAnticipation(next: Marker | null, position: number, bpm: number | null, suppressed=false) {
   if(!next || suppressed) return 0;
-  const window=bpm?480/bpm:4;
+  // A detected build-up swells across its whole length, not just two bars.
+  const window=Math.max(bpm?480/bpm:4,next.lead ?? 0);
   return Math.max(0,Math.min(1,1-(next.at-position)/window))*next.strength*(next.minor ? .25 : 1);
 }
 

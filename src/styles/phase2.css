@@ -159,6 +159,29 @@
   opacity: 1;
   color: var(--accent);
 }
+.rail > a.nav-dev-only,
+dialog nav a.nav-dev-only {
+  color: #e3bb75;
+}
+.nav-dev-badge {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 3px 4px;
+  border: 1px solid #e3bb7559;
+  border-radius: 3px;
+  background: #e3bb7512;
+  color: #e3bb75;
+  font: 8px/1.2 "Geist Mono Variable", monospace;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.rail > a.nav-dev-only {
+  gap: 8px;
+}
+dialog nav a > .nav-dev-badge:last-child {
+  margin-left: auto;
+  font-size: 10px;
+}
 .release-grid {
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 28px 20px;

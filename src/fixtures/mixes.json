@@ -10,12 +10,13 @@
     "filename": "ROAM_MIX_2026.mp3",
     "peaks": "/data/roam-mix-2026.f843b1b3.peaks.json",
     "score": "/data/roam-mix-2026.f843b1b3.score.json",
-    "cover": "/artwork/mixes/roam-mix-2026.svg",
-    "coverSmall": "/artwork/mixes/roam-mix-2026.svg",
-    "coverAlt": "Roam mix placeholder artwork",
+    "cover": "/artwork/mixes/roam-mix-2026.jpg",
+    "coverSmall": "/artwork/mixes/roam-mix-2026-300.jpg",
+    "coverAlt": "Orange, amber and pale green photographic artwork for 26′",
     "streamFilename": "roam-mix-2026.f843b1b3.mp3",
     "sourceSha256": "f843b1b3515ff0efef191045945e8217b02975ab1aa4c235c37408539d3dc53d",
     "sourceBytes": 168574431,
+    "mood": "dusk",
     "tracklist": []
   },
   {
@@ -25,9 +26,9 @@
     "year": "2025",
     "dateApprox": false,
     "series": "Running",
-    "duration": 8706,
-    "filename": null,
-    "peaks": null,
+    "duration": 8706.528,
+    "filename": "long-distance-runaround.1a92a1fe.mp3",
+    "peaks": "/data/long-distance-runaround.1a92a1fe.peaks.json",
     "date": "2025-10-02",
     "tags": [
       "Techno",
@@ -38,7 +39,218 @@
     "coverSmall": "/artwork/mixes/long-distance-runaround-300.jpg",
     "coverAlt": "Long Distance Runaround // Running Tunes cover artwork",
     "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/c/7/3/3/8b02-a9e6-42f3-a674-845d0d4b9d3d",
-    "tracklist": []
+    "mood": "pulse",
+    "streamFilename": "long-distance-runaround.1a92a1fe.mp3",
+    "score": "/data/long-distance-runaround.1a92a1fe.score.json",
+    "cueSuggestions": "/data/long-distance-runaround.1a92a1fe.cue-suggestions.json",
+    "sourceSha256": "db2fcdaf0920ba9cf5f6b9446c1c5b83bf9c8d5ccc4bc58ebd6747a125081c7f",
+    "sourceBytes": 1671646976,
+    "streamSha256": "1a92a1fe5d55e93d7aea3295b55191b5e25e14bc2effc8e6313f8052ebe346a5",
+    "streamBytes": 348262124,
+    "ingestRecipe": "mix-ingest-1",
+    "published": false,
+    "lufs": -10.9,
+    "truePeak": -0.5,
+    "gainDb": -1,
+    "tracklist": [],
+    "suggestedCues": [
+      {
+        "at": 0,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 218,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 421,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.7,
+        "suggested": true
+      },
+      {
+        "at": 751,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.62,
+        "suggested": true
+      },
+      {
+        "at": 1005,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.83,
+        "suggested": true
+      },
+      {
+        "at": 1308,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 1676,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.48,
+        "suggested": true
+      },
+      {
+        "at": 2508,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 2682,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.84,
+        "suggested": true
+      },
+      {
+        "at": 2858,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.6,
+        "suggested": true
+      },
+      {
+        "at": 3001,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 3211,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 3510,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.46,
+        "suggested": true
+      },
+      {
+        "at": 4464,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.96,
+        "suggested": true
+      },
+      {
+        "at": 4634,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 4763,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 4991,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.45,
+        "suggested": true
+      },
+      {
+        "at": 5266,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 6384,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.67,
+        "suggested": true
+      },
+      {
+        "at": 6651,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.37,
+        "suggested": true
+      },
+      {
+        "at": 6802,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 7352,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 7534,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 7657,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 7881,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.52,
+        "suggested": true
+      },
+      {
+        "at": 8097,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.48,
+        "suggested": true
+      },
+      {
+        "at": 8241,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.53,
+        "suggested": true
+      },
+      {
+        "at": 8479,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.73,
+        "suggested": true
+      }
+    ]
   },
   {
     "id": "mix:year-24",
@@ -47,9 +259,9 @@
     "year": "2025",
     "dateApprox": false,
     "series": "Year mixes",
-    "duration": 3600,
-    "filename": null,
-    "peaks": null,
+    "duration": 3600.048,
+    "filename": "year-24.f6e6a5db.mp3",
+    "peaks": "/data/year-24.f6e6a5db.peaks.json",
     "date": "2025-03-06",
     "tags": [
       "Electronica",
@@ -63,7 +275,155 @@
     "coverSmall": "/artwork/mixes/year-24-300.jpg",
     "coverAlt": "'24 cover artwork",
     "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/1/d/a/5/42bf-b346-4286-b9e7-950de8b37370",
-    "tracklist": []
+    "mood": "dusk",
+    "streamFilename": "year-24.f6e6a5db.mp3",
+    "score": "/data/year-24.f6e6a5db.score.json",
+    "cueSuggestions": "/data/year-24.f6e6a5db.cue-suggestions.json",
+    "sourceSha256": "4f659558e50c682fb3d378d2900637dc7639f4de99cccdc671acd77d96d3d3f1",
+    "sourceBytes": 691204224,
+    "streamSha256": "f6e6a5db5ad0107604bfe348ff2141de6503f5eb2341b78eb58cbd89fac3f444",
+    "streamBytes": 144002924,
+    "ingestRecipe": "mix-ingest-1",
+    "published": true,
+    "lufs": -12.7,
+    "truePeak": 0.3,
+    "gainDb": 0,
+    "tracklist": [],
+    "suggestedCues": [
+      {
+        "at": 0,
+        "artist": "Fantastic Man",
+        "title": "Antiboudi",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 176,
+        "artist": "Michael Benedikt",
+        "title": "Pasta At Night",
+        "confidence": 0.36,
+        "suggested": true
+      },
+      {
+        "at": 464,
+        "artist": "Broadcast",
+        "title": "Come Back To Me (Demo)",
+        "confidence": 0.45,
+        "suggested": true
+      },
+      {
+        "at": 555,
+        "artist": "Djrum",
+        "title": "A Tune For Us",
+        "confidence": 0.7,
+        "suggested": true
+      },
+      {
+        "at": 751,
+        "artist": "Datassette",
+        "title": "Rain On Acanthus Leaves (live)",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 897,
+        "artist": "Greg Foat & Gigi Masin",
+        "title": "Viento Calido",
+        "confidence": 0.64,
+        "suggested": true
+      },
+      {
+        "at": 989,
+        "artist": "Robert Ashley",
+        "title": "Purposeful Lady Slow",
+        "confidence": 0.81,
+        "suggested": true
+      },
+      {
+        "at": 1364,
+        "artist": "Brainwaltzera",
+        "title": "Caniburr.Lane.6",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 1459,
+        "artist": "Taku Sagimoto",
+        "title": "Mirrors",
+        "confidence": 0.55,
+        "suggested": true
+      },
+      {
+        "at": 1618,
+        "artist": "Darkstar",
+        "title": "Blurred",
+        "confidence": 0.74,
+        "suggested": true
+      },
+      {
+        "at": 1803,
+        "artist": "Calibre",
+        "title": "Five Minute Flame",
+        "confidence": 0.42,
+        "suggested": true
+      },
+      {
+        "at": 2077,
+        "artist": "Blaze Williams",
+        "title": "Election Day",
+        "confidence": 0.46,
+        "suggested": true
+      },
+      {
+        "at": 2285,
+        "artist": "Tetsu Inoue",
+        "title": "Background Story",
+        "confidence": 0.66,
+        "suggested": true
+      },
+      {
+        "at": 2391,
+        "artist": "Astrid Sonne",
+        "title": "Everything Is Unreal",
+        "confidence": 0.52,
+        "suggested": true
+      },
+      {
+        "at": 2547,
+        "artist": "Mop Mop",
+        "title": "Playground Love",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 2829,
+        "artist": "Plaid",
+        "title": "Dancers",
+        "confidence": 0.93,
+        "suggested": true
+      },
+      {
+        "at": 3105,
+        "artist": "Space Dimension Controller",
+        "title": "Love Quadrant",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 3226,
+        "artist": "Boards Of Canada",
+        "title": "5.9.78",
+        "confidence": 0.58,
+        "suggested": true
+      },
+      {
+        "at": 3350,
+        "artist": "Mayumi Miyata",
+        "title": "双調調子",
+        "confidence": 0.91,
+        "suggested": true
+      }
+    ]
   },
   {
     "id": "mix:year-23",
@@ -72,9 +432,9 @@
     "year": "2023",
     "dateApprox": false,
     "series": "Year mixes",
-    "duration": 3456,
-    "filename": null,
-    "peaks": null,
+    "duration": 3456.026122,
+    "filename": "year-23.2c7d4e0e.mp3",
+    "peaks": "/data/year-23.2c7d4e0e.peaks.json",
     "date": "2023-12-31",
     "tags": [
       "Space",
@@ -86,41 +446,496 @@
     "coverSmall": "/artwork/mixes/year-23-300.png",
     "coverAlt": "'23 cover artwork",
     "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/6/1/1/5/3398-ae35-4ce7-b004-894a2b6abcc4",
-    "tracklist": []
+    "mood": "drift",
+    "streamFilename": "year-23.2c7d4e0e.mp3",
+    "score": "/data/year-23.2c7d4e0e.score.json",
+    "cueSuggestions": "/data/year-23.2c7d4e0e.cue-suggestions.json",
+    "sourceSha256": "6c961af5407e1ad980f2043f9da3aa6f1dd60db04ba129bc045c04fb685f4a27",
+    "sourceBytes": 609638444,
+    "streamSha256": "2c7d4e0e7437b766681cfb38c90fcdd3b6e532e9072c95c65a89f3c7ed34f5da",
+    "streamBytes": 138242132,
+    "ingestRecipe": "mix-ingest-1",
+    "published": true,
+    "lufs": -17.9,
+    "truePeak": -0.1,
+    "gainDb": -1,
+    "tracklist": [],
+    "suggestedCues": [
+      {
+        "at": 0,
+        "artist": "The Mike Mainieri Quartet",
+        "title": "La Plus Que Lente",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 94,
+        "artist": "Caoimhín Ó Raghallaigh",
+        "title": "Lithosphere",
+        "confidence": 0.33,
+        "suggested": true
+      },
+      {
+        "at": 206,
+        "artist": "Ulla",
+        "title": "Falling Water Lullaby",
+        "confidence": 0.8,
+        "suggested": true
+      },
+      {
+        "at": 315,
+        "artist": "Fila Brazilia",
+        "title": "Tone Poem",
+        "confidence": 0.78,
+        "suggested": true
+      },
+      {
+        "at": 672,
+        "artist": "Maxime Denuc",
+        "title": "Papillons",
+        "confidence": 0.66,
+        "suggested": true
+      },
+      {
+        "at": 818,
+        "artist": "Loscil",
+        "title": "Black Tusk",
+        "confidence": 0.51,
+        "suggested": true
+      },
+      {
+        "at": 937,
+        "artist": "Brian Eno",
+        "title": "Lizard Point",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 1504,
+        "artist": "The Caretaker",
+        "title": "Temporary Bliss State",
+        "confidence": 0.82,
+        "suggested": true
+      },
+      {
+        "at": 1669,
+        "artist": "Kapa Boy",
+        "title": "Not Allowed",
+        "confidence": 0.71,
+        "suggested": true
+      },
+      {
+        "at": 1840,
+        "artist": "Lawrence",
+        "title": "Music For Plants II",
+        "confidence": 0.83,
+        "suggested": true
+      },
+      {
+        "at": 2016,
+        "artist": "Efdemin",
+        "title": "Oh Lovely Appearance of Death",
+        "confidence": 0.47,
+        "suggested": true
+      },
+      {
+        "at": 2272,
+        "artist": "Rhucle",
+        "title": "Normal",
+        "confidence": 0.77,
+        "suggested": true
+      },
+      {
+        "at": 2580,
+        "artist": "Aleksi Perälä",
+        "title": "FICA3295050",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 2680,
+        "artist": "Mark Fell",
+        "title": "Intra-8",
+        "confidence": 0.53,
+        "suggested": true
+      },
+      {
+        "at": 2788,
+        "artist": "Terry Thaemlitz",
+        "title": "Trucker",
+        "confidence": 0.47,
+        "suggested": true
+      },
+      {
+        "at": 2885,
+        "artist": "Christina Chatfield",
+        "title": "Concatenate II",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 3028,
+        "artist": "Nuno Canavarro",
+        "title": "Oma",
+        "confidence": 0.44,
+        "suggested": true
+      }
+    ]
   },
   {
-    "id": "mix:year-22",
-    "slug": "year-22",
-    "title": "'22",
-    "year": "2022",
-    "dateApprox": false,
+    "id": "mix:year-21",
+    "slug": "year-21",
+    "title": "'21",
+    "year": "2021",
+    "dateApprox": true,
     "series": "Year mixes",
-    "duration": 3600,
-    "filename": null,
-    "peaks": null,
-    "date": "2022-09-19",
+    "duration": 3645.126531,
+    "filename": "year-21.28a84014.mp3",
+    "peaks": "/data/year-21.28a84014.peaks.json",
+    "published": true,
+    "cover": "/artwork/mixes/year-22.jpg",
+    "coverSmall": "/artwork/mixes/year-22-300.jpg",
+    "coverAlt": "'22 cover artwork",
+    "mood": "dusk",
+    "streamFilename": "year-21.28a84014.mp3",
+    "score": "/data/year-21.28a84014.score.json",
+    "cueSuggestions": "/data/year-21.28a84014.cue-suggestions.json",
+    "sourceSha256": "9202f763479880ab9c59aef62b1184af42fed539a3654f1bee61b7a0e5f88889",
+    "sourceBytes": 642991616,
+    "streamSha256": "28a84014d802818025545c139e76ad8e5d111422b64f23096346777382d3ff37",
+    "streamBytes": 145806149,
+    "lufs": -14.9,
+    "truePeak": 0.1,
+    "gainDb": -1,
+    "description": "melancholy meltables",
     "tags": [
       "Chillout",
       "Ambient"
     ],
-    "description": "melancholy meltables",
     "mixcloudUrl": "https://www.mixcloud.com/brian-diolun/22/",
-    "cover": "/artwork/mixes/year-22.jpg",
-    "coverSmall": "/artwork/mixes/year-22-300.jpg",
-    "coverAlt": "'22 cover artwork",
     "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/5/f/6/e/ed4e-ae27-47d8-abf7-936b89a55c9a",
-    "tracklist": []
+    "date": "2022-09-19",
+    "sourceMixcloudTitle": "'22",
+    "sourceMixcloudDuration": 3600,
+    "sourceVersionNote": "Local recording: 1:00:45. Hosted version: 1:00:00.",
+    "ingestRecipe": "mix-ingest-1",
+    "tracklist": [],
+    "suggestedCues": [
+      {
+        "at": 0,
+        "artist": "Polysick",
+        "title": "Pesci",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 108,
+        "artist": "Azymuth",
+        "title": "Zé é Parana",
+        "confidence": 0.49,
+        "suggested": true
+      },
+      {
+        "at": 220,
+        "artist": "Benny Goodman",
+        "title": "Where Or When",
+        "confidence": 0.46,
+        "suggested": true
+      },
+      {
+        "at": 520,
+        "artist": "Lone",
+        "title": "Jaded",
+        "confidence": 0.61,
+        "suggested": true
+      },
+      {
+        "at": 614,
+        "artist": "Ulla",
+        "title": "Hope Sonata",
+        "confidence": 0.99,
+        "suggested": true
+      },
+      {
+        "at": 1020,
+        "artist": "Amiina",
+        "title": "Kola",
+        "confidence": 0.49,
+        "suggested": true
+      },
+      {
+        "at": 1434,
+        "artist": "Ichiko Aoba",
+        "title": "Porcelain (roots ver.)",
+        "confidence": 0.35,
+        "suggested": true
+      },
+      {
+        "at": 1705,
+        "artist": "Kassa Tessera",
+        "title": "Fanno",
+        "confidence": 0.48,
+        "suggested": true
+      },
+      {
+        "at": 2191,
+        "artist": "Nala Sinephro",
+        "title": "Space 1",
+        "confidence": 0.36,
+        "suggested": true
+      },
+      {
+        "at": 2401,
+        "artist": "Alva Noto",
+        "title": "Xerrox Phaser Acat 1",
+        "confidence": 0.48,
+        "suggested": true
+      },
+      {
+        "at": 2616,
+        "artist": "Cocteau Twins",
+        "title": "Lazy Calm",
+        "confidence": 0.55,
+        "suggested": true
+      },
+      {
+        "at": 2728,
+        "artist": "Isao Tomita",
+        "title": "Clair De Lune",
+        "confidence": 0.52,
+        "suggested": true
+      },
+      {
+        "at": 3074,
+        "artist": "Freescha",
+        "title": "Lift",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 3208,
+        "artist": "Inca Ore",
+        "title": "Churpa Champorrado",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 3300,
+        "artist": "Philip Selway",
+        "title": "Pyramid Song",
+        "confidence": 0.76,
+        "suggested": true
+      },
+      {
+        "at": 3404,
+        "artist": "Dino Sabatini",
+        "title": "Lewa",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 3555,
+        "artist": "D'eon",
+        "title": "Soul of Christ, Sanctify Me",
+        "confidence": 0.68,
+        "suggested": true
+      }
+    ]
+  },
+  {
+    "id": "mix:year-20",
+    "slug": "year-20",
+    "title": "'20",
+    "year": "2020",
+    "dateApprox": true,
+    "series": "Year mixes",
+    "duration": 4735.999975,
+    "filename": "year-20.269828d3.mp3",
+    "peaks": "/data/year-20.269828d3.peaks.json",
+    "published": true,
+    "cover": "/artwork/mixes/roam-mix-2026.svg",
+    "coverSmall": "/artwork/mixes/roam-mix-2026.svg",
+    "coverAlt": "Roam mix placeholder artwork",
+    "mood": "dusk",
+    "streamFilename": "year-20.269828d3.mp3",
+    "score": "/data/year-20.269828d3.score.json",
+    "cueSuggestions": "/data/year-20.269828d3.cue-suggestions.json",
+    "sourceSha256": "269828d38b4e8a3612f50f98417485e7bb275fa95e9f3606b09dfbe3ab48cd2c",
+    "sourceBytes": 189439999,
+    "streamSha256": "269828d38b4e8a3612f50f98417485e7bb275fa95e9f3606b09dfbe3ab48cd2c",
+    "streamBytes": 189439999,
+    "ingestRecipe": "mix-ingest-1",
+    "lufs": -14,
+    "truePeak": 1.6,
+    "gainDb": 0,
+    "tracklist": [],
+    "suggestedCues": [
+      {
+        "at": 0,
+        "artist": "The Pied Pipers",
+        "title": "Dream Of Me",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 90,
+        "artist": "Les Paul & Mary Ford",
+        "title": "Smoke Rings",
+        "confidence": 0.93,
+        "suggested": true
+      },
+      {
+        "at": 305,
+        "artist": "The Fleetwoods",
+        "title": "Come Softly To Me",
+        "confidence": 0.79,
+        "suggested": true
+      },
+      {
+        "at": 581,
+        "artist": "The Mills Brothers",
+        "title": "Jungle Fever",
+        "confidence": 0.36,
+        "suggested": true
+      },
+      {
+        "at": 824,
+        "artist": "The Penguins",
+        "title": "Earth Angel",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 982,
+        "artist": "Ellie Fitzgerald",
+        "title": "Stone Cold Dead In The Market",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 1130,
+        "artist": "Django Reinhart",
+        "title": "Brazil",
+        "confidence": 0.43,
+        "suggested": true
+      },
+      {
+        "at": 1574,
+        "artist": "Getz/Gilberto",
+        "title": "Aguas De Marco (live)",
+        "confidence": 0.43,
+        "suggested": true
+      },
+      {
+        "at": 1699,
+        "artist": "Black Blood & The Chocolate Pickles",
+        "title": "Mississippi Mud",
+        "confidence": 0.66,
+        "suggested": true
+      },
+      {
+        "at": 1819,
+        "artist": "Madlib",
+        "title": "Road Of The Lonely Ones",
+        "confidence": 0.71,
+        "suggested": true
+      },
+      {
+        "at": 1914,
+        "artist": "Alpha Mist",
+        "title": "Breathe (feat Kaya Thomas-Dyke)",
+        "confidence": 0.49,
+        "suggested": true
+      },
+      {
+        "at": 2208,
+        "artist": "Pontiac Streator and Ulra Strauss",
+        "title": "Item 10",
+        "confidence": 0.43,
+        "suggested": true
+      },
+      {
+        "at": 2378,
+        "artist": "Susuma Yokota",
+        "title": "Azukiiro No Kaori",
+        "confidence": 0.4,
+        "suggested": true
+      },
+      {
+        "at": 2719,
+        "artist": "Barker",
+        "title": "Models of Wellbeing",
+        "confidence": 0.58,
+        "suggested": true
+      },
+      {
+        "at": 2925,
+        "artist": "Vessel",
+        "title": "Zahir (For Eleanor)",
+        "confidence": 0.45,
+        "suggested": true
+      },
+      {
+        "at": 3149,
+        "artist": "Mark Felll",
+        "title": "Multistability 1-A",
+        "confidence": 0.45,
+        "suggested": true
+      },
+      {
+        "at": 3606,
+        "artist": "Vladslav Delay",
+        "title": "Ranta",
+        "confidence": 0.94,
+        "suggested": true
+      },
+      {
+        "at": 3701,
+        "artist": "Mira Calix/Boards of Canada",
+        "title": "In a Beautiful Place Out In the Country (Roam Mashup)",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 3988,
+        "artist": "1-800-GIRLS",
+        "title": "3am Central Line",
+        "confidence": 0.38,
+        "suggested": true
+      },
+      {
+        "at": 4285,
+        "artist": "Cignol",
+        "title": "Modularity",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 4503,
+        "artist": "Ed Chamberlain",
+        "title": "Styge (Ochre Remix)",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 4616,
+        "artist": "The 101 String Orchestra",
+        "title": "Fly Me To The Moon",
+        "confidence": 0.91,
+        "suggested": true
+      }
+    ]
   },
   {
     "id": "mix:holiday-fizzler",
     "slug": "holiday-fizzler",
-    "title": "Holiday Fizzler (Ambient)",
+    "title": "19' sleep",
     "year": "2019",
     "dateApprox": false,
     "series": "",
-    "duration": 4764,
-    "filename": null,
-    "peaks": null,
+    "duration": 4764.36895,
+    "filename": "holiday-fizzler.ec9fb6da.mp3",
+    "peaks": "/data/holiday-fizzler.ec9fb6da.peaks.json",
     "date": "2019-12-25",
     "tags": [
       "Ambient"
@@ -131,7 +946,94 @@
     "coverSmall": "/artwork/mixes/holiday-fizzler-300.jpg",
     "coverAlt": "Holiday Fizzler (Ambient) cover artwork",
     "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/8/b/b/7/8715-f5e0-4c05-abcd-c57934651807",
-    "tracklist": []
+    "mood": "drift",
+    "sourceMixcloudTitle": "Holiday Fizzler (Ambient)",
+    "sourceMixcloudDuration": 4764,
+    "streamFilename": "holiday-fizzler.ec9fb6da.mp3",
+    "score": "/data/holiday-fizzler.ec9fb6da.score.json",
+    "cueSuggestions": "/data/holiday-fizzler.ec9fb6da.cue-suggestions.json",
+    "sourceSha256": "ec9fb6da4fcdd4cc535b9888952b196395626ab771c7df81ba2f5a0b53a2abd0",
+    "sourceBytes": 190574758,
+    "streamSha256": "ec9fb6da4fcdd4cc535b9888952b196395626ab771c7df81ba2f5a0b53a2abd0",
+    "streamBytes": 190574758,
+    "ingestRecipe": "mix-ingest-1",
+    "published": true,
+    "lufs": -15.3,
+    "truePeak": 1.2,
+    "gainDb": 0,
+    "tracklist": [],
+    "suggestedCues": [
+      {
+        "at": 0,
+        "artist": "Midori Takada",
+        "title": "Mr. Henri Rousseau's Dream",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 1190,
+        "artist": "Brian Eno",
+        "title": "Thursday Afternoon (edit)",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 1379,
+        "artist": "Alice Coltrane",
+        "title": "Krishna Krishna",
+        "confidence": 0.9,
+        "suggested": true
+      },
+      {
+        "at": 1549,
+        "artist": "The Caretaker",
+        "title": "Mental Caverns Without Sunshine",
+        "confidence": 0.94,
+        "suggested": true
+      },
+      {
+        "at": 1850,
+        "artist": "Aphex Twin",
+        "title": "Rhubarb",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 2211,
+        "artist": "Loscil",
+        "title": "Endless Falls",
+        "confidence": 0.75,
+        "suggested": true
+      },
+      {
+        "at": 4053,
+        "artist": "Huerco S / Penchant",
+        "title": "NMQ-HYT",
+        "confidence": 0.99,
+        "suggested": true
+      },
+      {
+        "at": 4145,
+        "artist": "Kara-Lis Coverdale",
+        "title": "Grafts (excerpt)",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 4298,
+        "artist": "William Basinski",
+        "title": "dlp 1.1",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 4477,
+        "artist": "Global Communication",
+        "title": "12:18",
+        "confidence": 1,
+        "suggested": true
+      }
+    ]
   },
   {
     "id": "mix:autnote-6",
@@ -157,6 +1059,7 @@
     "coverSmall": "/artwork/mixes/autnote-6-300.jpg",
     "coverAlt": "Skirmish Blog AUTNOTE series #6 (Jazz, Lo-fi, Eastern) cover artwork",
     "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/c/2/b/7/0dc7-368c-445e-8b57-484ff828d5af",
+    "mood": "warm-grain",
     "tracklist": [
       {
         "at": 0,
@@ -272,6 +1175,7 @@
     "coverSmall": "/artwork/mixes/roam-mix-1-300.jpg",
     "coverAlt": "Roam mix 1 cover artwork",
     "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/2/a/5/9/e376-4efc-4d67-b4af-7df32a70987f",
+    "mood": "dusk",
     "tracklist": []
   },
   {
@@ -297,6 +1201,7 @@
     "coverSmall": "/artwork/mixes/autnote-1-300.jpg",
     "coverAlt": "Skirmish Blog AUTNOTE series #1 cover artwork",
     "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/4/2/d/8/ddd9-3a21-4580-b356-580615dd54f8",
+    "mood": "warm-grain",
     "tracklist": []
   },
   {
@@ -321,6 +1226,7 @@
     "coverSmall": "/artwork/mixes/bank-holiday-chillout-300.jpg",
     "coverAlt": "Bank Holiday Chillout cover artwork",
     "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/0/a/4/a/be58-e73b-446b-9c68-fb2eeb66f427.jpg",
+    "mood": "warm-grain",
     "tracklist": [
       {
         "at": 0,
@@ -446,6 +1352,7 @@
     "coverSmall": "/artwork/mixes/dream-gathering-african-vibes-300.jpg",
     "coverAlt": "Dream Gathering DJ set (African Vibes) cover artwork",
     "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/8/e/9/f/4c46-0c8e-4a6b-95df-3549415c54e1.jpg",
+    "mood": "sunlit",
     "tracklist": [
       {
         "at": 0,
@@ -466,6 +1373,93 @@
         "at": 3243,
         "artist": "Fela Ransome Kuti",
         "title": "Water No Get Enemy"
+      }
+    ]
+  },
+  {
+    "id": "mix:roam-mix-1-early",
+    "slug": "roam-mix-1-early",
+    "title": "ROAM MIX 1",
+    "year": "2011",
+    "dateApprox": true,
+    "series": "Roam",
+    "duration": 1836.90449,
+    "filename": "roam-mix-1-early.48179533.mp3",
+    "peaks": "/data/roam-mix-1-early.48179533.peaks.json",
+    "published": true,
+    "cover": "/artwork/mixes/roam-mix-2026.svg",
+    "coverSmall": "/artwork/mixes/roam-mix-2026.svg",
+    "coverAlt": "Roam mix placeholder artwork",
+    "mood": "dusk",
+    "sourceVersionNote": "Early recording identified as ROAM MIX 1. Skirmish WAV archive dated August 2011; the 90-minute 2017 Mixcloud upload remains separate.",
+    "streamFilename": "roam-mix-1-early.48179533.mp3",
+    "score": "/data/roam-mix-1-early.48179533.score.json",
+    "cueSuggestions": "/data/roam-mix-1-early.48179533.cue-suggestions.json",
+    "sourceSha256": "48179533d2b10db332c87576e562bb94784eabadfbf76118ce0af042fc612e94",
+    "sourceBytes": 73477267,
+    "streamSha256": "48179533d2b10db332c87576e562bb94784eabadfbf76118ce0af042fc612e94",
+    "streamBytes": 73477267,
+    "ingestRecipe": "mix-ingest-1",
+    "lufs": -14,
+    "truePeak": 1.7,
+    "gainDb": 0,
+    "tracklist": [],
+    "suggestedCues": [
+      {
+        "at": 0,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 269,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 506,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 676,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.73,
+        "suggested": true
+      },
+      {
+        "at": 929,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.48,
+        "suggested": true
+      },
+      {
+        "at": 1305,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 1443,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.61,
+        "suggested": true
+      },
+      {
+        "at": 1591,
+        "artist": "TODO",
+        "title": "TODO",
+        "confidence": 0.6,
+        "suggested": true
       }
     ]
   }

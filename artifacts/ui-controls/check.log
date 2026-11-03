@@ -14,41 +14,43 @@ Prepared 19 eligible tracks for the preview player.
 > brian-personal-site@ check /Users/briandillon/Desktop/Code/rdelune/personalsite
 > node scripts/astro.mjs check
 
-11:57:47 [content] Syncing content
-11:57:47 [WARN] [glob-loader] No files found matching "**/*.{md,mdx}" in directory "src/content/projects"
-11:57:47 [content] Synced content
-11:57:47 [types] Generated 349ms
-11:57:47 [check] Getting diagnostics for Astro files in /Users/briandillon/Desktop/Code/rdelune/personalsite...
-[96mscripts/record-listening.mjs[0m:[93m17[0m:[93m51[0m - [93mwarning[0m[90m ts(2568): [0mProperty 'click' may not exist on type 'HTMLElement | SVGElement'. Did you mean 'onclick'?
+12:05:06 [content] Syncing content
+12:05:06 [content] Astro config changed
+12:05:06 [content] Clearing content store
+12:05:06 [WARN] [glob-loader] No files found matching "**/*.{md,mdx}" in directory "src/content/projects"
+12:05:06 [content] Synced content
+12:05:06 [types] Generated 428ms
+12:05:06 [check] Getting diagnostics for Astro files in /Users/briandillon/Desktop/Code/rdelune/personalsite...
+scripts/record-listening.mjs:17:51 - warning ts(2568): Property 'click' may not exist on type 'HTMLElement | SVGElement'. Did you mean 'onclick'?
   Property 'click' does not exist on type 'SVGElement'.
 
-[7m17[0m  await page.locator('.play-toggle').evaluate(e=>e.click());const video=page.video();await page.close();await context.close();await rename(await video.path(),`${out}/recordings/modes-and-sky-${width}.webm`);console.log(`Recorded ${width}px`);
-[7m  [0m [93m                                                  ~~~~~[0m
+17  await page.locator('.play-toggle').evaluate(e=>e.click());const video=page.video();await page.close();await context.close();await rename(await video.path(),`${out}/recordings/modes-and-sky-${width}.webm`);console.log(`Recorded ${width}px`);
+                                                     ~~~~~
 
-[96mscripts/verify-listening.mjs[0m:[93m41[0m:[93m50[0m - [93mwarning[0m[90m ts(2568): [0mProperty 'click' may not exist on type 'HTMLElement | SVGElement'. Did you mean 'onclick'?
+scripts/verify-listening.mjs:41:50 - warning ts(2568): Property 'click' may not exist on type 'HTMLElement | SVGElement'. Did you mean 'onclick'?
   Property 'click' does not exist on type 'SVGElement'.
 
-[7m41[0m await page.locator('.play-toggle').evaluate(e=>e.click());await context.close();await browser.close();
-[7m  [0m [93m                                                 ~~~~~[0m
+41 await page.locator('.play-toggle').evaluate(e=>e.click());await context.close();await browser.close();
+                                                    ~~~~~
 
-[96msrc/content.config.ts[0m:[93m69[0m:[93m28[0m - [93mwarning[0m[90m ts(6385): [0m'(params?: string | { normalize?: boolean | undefined; pattern?: RegExp | undefined; abort?: boolean | undefined; hostname?: RegExp | undefined; protocol?: RegExp | undefined; error?: string | ... 1 more ... | undefined; message?: string | undefined; } | undefined): ZodString' is deprecated.
+src/content.config.ts:69:28 - warning ts(6385): '(params?: string | { normalize?: boolean | undefined; pattern?: RegExp | undefined; abort?: boolean | undefined; hostname?: RegExp | undefined; protocol?: RegExp | undefined; error?: string | ... 1 more ... | undefined; message?: string | undefined; } | undefined): ZodString' is deprecated.
 
-[7m69[0m           href: z.string().url(),
-[7m  [0m [93m                           ~~~[0m
-[96msrc/content.config.ts[0m:[93m37[0m:[93m31[0m - [93mwarning[0m[90m ts(6385): [0m'(params?: string | { normalize?: boolean | undefined; pattern?: RegExp | undefined; abort?: boolean | undefined; hostname?: RegExp | undefined; protocol?: RegExp | undefined; error?: string | ... 1 more ... | undefined; message?: string | undefined; } | undefined): ZodString' is deprecated.
+69           href: z.string().url(),
+                              ~~~
+src/content.config.ts:37:31 - warning ts(6385): '(params?: string | { normalize?: boolean | undefined; pattern?: RegExp | undefined; abort?: boolean | undefined; hostname?: RegExp | undefined; protocol?: RegExp | undefined; error?: string | ... 1 more ... | undefined; message?: string | undefined; } | undefined): ZodString' is deprecated.
 
-[7m37[0m       consultancy: z.string().url(),
-[7m  [0m [93m                              ~~~[0m
-[96msrc/content.config.ts[0m:[93m36[0m:[93m26[0m - [93mwarning[0m[90m ts(6385): [0m'(params?: string | { normalize?: boolean | undefined; pattern?: RegExp | undefined; abort?: boolean | undefined; hostname?: RegExp | undefined; protocol?: RegExp | undefined; error?: string | ... 1 more ... | undefined; message?: string | undefined; } | undefined): ZodString' is deprecated.
+37       consultancy: z.string().url(),
+                                 ~~~
+src/content.config.ts:36:26 - warning ts(6385): '(params?: string | { normalize?: boolean | undefined; pattern?: RegExp | undefined; abort?: boolean | undefined; hostname?: RegExp | undefined; protocol?: RegExp | undefined; error?: string | ... 1 more ... | undefined; message?: string | undefined; } | undefined): ZodString' is deprecated.
 
-[7m36[0m       github: z.string().url().optional(),
-[7m  [0m [93m                         ~~~[0m
-[96msrc/content.config.ts[0m:[93m35[0m:[93m28[0m - [93mwarning[0m[90m ts(6385): [0m'(params?: string | { normalize?: boolean | undefined; pattern?: RegExp | undefined; abort?: boolean | undefined; hostname?: RegExp | undefined; protocol?: RegExp | undefined; error?: string | ... 1 more ... | undefined; message?: string | undefined; } | undefined): ZodString' is deprecated.
+36       github: z.string().url().optional(),
+                            ~~~
+src/content.config.ts:35:28 - warning ts(6385): '(params?: string | { normalize?: boolean | undefined; pattern?: RegExp | undefined; abort?: boolean | undefined; hostname?: RegExp | undefined; protocol?: RegExp | undefined; error?: string | ... 1 more ... | undefined; message?: string | undefined; } | undefined): ZodString' is deprecated.
 
-[7m35[0m       linkedin: z.string().url(),
-[7m  [0m [93m                           ~~~[0m
+35       linkedin: z.string().url(),
+                              ~~~
 
-Result (130 files): 
+Result (132 files):
 - 0 errors
 - 0 warnings
 - 6 hints

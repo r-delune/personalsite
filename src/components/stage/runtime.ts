@@ -1,3 +1,11 @@
+import { RhythmResponse } from './rhythm.ts';
+import { sectionGlow, surfaceMoment, createSurfaceMoment } from './moon-glow.ts';
+import { prepareDirector, directorAt, directorStructure, createDirectorFrame, previewDirector, previewSeconds, GESTURES, TEXTURES, type DirectorPlan } from './director.ts';
+import { applyDirector } from './director-apply.ts';
+import { prepareSignature, signatureAt, createSignatureFrame, isSignature, type Signature, type SignaturePlan } from './signatures.ts';
+import { prepareHits, hitAt, hitMotion, createHitFrame, MEDIUM_TIER, type HitPlan } from './section-hits.ts';
+import { createInscriptionPlayer } from "./inscription-player.ts";
+import { MOODS, isMixMood, moodJourney, chapterPaletteStep, type MixMood } from "./moods.ts";
 // Hosts the one background scene. Reads the app only through the stage
 // bridge (D-042). Owns frame tiers, the quality governor, route poses,
 // exclusion zones, motion settings, context loss and the poster swap.
@@ -32,7 +40,7 @@ import {
 } from "./coupling.ts";
 import { CAPS, MAX_EXCLUSIONS, PALETTE, VARIANTS, variantFromString, type SceneParams, type VariantId } from "./params.ts";
 import type { BuiltScene } from "./scene.ts";
-import { validStoryboard, storyboardAt, storyboardTint, isListeningSurface, markerState, crossedMarker, markerAnticipation, type Marker, type Storyboard } from "./storyboard.ts";
+import { validStoryboard, storyboardAt, storyboardTint, isListeningSurface, markerState, crossedMarker, markerAnticipation, type Marker, type Character, type Storyboard } from "./storyboard.ts";
 import { LayerEnvelopes, validLayers, type InstrumentLayers } from "./layers.ts";
 import {prepareJourney,journeyAt,journeyPose,crossedPeak} from "./journey.ts";
 import "./storyboard.css";
@@ -68,9 +76,19 @@ export interface StageStats {
   frames: number;
 }
 export interface StageController {
+  inscribe(text:string,options?:{cohort?:number;assembly?:number;debug?:boolean}):Promise<void>;
+  directorInfo(): {plan:DirectorPlan|null;frame:ReturnType<typeof createDirectorFrame>;preview:string|null};
+  setDirector(enabled:boolean):void;
+  soloDirector(gesture:number,character?:Character|null):void;
+  soloSignature(kind:Signature|null):void;
+  signatureInfo():{kind:Signature;preview:boolean;amount:number;at:number|null};
+  /** Dev: fire a synthetic section hit (dir -1|0|1, amplitude 0..1). */
+  soloHit(dir:number,amp:number):void;
+  hitInfo():{plan:HitPlan|null;frame:ReturnType<typeof createHitFrame>};
   journeyInfo(): {value:number;peakAt:number|null;ending:number} | null;
   markerInfo(): { next: Marker | null; countdown: number } | null;
   setVariant(v: VariantId): void;
+  setMood(value: MixMood | null): void;
   setParam<K extends keyof SceneParams>(key: K, value: SceneParams[K]): void;
   params(): SceneParams;
   /** Editor saves invalidate the optional music data without restarting audio. */
@@ -79,7 +97,7 @@ export interface StageController {
   renderNow(): void;
   destroy(): void;
   /** Development-only diagnostics read from the actual uniforms and renderer. */
-  inspect?: () => { palette: string[]; light: number[]; rim: number; atmosphere: number; geometries: number; textures: number; tempo: ReturnType<typeof tempoProfile>; breath: number; high: number; twinkleRate: number; sparkle: number; rippleSeconds: number };
+  inspect?: () => { palette: string[]; light: number[]; rim: number; atmosphere: number; geometries: number; textures: number; tempo: ReturnType<typeof tempoProfile>; breath: number; high: number; twinkleRate: number; sparkle: number; rippleSeconds: number; inscription:{age:number;count:number;rect:number[];active:boolean} };
 }
 
 let active: Promise<StageController | null> | null = null;
@@ -124,12 +142,33 @@ async function start(options: StageOptions): Promise<StageController | null> {
     return null;
   }
   const u = built.uniforms;
+  const surfaceFrame = createSurfaceMoment();
   const smooth = new VisualSmoother();
   const { Color, SRGBColorSpace } = await import("three");
   const fixedPalette = [new Color(PALETTE.accent),new Color(PALETTE.accent2)];
   const storyPalette = fixedPalette.map(c=>c.clone());
   const particlePalette = u.uParticlePalette.value.map(c=>c.clone());
+  let moodOverride: MixMood | null = import.meta.env.DEV&&isMixMood(query.get("mood"))?query.get("mood") as MixMood:null;
+  const activeMood=()=>storyItem?.startsWith("mix:") ? MOODS[moodOverride ?? story?.mood ?? "dusk"] : null;
   let story: Storyboard | null = null, storyItem: string | null = null, storyRequest = 0;
+  let directorEnabled=!(import.meta.env.DEV&&query.get('director')==='0');
+  const gestureBudget=import.meta.env.DEV&&query.get('gesture-budget')==='1';
+  let directorPlan:DirectorPlan|null=null,directorSuppressedAt=-Infinity,directorPresence=0;
+  const directorFrame=createDirectorFrame();
+  const directorState={layers:0,drop:0,dropped:false,band:'',left:'',bandStrength:0,angle:0,strength:0};
+  let soloKind=-1,soloAt=-1,soloCharacter:Character|null=null;
+  let signaturePlan:SignaturePlan|null=null,signatureBuild=true;
+  const signatureFrame=createSignatureFrame();
+  let signatureSolo:Signature|null=import.meta.env.DEV&&isSignature(query.get('signature'))?query.get('signature') as Signature:null;
+  let signatureSoloAt=performance.now();
+  const signaturePreview:SignaturePlan={kind:'rain',strength:1,at:4,lead:4};
+  // Section hits (D-085). `?hits=0` (dev) compares against the plain crossfade;
+  // `?ticks=1` flashes and `?ticks=click` also clicks on every hit/marker.
+  const hitsEnabled=!(import.meta.env.DEV&&query.get('hits')==='0');
+  const ticks=import.meta.env.DEV?query.get('ticks'):null;
+  let hitPlan:HitPlan|null=null,soloHitPlan:HitPlan|null=null,soloHitAt=-1,poseEaseOut=false,tickPos=-1,tickFlash=0;
+  let tickAudio:AudioContext|null=null;
+  const hitFrame=createHitFrame();
   let markerHit: Marker | null = null, suppressUntil = -1;
   let instrumentLayers: InstrumentLayers | null = null;
   const layerEnvelopes = new LayerEnvelopes();
@@ -146,9 +185,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
   caption.setAttribute("aria-hidden", "true");
   document.body.append(caption);
   const storyCache = new Map<string, Storyboard | null>();
-  const loadStory = async (id: string | null, refresh = false) => {
+  const loadStory = async (id: string | null, refresh = false, presentTitle = false) => {
     const request = ++storyRequest;
-    storyItem = id; story = null; captionKey = ""; markerHit=null; suppressUntil=-1;
+    storyItem = id; story = null; directorPlan=null; signaturePlan=null; hitPlan=null; captionKey = ""; markerHit=null; suppressUntil=-1;
     instrumentLayers=null;
     if (!id) return;
     if(refresh) {storyCache.delete(id);layerCache.delete(id);}
@@ -157,7 +196,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(layerCache.has(id))return layerCache.get(id)!;
       let data: InstrumentLayers | null=null;
       try {
-        const r=await fetch(`/data/layers/${id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`,{cache:import.meta.env.DEV?'no-store':'default'});
+        const layerURL = import.meta.env.DEV && id.startsWith('local:') ? `/__local-tracks/data/${id.slice(6)}/layers.json` : `/data/layers/${id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`;
+        const r=await fetch(layerURL,{cache:import.meta.env.DEV?'no-store':'default'});
         const json:unknown=r.ok?await r.json():null;
         if(validLayers(json,itemDuration))data=json;
       } catch {}
@@ -167,7 +207,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
     let data = storyCache.get(id);
     if (data === undefined) {
       try {
-        const r = await fetch(`/data/storyboards/${id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`,{cache:import.meta.env.DEV?'no-store':'default'});
+        const storyURL = import.meta.env.DEV && id.startsWith("local:")
+          ? `/__local-tracks/data/${id.slice(6)}/storyboard.json`
+          : `/data/storyboards/${id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`;
+        const r = await fetch(storyURL,{cache:import.meta.env.DEV?'no-store':'default'});
         const json: unknown = r.ok ? await r.json() : null;
         data = validStoryboard(json) ? json : null;
       } catch { data = null; }
@@ -179,6 +222,12 @@ async function start(options: StageOptions): Promise<StageController | null> {
     instrumentLayers=layers;
     layerEnvelopes.seek(bridge.getSnapshot().positionSec);
     story = data;
+    signaturePlan=story?prepareSignature(story):null;
+    signatureBuild=!!story&&!!signaturePlan&&(journeyAt(story,signaturePlan.at-signaturePlan.lead)?.amount??1)>=.5;
+    inscriptions.load(story,bridge.getSnapshot().positionSec,presentTitle&&inscriptionsEnabled);
+    directorPlan=story?prepareDirector(hitsEnabled?story:{...story,hits:undefined}):null;
+    hitPlan=story&&hitsEnabled?prepareHits(story):null;
+    directorSuppressedAt=bridge.getSnapshot().positionSec>2?bridge.getSnapshot().positionSec:-Infinity;
     if(refresh)peakFired=story?.peakAt!==undefined&&bridge.getSnapshot().positionSec>=story.peakAt;
     tempo=tempoProfile(story?.bpm ?? bridge.getItemMeta()?.bpm);
     u.uRipple.value.w=params.rippleSeconds*tempo.rippleScale;
@@ -195,14 +244,23 @@ async function start(options: StageOptions): Promise<StageController | null> {
         particlePalette[i].setHSL(hsl.h,Math.min(.55,hsl.s),Math.max(.2,Math.min(.75,hsl.l+(i%2?-.18:.08))),SRGBColorSpace);
       }
       particlePalette[4].copy(u.uMoon.value);
+      storyPalette[0].getHSL(hsl,SRGBColorSpace);
+      u.uComplement.value.setHSL((hsl.h + .5) % 1, Math.min(.42, Math.max(.2, hsl.s)), .58, SRGBColorSpace);
     }
     if (reduced()) updateCaption(bridge.getSnapshot(),performance.now());
     schedule();
   };
   const baseDpr = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2);
   const governor = new QualityGovernor();
+  // Development-only fixed tier makes paired GPU probes comparable.
+  const requestedQuality=Number(query.get("quality"));
+  const fixedQuality=import.meta.env.DEV&&query.has("quality")&&[1,.75,.5,.25,.125].includes(requestedQuality)?requestedQuality:null;
+  if(fixedQuality!==null)governor.quality=fixedQuality;
+  const inscriptions=createInscriptionPlayer(bridge,u,mobile);
+  const inscriptionsEnabled=!(import.meta.env.DEV&&query.get("inscriptions")==="0");
   const env = new PhaseEnvelopes(params.idleColour);
   const presence = new PlayingPresence();
+  const rhythm = new RhythmResponse();
 
   // ---- state
   let width = 0,
@@ -299,7 +357,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   };
   const glideTo = (route: string, now: number) => {
     Object.assign(poseFrom, pose);
-    poseSeconds = poseSecondsFor(poseRoute, route);
+    poseSeconds = route.startsWith("storyboard-")&&activeMood()?Math.min(activeMood()!.shotSeconds,activeMood()!.transitionSeconds):poseSecondsFor(poseRoute, route);
     poseFor(route, width / Math.max(1, height), poseTo);
     poseStart = now;
     poseRoute = route as StageSnapshot["route"];
@@ -391,9 +449,57 @@ async function start(options: StageOptions): Promise<StageController | null> {
         setTimeout(()=>{ if(captionKey===key) caption.classList.remove("is-visible"); }, 4000);
       }
     } else { captionKey=""; captionUntil=0; }
-    caption.classList.toggle("is-visible", storyMode && now < captionUntil);
+    const inscriptionFallback=inscriptions.caption(snap.positionSec);
+    if(inscriptionFallback)caption.textContent=inscriptionFallback;
+    const titleInDust=!reduced()&&governor.quality>.25&&(inscriptions.active||(inscriptions.titleReady&&snap.positionSec<2));
+    caption.classList.toggle("is-visible", storyMode && (!!inscriptionFallback || now < captionUntil) && !titleInDust);
   }
 
+  /** Section hits act after the final smoothing filter so the strike lands
+   * crisply (D-085). Values are recomputed from scratch every frame. */
+  function applyHit(dt: number) {
+    const f=hitFrame,p=import.meta.env.DEV&&soloHitPlan&&performance.now()-soloHitAt<7000?1:directorPresence,r=reduced();
+    const s=f.strike*p,st=f.settle*p,inh=f.inhale*p,up=f.dir>0,down=f.dir<0;
+    tickFlash=Math.max(0,tickFlash-dt*4);
+    built.composite.uniforms.uExposure.value=params.exposure*(1-.08*inh+(up?.16:down?.04:.08)*s-(down?.12*st:0)+.35*tickFlash);
+    if(r||!(s>0||st>0||inh>0))return;
+    // Inhale: the dust draws in (same channel as build anticipation).
+    u.uMarker.value.x=Math.max(u.uMarker.value.x,inh);
+    // Strike: limb flash, dust bloom, one radial gust, sparkle; a transient
+    // above the D-070 continuous caps for under a second (D-085-BUDGET).
+    u.uMarker.value.y=Math.max(u.uMarker.value.y,(up?1:.5)*s);
+    u.uRimGain.value=Math.min(1+CAPS.rim+.35*s,u.uRimGain.value+.35*s);
+    u.uSparkle.value*=1+(up?.9:.3)*s;
+    u.uAtmoThick.value*=1+(up?.35:.1)*s;
+    u.uWeather.value.x=Math.max(u.uWeather.value.x,(up?1:down?.25:.5)*s);
+    u.uWeather.value.w=1;
+    // Camera: a push on the beat that eases back over the settle (up hits),
+    // and a slight pull-back during the inhale.
+    u.uRadius.value*=1-.025*inh+.045*f.camera*st;
+    if(down){u.uWeather.value.y=Math.max(u.uWeather.value.y,st);u.uColour.value*=1-.18*st;u.uRadius.value*=1-.025*st;}
+    // One clean pressure wave travelling out from the moon through the dust.
+    if(f.amp>=MEDIUM_TIER&&f.age>=0&&f.age<u.uRipple.value.w&&(s>0||st>0)) {
+      u.uRipple.value.x=f.age;u.uRipple.value.z=params.rippleStrength*(1+f.amp)*p*(down?.6:1.2);
+      u.uRipple.value.y=Math.atan2(-pose.cy,-pose.cx)-1.1;u.uRippleLight.value=1;
+    }
+  }
+  function tick(story: Storyboard, pos: number, playing: boolean) {
+    if(playing&&tickPos>=0&&pos>tickPos&&pos-tickPos<.5) {
+      let crossed=false;
+      for(const h of story.hits??[])if(h[0]>tickPos&&h[0]<=pos)crossed=true;
+      for(const m of story.markers??[])if(!m.minor&&m.at>tickPos&&m.at<=pos)crossed=true;
+      if(crossed) {
+        tickFlash=1;
+        if(ticks==='click')try {
+          tickAudio??=new AudioContext();
+          const o=tickAudio.createOscillator(),g=tickAudio.createGain(),t0=tickAudio.currentTime;
+          o.frequency.value=1800;g.gain.setValueAtTime(.25,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.03);
+          o.connect(g).connect(tickAudio.destination);o.start(t0);o.stop(t0+.04);
+        } catch {}
+      }
+    }
+    tickPos=pos;
+  }
   function step(now: number, dt: number) {
     const snap = bridge.getSnapshot();
     const features = bridge.getFeatures();
@@ -401,19 +507,43 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const sim = dt * (seekBoost > 0 ? 1 : Math.max(1, timeScale()));
     ensureMacro(snap);
     const storyMode = isListeningSurface(snap.ui,snap.route);
-    if (storyMode && snap.itemId !== storyItem) void loadStory(snap.itemId);
-    const structure = storyMode && story ? markerState(story,snap.positionSec) : null;
+    if (storyMode && snap.itemId !== storyItem) void loadStory(snap.itemId,false,snap.ui==='storyboard');
+    const directing=directorEnabled&&storyMode&&!!directorPlan;
+    if(directing)directorAt(directorPlan!,snap.positionSec,reduced(),directorFrame,directorSuppressedAt);
+    else {directorFrame.texture.fill(0);directorFrame.channels.fill(0);directorFrame.hero=-1;directorFrame.budget=0;}
+    const soloActive=import.meta.env.DEV&&soloAt>=0&&now-soloAt<(previewSeconds(soloKind)+.7)*1000&&soloKind>=0;
+    const signatureSoloActive=import.meta.env.DEV&&signatureSolo!==null&&signatureSolo!=='none'&&now-signatureSoloAt<12000;
+    if(signatureSoloActive){
+      signaturePreview.kind=signatureSolo!;
+      signatureAt(signaturePreview,(now-signatureSoloAt)/1000,signatureFrame,reduced());
+      directorFrame.channels.fill(0);directorFrame.hero=-1;directorFrame.budget=0;
+    }else signatureAt(directing&&signatureSolo!=='none'?signaturePlan:null,snap.positionSec,signatureFrame,reduced(),directorSuppressedAt,signatureBuild);
+    if(soloActive)previewDirector(soloKind,(now-soloAt)/1000,directorFrame);
+    if(import.meta.env.DEV&&soloCharacter)for(let i=0;i<5;i++)directorFrame.texture[i]=TEXTURES[soloCharacter][i];
+    if(import.meta.env.DEV&&soloHitPlan&&now-soloHitAt<7000)hitAt(soloHitPlan,(now-soloHitAt)/1000,reduced(),hitFrame);
+    else if(!soloActive&&!signatureSoloActive&&directing&&hitsEnabled&&hitPlan)hitAt(hitPlan,snap.positionSec,reduced(),hitFrame,directorSuppressedAt);
+    else {hitFrame.inhale=hitFrame.strike=hitFrame.settle=hitFrame.amp=hitFrame.camera=0;hitFrame.age=-1;hitFrame.index=-1;}
+    directorPresence=approach(directorPresence,phase==='playing'||soloActive||signatureSoloActive||!!soloCharacter?1:0,dt,.35);
+    if(directing&&directorFrame.channels[7]>0&&!soloActive) {
+      if(peakFired&&peakEventAt<0)directorFrame.channels[7]=0;
+      else if(!peakFired){peakFired=true;peakEventAt=story!.peakAt!;}
+    }
+    if(import.meta.env.DEV&&ticks&&story)tick(story,snap.positionSec,phase==='playing');
+    const structure = directing ? directorStructure(directorPlan!,snap.positionSec,directorState) : storyMode && story ? markerState(story,snap.positionSec) : null;
     const journey=storyMode&&story?journeyAt(story,snap.positionSec):null;
-    const amount=journey ? journey.amount*(1-visualDrop)+Math.min(.06,journey.amount)*visualDrop : null;
-    if(storyMode&&story&&phase==='playing'&&crossedPeak(story,lastPos,snap.positionSec,.75+sim*1.5,peakFired,seekBoost>0)) {
+    const mood=storyMode?activeMood():null;
+    const journeyAmount=journey?(mood?moodJourney(journey.amount,mood):journey.amount):0;
+    const amount=journey ? journeyAmount*(1-visualDrop)+Math.min(.06,journeyAmount)*visualDrop : null;
+    if(!directing&&storyMode&&story&&phase==='playing'&&crossedPeak(story,lastPos,snap.positionSec,.75+sim*1.5,peakFired,seekBoost>0)) {
       peakFired=true;peakEventAt=story.peakAt!;
     }
     const peakAge=peakEventAt<0?-1:snap.positionSec-peakEventAt;
     const peakStrength=story?.markers?.find(m=>m.kind==='peak')?.strength ?? 1;
     const peakTarget=peakAge>=0&&peakAge<8&&!reduced()&&phase==='playing'?Math.sin(peakAge/8*Math.PI)*peakStrength:0;
-    const anticipationTarget = structure && phase==='playing' ? markerAnticipation(structure.next,snap.positionSec,story!.bpm,
-      reduced() || structure.next?.at===suppressUntil) : 0;
-    const hit = storyMode && story && phase==='playing'
+    const legacyNext = !directing&&story ? markerState(story,snap.positionSec).next : null;
+    const anticipationTarget = !directing && structure && phase==='playing' ? markerAnticipation(legacyNext,snap.positionSec,story!.bpm,
+      reduced() || legacyNext?.at===suppressUntil) : 0;
+    const hit = !directing && storyMode && story && phase==='playing'
       ? crossedMarker(story,lastPos,snap.positionSec,.75+sim*1.5,seekBoost>0) : null;
     if(hit) markerHit=hit;
     anticipationEnvelope=approach(anticipationEnvelope,anticipationTarget,dt,anticipationTarget>anticipationEnvelope ? .35 : .8);
@@ -427,9 +557,35 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
     bloomEnvelope=approach(bloomEnvelope,bloomTarget,dt,bloomTarget>bloomEnvelope ? .12 : .7);
     peakEnvelope=approach(peakEnvelope,peakTarget,dt,peakTarget>peakEnvelope ? .12 : .9);
-    const bloom=reduced()?0:bloomEnvelope, peakBloom=reduced()?0:peakEnvelope;
+    const bloom=reduced()?0:bloomEnvelope, peakBloom=reduced()?0:directing||soloActive?directorFrame.channels[7]*directorPresence:peakEnvelope;
 
     env.step(dt, phase, Math.max(0, (now - snap.phaseSince) / 1000));
+
+    // Level animates fine surface grains. Broad colour is reserved for sparse
+    // musical moments; quality pressure removes Earth before adding GPU work.
+    if (!env.hold || reduced()) {
+      const active = phase === 'playing' && !reduced();
+      const level = active ? Math.max(0, Math.min(1, features.energy)) : 0;
+      const transition = active && storyMode ? sectionGlow(story, snap.positionSec, directorSuppressedAt) : 0;
+      u.uFaceGlow.value.set(
+        smooth.scalar('faceLevel', level, dt, level > u.uFaceGlow.value.x ? .22 : .9),
+        smooth.scalar('faceTransition', transition, dt, .28),
+      );
+      surfaceMoment(active && storyMode ? story : null, snap.positionSec, directorSuppressedAt, surfaceFrame);
+      if (import.meta.env.DEV && active && storyMode) {
+        const preview = query.get('surface-preview');
+        if (preview === 'earth') { surfaceFrame.earth = 1; surfaceFrame.amber = 0; }
+        if (preview === 'amber') surfaceFrame.amber = 1;
+        if (preview === 'colour') surfaceFrame.complement = 1;
+      }
+      const earthBudget = Math.max(0, Math.min(1, (governor.quality - (mobile ? .5 : .25)) / .25));
+      u.uSurfaceMood.value.set(
+        smooth.scalar('surfaceAmber', surfaceFrame.amber, dt, 1.6),
+        smooth.scalar('surfaceEarth', surfaceFrame.earth * earthBudget, dt, 2.4),
+        smooth.scalar('surfaceComplement', surfaceFrame.complement, dt, 1.8),
+        reduced() ? 0 : smooth.scalar('surfacePresence', active ? 1 : 0, dt, 1),
+      );
+    }
 
     if (!reduced()) presence.step(dt, phase);
 
@@ -465,7 +621,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }
     seekBoost = Math.max(0, seekBoost - dt);
 
-    layerEnvelopes.step(instrumentLayers,snap.positionSec,sim,phase==='playing',env.hold);
+    layerEnvelopes.step(instrumentLayers,snap.positionSec,sim,phase==='playing',env.hold,mood?.layerProfile);
     const layer=layerEnvelopes.values, layerMix=storyMode ? layerEnvelopes.mix : 0;
     const c = env.coupling;
     const gains = musicalGains(
@@ -480,36 +636,61 @@ async function start(options: StageOptions): Promise<StageController | null> {
     gains.atmosphere=1+(gains.atmosphere-1)*(1-layerMix+layerMix*layer.pads);
     gains.sparkle=1+(gains.sparkle-1)*(1-layerMix+layerMix*layer.air);
 
+    if(mood) {
+      gains.drift=1+(gains.drift-1)*mood.dust;
+      gains.atmosphere=1+(gains.atmosphere-1)*mood.aurora;
+      gains.density=.72+(gains.density-.72)*mood.dust;
+      gains.sparkle=1+(gains.sparkle-1)*mood.dust;
+      built.composite.uniforms.uGrain.value=Math.min(.05,params.grain*mood.grain);
+    }else built.composite.uniforms.uGrain.value=params.grain;
+
     // The native audio clock owns shots; /sky and the site share this path.
     let route = snap.route;
     const currentSection = story ? storyboardAt(story, snap.positionSec) : null;
-    if (storyMode && !reduced()) route = `storyboard-${currentSection?.pose ?? 0}`;
+    if (storyMode && !reduced()) {
+      const poseIndex=mood?mood.poses[(currentSection?.section??0)%5]:currentSection?.pose??0;
+      route=`storyboard-${poseIndex}`;
+    }
     // Reduced motion keeps the current framing while still showing captions.
     if (reduced() && storyMode) route = poseRoute;
     const targetTint = journey ? Math.min(1,(amount ?? 0)+visualLayers*.06*(1-journey.ending)) : reduced() ? 0 : storyboardTint(storyMode ? "storyboard" : snap.ui, structure?.dropped ? .04 : (currentSection?.energy ?? 0)+.1*(structure?.layers ?? 0));
-    colourMix = storyMode ? (approach(colourMix,targetTint,dt,2)) : 0;
-    const tint = journey && storyMode ? 1 : colourMix;
+    const committing=hitFrame.age>=0&&hitFrame.age<.6&&!!hitPlan?.section[hitFrame.index];
+    colourMix = storyMode ? (approach(colourMix,targetTint,dt,committing?.15:2)) : 0;
+    const tint = (journey && storyMode ? 1 : colourMix)*(mood?.palette ?? 1);
     u.uAccent.value.copy(fixedPalette[0]).lerp(storyPalette[0], tint);
     u.uAccent2.value.copy(fixedPalette[1]).lerp(storyPalette[1], tint);
+    if(mood) {
+      const nudge=chapterPaletteStep(story?.chapterStarts,snap.positionSec);
+      const firstWarm=storyPalette[0].r-storyPalette[0].b>storyPalette[1].r-storyPalette[1].b;
+      const warm=storyPalette[firstWarm?0:1];
+      u.uAccent.value.lerp(storyPalette[1],Math.max(0,nudge)).lerp(warm,mood.warmth);
+      u.uAccent2.value.lerp(storyPalette[0],Math.max(0,-nudge)).lerp(warm,mood.warmth);
+    }
     updateCaption(snap,now);
     // ---- pose (route camera move, ease-in-out)
-    cameraStrength=snapStoryPose ? (structure?.strength ?? 0) : approach(cameraStrength,structure?.strength ?? 0,dt,1.2);
-    cameraJourney=approach(cameraJourney,amount ?? 0,dt,2);
+    const chapterStrength=mood ? (story?.chapterStarts?.length ? .65 : .45) : 0;
+    cameraStrength=approach(cameraStrength,Math.max(chapterStrength,structure?.strength ?? 0),dt,1.2);
+    cameraJourney=approach(cameraJourney,amount ?? 0,dt,mood?mood.shotSeconds/9:2);
     cameraDrop=approach(cameraDrop,structure?.drop ?? 0,dt,2);
     const scaleTarget=1+.15*visualDrop-.045*visualLayers;
     markerScale=approach(markerScale,scaleTarget,dt,2);
     markerAngle=approach(markerAngle,structure?.angle ?? 0,dt,2);
     if(snapStoryPose && !reduced()) { glideTo(route,now); snapStoryPose=false; }
-    if (route !== poseRoute) glideTo(route, now);
+    if (route !== poseRoute) {
+      // A pose change on a section hit starts moving on the beat (ease-out),
+      // rather than waiting through an eleven-second ease-in.
+      poseEaseOut=storyMode&&hitFrame.age>=0&&hitFrame.age<.6&&hitFrame.amp>=MEDIUM_TIER;
+      glideTo(route, now);
+    }
     if (poseStart >= 0) {
       const t = (now - poseStart) / 1000 / poseSeconds;
-      mixPose(poseFrom, poseTo, easeInOut(t), pose);
+      mixPose(poseFrom, poseTo, poseEaseOut ? 1 - (1 - Math.min(1, Math.max(0, t))) ** 3 : easeInOut(t), pose);
       if (t >= 1) poseStart = -1;
     }
 
     life+=dt;
     // ---- integrated phases: speed changes never jump
-    const motion = (1 - 0.15 * env.inhale) * (0.72 + 0.28 * pose.calm);
+    const motion = (1 - 0.15 * env.inhale) * (0.72 + 0.28 * pose.calm) * (1 - (1 - hitMotion(hitFrame)) * directorPresence);
     drift += dt * (1-.7*visualDrop) * params.driftSpeed * (env.hold ? 1 : gains.drift) * motion;
     spin += dt * params.spinSpeed * motion;
     twinkle += dt * (1.1 + (tempo.twinkleRate - 1.1) * c) * (journey?1+CAPS.sparkle*(1/3+2/3*(amount ?? 0))*c:1);
@@ -580,9 +761,15 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uRipple.value.x = rippleAge;
     u.uRipple.value.z = rippleAge >= 0 ? params.rippleStrength * rippleStrength * (journey?1/3+2/3*(amount ?? 0):1) : 0;
     const grid = beatGrid(story?.bpm ?? bridge.getItemMeta()?.bpm, story?.beatStartAtSec ?? bridge.getItemMeta()?.beatStartAtSec, snap.positionSec);
-    u.uBeat.value.set(grid.bar, grid.beat, reduced() ? 0 : presence.pulse*(journey?1/3+2/3*(amount ?? 0):1), low*(1-layerMix)+layer.bass*layerMix);
+    const rhythmScore = macro ? bridge.getScoreWindow(Math.max(0, snap.positionSec - 1), snap.positionSec) : null;
+    const detectedOnset = layerEnvelopes.events.reduce((v, e) => Math.max(v, e.age >= 0 ? e.strength * Math.exp(-e.age / .16) : 0), 0);
+    const beatBpm = instrumentLayers?.beat.bpm ?? story?.bpm ?? bridge.getItemMeta()?.bpm;
+    const beatStart = instrumentLayers?.beat.startSec ?? story?.beatStartAtSec ?? bridge.getItemMeta()?.beatStartAtSec;
+    const accent = env.hold ? rhythm.accent : rhythm.step(rhythmScore, snap.positionSec, dt, phase === 'playing', beatBpm, beatStart, detectedOnset);
+    u.uBeat.value.set(grid.bar, grid.beat, reduced() ? 0 : presence.pulse, accent);
     const bandLevel=(name:string,value:number)=>structure?.band===name?value+(1-value)*shiftEnvelope:structure?.left===name?value*(1-.85*shiftEnvelope):value;
     u.uBands.value.set(bandLevel('low',low)*(1-layerMix)+layer.bass*layerMix, bandLevel('mid',mid), bandLevel('high',high), reduced() ? 0 : presence.orbits*(journey?1/3+2/3*(amount ?? 0):1));
+    if(mood) { u.uBands.value.w*=mood.orbit; u.uColour.value*=mood.palette; }
     if(hit && (hit.kind==='turn' || hit.minor) && !reduced()) {
       rippleAge=0; rippleStrength=hit.strength*(hit.minor ? .25 : .45);
       u.uRipple.value.x=0; u.uRipple.value.z=params.rippleStrength*rippleStrength*(journey?1/3+2/3*(amount ?? 0):1);
@@ -604,12 +791,42 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uParallax.value.set(-parallax.x * 6 * unit * pose.calm, parallax.y * 6 * unit * pose.calm);
     built.composite.uniforms.uTime.value += dt;
 
+    if(directing||(import.meta.env.DEV&&(soloAt>=0||soloCharacter))) {
+      applyDirector(directorFrame,u,CAPS,directorPresence,governor.quality,reduced(),gestureBudget,params.sparkle);
+      let gestureDucking=0;
+      for(let i=1;i<8;i++)gestureDucking=Math.max(gestureDucking,directorFrame.channels[i]);
+      for(const onset of u.uOnsets.value)onset.y*=1-.65*gestureDucking;
+      if(mobile&&!storyMode)u.uTexture.value.z=0;
+      built.composite.uniforms.uGrain.value=Math.min(.05,params.grain*(.85+.3*directorFrame.texture[4])*(mood?.grain??1));
+    } else {u.uTexture.value.set(0,0,0,0);u.uGesture.value.set(0,0,0,0);u.uWeather.value.set(0,0,0,0);}
+
+    const inscriptionActive=inscriptions.frame(snap,dt,governor.quality,storyMode,reduced()||!inscriptionsEnabled);
+    if(inscriptionActive&&inscriptions.assembling) {
+      u.uGesture.value.multiplyScalar(.35);u.uGesture.value.x=0;
+      u.uWeather.value.x*=.35;
+      u.uMarker.value.x*=.35;u.uMarker.value.y*=.35;
+      for(const onset of u.uOnsets.value)onset.y=0;
+    }
+    const signatureAmount=reduced()?0:signatureFrame.amount*directorPresence*(inscriptionActive&&inscriptions.assembling?.35:1);
+    u.uStorm.value.set(smooth.scalar('signature',signatureAmount,dt,.12),signatureFrame.spread,signatureFrame.direction,signatureFrame.age);
+    if(reduced())u.uStorm.value.x=0;
+    u.uStormTempo.value=story?.bpm&&story.bpm>0?story.bpm:120;
+
     // Filter the complete continuous output, including transitions between
     // journey/browse branches and data that arrives after playback starts.
     for (const key of ["uRadius", "uCalm", "uMotion", "uParticleMode", "uRimGain", "uDensity", "uSparkle", "uAtmoThick", "uEdge", "uColour", "uDim", "uWave", "uRippleLight"] as const)
       u[key].value = smooth.scalar(key, u[key].value, dt, key === "uRadius" ? .22 : .35);
     for (const key of ["uCenter", "uJourney", "uMarker", "uInstruments", "uLayerTexture", "uBands", "uAccent", "uAccent2"] as const)
       smooth.vector(key, u[key].value, dt, key === "uCenter" ? .22 : .4);
+    // These channels displace existing particles too. Filter them before the
+    // deliberate section strike, which keeps its original attack timing.
+    for(const key of ["uTexture","uGesture","uWeather"] as const)
+      smooth.vector(key,u[key].value,dt,.18);
+    // Reserve the fast accent's rim budget after smoothing and director output.
+    // It must not be delayed by the continuous-channel low-pass filter.
+    u.uRimGain.value = Math.min(u.uRimGain.value, 1 + CAPS.rim - (.12 + .20 * u.uBeat.value.w) * u.uBeat.value.z);
+    applyHit(dt);
+    if(signatureFrame.direction<0)built.composite.uniforms.uExposure.value*=1-.05*u.uStorm.value.x;
     for (let i=0;i<particlePalette.length;i++) {
       u.uParticlePalette.value[i].copy(particlePalette[i]);
       smooth.vector(`palette-${i}`,u.uParticlePalette.value[i],dt,1.2);
@@ -624,6 +841,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     stats.ripple = rippleAge;
     return (
       phase === "playing" ||
+      soloActive || signatureSoloActive ||
       poseStart >= 0 ||
       (rippleAge >= 0 && !env.hold) ||
       disturb > 0.01 ||
@@ -652,9 +870,21 @@ async function start(options: StageOptions): Promise<StageController | null> {
     frames: 0,
   };
 
+  // Publish the moon's screen disc for the focus-mode orbit playhead (CSS px).
+  // Written only when it moves by more than half a pixel.
+  let moonX=-1,moonY=-1,moonR=-1;
+  const rootStyle=document.documentElement.style;
+  function publishMoon() {
+    const w=u.uViewport.value.x,h=u.uViewport.value.y;
+    const x=(u.uCenter.value.x/u.uAspect.value+1)*w/2,y=(1-u.uCenter.value.y)*h/2,r=u.uRadius.value*h/2;
+    if(Math.abs(x-moonX)+Math.abs(y-moonY)+Math.abs(r-moonR)<.5)return;
+    moonX=x;moonY=y;moonR=r;
+    rootStyle.setProperty('--moon-x',`${x.toFixed(1)}px`);rootStyle.setProperty('--moon-y',`${y.toFixed(1)}px`);rootStyle.setProperty('--moon-r',`${r.toFixed(1)}px`);
+  }
   function draw(dt=0) {
     built.setBloom(!mobile && !reduced());
     built.render(dt);
+    publishMoon();
     stats.gpuMs=built.gpuMs();
     stats.particles=Math.round((built.counts.surface+built.counts.dust+built.counts.ring)*built.drawQuality());
     if(import.meta.env.DEV) {
@@ -674,13 +904,15 @@ async function start(options: StageOptions): Promise<StageController | null> {
       host!.dataset.radius=u.uRadius.value.toFixed(3);
       host!.dataset.density=u.uDensity.value.toFixed(3);
       host!.dataset.marker=u.uMarker.value.toArray().map(n=>n.toFixed(3)).join(",");
+      host!.dataset.mood=activeMood() ? moodOverride ?? story?.mood ?? "dusk" : "none";
       host!.dataset.instrumentSource=instrumentLayers?.source ?? 'score';
       host!.dataset.instruments=u.uInstruments.value.toArray().map(n=>n.toFixed(3)).join(',');
       host!.dataset.layerMix=u.uLayerTexture.value.z.toFixed(3);
       host!.dataset.rim=u.uRimGain.value.toFixed(4);
       host!.dataset.atmosphere=u.uAtmoThick.value.toFixed(4);
       host!.dataset.peak=u.uJourney.value.y.toFixed(4);
-      host!.dataset.beatSource=story?.beatSource ?? 'metadata';
+      host!.dataset.beatSource=instrumentLayers ? 'layers' : (bridge.getScoreWindow(0,0)?.onsets ? 'onsets' : story?.bpm ? 'metadata' : 'score');
+      host!.dataset.rhythm=u.uBeat.value.toArray().map(n=>n.toFixed(3)).join(',');
       host!.dataset.onsets=u.uOnsets.value.map(e=>e.toArray().map(n=>n.toFixed(3)).join(',')).join(';');
       host!.dataset.bands=u.uBands.value.toArray().map(n=>n.toFixed(3)).join(",");
     }
@@ -731,7 +963,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       const frameMs = lastRender ? now - lastRender : 16.7;
       lastRender = now;
       if (isActive && bridge.getSnapshot().phase === "playing") {
-        governor.sample(frameMs, Math.min(frameMs / 1000, 0.25), built.gpuMs());
+        if(fixedQuality===null)governor.sample(frameMs, Math.min(frameMs / 1000, 0.25), built.gpuMs());
         built.setQuality(governor.quality);
       }
       if (bridge.getSnapshot().phase !== "playing") {
@@ -759,15 +991,23 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }
   }
 
+  let reducedSectionKey='';
   const captionTimer=window.setInterval(()=>{
-    if(reduced() && !document.hidden && !frozen())updateCaption(bridge.getSnapshot(),performance.now());
+    if(reduced() && !document.hidden && !frozen()) {
+      const snap=bridge.getSnapshot();updateCaption(snap,performance.now());
+      const key=story&&isListeningSurface(snap.ui,snap.route)?`${storyItem}:${storyboardAt(story,snap.positionSec).section}`:'';
+      if(key!==reducedSectionKey){reducedSectionKey=key;if(key)renderNow();}
+    }
   },500);
 
   // ---- bridge events
   const unsubscribe = [
     bridge.subscribe("phase", () => schedule()),
     bridge.subscribe("seek", (s) => {
+      inscriptions.seek(s.positionSec);
       presence.seek();
+      rhythm.reset(s.positionSec);
+      directorSuppressedAt=s.positionSec;
       layerEnvelopes.seek(s.positionSec);
       markerHit=null; peakEventAt=-1; snapStoryPose=true;
       if(story?.peakAt!==undefined && s.positionSec>=story.peakAt)peakFired=true;
@@ -780,7 +1020,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
       schedule();
     }),
     bridge.subscribe("itemchange", (s) => {
-      presence.seek();
+      inscriptions.cancel();
+      presence.reset();
+      rhythm.reset(s.positionSec);
       layerEnvelopes.seek(s.positionSec);
       instrumentLayers=null;
       tempo = tempoProfile(bridge.getItemMeta()?.bpm);
@@ -794,7 +1036,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       schedule();
     }),
     bridge.subscribe("ui", () => {
-      if (isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)) void loadStory(bridge.getSnapshot().itemId);
+      if (isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)) void loadStory(bridge.getSnapshot().itemId,false,bridge.getSnapshot().ui==='storyboard');
       else { caption.classList.remove("is-visible"); captionKey=""; }
       if (reduced()) updateCaption(bridge.getSnapshot(),performance.now());
       schedule();
@@ -835,6 +1077,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(id===bridge.getSnapshot().itemId)void refreshMusicData();
   };
   if(import.meta.env.DEV)addEventListener('stage:musicdata',onMusicData);
+  const onShowTitle=()=>{
+    if(inscriptionsEnabled&&bridge.getSnapshot().ui==='storyboard')void inscriptions.showTitle().then(()=>schedule());
+  };
+  document.addEventListener('stage:inscribe-title',onShowTitle);
 
   // Footer/menu toggle labels (the bridge owns the persisted preference).
   const controls = () => {
@@ -906,7 +1152,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   built.setSize(width, height, dpr);
   snapPose(bridge.getSnapshot().route);
   updateExclusions();
-  built.setQuality(1);
+  built.setQuality(governor.quality);
   try {
     await built.compile();
   } catch {}
@@ -922,6 +1168,21 @@ async function start(options: StageOptions): Promise<StageController | null> {
   schedule();
 
   return {
+    inscribe: (text,options)=>inscriptionsEnabled?inscriptions.test(text,options):Promise.resolve(),
+    setDirector(enabled) {if(import.meta.env.DEV)directorEnabled=enabled;},
+    directorInfo:()=>({plan:directorPlan,frame:directorFrame,preview:import.meta.env.DEV?(soloCharacter??(soloAt>=0&&performance.now()-soloAt<(previewSeconds(soloKind)+.7)*1000?GESTURES[soloKind]??null:null)):null}),
+    soloDirector(gesture,character=null) {soloKind=gesture;soloAt=performance.now();soloCharacter=character;signatureSolo=null;schedule();},
+    soloSignature(kind) {
+      if(!import.meta.env.DEV)return;
+      signatureSolo=kind;signatureSoloAt=performance.now();soloKind=-1;soloAt=-1;soloCharacter=null;
+      smooth.scalar('signature',0,0,0);u.uStorm.value.x=0;schedule();
+    },
+    signatureInfo:()=>{
+      const preview=signatureSolo!==null&&signatureSolo!=='none'&&performance.now()-signatureSoloAt<12000;
+      return {kind:preview?signatureSolo!:signatureSolo==='none'?'none':signaturePlan?.kind??'none',preview,amount:u.uStorm.value.x,at:signaturePlan?.at??null};
+    },
+    soloHit(dir,amp) {if(!import.meta.env.DEV)return;soloHitPlan=prepareHits({...(story??{version:1,title:'',artist:'',bpm:null,palette:['#a9c5e5','#a080b5'],sections:[{start:0,end:10,energy:.5,dominant:'mid'}],shots:[{at:0,pose:0}]}),hits:[[1.2,Math.min(1,amp),dir,1,.8,0]]});soloHitAt=performance.now();schedule();},
+    hitInfo:()=>({plan:hitPlan,frame:hitFrame}),
     journeyInfo() {
       if(!story || storyItem!==bridge.getSnapshot().itemId)return null;
       const position=bridge.getSnapshot().positionSec,state=journeyAt(story,position);
@@ -933,6 +1194,12 @@ async function start(options: StageOptions): Promise<StageController | null> {
       const pos=bridge.getSnapshot().positionSec;
       const next=markerState(story,pos).next;
       return {next,countdown:next?Math.max(0,next.at-pos):0};
+    },
+    setMood(value) {
+      moodOverride=value;
+      if(!reduced()&&(story?.mood||storyItem?.startsWith('mix:')))glideTo(poseRoute,performance.now());
+      if(reduced()&&!frozen())renderNow();
+      schedule();
     },
     setVariant(v) {
       variant = v;
@@ -956,6 +1223,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     },
     renderNow,
     inspect: import.meta.env.DEV ? () => ({
+      inscription:{age:u.uInscription.value.x,count:u.uInscription.value.w,rect:u.uInscriptionRect.value.toArray(),active:inscriptions.active},
       tempo: { ...tempo },
       breath, high,
       twinkleRate: 1.1 + (tempo.twinkleRate - 1.1) * env.coupling,
@@ -964,6 +1232,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
       palette: [u.uAccent.value.getHexString(), u.uAccent2.value.getHexString()],
       light: u.uLightDir.value.toArray(),
       rim: u.uRimGain.value,
+      faceGlow: u.uFaceGlow.value.toArray(),
+      surfaceMood: u.uSurfaceMood.value.toArray(),
       atmosphere: u.uAtmoThick.value,
       geometries: renderer.info.memory.geometries,
       textures: renderer.info.memory.textures,
@@ -972,6 +1242,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
       destroyed = true;
       storyRequest++;
       if(import.meta.env.DEV)removeEventListener('stage:musicdata',onMusicData);
+      document.removeEventListener('stage:inscribe-title',onShowTitle);
+      inscriptions.destroy();
       caption.remove();
       clearInterval(captionTimer);
       observer.disconnect();

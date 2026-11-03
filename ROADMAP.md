@@ -3,6 +3,7 @@
 Everything deliberately left out of v1 (`SPEC.md`). Items move into the spec only through a `DECISIONS.md` entry. Each item has a **trigger**, the point at which it is worth doing.
 
 ## Now: v1 (see SPEC.md §12)
+- [x] **Persistent player refinement (D-084):** box-free footer typography, in-place accessible details and responsive baseline/safe-area layout; verification evidence in `artifacts/player-redesign/`.
 - [ ] **Phase 2 app:** D-037–D-042: one-screen home, factual copy, dense catalogues, Work/CV, Writing sample, DOM transitions, thin controls and app-side stage bridge. Background implementation remains separately owned.
 - [x] **Before implementation:** Claude reviewed SPEC.md v1.2 (§15). Three findings applied as v1.3 (D-032–D-034). M1 implementation is now available for review.
 - [ ] **M1** Local visual prototype (first build available at http://127.0.0.1:4357/; review/acceptance pending, see CODEX-M1-HANDOFF.md): homepage, nav, one mix page, responsive player with measured safe-area spacing, `horizon` scene; curate an upstream-shaped release fixture and check one real URL early
@@ -14,7 +15,7 @@ M1 includes bounded comparisons of route-aware framing and a single artwork hand
 
 ## Conditional enhancements (not v1 prerequisites)
 
-- [ ] **Mobile now-playing sheet.** Compare with the direct two-row player only if mobile listening tasks expose a need. Must support non-gesture dismissal, modal focus, scrolling and safe-area behaviour. Does not implement storyboards. *Trigger:* observed mobile usability need.
+- [ ] **Mobile now-playing sheet.** D-084 uses in-place details on touch. Reconsider a separate sheet only if observed mobile listening tasks expose a need; retain non-gesture dismissal and safe-area behavior.
 - [ ] **OffscreenCanvas worker renderer.** Trial only after traces identify main-thread contention that simpler initialization/quality changes do not resolve. Include resize, context loss, messaging and fallback maintenance in the decision. *Trigger:* measured renderer contention.
 - [ ] **Additional motion library (e.g. Motion).** Add only when a specific accepted gesture/layout interaction becomes materially simpler than native CSS/WAAPI. *Trigger:* proven implementation benefit within the dependency budget.
 - [ ] **Gain-envelope click mitigation.** First listen for actual discontinuities. If needed, define the shortest effective ramp plus seek/buffer sequencing, cancellation and mute/volume preservation. *Trigger:* reproducible audible clicks.
@@ -38,6 +39,11 @@ Repeated scroll reveals, navigation-label scrambling, cover fly-ins and waveform
 - [ ] **Productions visual runtime as a scene.** Mount the rdelune-productions explorer (section times, recipes, `bpm`/`beat_start_at`) inside the Stage. *Trigger:* timelines + live feed.
 
 ### Audio & visuals
+- [ ] **Per-song storyboard playground.** Extend the existing development-only `/sky` previews and `/cues` editor into a clear per-song creative workflow, retaining cue save/revert and existing effects. Show sections, rhythm evidence, cues, gestures and peak signatures on a shared timeline; jump to an event, loop a passage, slow playback, solo an effect and compare automatic/off/solo views. Distinguish scheduled, active, suppressed and unavailable effects, with a plain-language explanation of what should be visible and why it may be absent. Provide silent clock-driven inspection with local scores/storyboards in Linux and optional real-audio audition on the Mac. Separate temporary previews from saved per-song choices. *Trigger:* current effects are difficult to find, see and evaluate during listening.
+- [ ] **Rhythmic effects and musical legibility.** Review and extend existing beat/onset envelopes and section hits so selected musical rhythms have visible, intentional responses. Keep beat/bar accents, instrument/onset responses, section arrivals and rare peaks distinguishable; use available timing evidence and explicit overrides rather than treating energy peaks as confirmed beats or choruses. Use playground comparisons to establish whether existing gestures actually read before increasing strength or frequency. Preserve seek/pause behaviour, text protection, reduced motion and shared visual budgets; inspect state and timing headlessly, then judge sync, restraint and GPU cost with real audio on the Mac. *Trigger:* the playground makes effect visibility and timing inspectable.
+
+Creative verification order: reliable capture and scrubbing checks → per-song playground → rhythmic legibility → geographic/visualiser mode boundaries → any still-unimplemented rare chorus/globe-break. Publishing hardening and a private dashboard/`/now` remain separate priorities; this sequence does not assert that each item constitutes a full evaluation session. Existing signatures and cue editing are implemented foundations, not new work to repeat. Described effects are not visually accepted merely because their code exists.
+
 - [ ] **Visual scores for releases.** Generate `.score.json` for published feed MP3s, cached on R2 by track `id` + audio sha. Long term, Roam Studio publishes scores alongside renders. *Trigger:* score pipeline stable for mixes (Claude).
 - [ ] **Authored cues for mixes.** Optional `cues: [{ at, kind: 'veil' | 'swell' | 'hush', intensity }]` in front-matter, a tiny version of productions' `visual_events`. *Trigger:* scores + tracklists live and Brian wants to mark a moment.
 - [ ] **Per-release tint (lab experiment).** Nudge `--accent-2` ≤ ±15° hue towards the album `base_color` on item change. Off by default. *Trigger:* visual direction chosen.
@@ -47,9 +53,11 @@ Repeated scroll reveals, navigation-label scrambling, cover fly-ins and waveform
 - [ ] **Per-scene beat pulse** within the caps. *Trigger:* richer analysis.
 
 ### Mixes
-- [ ] **Tracklist template from the score.** The ingest step writes `tracklist.txt` pre-filled with detected boundary times for Brian to name (done by hand for roam-mix-2026). *Trigger:* ingest script.
+- [x] **Tracklist template from the score.** Ingest writes visibly marked cue proposals; `/cues` offers audition and explicit confirmation. Only confirmed named chapters reach the player. Synthetic crossfade checks pass; real-reference benchmark is separately pending.
 - [ ] **Import older tracklists** from Mixcloud pages or Brian's notes for the seed mixes. *Trigger:* those mixes ingested.
-- [ ] **Batch ingest:** a folder of masters → derivatives, peaks, front-matter; idempotent. *Trigger:* single-mix ingest stable through M2.
+- [x] **Batch ingest pipeline:** explicit master map → guarded derivatives, hashed streams, peaks, 4 Hz scores, suggestions, storyboards and metadata; idempotent and separate from publication. End-to-end synthetic import and failure guards tested.
+- [x] **Five mix moods:** explicit assignments for all 11 mixes, chapter poses/palette nudges and `/sky` A/B selector. Existing scene, caps and reduced motion retained.
+- [ ] **Remaining mix audio and real cue benchmark:** Brian will add the other 10 masters later. Then ingest mapped files and evaluate AUTNOTE #6, Bank Holiday and Dream Gathering; ≥70% within ±30s is unverified. See CODEX-MIX-INGEST-MOODS.md.
 - [ ] **Podcast-style RSS for mixes** (iTunes namespace, enclosures). *Trigger:* ≥5 mixes ingested.
 - [ ] **Mix filters/sort** by series, tag and year. *Trigger:* the catalogue becomes hard to scan (≈15+ mixes).
 - [ ] **Loudness policy:** decide whether to normalise mixes and/or releases. *Trigger:* listening feedback on level jumps.

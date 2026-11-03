@@ -56,17 +56,18 @@ export function beatGrid(bpm: number | null | undefined, start: number | null | 
   return { bar: ((beats / 4 % 1) + 1) % 1, beat: ((beats % 1) + 1) % 1 };
 }
 
-/** Finite 1.5s play / 2s orbit entrance, 1.5s release. Seeks suppress the
+/** Fast play / pause feedback; orbit entrance remains a slower glide. Seeks suppress the
  * beat overlay, then fade it back, rather than flashing at the new phase. */
 export class PlayingPresence {
   value = 0;
   seekGate = 1;
   orbitValue = 0;
+  reset() { this.value = 0; this.orbitValue = 0; this.seekGate = 1; }
   seek() { this.seekGate = 0; }
   step(dt: number, phase: Phase) {
     if (phase === "buffering") return;
-    this.value = Math.max(0, Math.min(1, this.value + (phase === "playing" ? dt / 1.5 : -dt / 1.5)));
-    this.orbitValue = Math.max(0, Math.min(1, this.orbitValue + (phase === "playing" ? dt / 2 : -dt / 1.5)));
+    this.value = Math.max(0, Math.min(1, this.value + (phase === "playing" ? dt / .3 : -dt / .35)));
+    this.orbitValue = Math.max(0, Math.min(1, this.orbitValue + (phase === "playing" ? dt / .8 : -dt / .5)));
     this.seekGate = Math.min(1, this.seekGate + dt / 1.5);
   }
   get pulse() { return smoothstep(0, 1, this.value) * smoothstep(0, 1, this.seekGate); }
@@ -117,9 +118,9 @@ export class PhaseEnvelopes implements Envelopes {
     this.hold = phase === "buffering";
     switch (phase) {
       case "playing":
-        // Blooms in over ~3 s.
-        this.colour = approach(this.colour, 1, dt, 1);
-        this.coupling = approach(this.coupling, 1, dt, 0.8);
+        // Colour blooms in about a second; coupling responds immediately.
+        this.colour = approach(this.colour, 1, dt, .45);
+        this.coupling = approach(this.coupling, 1, dt, 0.2);
         this.inhale = approach(this.inhale, 0, dt, 0.6);
         this.dim = approach(this.dim, 1, dt, 0.8);
         break;
@@ -129,18 +130,18 @@ export class PhaseEnvelopes implements Envelopes {
       case "loading": {
         const target = age < 3 ? 1 : 0;
         this.inhale = approach(this.inhale, target, dt, 0.6);
-        this.coupling = approach(this.coupling, 0, dt, 0.8);
+        this.coupling = approach(this.coupling, 0, dt, 0.25);
         this.colour = approach(this.colour, idle, dt, 1.6);
         this.dim = approach(this.dim, 1, dt, 0.8);
         break;
       }
       case "paused":
-        // Exhale over ~2.5 s into a held, slightly dimmer state; colour
+        // Musical motion releases promptly into a dimmer state; colour
         // recedes over 4–6 s.
-        this.coupling = approach(this.coupling, 0, dt, 0.8);
+        this.coupling = approach(this.coupling, 0, dt, 0.25);
         this.colour = approach(this.colour, idle, dt, 1.6);
         this.inhale = approach(this.inhale, 0, dt, 0.6);
-        this.dim = approach(this.dim, 0.93, dt, 0.8);
+        this.dim = approach(this.dim, 0.82, dt, 0.25);
         break;
       default:
         // idle, ended, error: settle to idle over 4–6 s.
@@ -158,7 +159,7 @@ export class PhaseEnvelopes implements Envelopes {
       Math.abs(this.colour - colourTarget) > 0.004 ||
       (phase !== "playing" && this.coupling > 0.004) ||
       this.inhale > 0.004 ||
-      Math.abs(this.dim - (phase === "paused" ? 0.93 : 1)) > 0.002
+      Math.abs(this.dim - (phase === "paused" ? 0.82 : 1)) > 0.002
     );
   }
 }

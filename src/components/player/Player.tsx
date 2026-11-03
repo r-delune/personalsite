@@ -1,21 +1,18 @@
 import { navigate } from "astro:transitions/client";
 import { chapterAt } from "../../lib/tracklist.mjs";
 import { useStore } from "@nanostores/preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import type { JSX } from "preact";
 import {
   $player,
   currentTrack,
-  playingElement,
   getMedia,
-  playTrack,
-  toggle,
   seek,
   next,
-  volume,
-  mute,
 } from "../../lib/player";
-import Artwork from "./Artwork";
+import Dock from "./Dock";
+import OrbitPlayhead from "./OrbitPlayhead";
+import ParticleTransport from "./ParticleTransport";
 import ToastHost from "./ToastHost";
 import { toast, dismissToast } from "../../lib/toast";
 import { time } from "../../lib/format";
@@ -27,7 +24,6 @@ import {
   exitPlayMode,
   featuredTrackId,
   playModeToggle,
-  togglePlayMode,
 } from "../../lib/ui-mode";
 
 // ---- icons (1.5 px strokes, drawn on a 24 grid so they sit with Geist)
@@ -49,76 +45,10 @@ const Svg = (props: {
     {props.children}
   </svg>
 );
-const PlayIcon = ({ size }: { size?: number }) => (
-  <Svg size={size}>
-    <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none" />
-  </Svg>
-);
-const PauseIcon = ({ size }: { size?: number }) => (
-  <Svg size={size}>
-    <rect
-      x="7"
-      y="5.5"
-      width="3.2"
-      height="13"
-      rx="1"
-      fill="currentColor"
-      stroke="none"
-    />
-    <rect
-      x="13.8"
-      y="5.5"
-      width="3.2"
-      height="13"
-      rx="1"
-      fill="currentColor"
-      stroke="none"
-    />
-  </Svg>
-);
-const PrevIcon = () => (
-  <Svg size={16}>
-    <path d="M17 6.5v11L9.5 12z" fill="currentColor" stroke="none" />
-    <path d="M7 6.5v11" stroke-width="1.8" />
-  </Svg>
-);
-const NextIcon = () => (
-  <Svg size={16}>
-    <path d="M7 6.5v11l7.5-5.5z" fill="currentColor" stroke="none" />
-    <path d="M17 6.5v11" stroke-width="1.8" />
-  </Svg>
-);
-const VolumeIcon = ({ level, muted }: { level: number; muted: boolean }) => (
-  <Svg size={17}>
-    <path d="M4.5 9.5h3l4.5-3.8v12.6l-4.5-3.8h-3z" />
-    {muted || level === 0 ? (
-      <path d="M16 9.5l4.5 5M20.5 9.5l-4.5 5" />
-    ) : (
-      <>
-        <path d="M15.5 9.2a4 4 0 0 1 0 5.6" />
-        {level > 0.5 ? <path d="M18 7a7.2 7.2 0 0 1 0 10" /> : <></>}
-      </>
-    )}
-  </Svg>
-);
-const ExpandIcon = () => (
-  <Svg size={16}>
-    <path d="M14 4.5h5.5V10M10 19.5H4.5V14M19.5 4.5l-6 6M4.5 19.5l6-6" />
-  </Svg>
-);
 const CollapseIcon = () => (
   <Svg size={16}>
     <path d="M19 10h-5V5M5 14h5v5M14 10l5.5-5.5M10 14l-5.5 5.5" />
   </Svg>
-);
-
-/** Three bars that breathe while music plays; still when paused. */
-const Bars = ({ playing }: { playing: boolean }) => (
-  <span class={`np-bars ${playing ? "is-live" : ""}`} aria-hidden="true">
-    <i />
-    <i />
-    <i />
-  </span>
 );
 
 /**
@@ -197,21 +127,29 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
     document.addEventListener("astro:page-load", sync);
     return () => document.removeEventListener("astro:page-load", sync);
   }, []);
+  // Footer links may wrap or gain an install action; reserve their actual height.
+  useEffect(() => {
+    let observer: ResizeObserver | undefined;
+    const bind = () => {
+      observer?.disconnect();
+      const footer = document.querySelector<HTMLElement>(".site-footer");
+      if (!footer) return;
+      const measure = () => document.documentElement.style.setProperty("--footer-h", `${footer.getBoundingClientRect().height}px`);
+      observer = new ResizeObserver(measure);
+      observer.observe(footer);
+      measure();
+    };
+    bind();
+    document.addEventListener("astro:page-load", bind);
+    return () => { observer?.disconnect(); document.removeEventListener("astro:page-load", bind); };
+  }, []);
   const playMode = useStore($playMode);
   const hudAwake = useStore($hudAwake);
   const track = currentTrack();
   const chapter =
     track?.kind === "mix" ? chapterAt(track.tracklist || [], state.time) : null;
-  const ref = useRef<HTMLDivElement>(null);
-  const [showLoading, setShowLoading] = useState(false);
-  useEffect(() => {
-    setShowLoading(false);
-    if (!state.pending) return;
-    const timer = window.setTimeout(() => setShowLoading(true), 350);
-    return () => clearTimeout(timer);
-  }, [state.pending, state.id]);
+
   const [preview, setPreview] = useState<number | null>(null);
-  const [volumeOpen, setVolumeOpen] = useState(false);
   // The background stays still while the visitor's "pause animation"
   // preference is on. Say so while something plays, so a still scene never
   // reads as broken. Not shown for OS reduced motion (expected stillness).
@@ -227,48 +165,6 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
     return stageBridge.subscribe("motionprefs", sync);
   }, []);
   useEffect(() => setPreview(null), [state.id]);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const sheetRef = useRef<HTMLDialogElement>(null);
-  const [collapsed, setCollapsed] = useState(false);
-  const touched = useRef(0);
-  const sheetTouch = useRef(0);
-  useEffect(() => {
-    touched.current = performance.now();
-    const scroll = () => {
-      if (
-        scrollY > innerHeight &&
-        performance.now() - touched.current > 8000 &&
-        !ref.current?.contains(document.activeElement)
-      )
-        setCollapsed(true);
-    };
-    const timer = window.setInterval(scroll, 1000);
-    addEventListener("scroll", scroll, { passive: true });
-    return () => {
-      clearInterval(timer);
-      removeEventListener("scroll", scroll);
-    };
-  }, []);
-  useEffect(() => {
-    const dialog = sheetRef.current;
-    if (sheetOpen && dialog && !dialog.open) dialog.showModal();
-    if (!sheetOpen && dialog?.open) dialog.close();
-  }, [sheetOpen]);
-  useEffect(() => {
-    const close = () => setSheetOpen(false);
-    document.addEventListener("astro:before-preparation", close);
-    return () =>
-      document.removeEventListener("astro:before-preparation", close);
-  }, []);
-  useEffect(() => {
-    if (state.error)
-      toast(state.error, {
-        id: "playback-error",
-        tone: "error",
-        action: { label: "Retry", run: toggle },
-      });
-    else dismissToast("playback-error");
-  }, [state.error]);
   useEffect(() => {
     if (!state.pending) {
       dismissToast("slow-load");
@@ -282,10 +178,11 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
   }, [state.pending, state.id, state.phase]);
   useEffect(() => {
     if (state.playing && visualsPaused)
-      toast("Animation paused", {
+      toast("Background motion paused", {
         id: "animation-paused",
         action: { label: "Resume", run: () => setAnimationPaused(false) },
       });
+    else dismissToast("animation-paused");
   }, [state.playing, visualsPaused]);
   useEffect(() => {
     if (!state.id) return;
@@ -297,31 +194,7 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
         localStorage.setItem("player-keyboard-hint", "true");
       }
     } catch {}
-    if (collapsed)
-      toast(`Now playing: ${track?.title}`, { id: "auto-advance" });
   }, [state.id]);
-  const [offscreen, setOffscreen] = useState(false);
-  useEffect(() => {
-    let observer: IntersectionObserver | undefined;
-    const bind = () => {
-      observer?.disconnect();
-      setOffscreen(false);
-      const row = playingElement();
-      if (row) {
-        observer = new IntersectionObserver(([entry]) =>
-          setOffscreen(!entry.isIntersecting),
-        );
-        observer.observe(row);
-      }
-    };
-    bind();
-    document.addEventListener("astro:page-load", bind);
-    return () => {
-      observer?.disconnect();
-      document.removeEventListener("astro:page-load", bind);
-    };
-  }, [state.id]);
-
   useEffect(() => {
     if (state.phase === "ended")
       toast(`${track?.title || "Playback"} finished`, {
@@ -348,61 +221,15 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
       tabIndex={-1}
       inert={!playMode}
     >
-      <div class="play-hud-caption" aria-live="polite">
-        <span class="micro play-hud-kicker">
-          {track ? (
-            <>
-              <Bars playing={state.playing} />
-              {state.playing
-                ? "Now playing"
-                : state.pending
-                  ? "Loading"
-                  : "Paused"}
-            </>
-          ) : (
-            "Play mode"
-          )}
-        </span>
-        <span class="play-hud-title">
-          {track?.title ?? idleFeatured?.title ?? "Brían Diolún"}
-        </span>
-        <span class="micro play-hud-sub">
-          {chapter
-            ? `${chapter.artist} — ${chapter.title}`
-            : track
-              ? track.artist
-              : idleFeatured
-                ? `${idleFeatured.artist} · press space to listen`
-                : ""}
-        </span>
-      </div>
-      <div class="play-hud-controls">
-        {track?.kind === "track" && (
-          <button
-            class="icon-btn"
-            onClick={() => next(-1)}
-            aria-label="Previous track"
-          >
-            <PrevIcon />
-          </button>
-        )}
-        <button
-          class="play-btn play-btn-lg"
-          onClick={playModeToggle}
-          aria-label={state.playing ? "Pause" : "Play"}
-        >
-          {state.playing ? <PauseIcon size={22} /> : <PlayIcon size={22} />}
-        </button>
-        {track?.kind === "track" && (
-          <button
-            class="icon-btn"
-            onClick={() => next(1)}
-            aria-label="Next track"
-          >
-            <NextIcon />
-          </button>
-        )}
-      </div>
+      {track && (
+        <OrbitPlayhead id={track.id} value={shown} max={duration} onPreview={setPreview} onCommit={seek} />
+      )}
+      <p class="focus-track-announcement sr-only" aria-live="polite">
+        {track?.title ?? idleFeatured?.title ?? "rdeluna"}
+        {chapter ? ` · ${chapter.artist} — ${chapter.title}` : track ? ` · ${track.artist}` : ""}
+      </p>
+      <ParticleTransport active={playMode} awake={hudAwake} playing={state.playing} tracks={track?.kind === "track"}
+        toggle={playModeToggle} previous={() => next(-1)} next={() => next(1)} />
       <button
         class="play-hud-exit micro"
         onClick={exitPlayMode}
@@ -427,330 +254,10 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
     </div>
   );
 
-  if (!track)
-    return (
-      <>
-        {hud}
-        <ToastHost />
-        {home && idleFeatured && <div class="player capsule is-ready" data-stage-exclude aria-label="Audio player" inert={playMode}>
-          <div class="player-meta">
-            <span class="player-art"><Artwork src={idleFeatured.artwork} /></span>
-            <a href={idleFeatured.href} class="player-text"><span class="player-title">{idleFeatured.title}</span><span class="player-artist">{idleFeatured.artist}</span></a>
-          </div>
-          <button class="ready-listen" onClick={() => playTrack(idleFeatured.id)} aria-label={`Listen to ${idleFeatured.title}`}><PlayIcon /> Listen</button>
-        </div>}
-      </>
-    );
-  return (
-    <>
-      {hud}
-      <ToastHost />
-      {offscreen && !playMode && (
-        <button
-          class="np-chip"
-          onClick={() => {
-            const row = playingElement();
-            row?.scrollIntoView({
-              behavior: matchMedia("(prefers-reduced-motion:reduce)").matches
-                ? "instant"
-                : "smooth",
-              block: "center",
-            });
-            row?.focus({ preventScroll: true });
-          }}
-        >
-          Now playing ↓
-        </button>
-      )}
-      <dialog
-        class="now-sheet"
-        ref={sheetRef}
-        onClose={() => setSheetOpen(false)}
-        onCancel={() => setSheetOpen(false)}
-        onClick={(e) => {
-          if (
-            e.target === e.currentTarget &&
-            (e.clientY < e.currentTarget.getBoundingClientRect().top ||
-              e.clientX < e.currentTarget.getBoundingClientRect().left ||
-              e.clientX > e.currentTarget.getBoundingClientRect().right)
-          )
-            setSheetOpen(false);
-        }}
-        onTouchStart={(e) => {
-          sheetTouch.current = e.touches[0].clientY;
-        }}
-        onTouchEnd={(e) => {
-          if (
-            e.currentTarget.scrollTop === 0 &&
-            e.changedTouches[0].clientY - sheetTouch.current > 80
-          )
-            setSheetOpen(false);
-        }}
-      >
-        <header>
-          <span class="micro">Now playing</span>
-          <button
-            class="icon-btn"
-            data-sheet-close
-            onClick={() => setSheetOpen(false)}
-            aria-label="Close now playing"
-          >
-            ×
-          </button>
-        </header>
-        <img
-          src={track.artwork}
-          width="240"
-          height="240"
-          alt={`${track.title} artwork`}
-        />
-        <h2>{track.title}</h2>
-        <p>{chapter ? `${chapter.artist} — ${chapter.title}` : track.artist}</p>
-        <Progress
-          value={shown}
-          max={duration}
-          onPreview={setPreview}
-          onCommit={seek}
-          chapters={track.tracklist}
-        />
-        <p class="micro">
-          {time(shown)} / {time(duration)}
-        </p>
-        <div class="sheet-transport">
-          {track.kind === "track" && (
-            <button
-              class="icon-btn"
-              onClick={() => next(-1)}
-              aria-label="Previous track"
-            >
-              <PrevIcon />
-            </button>
-          )}
-          <button
-            class="play-btn"
-            onClick={toggle}
-            aria-label={state.playing ? "Pause" : "Play"}
-          >
-            {state.playing ? <PauseIcon /> : <PlayIcon />}
-          </button>
-          {track.kind === "track" && (
-            <button
-              class="icon-btn"
-              onClick={() => next(1)}
-              aria-label="Next track"
-            >
-              <NextIcon />
-            </button>
-          )}
-        </div>
-        {track.kind === "mix" && (
-          <>
-            <button
-              class="text-control"
-              onClick={() => {
-                const url = new URL(track.href, location.origin);
-                url.searchParams.set("t", String(Math.floor(state.time)));
-                void navigator.clipboard.writeText(url.href).then(
-                  () => toast("Link copied"),
-                  () => toast("Could not copy link", { tone: "error" }),
-                );
-              }}
-            >
-              Copy link at {time(state.time)}
-            </button>
-            <ol class="sheet-tracklist">
-              {track.tracklist?.map((ch) => (
-                <li>
-                  <button
-                    aria-current={chapter?.at === ch.at ? "true" : undefined}
-                    onClick={() => seek(ch.at)}
-                  >
-                    {time(ch.at)} · {ch.artist} — {ch.title}
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </>
-        )}
-      </dialog>
-      <div
-        class={`player capsule ${showLoading ? "is-slow-loading" : ""} ${collapsed ? "is-collapsed" : ""} ${state.playing ? "is-playing" : ""} ${state.pending ? "is-pending" : ""}`}
-        data-stage-exclude
-        data-phase={state.phase}
-        style={{
-          "--player-progress": `${duration ? (shown / duration) * 100 : 0}%`,
-        }}
-        onPointerEnter={() => {
-          touched.current = performance.now();
-          setCollapsed(false);
-        }}
-        onFocus={() => {
-          touched.current = performance.now();
-          setCollapsed(false);
-        }}
-        onPointerDown={() => {
-          touched.current = performance.now();
-          setCollapsed(false);
-        }}
-        ref={ref}
-        aria-label="Audio player"
-        inert={playMode}
-      >
-        {collapsed && (
-          <button
-            class="capsule-expand"
-            aria-label="Expand player"
-            onClick={() => setCollapsed(false)}
-          />
-        )}
-        <div
-          class="player-meta"
-          onClick={(e) => {
-            if (innerWidth < 768) {
-              e.preventDefault();
-              setSheetOpen(true);
-            }
-          }}
-        >
-          <a
-            href={track.href}
-            class="player-art"
-            tabIndex={-1}
-            aria-hidden="true"
-          >
-            {track.artwork && <Artwork src={track.artwork} />}
-          </a>
-          <a
-            href={track.href}
-            class="player-text"
-            aria-haspopup={
-              typeof window !== "undefined" && innerWidth < 768
-                ? "dialog"
-                : undefined
-            }
-            onKeyDown={(e) => {
-              if (
-                innerWidth < 768 &&
-                (e.key === "Enter" || e.code === "Space")
-              ) {
-                e.preventDefault();
-                setSheetOpen(true);
-              }
-            }}
-          >
-            <span class="player-title title-roll" key={track.id}>
-              <Bars playing={state.playing} />
-              {track.title}
-            </span>
-            <span
-              class="player-artist chapter-roll"
-              key={`${track.id}:${chapter?.at}`}
-              aria-live="polite"
-              aria-atomic="true"
-            >
-              {chapter
-                ? `now: ${chapter.artist} — ${chapter.title}`
-                : track.artist}
-            </span>
-          </a>
-        </div>
-        <div class="transport">
-          {track.kind === "track" && (
-            <button
-              class="icon-btn"
-              onClick={() => next(-1)}
-              aria-label="Previous track"
-            >
-              <PrevIcon />
-            </button>
-          )}
-          <button
-            class="play-btn play-toggle"
-            onClick={toggle}
-            aria-label={
-              state.pending
-                ? "Cancel playback"
-                : state.playing
-                  ? "Pause"
-                  : "Play"
-            }
-          >
-            {state.playing ? <PauseIcon /> : <PlayIcon />}
-          </button>
-          {track.kind === "track" && (
-            <button
-              class="icon-btn"
-              onClick={() => next(1)}
-              aria-label="Next track"
-            >
-              <NextIcon />
-            </button>
-          )}
-        </div>
-        <div class="player-progress" data-long-duration={duration >= 3600 ? "true" : undefined}>
-          <span class="t">{time(shown)}</span>
-          <Progress
-            value={shown}
-            max={duration}
-            chapters={track.tracklist}
-            onPreview={setPreview}
-            onCommit={seek}
-          />
-          <span class="t t-end">{time(duration)}</span>
-        </div>
-        <div class="player-tools">
-          <div
-            class={`volume-control ${volumeOpen ? "is-open" : ""}`}
-            onMouseEnter={() => setVolumeOpen(true)}
-            onMouseLeave={(e) => {
-              if (!e.currentTarget.contains(document.activeElement))
-                setVolumeOpen(false);
-            }}
-            onFocus={() => setVolumeOpen(true)}
-            onBlur={(e) => {
-              if (!e.currentTarget.contains(e.relatedTarget as Node))
-                setVolumeOpen(false);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setVolumeOpen(false);
-            }}
-          >
-            <button
-              class="icon-btn"
-              aria-label={state.muted ? "Unmute" : "Mute"}
-              aria-expanded={volumeOpen}
-              onClick={mute}
-            >
-              <VolumeIcon level={state.volume} muted={state.muted} />
-            </button>
-            <div class="volume-pop">
-              <input
-                class="player-volume"
-                aria-label="Volume level"
-                type="range"
-                min="0"
-                max="1"
-                step=".01"
-                value={state.volume}
-                style={
-                  { "--v": `${state.volume * 100}%` } as Record<string, string>
-                }
-                onInput={(e) => volume(Number(e.currentTarget.value))}
-              />
-            </div>
-          </div>
-          <button
-            class="icon-btn focus-btn"
-            onClick={togglePlayMode}
-            aria-label="Expand visuals"
-            title="Focus mode · F"
-            aria-expanded={playMode}
-            aria-controls="focus-mode"
-          >
-            <ExpandIcon />
-          </button>
-        </div>
-      </div>
-    </>
-  );
+  const dockItem = track ?? (home ? idleFeatured : undefined);
+  return <>
+    {hud}
+    <ToastHost />
+    {dockItem && <Dock item={dockItem} active={!!track} state={state} inert={playMode} />}
+  </>;
 }

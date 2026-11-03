@@ -57,7 +57,7 @@ export function wakeHud() {
   clearTimeout(sleepTimer);
   sleepTimer = window.setTimeout(() => {
     if (
-      document.activeElement?.closest(".play-hud-controls,.play-hud-exit,.progress-hud")
+      document.activeElement?.closest(".play-hud-controls,.play-hud-exit,.play-hud-sky-title,.progress-hud")
     )
       return wakeHud();
     $hudAwake.set(false);
@@ -155,12 +155,12 @@ export function bindPlayMode() {
   bindReducedStoryCaptions();
   lastInput = performance.now();
   syncMode();
-  let down: { x: number; y: number; button: number; hudAsleep: boolean } | null = null;
+  let down: { x: number; y: number; button: number; hudAsleep: boolean; dockExpanded:boolean } | null = null;
   document.addEventListener(
     "pointerdown",
     (e) => {
       lastInput = performance.now();
-      down = { x: e.clientX, y: e.clientY, button: e.button, hudAsleep:$playMode.get()&&!$hudAwake.get() };
+      down = { x: e.clientX, y: e.clientY, button: e.button, hudAsleep:$playMode.get()&&!$hudAwake.get(),dockExpanded:!!document.querySelector('.player-dock[data-expanded="true"]') };
     },
     { capture: true, passive: true },
   );
@@ -173,12 +173,15 @@ export function bindPlayMode() {
     const dialog = document.querySelector("dialog[open]");
     const volume = document.querySelector(".volume-control.is-open");
     if (
-      (dialog && (target === dialog || !dialog.contains(target))) ||
+      (dialog && dialog.id!=="mobile-menu" && (target === dialog || !dialog.contains(target))) ||
       (volume && !volume.contains(target))
     ) {
       closeOverlay();
       return;
     }
+    // An outside tap dismisses the dock; it must not also become a sky
+    // navigation gesture. Ordinary links and controls retain their action.
+    if(start?.dockExpanded&&!target.closest('.player-dock'))return;
     if (e.defaultPrevented || !(e.target instanceof Element)) return;
     if (
       $playMode.get() &&

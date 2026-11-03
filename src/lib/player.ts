@@ -4,8 +4,11 @@ import { toast } from "./toast";
 import { time } from "./format";
 import { atom } from "nanostores";
 import initialTracks from "../fixtures/playable-tracks.json";
+import { albumVersions, albumQueue, type AlbumMembership } from "./album-playback";
 import { bindStageBridge, stageWriter } from "./stage-bridge";
+import { pickShuffle, rollFace } from "./shuffle";
 export interface MediaItem {
+  albums?: AlbumMembership[];
   tracklist?: Chapter[];
   peaksUrl?: string | null;
   scoreUrl?: string | null;
@@ -26,6 +29,9 @@ export interface MediaItem {
 const media = new Map<string, MediaItem>(
   initialTracks.map((t) => [t.id, { ...t, kind: "track" }]),
 );
+const versions = albumVersions<MediaItem>([...media.values()]);
+let activeAlbumHref = "";
+const resolveMedia = (id: string, href = activeAlbumHref) => versions.get(`${id}|${href}`) || media.get(id);
 export const $player = atom({
   id: "",
   phase: "idle" as import("./stage-bridge").PlaybackPhase,
@@ -46,10 +52,34 @@ let generation = 0,
 let listeners: AbortController | undefined,
   bound = false;
 let lastSaved = 0;
-export const currentTrack = () => media.get($player.get().id);
-export const getMedia = (id: string) => media.get(id);
+export const currentTrack = () => resolveMedia($player.get().id);
+// ---- shuffle: whole-catalogue random play; ‹ retraces what you heard.
+const readShuffle = () => { try { return localStorage.getItem("shuffle") === "on"; } catch { return false; } };
+export const $shuffle = atom({ on: false, face: 4, rolls: 0 });
+const heard: string[] = [];
+let retracing = false;
+export function setShuffle(on: boolean) {
+  const s = $shuffle.get();
+  $shuffle.set({ on, face: on ? rollFace(s.face) : s.face, rolls: s.rolls + (on ? 1 : 0) });
+  try { localStorage.setItem("shuffle", on ? "on" : "off"); } catch {}
+}
+export function toggleShuffle() { setShuffle(!$shuffle.get().on); }
+/** Play something random from the whole catalogue (turns shuffle on). */
+export function shuffleAll() {
+  if (!$shuffle.get().on) setShuffle(true);
+  const pool = [...media.values()].filter((m) => m.kind === "track" && m.src);
+  const item = pickShuffle(pool, currentTrack(), heard);
+  if (!item) return;
+  const s = $shuffle.get();
+  $shuffle.set({ ...s, face: rollFace(s.face), rolls: s.rolls + 1 });
+  void playTrack(item.id, 0, item.href);
+}
+export const getMedia = (id: string) => resolveMedia(id);
 export function registerDevMedia(item: MediaItem) {
-  if (import.meta.env.DEV) media.set(item.id, item);
+  if (import.meta.env.DEV) {
+    media.set(item.id, item);
+    for (const [key, version] of albumVersions([item])) versions.set(key, version);
+  }
 }
 function clock() {
   return audio?.currentTime || 0;
@@ -114,7 +144,9 @@ function installMediaEvents(item: MediaItem, token: number) {
     if (pendingSeek !== null) {
       const requested = pendingSeek;
       pendingSeek = null;
-      commitSeek(requested);
+      // A new source already starts at zero. Emitting a seek here consumes
+      // the opening visual/title cues before the first playing event.
+      if (requested !== 0) commitSeek(requested);
     }
     publish();
   });
@@ -162,9 +194,15 @@ function installMediaEvents(item: MediaItem, token: number) {
     publish("error", "Media could not be loaded. Retry.");
   });
 }
-export async function playTrack(id: string, position?: number) {
-  const item = media.get(id);
+export async function playTrack(id: string, position?: number, albumHref?: string) {
+  const item = resolveMedia(id, albumHref ?? activeAlbumHref);
   if (!item?.src) return;
+  activeAlbumHref = item.href;
+  if (item.kind === "track" && heard[heard.length - 1] !== item.id) {
+    if (!retracing) heard.push(item.id);
+    if (heard.length > 60) heard.shift();
+  }
+  retracing = false;
   const a = ensureAudio();
   preloadQueue(item);
   if (
@@ -200,6 +238,7 @@ export async function playTrack(id: string, position?: number) {
       error: "",
     });
     stageWriter.item(id, item.kind, item.duration || null, {
+      inscriptionItem: {id:item.id,kind:item.kind,title:item.title,artist:item.artist,tracklist:item.tracklist},
       itemId: id,
       itemKind: item.kind,
       durationSec: item.duration || null,
@@ -274,9 +313,7 @@ function syncMediaMetadata() {
 function preloadQueue(item: MediaItem) {
   preloadArtwork(item.artwork);
   if (item.kind !== "track") return;
-  const queue = Array.from(media.values()).filter(
-    (m) => m.kind === "track" && m.href === item.href,
-  );
+  const queue = albumQueue(item, media, versions);
   preloadArtwork(queue[queue.findIndex((m) => m.id === item.id) + 1]?.artwork);
 }
 export function pause() {
@@ -312,12 +349,18 @@ export function seek(value: number) {
 export function next(direction: number, automatic = false) {
   const item = currentTrack();
   if (!item || item.kind === "mix") return;
-  const album = Array.from(media.values()).filter(
-    (m) => m.kind === "track" && m.href === item.href,
-  );
+  if ($shuffle.get().on) {
+    if (direction > 0) return shuffleAll();
+    const back = heard.length > 1 ? heard[heard.length - 2] : undefined;
+    const target = back ? media.get(back) : undefined;
+    if (target) { heard.pop(); retracing = true; void playTrack(target.id, 0, target.href); }
+    else seek(0);
+    return;
+  }
+  const album = albumQueue(item, media, versions);
   const index = album.findIndex((m) => m.id === item.id);
   const target = album[index + direction];
-  if (target) void playTrack(target.id);
+  if (target) void playTrack(target.id, undefined, item.href);
   else if (!automatic) pause();
 }
 export function volume(value: number) {
@@ -419,6 +462,7 @@ function syncButtons() {
 export function bindPlayback() {
   if (bound) return;
   bound = true;
+  if (readShuffle()) $shuffle.set({ ...$shuffle.get(), on: true });
   bindStageBridge();
   bindArtworkPreload();
   const fine = matchMedia("(hover:hover) and (pointer:fine)");
@@ -557,11 +601,16 @@ export function bindPlayback() {
         row.focus({ preventScroll: true });
       }
     }
+    if ((event.target as Element).closest("[data-shuffle-all]")) {
+      event.preventDefault();
+      shuffleAll();
+      return;
+    }
     const button = (event.target as Element).closest<HTMLElement>(
       "[data-track-id]",
     );
     if (button?.dataset.trackId && !button.hasAttribute("disabled"))
-      void playTrack(button.dataset.trackId);
+      void playTrack(button.dataset.trackId, undefined, button.closest<HTMLElement>("[data-release-href]")?.dataset.releaseHref);
   });
   $player.subscribe(syncButtons);
   document.addEventListener("astro:page-load", registerPageMedia);
@@ -576,6 +625,10 @@ export function bindPlayback() {
       )
     )
       return;
+    if (event.key.toLowerCase() === "s" && !event.shiftKey) {
+      if (currentTrack()) toggleShuffle(); else shuffleAll();
+      return;
+    }
     if (!currentTrack()) return;
     if (event.code === "Space") {
       event.preventDefault();

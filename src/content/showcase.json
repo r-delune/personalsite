@@ -1,0 +1,2861 @@
+{
+  "generated_at": "2026-10-10T07:20:23.737945Z",
+  "albums": [
+    {
+      "name": "Anna Doni",
+      "active": true,
+      "artist_name": "roam",
+      "release_date": "2014",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/annadoni.jpeg?v=1877d588db334140-3cc04",
+      "tracks": [
+        {
+          "id": 188598993,
+          "title": "Ehten",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188598993/EHTEN_dn.mp3?v=20260430T015003272493Z",
+          "duration_seconds": 162.0114,
+          "section_times": [
+            48
+          ],
+          "section_times_source": "manual",
+          "bpm": 160,
+          "beat_start_at": null
+        },
+        {
+          "id": 188666105,
+          "title": "Enrose",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188666105/Enrose_dn.mp3?v=20260413T042942090469Z",
+          "duration_seconds": 120.0065,
+          "section_times": [
+            11,
+            24,
+            55,
+            87
+          ],
+          "section_times_source": "detected",
+          "bpm": 80,
+          "beat_start_at": null
+        },
+        {
+          "id": 188496718,
+          "title": "Left For",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188496718/Left_for.mp3?v=20250719T085814180000Z",
+          "duration_seconds": 321.854675,
+          "section_times": [
+            36,
+            50,
+            78,
+            107,
+            149,
+            178,
+            192,
+            206,
+            225
+          ],
+          "section_times_source": "detected",
+          "bpm": 135,
+          "beat_start_at": null
+        },
+        {
+          "id": 9279,
+          "title": "Caravaning",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/9279/Caravaning.mp3?v=20251211T111444910000Z",
+          "duration_seconds": 172.8,
+          "section_times": [
+            19,
+            35,
+            67,
+            87,
+            105,
+            144
+          ],
+          "section_times_source": "detected",
+          "bpm": 100,
+          "beat_start_at": null
+        },
+        {
+          "id": 188496408,
+          "title": "Protome",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188496408/Protome.mp3?v=20220108T174136Z",
+          "duration_seconds": 133.19835,
+          "section_times": [
+            30,
+            45,
+            64,
+            82,
+            101
+          ],
+          "section_times_source": "detected",
+          "bpm": 128,
+          "beat_start_at": null
+        },
+        {
+          "id": 447,
+          "title": "Halloween",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/447/Halloween.mp3?v=20220108T174711Z",
+          "duration_seconds": 222.4849,
+          "section_times": [
+            35,
+            52,
+            79,
+            97,
+            122,
+            149,
+            162,
+            184
+          ],
+          "section_times_source": "detected",
+          "bpm": 110,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Back to Sleep",
+      "active": true,
+      "artist_name": "Brían Diolún",
+      "release_date": "2010",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/backtosleep.jpg?v=18a35247ef4dd5fa-14df15",
+      "tracks": [
+        {
+          "id": 188459743,
+          "title": "M4Lday",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188459743/m4lday.mp3?v=20260323T064647204604Z",
+          "duration_seconds": 59.448,
+          "section_times": [
+            18,
+            41
+          ],
+          "section_times_source": "detected",
+          "bpm": 129,
+          "beat_start_at": null
+        },
+        {
+          "id": 493,
+          "title": "Swimming With The Fishies",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/493/fishies.mp3?v=20211213T185049Z",
+          "duration_seconds": 363.65061224489796,
+          "section_times": [
+            35,
+            50,
+            67,
+            90,
+            105,
+            118,
+            132,
+            157,
+            187,
+            221,
+            240,
+            277,
+            293
+          ],
+          "section_times_source": "detected",
+          "bpm": 128,
+          "beat_start_at": null
+        },
+        {
+          "id": 16572,
+          "title": "Techno15Arr Repeater",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/16572/songproject8_-_techno15arr_repeater_cm26.mp3?v=20260129T011717833725Z",
+          "duration_seconds": 142.536,
+          "section_times": [
+            15,
+            46,
+            59,
+            75,
+            105,
+            122
+          ],
+          "section_times_source": "detected",
+          "bpm": 103,
+          "beat_start_at": null
+        },
+        {
+          "id": 188754100,
+          "title": "Pre Guys Arrive",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188754100/pre-guys-arrive_dn.mp3?v=20260615T084434795008Z",
+          "duration_seconds": 129.750175,
+          "section_times": [
+            52,
+            69,
+            86,
+            104
+          ],
+          "section_times_source": "detected",
+          "bpm": 111,
+          "beat_start_at": null
+        },
+        {
+          "id": 188482496,
+          "title": "Jammyjamjam",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188482496/Jammyjamjam12.mp3?v=20260403T001959475787Z",
+          "duration_seconds": 109.71425,
+          "section_times": [
+            96
+          ],
+          "section_times_source": "detected",
+          "bpm": 140,
+          "beat_start_at": null
+        },
+        {
+          "id": 188754097,
+          "title": "Robitussen",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188754097/ROBITUSSEN_dn.mp3?v=20260615T080118729640Z",
+          "duration_seconds": 63.6865,
+          "section_times": [
+            10,
+            29
+          ],
+          "section_times_source": "detected",
+          "bpm": 98,
+          "beat_start_at": null
+        },
+        {
+          "id": 188736474,
+          "title": "Damit",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188736474/damit_dbn.mp3?v=20260528T141855439481Z",
+          "duration_seconds": 250.671,
+          "section_times": [
+            37,
+            53,
+            75,
+            96,
+            132,
+            171,
+            197,
+            216
+          ],
+          "section_times_source": "detected",
+          "bpm": 180,
+          "beat_start_at": null
+        },
+        {
+          "id": 188754099,
+          "title": "Tet",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188754099/tet2_dn.mp3?v=20260615T083506900564Z",
+          "duration_seconds": 110.41955,
+          "section_times": [
+            19,
+            38,
+            58,
+            86
+          ],
+          "section_times_source": "detected",
+          "bpm": 100,
+          "beat_start_at": null
+        },
+        {
+          "id": 188754098,
+          "title": "Said",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188754098/said1_dn.mp3?v=20260615T082629446075Z",
+          "duration_seconds": 125.962425,
+          "section_times": [
+            36,
+            63,
+            83,
+            111
+          ],
+          "section_times_source": "detected",
+          "bpm": 121,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Banana Bread",
+      "active": true,
+      "artist_name": "roam",
+      "release_date": "2013",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/bananabread.jpg?v=18ad1f8a3814113d-11257e",
+      "tracks": [
+        {
+          "id": 366,
+          "title": "Sepia",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/366/sepiadone9.mp3?v=20220108T174115Z",
+          "duration_seconds": 188.208,
+          "section_times": [
+            36,
+            90,
+            117,
+            137
+          ],
+          "section_times_source": "detected",
+          "bpm": 88,
+          "beat_start_at": null
+        },
+        {
+          "id": 188666103,
+          "title": "Lckdwnr",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188666103/lockdownrestored_to_fnish_dn.mp3?v=20260424T003357948629Z",
+          "duration_seconds": 180.715075,
+          "section_times": [
+            45,
+            75,
+            90,
+            116,
+            133
+          ],
+          "section_times_source": "detected",
+          "bpm": 85,
+          "beat_start_at": null
+        },
+        {
+          "id": 188648381,
+          "title": "Rilibigshew",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188648381/RILIBIGSHEWddd_-_2017_dn.mp3?v=20260508T003142854743Z",
+          "duration_seconds": 287.999975,
+          "section_times": [
+            21,
+            32,
+            48,
+            67,
+            90,
+            118,
+            160,
+            187,
+            213,
+            235,
+            256
+          ],
+          "section_times_source": "detected",
+          "bpm": 90,
+          "beat_start_at": null
+        },
+        {
+          "id": 364,
+          "title": "Banana Bread",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/364/banana-bread.mp3?v=20240517T205852898361Z",
+          "duration_seconds": 349.33551020408163,
+          "section_times": [
+            85,
+            118,
+            161,
+            173,
+            206,
+            227,
+            249,
+            271,
+            293,
+            310
+          ],
+          "section_times_source": "detected",
+          "bpm": 175,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Datum Fellow",
+      "active": true,
+      "artist_name": "datum",
+      "release_date": "2015",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/datumfellow.jpg?v=1877d55a85b509f5-5590d8",
+      "tracks": [
+        {
+          "id": 188666072,
+          "title": "Push",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188666072/push3_dn.mp3?v=20260414T050428663112Z",
+          "duration_seconds": 153.599975,
+          "section_times": [
+            25,
+            42,
+            80,
+            96,
+            128
+          ],
+          "section_times_source": "detected",
+          "bpm": 50,
+          "beat_start_at": null
+        },
+        {
+          "id": 213,
+          "title": "Cordova",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/213/cordova.mp3?v=20220108T175450Z",
+          "duration_seconds": 226.944,
+          "section_times": [
+            17,
+            48,
+            67,
+            83,
+            118,
+            135,
+            153,
+            200
+          ],
+          "section_times_source": "detected",
+          "bpm": 110,
+          "beat_start_at": null
+        },
+        {
+          "id": 9609,
+          "title": "Ambivilant",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/9609/ambivilant3_FIXED_CRATLOE.mp3?v=20260103T212804811727Z",
+          "duration_seconds": 274.285675,
+          "section_times": [
+            26,
+            47,
+            69,
+            87
+          ],
+          "section_times_source": "detected",
+          "bpm": 133,
+          "beat_start_at": null
+        },
+        {
+          "id": 188598990,
+          "title": "Ms20",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188598990/MS20_dnno_wav_or_project.mp3?v=20260616T031851629636Z",
+          "duration_seconds": 113.528125,
+          "section_times": [
+            26,
+            44,
+            61,
+            79,
+            105
+          ],
+          "section_times_source": "detected",
+          "bpm": 110,
+          "beat_start_at": null
+        },
+        {
+          "id": 188598992,
+          "title": "Roomchange",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188598992/roomchange_dn.mp3?v=20260414T100730196727Z",
+          "duration_seconds": 142.497925,
+          "section_times": [
+            27,
+            56,
+            92,
+            109
+          ],
+          "section_times_source": "detected",
+          "bpm": 128,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Disco Layter",
+      "active": true,
+      "artist_name": "relier",
+      "release_date": "2018",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/discolayter.jpeg?v=18a34ca8007e6b47-5779",
+      "tracks": [
+        {
+          "id": 188754101,
+          "title": "Endzone Meguro",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188754101/electro122_DN.mp3?v=20260615T085830986958Z",
+          "duration_seconds": 103.1314,
+          "section_times": [
+            28,
+            52,
+            66
+          ],
+          "section_times_source": "detected",
+          "bpm": 135,
+          "beat_start_at": null
+        },
+        {
+          "id": 188477884,
+          "title": "Sellingmicrokorgarr",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188477884/sellingmicrokorgARR3_2.mp3?v=20260331T210751698521Z",
+          "duration_seconds": 211.199975,
+          "section_times": [
+            34,
+            58,
+            86,
+            120,
+            182
+          ],
+          "section_times_source": "detected",
+          "bpm": 100,
+          "beat_start_at": null
+        },
+        {
+          "id": 367,
+          "title": "Sss",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/367/sss.mp3?v=20220108T174027Z",
+          "duration_seconds": 380.4734693877551,
+          "section_times": [
+            36,
+            57,
+            78,
+            100,
+            121,
+            164,
+            185,
+            228,
+            249,
+            270,
+            341
+          ],
+          "section_times_source": "detected",
+          "bpm": null,
+          "beat_start_at": null
+        },
+        {
+          "id": 261,
+          "title": "Disco",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/261/disco.mp3?v=20220108T175250Z",
+          "duration_seconds": 116.89795918367346,
+          "section_times": [
+            15,
+            50,
+            82
+          ],
+          "section_times_source": "detected",
+          "bpm": 128,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Dream Returner",
+      "active": true,
+      "artist_name": "roam",
+      "release_date": "2012",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/dreamreturner.jpg?v=1877d5a5433af610-245b0e",
+      "tracks": [
+        {
+          "id": 188754103,
+          "title": "Outhere",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188754103/Outhere_DN.mp3?v=20260616T000303178249Z",
+          "duration_seconds": 128.00000000000148,
+          "section_times": [
+            16,
+            32,
+            64
+          ],
+          "section_times_source": "detected",
+          "bpm": 120,
+          "beat_start_at": null
+        },
+        {
+          "id": 342,
+          "title": "Darklnr",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/342/darklnr.mp3?v=20250730T102603246376Z",
+          "duration_seconds": 240,
+          "section_times": [
+            38,
+            73,
+            125,
+            148,
+            168,
+            180,
+            202
+          ],
+          "section_times_source": "detected",
+          "bpm": 89,
+          "beat_start_at": null
+        },
+        {
+          "id": 188631893,
+          "title": "Out1Als",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188631893/out1als_cratloe.mp3?v=20260501T051005759723Z",
+          "duration_seconds": 128.57465,
+          "section_times": [
+            24,
+            51,
+            75,
+            93
+          ],
+          "section_times_source": "detected",
+          "bpm": 112,
+          "beat_start_at": null
+        },
+        {
+          "id": 188473452,
+          "title": "Untitledff",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188473452/Untitledff.mp3?v=20260330T032957179326Z",
+          "duration_seconds": 132.153425,
+          "section_times": [
+            37,
+            50,
+            72,
+            89
+          ],
+          "section_times_source": "detected",
+          "bpm": 138,
+          "beat_start_at": null
+        },
+        {
+          "id": 493,
+          "title": "Swimming With The Fishies",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/493/fishies.mp3?v=20211213T185049Z",
+          "duration_seconds": 363.65061224489796,
+          "section_times": [
+            35,
+            50,
+            67,
+            90,
+            105,
+            118,
+            132,
+            157,
+            187,
+            221,
+            240,
+            277,
+            293
+          ],
+          "section_times_source": "detected",
+          "bpm": 128,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Earli",
+      "active": true,
+      "artist_name": "Brían Diolún",
+      "release_date": "2010",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/earli.jpg?v=18a352d170cbd7f3-1282b2",
+      "tracks": [
+        {
+          "id": 475,
+          "title": "Fog",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/475/Fog.mp3?v=20220108T174923Z",
+          "duration_seconds": 304.0653,
+          "section_times": [
+            21,
+            43,
+            64,
+            85,
+            112,
+            128,
+            149
+          ],
+          "section_times_source": "detected",
+          "bpm": null,
+          "beat_start_at": null
+        },
+        {
+          "id": 510,
+          "title": "Aster Vale",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/510/Aster-Vale.mp3?v=20250719T085813390749Z",
+          "duration_seconds": 214.1518367346939,
+          "section_times": [
+            21,
+            36,
+            60,
+            81,
+            108,
+            132,
+            156,
+            180
+          ],
+          "section_times_source": "detected",
+          "bpm": 160,
+          "beat_start_at": null
+        },
+        {
+          "id": 363,
+          "title": "Luddite",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/363/Luddite-2.mp3?v=20250719T085814259473Z",
+          "duration_seconds": 386.5861,
+          "section_times": [
+            82,
+            124,
+            147,
+            164,
+            187,
+            209,
+            231,
+            249,
+            262,
+            280,
+            300
+          ],
+          "section_times_source": "detected",
+          "bpm": 108,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Flu Flu Ka Chu",
+      "active": true,
+      "artist_name": "Brían Diolún",
+      "release_date": "2024",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/fluflukachu.jpg?v=18b5231551194dbf-3db9d",
+      "tracks": [
+        {
+          "id": 456,
+          "title": "Subtangent",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/456/Subtangent.mp3?v=20240517T205852818238Z",
+          "duration_seconds": 90.357525,
+          "section_times": [
+            30,
+            55
+          ],
+          "section_times_source": "detected",
+          "bpm": 115.82,
+          "beat_start_at": null
+        },
+        {
+          "id": 9496,
+          "title": "Bansko Last Week A",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/9496/bansko_-_last_week_A.mp3?v=20251227T180512288869Z",
+          "duration_seconds": 92.904,
+          "section_times": [
+            31,
+            50,
+            81
+          ],
+          "section_times_source": "detected",
+          "bpm": 124,
+          "beat_start_at": null
+        },
+        {
+          "id": 290,
+          "title": "Sky Race",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/290/sky_race.mp3?v=20250729T032035420457Z",
+          "duration_seconds": 85.464,
+          "section_times": [
+            8,
+            28,
+            61
+          ],
+          "section_times_source": "detected",
+          "bpm": 78,
+          "beat_start_at": null
+        },
+        {
+          "id": 188754081,
+          "title": "Vihren",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188754081/vihren_lanta3a_DN.mp3?v=20260529T003247625698Z",
+          "duration_seconds": 279.5102040815791,
+          "section_times": [
+            24,
+            37,
+            49,
+            61,
+            73,
+            85,
+            97,
+            109,
+            122,
+            134,
+            219
+          ],
+          "section_times_source": "detected",
+          "bpm": 79,
+          "beat_start_at": null
+        },
+        {
+          "id": 9337,
+          "title": "Shangai To Phuket",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/9337/shangai_to_phuket.mp3?v=20251229T161735541880Z",
+          "duration_seconds": 19.64405,
+          "section_times": [],
+          "section_times_source": "fallback",
+          "bpm": 110,
+          "beat_start_at": null
+        },
+        {
+          "id": 14226,
+          "title": "Wevan",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/14226/wEvan_cm26.mp3?v=20260119T013627203892Z",
+          "duration_seconds": 113.78935,
+          "section_times": [
+            14,
+            34,
+            62
+          ],
+          "section_times_source": "detected",
+          "bpm": 135,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Grunglor Paripus",
+      "active": true,
+      "artist_name": "Brían Diolún",
+      "release_date": "2010",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/grunglorparipus.jpg?v=18a352a7aeec0315-38b3cf",
+      "tracks": [
+        {
+          "id": 188665978,
+          "title": "Slow Cloud",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188665978/slow_cloud_dn.mp3?v=20260511T083951258869Z",
+          "duration_seconds": 341.315875,
+          "section_times": [
+            25,
+            37,
+            50,
+            75,
+            125,
+            137,
+            157,
+            179,
+            199,
+            217,
+            254,
+            305
+          ],
+          "section_times_source": "detected",
+          "bpm": 154,
+          "beat_start_at": null
+        },
+        {
+          "id": 405,
+          "title": "Grso",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/405/gRso.mp3?v=20240517T205854637431Z",
+          "duration_seconds": 157.5183673469388,
+          "section_times": [
+            19,
+            32,
+            53,
+            73,
+            105
+          ],
+          "section_times_source": "detected",
+          "bpm": null,
+          "beat_start_at": null
+        },
+        {
+          "id": 187,
+          "title": "Porchrr",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/187/porchrr.mp3?v=20250719T085813346944Z",
+          "duration_seconds": 141.7404081632653,
+          "section_times": [
+            47,
+            67,
+            83,
+            98,
+            114
+          ],
+          "section_times_source": "detected",
+          "bpm": 86,
+          "beat_start_at": null
+        },
+        {
+          "id": 259,
+          "title": "Pause",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/259/Pause.mp3?v=20220108T174315Z",
+          "duration_seconds": 262.191,
+          "section_times": [
+            24,
+            40,
+            55,
+            72,
+            96,
+            112,
+            128,
+            144,
+            166,
+            199,
+            231
+          ],
+          "section_times_source": "detected",
+          "bpm": 120,
+          "beat_start_at": null
+        },
+        {
+          "id": 188526121,
+          "title": "Helf",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188526121/helf_end.mp3?v=20251010T141857070000Z",
+          "duration_seconds": 56.241625,
+          "section_times": [
+            33
+          ],
+          "section_times_source": "detected",
+          "bpm": 70,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "JezELetta",
+      "active": true,
+      "artist_name": "roam",
+      "release_date": "2015",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/jezeletta.jpg?v=1654af1e2bfd2600-e4c05",
+      "tracks": [
+        {
+          "id": 188631886,
+          "title": "Kronikole",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188631886/kronikoleDN.mp3?v=20260605T033840314173Z",
+          "duration_seconds": 90.017925,
+          "section_times": [
+            12,
+            48,
+            72,
+            85
+          ],
+          "section_times_source": "detected",
+          "bpm": 80,
+          "beat_start_at": null
+        },
+        {
+          "id": 188477903,
+          "title": "Sdc2",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188477903/sdc3ARRANGEDlang.mp3?v=20260331T203644647884Z",
+          "duration_seconds": 330.004875,
+          "section_times": [
+            100,
+            150,
+            246
+          ],
+          "section_times_source": "detected",
+          "bpm": 128,
+          "beat_start_at": null
+        },
+        {
+          "id": 188754093,
+          "title": "Opensesame",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188754093/opensesame_dn.mp3?v=20260606T020014553866Z",
+          "duration_seconds": 145.65877551019616,
+          "section_times": [
+            26,
+            46,
+            61,
+            103,
+            119
+          ],
+          "section_times_source": "detected",
+          "bpm": 145,
+          "beat_start_at": null
+        },
+        {
+          "id": 10314,
+          "title": "Border Radius Safety",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/10314/5._border_radius_safety.mp3?v=20250730T111531972830Z",
+          "duration_seconds": 216.408,
+          "section_times": [
+            55,
+            94,
+            122,
+            145,
+            164
+          ],
+          "section_times_source": "detected",
+          "bpm": 110,
+          "beat_start_at": null
+        },
+        {
+          "id": 188754099,
+          "title": "Tet",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188754099/tet2_dn.mp3?v=20260615T083506900564Z",
+          "duration_seconds": 110.41955,
+          "section_times": [
+            19,
+            38,
+            58,
+            86
+          ],
+          "section_times_source": "detected",
+          "bpm": 100,
+          "beat_start_at": null
+        },
+        {
+          "id": 188754094,
+          "title": "Untitled3Arr",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188754094/Untitled3ARR_dn.mp3?v=20260606T021617907030Z",
+          "duration_seconds": 491.18040816332945,
+          "section_times": [
+            34,
+            56,
+            94,
+            131,
+            265,
+            287,
+            309,
+            402,
+            421,
+            441
+          ],
+          "section_times_source": "detected",
+          "bpm": 86,
+          "beat_start_at": null
+        },
+        {
+          "id": 188598998,
+          "title": "Malay Outlier",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188598998/Malay2_oUTLIER.mp3?v=20260430T024354006908Z",
+          "duration_seconds": 135.54935,
+          "section_times": [
+            12,
+            57,
+            75,
+            90
+          ],
+          "section_times_source": "detected",
+          "bpm": null,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Key Earl34",
+      "active": true,
+      "artist_name": "ROAM",
+      "release_date": "2011",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/keyearl34.jpg?v=18a35af3857b9c82-138f3f",
+      "tracks": [
+        {
+          "id": 188736451,
+          "title": "Down",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188736451/down311hfrf_dn.mp3?v=20260525T102355282865Z",
+          "duration_seconds": 545.071,
+          "section_times": [
+            31,
+            62,
+            111,
+            133,
+            167,
+            186,
+            223,
+            334,
+            381,
+            406,
+            480
+          ],
+          "section_times_source": "detected",
+          "bpm": 155,
+          "beat_start_at": null
+        },
+        {
+          "id": 188736474,
+          "title": "Damit",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188736474/damit_dbn.mp3?v=20260528T141855439481Z",
+          "duration_seconds": 250.671,
+          "section_times": [
+            37,
+            53,
+            75,
+            96,
+            132,
+            171,
+            197,
+            216
+          ],
+          "section_times_source": "detected",
+          "bpm": 180,
+          "beat_start_at": null
+        },
+        {
+          "id": 188631900,
+          "title": "Fern",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188631900/Fern.mp3?v=20260501T075825613958Z",
+          "duration_seconds": 133.32895,
+          "section_times": [
+            14,
+            53,
+            66,
+            97,
+            118
+          ],
+          "section_times_source": "detected",
+          "bpm": 135,
+          "beat_start_at": null
+        },
+        {
+          "id": 454,
+          "title": "Pc2 Adapter",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/454/pc2_adapter.mp3?v=20250729T093034214761Z",
+          "duration_seconds": 166.2,
+          "section_times": [
+            29,
+            86,
+            134
+          ],
+          "section_times_source": "detected",
+          "bpm": 100,
+          "beat_start_at": null
+        },
+        {
+          "id": 188473529,
+          "title": "Remembersweetness",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188473529/remembersweetness.mp3?v=20260331T024535945695Z",
+          "duration_seconds": 127.50365,
+          "section_times": [
+            38,
+            53,
+            68,
+            98,
+            113
+          ],
+          "section_times_source": "detected",
+          "bpm": 128,
+          "beat_start_at": null
+        },
+        {
+          "id": 188473513,
+          "title": "Long Beer",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188473513/Roam_RECOVERED_longbeer.mp3?v=20260331T024049818631Z",
+          "duration_seconds": 155.115075,
+          "section_times": [
+            13,
+            32,
+            61,
+            82,
+            100,
+            119,
+            139
+          ],
+          "section_times_source": "detected",
+          "bpm": 94,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Outrageous Ones",
+      "active": true,
+      "artist_name": "roam",
+      "release_date": "2012",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/outrageousones.jpg?v=1877d5e5f17fe322-dc608",
+      "tracks": [
+        {
+          "id": 188664865,
+          "title": "Scam Chasm",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188664865/scam_chasm_dn.mp3?v=20260508T045431362830Z",
+          "duration_seconds": 161.227725,
+          "section_times": [
+            29,
+            64,
+            84,
+            106,
+            117
+          ],
+          "section_times_source": "detected",
+          "bpm": 131,
+          "beat_start_at": null
+        },
+        {
+          "id": 188648371,
+          "title": "Try This Beat",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188648371/try_this_beat.mp3?v=20260506T044520476068Z",
+          "duration_seconds": 296.22857142857146,
+          "section_times": [
+            24,
+            49,
+            73,
+            129,
+            170,
+            194,
+            210,
+            225,
+            237,
+            255
+          ],
+          "section_times_source": "detected",
+          "bpm": 158,
+          "beat_start_at": null
+        },
+        {
+          "id": 188701251,
+          "title": "Microfraek1",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188701251/microfraek_dn.mp3?v=20260512T225918259359Z",
+          "duration_seconds": 218.671,
+          "section_times": [
+            28,
+            57,
+            85,
+            128,
+            171
+          ],
+          "section_times_source": "fallback",
+          "bpm": 135,
+          "beat_start_at": null
+        },
+        {
+          "id": 160,
+          "title": "Supermalaria",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/160/Supermalaria.mp3?v=20220108T173919Z",
+          "duration_seconds": 254.647563,
+          "section_times": [
+            21,
+            51,
+            99,
+            141,
+            197,
+            219
+          ],
+          "section_times_source": "detected",
+          "bpm": null,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Plants & Savages",
+      "active": true,
+      "artist_name": "Uisce",
+      "release_date": "2021",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/plantssavages.jpg?v=1877d58b4b5bc19b-1f02db",
+      "tracks": [
+        {
+          "id": 188736449,
+          "title": "Japan Bus From Cork",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188736449/japan_bus_from_cork_dn.mp3?v=20260525T003614742312Z",
+          "duration_seconds": 172.042425,
+          "section_times": [
+            18,
+            33,
+            55,
+            82,
+            115,
+            133
+          ],
+          "section_times_source": "detected",
+          "bpm": 173,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Raindrop Window Vol.1",
+      "active": true,
+      "artist_name": "Brían Diolún",
+      "release_date": "2010",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/raindropwindowvol1.jpg?v=1654afc7e7c66000-215e44",
+      "tracks": [
+        {
+          "id": 188648801,
+          "title": "Tinntinnabulation",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188648801/tinntinnabulation.mp3?v=20260508T024917245920Z",
+          "duration_seconds": 243.565675,
+          "section_times": [
+            28,
+            57,
+            100,
+            142,
+            185
+          ],
+          "section_times_source": "fallback",
+          "bpm": 135,
+          "beat_start_at": null
+        },
+        {
+          "id": 188664861,
+          "title": "Rain",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188664861/rain_dn.mp3?v=20260508T030350817719Z",
+          "duration_seconds": 212.009775,
+          "section_times": [
+            18,
+            51,
+            64,
+            83,
+            96,
+            112,
+            128,
+            147
+          ],
+          "section_times_source": "detected",
+          "bpm": 120,
+          "beat_start_at": null
+        },
+        {
+          "id": 188664860,
+          "title": "Monkstown",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188664860/monkstown_dn.mp3?v=20260508T025825332544Z",
+          "duration_seconds": 195.082425,
+          "section_times": [
+            43,
+            71,
+            90,
+            104,
+            137,
+            149,
+            173
+          ],
+          "section_times_source": "detected",
+          "bpm": 135,
+          "beat_start_at": null
+        },
+        {
+          "id": 188648374,
+          "title": "Circle",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188648374/Circle.mp3?v=20260506T044533048516Z",
+          "duration_seconds": 445.176,
+          "section_times": [
+            22,
+            117,
+            136,
+            156,
+            182,
+            208,
+            234,
+            259,
+            285,
+            344,
+            363
+          ],
+          "section_times_source": "detected",
+          "bpm": 148,
+          "beat_start_at": null
+        },
+        {
+          "id": 188664863,
+          "title": "Untitledalice",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188664863/UntitledAlice_dn.mp3?v=20260508T033347404859Z",
+          "duration_seconds": 155.42855,
+          "section_times": [
+            23,
+            41,
+            60,
+            124,
+            137
+          ],
+          "section_times_source": "detected",
+          "bpm": 105,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Ready Up The Shape Vol.1",
+      "active": true,
+      "artist_name": "Roam",
+      "release_date": "2013",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/readyuptheshapevol1.jpg?v=1877d5dd59f4e658-fe270",
+      "tracks": [
+        {
+          "id": 111765937,
+          "title": "Houseonthehill",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/111765937/houseonthehill.mp3?v=20260227T043322791370Z",
+          "duration_seconds": 434.304,
+          "section_times": [
+            30,
+            54,
+            78,
+            102,
+            126,
+            156,
+            211,
+            245,
+            300,
+            315,
+            336,
+            372
+          ],
+          "section_times_source": "detected",
+          "bpm": 160,
+          "beat_start_at": null
+        },
+        {
+          "id": 113853554,
+          "title": "Rewaken",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/113853554/rewaken.mp3?v=20260227T063822962559Z",
+          "duration_seconds": 419.904,
+          "section_times": [
+            76,
+            102,
+            127,
+            153,
+            191,
+            216,
+            242,
+            260,
+            282,
+            328,
+            350,
+            366
+          ],
+          "section_times_source": "detected",
+          "bpm": 151,
+          "beat_start_at": null
+        },
+        {
+          "id": 112793527,
+          "title": "Exploring (Safe Again)",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/112793527/exploring_safe_again.mp3?v=20260227T061831463183Z",
+          "duration_seconds": 345.024,
+          "section_times": [
+            29,
+            43,
+            65,
+            86,
+            105,
+            119,
+            146,
+            178,
+            227,
+            248,
+            270,
+            297
+          ],
+          "section_times_source": "detected",
+          "bpm": 89,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Ready Up The Shape Vol.3",
+      "active": true,
+      "artist_name": "roam",
+      "release_date": "2016",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/readyuptheshapevol3.jpg?v=18a351a40bcf2533-1c42b0",
+      "tracks": [
+        {
+          "id": 539,
+          "title": "Tues",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/539/Tues-2.mp3?v=20250719T085816805117Z",
+          "duration_seconds": 216.058775,
+          "section_times": [
+            24,
+            40,
+            61,
+            85,
+            116,
+            131,
+            162,
+            180
+          ],
+          "section_times_source": "detected",
+          "bpm": 90,
+          "beat_start_at": null
+        },
+        {
+          "id": 548,
+          "title": "Nyewg",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/548/nyew.mp3?v=20220109T104929Z",
+          "duration_seconds": 237.7404081632653,
+          "section_times": [
+            34,
+            57,
+            71,
+            100,
+            114,
+            128,
+            149,
+            194,
+            208
+          ],
+          "section_times_source": "detected",
+          "bpm": 135,
+          "beat_start_at": null
+        },
+        {
+          "id": 228,
+          "title": "Retrograde Amnesia",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/228/Retrograde_Amnesia.mp3?v=20220108T175745Z",
+          "duration_seconds": 351.059575,
+          "section_times": [
+            16,
+            64,
+            76,
+            108,
+            123,
+            144,
+            176,
+            201,
+            217,
+            259,
+            288,
+            307
+          ],
+          "section_times_source": "detected",
+          "bpm": 120,
+          "beat_start_at": null
+        },
+        {
+          "id": 188470585,
+          "title": "Rathmore Lawn",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188470585/bleurgh1154dsddSDSdd.mp3?v=20260327T073523207281Z",
+          "duration_seconds": 479.999975,
+          "section_times": [
+            55,
+            123,
+            192,
+            274,
+            370
+          ],
+          "section_times_source": "fallback",
+          "bpm": 140,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Role Pools",
+      "active": true,
+      "artist_name": "Daria",
+      "release_date": "2024",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/rolepools.jpg?v=1877d54288f877ab-2d0305",
+      "tracks": [
+        {
+          "id": 161,
+          "title": "Doing The 66",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/161/doing_the_66.mp3?v=20250730T101141990828Z",
+          "duration_seconds": 223.08,
+          "section_times": [
+            21,
+            45,
+            70,
+            96,
+            119,
+            138,
+            181
+          ],
+          "section_times_source": "detected",
+          "bpm": 153,
+          "beat_start_at": null
+        },
+        {
+          "id": 188472026,
+          "title": "June1St",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188472026/june1st1.mp3?v=20260328T104555059446Z",
+          "duration_seconds": 126.511,
+          "section_times": [
+            22,
+            39,
+            74,
+            89,
+            111
+          ],
+          "section_times_source": "detected",
+          "bpm": 129,
+          "beat_start_at": null
+        },
+        {
+          "id": 188473400,
+          "title": "Belgrading",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188473400/belgrading.mp3?v=20260330T014916618996Z",
+          "duration_seconds": 185.077525,
+          "section_times": [
+            23,
+            44,
+            67,
+            97,
+            113,
+            129,
+            144
+          ],
+          "section_times_source": "detected",
+          "bpm": 83,
+          "beat_start_at": null
+        },
+        {
+          "id": 196,
+          "title": "Pa Pae",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/196/Pa_Pae2.mp3?v=20250827T003827294433Z",
+          "duration_seconds": 512.016,
+          "section_times": [
+            52,
+            113,
+            188,
+            207,
+            236,
+            255,
+            320,
+            352,
+            395,
+            426,
+            452
+          ],
+          "section_times_source": "detected",
+          "bpm": 102,
+          "beat_start_at": null
+        },
+        {
+          "id": 188754099,
+          "title": "Tet",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188754099/tet2_dn.mp3?v=20260615T083506900564Z",
+          "duration_seconds": 110.41955,
+          "section_times": [
+            19,
+            38,
+            58,
+            86
+          ],
+          "section_times_source": "detected",
+          "bpm": 100,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Rona Jams Vol.1",
+      "active": true,
+      "artist_name": "Brían Diolún",
+      "release_date": "2021",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/ronajamsvol1.jpeg?v=18ab1a0c55742a12-20b0e5",
+      "tracks": [
+        {
+          "id": 188736458,
+          "title": "It'S Nan (Take 1)",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188736458/its_nan_dn.mp3?v=20260526T012721657981Z",
+          "duration_seconds": 142.2367,
+          "section_times": [
+            34,
+            51,
+            65,
+            81,
+            109
+          ],
+          "section_times_source": "detected",
+          "bpm": 112,
+          "beat_start_at": null
+        },
+        {
+          "id": 188718851,
+          "title": "Forever Sunday",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188718851/Forever_Sunday_dn.mp3?v=20260517T010829196314Z",
+          "duration_seconds": 243.1738775509606,
+          "section_times": [
+            31,
+            62,
+            93,
+            139,
+            186
+          ],
+          "section_times_source": "fallback",
+          "bpm": 124,
+          "beat_start_at": null
+        },
+        {
+          "id": 188631883,
+          "title": "Shoulder Blades",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188631883/Shoulder_blades_2020-08-01_213218.mp3?v=20260430T095431193415Z",
+          "duration_seconds": 205.1918,
+          "section_times": [
+            20,
+            34,
+            47,
+            59,
+            134,
+            147,
+            161
+          ],
+          "section_times_source": "detected",
+          "bpm": 131,
+          "beat_start_at": null
+        },
+        {
+          "id": 383,
+          "title": "Two Series",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/383/two_series.mp3?v=20211213T185134Z",
+          "duration_seconds": 354.5077551020408,
+          "section_times": [
+            17,
+            51,
+            80,
+            108,
+            136,
+            163,
+            175,
+            193,
+            206,
+            220,
+            233,
+            275
+          ],
+          "section_times_source": "detected",
+          "bpm": 96,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Rona Tapes - Forever Sunday",
+      "active": true,
+      "artist_name": "Brían Diolún",
+      "release_date": "2019",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/ronatapes-foreversunday.jpg?v=1877d5c4f32ee6e3-20ab84",
+      "tracks": [
+        {
+          "id": 188648375,
+          "title": "Rona Jam",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188648375/Rona_Jam_2.mp3?v=20260506T044536501966Z",
+          "duration_seconds": 148.8718367346939,
+          "section_times": [
+            30,
+            51,
+            85,
+            119
+          ],
+          "section_times_source": "detected",
+          "bpm": 129,
+          "beat_start_at": null
+        },
+        {
+          "id": 188648376,
+          "title": "Rona",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188648376/rona_4.mp3?v=20260506T044543480225Z",
+          "duration_seconds": 234.47510204081632,
+          "section_times": [
+            22,
+            49,
+            66,
+            86,
+            108,
+            125,
+            144,
+            166,
+            183
+          ],
+          "section_times_source": "detected",
+          "bpm": null,
+          "beat_start_at": null
+        },
+        {
+          "id": 188718851,
+          "title": "Forever Sunday",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188718851/Forever_Sunday_dn.mp3?v=20260517T010829196314Z",
+          "duration_seconds": 243.1738775509606,
+          "section_times": [
+            31,
+            62,
+            93,
+            139,
+            186
+          ],
+          "section_times_source": "fallback",
+          "bpm": 124,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Snow",
+      "active": true,
+      "artist_name": "santaram",
+      "release_date": "2018",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/snow.jpg?v=18a356004abf84a5-30827",
+      "tracks": [
+        {
+          "id": 188683681,
+          "title": "Snow",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188683681/snow_dn.mp3?v=20260512T051021716917Z",
+          "duration_seconds": 293.32895,
+          "section_times": [
+            33,
+            67,
+            93,
+            107,
+            129,
+            162,
+            200,
+            213,
+            230,
+            244
+          ],
+          "section_times_source": "detected",
+          "bpm": 144,
+          "beat_start_at": null
+        },
+        {
+          "id": 188598986,
+          "title": "Lazy Blueness",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188598986/Lazy_Blueness_DN.mp3?v=20260512T062906610591Z",
+          "duration_seconds": 253.022,
+          "section_times": [
+            30,
+            56,
+            71,
+            127,
+            179,
+            193,
+            208
+          ],
+          "section_times_source": "detected",
+          "bpm": 129,
+          "beat_start_at": null
+        },
+        {
+          "id": 188598983,
+          "title": "Capped Peaks",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188598983/weekend_6_capped_peaks.mp3?v=20260430T002920881755Z",
+          "duration_seconds": 232.01955,
+          "section_times": [
+            21,
+            37,
+            64,
+            80,
+            100,
+            115,
+            130,
+            153,
+            185,
+            200
+          ],
+          "section_times_source": "detected",
+          "bpm": 120,
+          "beat_start_at": null
+        },
+        {
+          "id": 188683691,
+          "title": "Luther",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188683691/luther_dn.mp3?v=20260512T131644195667Z",
+          "duration_seconds": 337.580375,
+          "section_times": [
+            179,
+            194,
+            211,
+            232,
+            258,
+            274,
+            290
+          ],
+          "section_times_source": "detected",
+          "bpm": 91,
+          "beat_start_at": null
+        },
+        {
+          "id": 140,
+          "title": "Ssaee",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/140/ssaee.mp3?v=20240910T175708995193Z",
+          "duration_seconds": 79.056,
+          "section_times": [
+            34,
+            62
+          ],
+          "section_times_source": "detected",
+          "bpm": null,
+          "beat_start_at": null
+        },
+        {
+          "id": 505,
+          "title": "Lust",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/505/lust.mp3?v=20250729T125559953367Z",
+          "duration_seconds": 320.016,
+          "section_times": [
+            28,
+            43,
+            57,
+            71,
+            91,
+            160,
+            176,
+            199,
+            242,
+            256,
+            276
+          ],
+          "section_times_source": "detected",
+          "bpm": 135,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Suas Anseo",
+      "active": true,
+      "artist_name": "stirros",
+      "release_date": "2023",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/suasanseo.jpg?v=1877d4f274288a2d-14052f",
+      "tracks": [
+        {
+          "id": 188754103,
+          "title": "Outhere",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188754103/Outhere_DN.mp3?v=20260616T000303178249Z",
+          "duration_seconds": 128.00000000000148,
+          "section_times": [
+            16,
+            32,
+            64
+          ],
+          "section_times_source": "detected",
+          "bpm": 120,
+          "beat_start_at": null
+        },
+        {
+          "id": 188666116,
+          "title": "Sick In Bansko",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188666116/beforebanskoSICK8_DN1.mp3?v=20260413T224612516067Z",
+          "duration_seconds": 1066.68405,
+          "section_times": [
+            40,
+            112,
+            173,
+            273,
+            318,
+            384,
+            427,
+            493,
+            560,
+            600,
+            693,
+            933
+          ],
+          "section_times_source": "detected",
+          "bpm": 144,
+          "beat_start_at": null
+        },
+        {
+          "id": 188631893,
+          "title": "Out1Als",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188631893/out1als_cratloe.mp3?v=20260501T051005759723Z",
+          "duration_seconds": 128.57465,
+          "section_times": [
+            24,
+            51,
+            75,
+            93
+          ],
+          "section_times_source": "detected",
+          "bpm": 112,
+          "beat_start_at": null
+        },
+        {
+          "id": 505,
+          "title": "Lust",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/505/lust.mp3?v=20250729T125559953367Z",
+          "duration_seconds": 320.016,
+          "section_times": [
+            28,
+            43,
+            57,
+            71,
+            91,
+            160,
+            176,
+            199,
+            242,
+            256,
+            276
+          ],
+          "section_times_source": "detected",
+          "bpm": 135,
+          "beat_start_at": null
+        },
+        {
+          "id": 188459743,
+          "title": "M4Lday",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188459743/m4lday.mp3?v=20260323T064647204604Z",
+          "duration_seconds": 59.448,
+          "section_times": [
+            18,
+            41
+          ],
+          "section_times_source": "detected",
+          "bpm": 129,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Sun Interfaces",
+      "active": true,
+      "artist_name": "roam",
+      "release_date": "2015",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/suninterfaces.png?v=18aac3b509faabe6-71b14",
+      "tracks": [
+        {
+          "id": 188665979,
+          "title": "Pyrrhic",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188665979/pyrrhic_dn.mp3?v=20260512T013427069283Z",
+          "duration_seconds": 209.998325,
+          "section_times": [
+            38,
+            67,
+            82,
+            112,
+            127,
+            142,
+            158,
+            173,
+            188,
+            202
+          ],
+          "section_times_source": "manual",
+          "bpm": 128,
+          "beat_start_at": null
+        },
+        {
+          "id": 188666092,
+          "title": "Interfaces Interlude",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188666092/ffgfjfg_dn.mp3?v=20260429T075558392379Z",
+          "duration_seconds": 207.359975,
+          "section_times": [
+            31,
+            46,
+            69,
+            111,
+            127,
+            140,
+            158
+          ],
+          "section_times_source": "detected",
+          "bpm": 125,
+          "beat_start_at": null
+        },
+        {
+          "id": 188754111,
+          "title": "Sun Interface",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188754111/Interfaces_dn3.mp3?v=20260626T051427090384Z",
+          "duration_seconds": 248.89469387748818,
+          "section_times": [
+            64.45859410430839,
+            76.34721088435374,
+            89.16462585034013,
+            164.30439909297053,
+            175.91437641723357,
+            188.08163265306123,
+            199.87736961451247,
+            227.55555555555554
+          ],
+          "section_times_source": "detected",
+          "bpm": 135,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Telodyne Celcia",
+      "active": true,
+      "artist_name": "roam",
+      "release_date": "2014",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/telodynecelcia.png?v=18808cc0ff8a3c68-21c5d9",
+      "tracks": [
+        {
+          "id": 188599000,
+          "title": "Malay",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188599000/Malay_DN.mp3?v=20260430T025849643175Z",
+          "duration_seconds": 124.238325,
+          "section_times": [
+            68,
+            101
+          ],
+          "section_times_source": "detected",
+          "bpm": 85,
+          "beat_start_at": null
+        },
+        {
+          "id": 504,
+          "title": "Mooded",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/504/moodedARR6.mp3?v=20220108T174659Z",
+          "duration_seconds": 352.9926530612245,
+          "section_times": [
+            27,
+            49,
+            82,
+            104,
+            119,
+            137,
+            165,
+            192,
+            219,
+            234,
+            305
+          ],
+          "section_times_source": "detected",
+          "bpm": 70,
+          "beat_start_at": null
+        },
+        {
+          "id": 345,
+          "title": "Pdffs",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/345/pdffs.mp3?v=20250729T091459953194Z",
+          "duration_seconds": 135.6,
+          "section_times": [
+            21,
+            46,
+            70,
+            100
+          ],
+          "section_times_source": "detected",
+          "bpm": null,
+          "beat_start_at": null
+        },
+        {
+          "id": 542,
+          "title": "Chc",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/542/CHC.mp3?v=20220108T175624Z",
+          "duration_seconds": 117.18530612244898,
+          "section_times": [
+            11,
+            57,
+            80,
+            101
+          ],
+          "section_times_source": "detected",
+          "bpm": 84,
+          "beat_start_at": null
+        },
+        {
+          "id": 525,
+          "title": "PdaScaLgg122",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/525/PdaSCALgg122.mp3?v=20220108T174318Z",
+          "duration_seconds": 374.491425,
+          "section_times": [
+            19,
+            73,
+            101,
+            145,
+            163,
+            178,
+            211,
+            252,
+            271,
+            291,
+            312,
+            331
+          ],
+          "section_times_source": "detected",
+          "bpm": 100,
+          "beat_start_at": null
+        },
+        {
+          "id": 188598998,
+          "title": "Malay Outlier",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188598998/Malay2_oUTLIER.mp3?v=20260430T024354006908Z",
+          "duration_seconds": 135.54935,
+          "section_times": [
+            12,
+            57,
+            75,
+            90
+          ],
+          "section_times_source": "detected",
+          "bpm": null,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "The Luminous Bazaar",
+      "active": true,
+      "artist_name": "roam",
+      "release_date": "2019",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/theluminousbazaar.png?v=177f295d97d26e3f-a1003",
+      "tracks": [
+        {
+          "id": 338,
+          "title": "Reclo",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/338/reclo.mp3?v=20220108T174154Z",
+          "duration_seconds": 146.46857142857144,
+          "section_times": [
+            24,
+            45,
+            60,
+            91,
+            125
+          ],
+          "section_times_source": "detected",
+          "bpm": 129,
+          "beat_start_at": null
+        },
+        {
+          "id": 188666090,
+          "title": "More Important Things",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188666090/more_important_things_dn.mp3?v=20260511T031705760033Z",
+          "duration_seconds": 234.004875,
+          "section_times": [
+            144,
+            163,
+            175
+          ],
+          "section_times_source": "detected",
+          "bpm": 80,
+          "beat_start_at": null
+        },
+        {
+          "id": 188666091,
+          "title": "Castle45",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188666091/castle45_dn.mp3?v=20260511T032349186265Z",
+          "duration_seconds": 213.995075,
+          "section_times": [
+            30,
+            64,
+            88,
+            104,
+            128,
+            144,
+            168,
+            183
+          ],
+          "section_times_source": "detected",
+          "bpm": 120,
+          "beat_start_at": null
+        },
+        {
+          "id": 188666110,
+          "title": "Dip",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188666110/dip_dn.mp3?v=20260511T032902577668Z",
+          "duration_seconds": 158.11915,
+          "section_times": [
+            23,
+            45,
+            68,
+            90,
+            113
+          ],
+          "section_times_source": "detected",
+          "bpm": 85,
+          "beat_start_at": null
+        },
+        {
+          "id": 390,
+          "title": "Visiting Time",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/390/visiting_time_1.mp3?v=20250728T144631913424Z",
+          "duration_seconds": 106.416,
+          "section_times": [
+            15,
+            27,
+            49
+          ],
+          "section_times_source": "detected",
+          "bpm": 79,
+          "beat_start_at": null
+        },
+        {
+          "id": 188666071,
+          "title": "The Eternal City",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188666071/the_eternal_city_dn.mp3?v=20260511T033608656314Z",
+          "duration_seconds": 256.992625,
+          "section_times": [
+            21,
+            63,
+            82,
+            105,
+            152,
+            173,
+            188,
+            200,
+            216
+          ],
+          "section_times_source": "detected",
+          "bpm": 91,
+          "beat_start_at": null
+        },
+        {
+          "id": 188665976,
+          "title": "Heartak",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188665976/Heartak_BF2_DN.mp3?v=20260511T052836051606Z",
+          "duration_seconds": 167.627725,
+          "section_times": [
+            20,
+            58,
+            77,
+            104,
+            119,
+            144
+          ],
+          "section_times_source": "detected",
+          "bpm": 133,
+          "beat_start_at": null
+        },
+        {
+          "id": 188666081,
+          "title": "Afteropenear",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188666081/after_open_ear_dn.mp3?v=20260511T034616903570Z",
+          "duration_seconds": 73.848125,
+          "section_times": [
+            25,
+            44
+          ],
+          "section_times_source": "detected",
+          "bpm": 130,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "The Other Side Of August",
+      "active": true,
+      "artist_name": "roam",
+      "release_date": "2015",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/theothersideofaugust.png?v=18a8927d978de72c-d933e",
+      "tracks": [
+        {
+          "id": 188526390,
+          "title": "Pink",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188526390/pink.mp3?v=20220108T173508Z",
+          "duration_seconds": 485.511825,
+          "section_times": [
+            30,
+            60,
+            97,
+            176,
+            203,
+            225,
+            245,
+            278,
+            312,
+            342,
+            360,
+            412
+          ],
+          "section_times_source": "detected",
+          "bpm": 128,
+          "beat_start_at": null
+        },
+        {
+          "id": 188598995,
+          "title": "Resemblo",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188598995/ALBUM_-_Resemble_CRATLOE_dn.mp3?v=20260430T022816394268Z",
+          "duration_seconds": 249.599975,
+          "section_times": [
+            99,
+            127,
+            146,
+            180,
+            200,
+            224
+          ],
+          "section_times_source": "detected",
+          "bpm": 100,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "True Blue",
+      "active": true,
+      "artist_name": "santaram",
+      "release_date": "2022",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/trueblue.jpg?v=18b5237078525859-908fa",
+      "tracks": [
+        {
+          "id": 188754081,
+          "title": "Vihren",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188754081/vihren_lanta3a_DN.mp3?v=20260529T003247625698Z",
+          "duration_seconds": 279.5102040815791,
+          "section_times": [
+            24,
+            37,
+            49,
+            61,
+            73,
+            85,
+            97,
+            109,
+            122,
+            134,
+            219
+          ],
+          "section_times_source": "detected",
+          "bpm": 79,
+          "beat_start_at": null
+        },
+        {
+          "id": 188514929,
+          "title": "Live Erfds",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188514929/live_erfds3_cratloe_-_starshower.mp3?v=20260423T033801015698Z",
+          "duration_seconds": 163.552625,
+          "section_times": [
+            25,
+            85,
+            100,
+            114,
+            128,
+            142
+          ],
+          "section_times_source": "detected",
+          "bpm": 135,
+          "beat_start_at": null
+        },
+        {
+          "id": 9496,
+          "title": "Bansko Last Week A",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/9496/bansko_-_last_week_A.mp3?v=20251227T180512288869Z",
+          "duration_seconds": 92.904,
+          "section_times": [
+            31,
+            50,
+            81
+          ],
+          "section_times_source": "detected",
+          "bpm": 124,
+          "beat_start_at": null
+        },
+        {
+          "id": 188736468,
+          "title": "Week3Tokyo",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188736468/week3tokyo_dn.mp3?v=20260528T042520850049Z",
+          "duration_seconds": 600.006530612178,
+          "section_times": [
+            24,
+            72,
+            126,
+            174,
+            198,
+            222,
+            246,
+            270,
+            294,
+            318,
+            342,
+            366,
+            404
+          ],
+          "section_times_source": "detected",
+          "bpm": 80,
+          "beat_start_at": null
+        },
+        {
+          "id": 188469208,
+          "title": "Weekender 8",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188469208/corona_5acidreflect.mp3?v=20260327T012813578747Z",
+          "duration_seconds": 541.9363,
+          "section_times": [
+            65,
+            135,
+            217,
+            314,
+            412
+          ],
+          "section_times_source": "fallback",
+          "bpm": null,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Unda Wu Wu",
+      "active": true,
+      "artist_name": "relier",
+      "release_date": "2018",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/undawuwu.png?v=18b52b1b5691c901-96682f",
+      "tracks": [
+        {
+          "id": 188631895,
+          "title": "Sometimes Rain++",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188631895/sometimes_rain_dn.mp3?v=20260501T062322838333Z",
+          "duration_seconds": 168.385275,
+          "section_times": [
+            19,
+            49,
+            73,
+            85,
+            102,
+            146
+          ],
+          "section_times_source": "detected",
+          "bpm": 79,
+          "beat_start_at": null
+        },
+        {
+          "id": 188648379,
+          "title": "Ftrlghtsun",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188648379/Ftrlghtsun.mp3?v=20260506T044552644018Z",
+          "duration_seconds": 161.07102040816326,
+          "section_times": [
+            25,
+            68,
+            105,
+            130
+          ],
+          "section_times_source": "detected",
+          "bpm": 155,
+          "beat_start_at": null
+        },
+        {
+          "id": 188736476,
+          "title": "Rte",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188736476/rte_dn.mp3?v=20260528T150711478125Z",
+          "duration_seconds": 310.1518,
+          "section_times": [
+            31,
+            63,
+            76,
+            93,
+            124,
+            149,
+            173,
+            185,
+            215,
+            232,
+            262
+          ],
+          "section_times_source": "detected",
+          "bpm": 135,
+          "beat_start_at": null
+        },
+        {
+          "id": 351,
+          "title": "Night Safari",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/351/night_safari.mp3?v=20250729T114431272599Z",
+          "duration_seconds": 85.896,
+          "section_times": [
+            16,
+            39
+          ],
+          "section_times_source": "detected",
+          "bpm": 161,
+          "beat_start_at": null
+        },
+        {
+          "id": 5665,
+          "title": "Athena",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/5665/3._athena147.mp3?v=20250520T023018776024Z",
+          "duration_seconds": 352.656,
+          "section_times": [
+            39,
+            65,
+            84,
+            109,
+            162,
+            183,
+            202,
+            222,
+            264,
+            287
+          ],
+          "section_times_source": "detected",
+          "bpm": 147,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Vũ",
+      "active": true,
+      "artist_name": "santaram",
+      "release_date": "2025",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/vu.jpg?v=1877d535374c755e-4b11b",
+      "tracks": [
+        {
+          "id": 188666117,
+          "title": "Cloud Again",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188666117/cloudagain_dn.mp3?v=20260429T054050398059Z",
+          "duration_seconds": 446.328125,
+          "section_times": [
+            34,
+            55,
+            114,
+            135,
+            164,
+            193,
+            213,
+            230,
+            264,
+            286,
+            314,
+            350,
+            398
+          ],
+          "section_times_source": "detected",
+          "bpm": 114,
+          "beat_start_at": null
+        },
+        {
+          "id": 188666104,
+          "title": "Roundy DN",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188666104/roundy123_dn.mp3?v=20260427T052821626194Z",
+          "duration_seconds": 245.655475,
+          "section_times": [
+            23,
+            36,
+            90,
+            127,
+            149,
+            166,
+            194,
+            209
+          ],
+          "section_times_source": "detected",
+          "bpm": 85,
+          "beat_start_at": null
+        }
+      ]
+    },
+    {
+      "name": "Wirey Mesh",
+      "active": true,
+      "artist_name": "Selophane Wire",
+      "release_date": "2019",
+      "artwork_url": "https://audio.rdelune.dev/album-artwork-web/wireymesh.jpg?v=18a35247ef4dd5fa-14df15",
+      "tracks": [
+        {
+          "id": 438,
+          "title": "Kresyl Tolis",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/438/kresyl_tolis.mp3?v=20250729T134202752575Z",
+          "duration_seconds": 238.248,
+          "section_times": [
+            28,
+            48,
+            61,
+            84,
+            98,
+            112,
+            154,
+            210
+          ],
+          "section_times_source": "detected",
+          "bpm": 137,
+          "beat_start_at": null
+        },
+        {
+          "id": 188470557,
+          "title": "Sports Day",
+          "is_published": true,
+          "format": "mp3",
+          "r2_url": "https://audio.rdelune.dev/renders/188470557/final7_tsportsday.mp3?v=20260328T045603238637Z",
+          "duration_seconds": 214.54365,
+          "section_times": [
+            36,
+            49,
+            68,
+            80,
+            138,
+            153
+          ],
+          "section_times_source": "detected",
+          "bpm": null,
+          "beat_start_at": null
+        }
+      ]
+    }
+  ]
+}

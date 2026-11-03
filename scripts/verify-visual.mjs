@@ -42,9 +42,9 @@ try {
   report.passages=times;
   await set(p,{phase:'playing',playing:false});
   await seek(p,times.quiet); await wait(p,4500); const quiet=await stats(p);
-  await p.locator('#stage canvas').screenshot({style:'.lab-panel,.lab-strip,.lab-mock{visibility:hidden!important}',path:`${out}/muted-quiet.png`});
+  await p.locator('#stage canvas').screenshot({style:'.lab-panel,.lab-timeline,.lab-strip,.lab-mock{visibility:hidden!important}',path:`${out}/muted-quiet.png`});
   await seek(p,times.peak); const before=await stats(p); await wait(p,150); const early=await stats(p); await wait(p,2500); const peak=await stats(p);
-  await p.locator('#stage canvas').screenshot({style:'.lab-panel,.lab-strip,.lab-mock{visibility:hidden!important}',path:`${out}/muted-peak.png`});
+  await p.locator('#stage canvas').screenshot({style:'.lab-panel,.lab-timeline,.lab-strip,.lab-mock{visibility:hidden!important}',path:`${out}/muted-peak.png`});
   assert.ok(peak.arc-quiet.arc>.5,`muted arc ${quiet.arc} → ${peak.arc}`);
   assert.ok(Math.abs(early.arc-before.arc)<.45,'seek must ease');
   report.assertions.push({test:'muted arc and eased seek',quiet:quiet.arc,peak:peak.arc,early:early.arc});
@@ -55,7 +55,7 @@ try {
     Object.assign(cover.style,{position:'fixed',inset:'0',pointerEvents:'none'});
     document.body.append(cover);window.__lab.writer.exclusions([cover]);
   });await wait(p,100);
-  const protectedPng=await p.locator('#stage canvas').screenshot({style:'.lab-panel,.lab-strip,.lab-mock{visibility:hidden!important}'});
+  const protectedPng=await p.locator('#stage canvas').screenshot({style:'.lab-panel,.lab-timeline,.lab-strip,.lab-mock{visibility:hidden!important}'});
   const {data,info}=await sharp(protectedPng).raw().toBuffer({resolveWithObject:true});
   let maxChannel=0;for(let i=0;i<data.length;i++)if(i%info.channels<3)maxChannel=Math.max(maxChannel,data[i]);
   assert.ok(maxChannel<=37, `combined highlights behind text: ${maxChannel}`);
@@ -65,11 +65,11 @@ try {
   assert.equal(held.arc,hold.arc);assert.equal(held.colour,hold.colour);assert.equal(held.ripple,hold.ripple);
   report.assertions.push({test:'buffering holds arc, colour and ripple',passed:true});
   await p.evaluate(()=>window.__lab.writer.motion(false,true)); await wait(p,100);
-  const frozen=await p.locator('#stage canvas').screenshot({style:'.lab-panel,.lab-strip,.lab-mock{visibility:hidden!important}'});
+  const frozen=await p.locator('#stage canvas').screenshot({style:'.lab-panel,.lab-timeline,.lab-strip,.lab-mock{visibility:hidden!important}'});
   const frames=await p.locator('#stage').getAttribute('data-frames');
   await seek(p,times.quiet); await p.evaluate(()=>{window.__lab.writer.route('about');window.__lab.writer.exclusions([]);}); await wait(p,500);
   assert.equal(await p.locator('#stage').getAttribute('data-frames'),frames);
-  assert.ok(frozen.equals(await p.locator('#stage canvas').screenshot({style:'.lab-panel,.lab-strip,.lab-mock{visibility:hidden!important}'})));
+  assert.ok(frozen.equals(await p.locator('#stage canvas').screenshot({style:'.lab-panel,.lab-timeline,.lab-strip,.lab-mock{visibility:hidden!important}'})));
   report.assertions.push({test:'animation pause freezes pixels across seek, route and exclusion updates',passed:true});
   await p.evaluate(()=>window.__lab.writer.motion(true,false)); await wait(p,200);
   const reduced=await p.locator('#stage').getAttribute('data-frames');await wait(p,600);
@@ -116,9 +116,9 @@ try {
     await page.evaluate(()=>window.__longTasks=[]);
     const samples=[];for(let i=0;i<30;i++){samples.push(await stats(page));await wait(page,100);}
     report.variants[v]={fps: samples.reduce((a,s)=>a+s.fps,0)/samples.length,frameMs:samples.reduce((a,s)=>a+s.frameMs,0)/samples.length,quality:samples.at(-1).quality,longTasks:await page.evaluate(()=>window.__longTasks)};
-    await page.locator('#stage canvas').screenshot({style:'.lab-panel,.lab-strip,.lab-mock{visibility:hidden!important}',path:`${out}/variant-${v}-desktop.png`});
+    await page.locator('#stage canvas').screenshot({style:'.lab-panel,.lab-timeline,.lab-strip,.lab-mock{visibility:hidden!important}',path:`${out}/variant-${v}-desktop.png`});
     await page.setViewportSize({width:375,height:812});await wait(page,1200);
-    await page.locator('#stage canvas').screenshot({style:'.lab-panel,.lab-strip,.lab-mock{visibility:hidden!important}',path:`${out}/variant-${v}-mobile.png`});
+    await page.locator('#stage canvas').screenshot({style:'.lab-panel,.lab-timeline,.lab-strip,.lab-mock{visibility:hidden!important}',path:`${out}/variant-${v}-mobile.png`});
     await page.close();
   }
 } catch(e) {report.failure=e.stack;process.exitCode=1;}

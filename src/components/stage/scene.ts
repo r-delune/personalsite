@@ -6,7 +6,7 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
-  Color,
+  Color, DataTexture, RGBAFormat,
   CustomBlending,
   HalfFloatType,
   FloatType, RGBFormat,
@@ -18,6 +18,7 @@ import {
   Points,
   Scene,
   ShaderMaterial,
+  TextureLoader, RepeatWrapping,
   UnsignedByteType,
   Vector2,
   Vector3,
@@ -33,7 +34,12 @@ const linear = (hex: string) => new Color(hex); // three converts sRGB hex → l
 
 
 function makeUniforms(mobile: boolean) {
+  const earthReady = { value: 0 };
   return {
+    uInscriptionTargets: { value: new DataTexture(new Float32Array(4),1,1,RGBAFormat,FloatType) },
+    uInscription: { value: new Vector4(-1,2.2,3,0) },
+    uInscriptionRect: { value: new Vector4(0,0,0,0) },
+    uInscriptionFade: { value: 1 },
     uAspect: { value: 1 },
     uViewport: { value: new Vector2(1, 1) },
     uDpr: { value: 1 },
@@ -48,6 +54,11 @@ function makeUniforms(mobile: boolean) {
     uSurfaceAlpha: { value: 0.2 },
     uRimAlpha: { value: 0.6 },
     uRimGain: { value: 1 },
+    uFaceGlow: { value: new Vector2(0, 0) },
+    uSurfaceMood: { value: new Vector4(0, 0, 0, 0) },
+    uComplement: { value: linear('#7ca8bb') },
+    uEarthMap: { value: new TextureLoader().load('/textures/earth-land.png', () => { earthReady.value = 1; }) },
+    uEarthReady: earthReady,
     uDensity: { value: 0.88 },
     uDustAlpha: { value: 0.3 },
     uSparkle: { value: 0.2 },
@@ -79,6 +90,12 @@ function makeUniforms(mobile: boolean) {
     uOrbit: { value: 0 },
     uBeat: { value: new Vector4(0, 0, 0, 0) },
     uJourney: { value: new Vector4(0,0,0,0) },
+    uTexture: { value: new Vector4(0,0,0,0) },
+    uGesture: { value: new Vector4(0,0,0,0) },
+    uWeather: { value: new Vector4(0,0,0,0) },
+    // Signature envelope, column spread, direction (-1 = rain), clock age.
+    uStorm: { value: new Vector4(0,0,0,0) },
+    uStormTempo: { value: 120 },
     uMarker: { value: new Vector4(0,0,0,0) },
     uInstruments: { value: new Vector4(0,0,0,0) },
     // air, brightness, layer presence × playback coupling, reserved
@@ -144,9 +161,26 @@ float exclusion(vec2 css) {
 
 `;
 
+const SURFACE_GLSL = /* glsl */ `
+uniform vec2 uFaceGlow;
+uniform vec4 uSurfaceMood;
+uniform vec3 uComplement;
+uniform sampler2D uEarthMap;
+uniform float uEarthReady;
+float earthLand(vec3 ground) {
+  vec2 uv=vec2(fract(atan(ground.z,ground.x)/6.2831853+.25),asin(clamp(ground.y,-1.,1.))/3.14159265+.5);
+  return texture2D(uEarthMap,uv).r;
+}
+`;
+
 const POINTS_VERTEX = /* glsl */ `
 ${COMMON}
+${SURFACE_GLSL}
 attribute float aOrder;
+attribute float aInscription;
+uniform sampler2D uInscriptionTargets;
+uniform vec4 uInscription, uInscriptionRect;
+uniform float uInscriptionFade;
 attribute vec4 aSeed; // x,y,z random; w kind: 0 surface, 1/2/3 dust depth, 4 ring
 uniform vec2 uParallax;
 uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,
@@ -156,6 +190,9 @@ uniform vec3 uLightDir, uSeedPhase, uAccent, uAccent2, uMoon, uMoonDark;
 uniform vec4 uRipple;
 uniform vec4 uOnsets[4];
 uniform float uFlow, uPulse, uWave;
+uniform vec4 uTexture, uGesture, uWeather;
+uniform vec4 uStorm;
+uniform float uStormTempo;
 uniform vec4 uBeat, uBands, uMarker, uJourney, uInstruments, uLayerTexture;
 uniform float uCullDensity,uCullDustDensity,uLifeTime,uParticleMode;
 uniform vec4 uQualityFade,uBandTint;
@@ -255,6 +292,15 @@ void main(){
     p.yz = vec2(ct * p.y - st * p.z, st * p.y + ct * p.z);
     coverage *= smoothstep(-.04,.04,p.z);
     if(coverage<.0005) {hide();return;}
+    // Tangential wind vanishes at the silhouette; all added motion shares
+    // the exclusion field so text never gets a new moving highlight.
+    if(uTexture.x>.001) {
+      float windCalm=1.-exclusion(toCss(uCenter+p.xy*uRadius));
+      vec3 wind=curlField(p*(2.+uTexture.y*3.)+vec3(uFlow*(.035+.04*uTexture.x)));
+      wind-=p*dot(wind,p);
+      p+=wind*.006*uTexture.x*smoothstep(.02,.3,p.z)*uMotion*windCalm;
+      p.xy+=vec2(-p.y,p.x)*uGesture.w*.004*smoothstep(.02,.3,p.z)*windCalm;
+    }
     float limb = 1. - p.z;
     float lit = dot(p, uLightDir);
     float day = smoothstep(-.14, .4, lit);
@@ -264,7 +310,14 @@ void main(){
     vec3 q2 = position * 6.7 + uSeedPhase.zxy;
     float hi = .5 + .5 * sin(q2.x + sin(q2.y * 1.7 + q2.z * .6)) * sin(q2.y * 1.3 + sin(q2.z * 1.9 + q2.x));
     float terr = clamp(low * .72 + hi * .42 - .08, 0., 1.);
+    float earth=uSurfaceMood.y*uEarthReady;
+    float land=0.;
+    if(earth>.001)land=earthLand(position);
     float keep = mix(.34, 1., pow(limb, .55));
+    // Reveal existing grains across the near face rather than allocate more.
+    float face=smoothstep(.08,.65,p.z);
+    keep=min(1.,keep+face*(.16+.15*uFaceGlow.x+.12*uFaceGlow.y)*uSurfaceMood.w);
+    keep*=mix(1.,.7+.3*land,earth);
     // points cluster on the bright ground and thin out over the dark maria
     keep *= mix(.55, 1., terr);
     keep *= mix(1., uCullDensity, smoothstep(.55, .96, limb));
@@ -285,12 +338,14 @@ void main(){
     float lon = uFlow * .06;
     float cloud = .5 + .5 * sin(cq.x * 1.3 + sin(cq.y * 2.1 + lon) * 1.6 + lon * 1.7)
       * sin(cq.z * 1.7 + sin(cq.x * 1.4 - lon * .8) * 1.4 - lon);
+    float contour=1.-smoothstep(0.,.12,abs(fract(terr*(6.+12.*uTexture.z+6.*uGesture.w)+uFlow*.006*uWeather.w)-.5)*2.);
+    alpha*=1.+.25*contour*uTexture.z*day*(1.-excl);
     alpha *= 1. - .38 * smoothstep(.45, .85, cloud) * day * uMotion * mix(1., .4, excl);
     float rim = pow(limb, 4.) * uRimAlpha * mix(.12, 1., day) * (uRimGain + rip * .12 * uRippleLight);
     rim *= 1. + .16 * lw * mix(1., .4, excl);
     float barArc = pow(.5 + .5 * cos(atan(p.y, p.x) - uBeat.x * 6.2831853), 8.);
     float beatSoft = .5 + .5 * cos(uBeat.y * 6.2831853);
-    rim += pow(limb, 4.) * uRimAlpha * day * uBeat.z * (.09 * barArc + .03 * beatSoft * uBeat.w) * mix(1., .3, excl);
+    rim += pow(limb, 4.) * uRimAlpha * day * uBeat.z * (.09 * barArc + .03 * beatSoft + .20 * uBeat.w) * mix(1., .3, excl);
     alpha += rim;
     vec3 surf = mix(uMoonDark, uMoon, day);
     float colour=uColour;
@@ -301,6 +356,23 @@ void main(){
     col = mix(surf, rimCol, clamp(rim / max(alpha, 1e-3), 0., 1.));
     col=mix(col,mix(surf,tone,colour),uParticleMode);
     col = mix(col, uAccent2, (1. - day) * uColour * .3 * (1.-uParticleMode));
+    // Stable cohorts keep neighbouring depths coherent; only sparse seeds
+    // carry the complementary tint or a broad halo. No CPU colour uploads.
+    float cohort=step(.82,aSeed.y);
+    float glint=pow(.5+.5*sin(uTwinkle*(.13+.1*aSeed.z)+aSeed.x*41.),6.);
+    float grainLight=face*uSurfaceMood.w*(.3+.7*day)*(.4+.6*terr);
+    alpha+=uSurfaceAlpha*grainLight*(.07+.16*uFaceGlow.x+.24*uFaceGlow.y)*(.65+.35*glint);
+    col=mix(col,mix(uAccent,uAccent2,aSeed.z),grainLight*.16);
+    col=mix(col,uComplement,cohort*grainLight*uSurfaceMood.z*.65);
+    if(earth>.001) {
+      vec3 earthTone=mix(vec3(.065,.29,.42),vec3(.22,.4,.2),land);
+      earthTone=mix(earthTone,uMoon,smoothstep(.74,.9,cloud)*.4);
+      col=mix(col,earthTone,earth*(.55+.45*face));
+      float cities=land*step(.96,aSeed.y)*face*(1.-day)*earth;
+      col=mix(col,vec3(.85,.55,.22),cities*.65);
+      alpha+=uSurfaceAlpha*land*face*earth*.16;
+    }
+    glow=cohort*grainLight*(.08+.18*uFaceGlow.y)*(.4+.6*glint);
     // calm behind UI: alpha and contrast
     col *= mix(1., .72, excl);
     alpha *= mix(1., .58, excl);
@@ -308,7 +380,8 @@ void main(){
     size = (.7 + aSeed.z * aSeed.z * 1.3 + limb * .6) * mix(.6,1.,uMobile);
   } else if (kind < 3.5) {
     // ---- dust in three parallax depths, orbiting the moon
-    coverage *= softCull(aSeed.z,uCullDustDensity);
+    bool writing=uInscription.x>=0. && aInscription>=0. && aInscription<uInscription.w;
+    coverage *= writing ? 1. : softCull(aSeed.z,uCullDustDensity);
     if(coverage<.0005) {hide();return;}
     float k = kind < 1.5 ? .55 : kind < 2.5 ? 1. : 1.28;
     float spread = kind < 1.5 ? 1.7 : 1.;
@@ -319,10 +392,20 @@ void main(){
     vec3 fieldPoint = vec3(local * 1.8,position.z * 2. + uFlow * .045) + uSeedPhase;
     vec3 flowA = curlField(fieldPoint);
     vec3 flowB = curlField(fieldPoint + flowA * .28 + vec3(0.,0.,uFlow * .018));
-    local += (flowA.xy * .045 + flowB.xy * .025) * uMotion;
+    float windCalm=1.;
+    if(uTexture.x+uGesture.x+uGesture.y+uGesture.w+uWeather.x+uWeather.y>.001)windCalm=1.-exclusion(toCss(uCenter*k+local*uRadius));
+    float wind=mix(1.,.6+.8*uTexture.x,uWeather.w); // neutral path exactly preserved at zero
+    local += (flowA.xy*.045+flowB.xy*(.025+.025*uTexture.y))*uMotion*wind*(1.-.85*uWeather.y);
+    float pressure=exp(-pow((rad-1.-uWeather.z*2.4)/.18,2.))*uGesture.y;
+    vec2 radial=normalize(local+vec2(.0001));
+    local+=windCalm*(radial*(.16*pressure+.20*uWeather.x-.15*uGesture.w)
+      +vec2(-radial.y,radial.x)*.22*uGesture.w);
+    local*=1.+.08*uWeather.y*windCalm;
     // pressure wave: one ring leaves the moon per pulse and travels outwards
     float rw = sin(uPulse * 6.2831853 - rad * 5.);
     local *= (1. + .022 * rw * uWave * uMotion) * (1. - .045*uMarker.x + .12*uMarker.y + .10*uJourney.y + .025*uMarker.z) * (1. + .6*uJourney.x*smoothstep(1.,3.4,rad));
+    // Fast musical accents move the existing dust independently of the slow arc.
+    local *= 1. + .018 * uBeat.z * uBeat.w * mix(1., .15, exclusion(toCss(uCenter*k+local*uRadius)));
     // spiral density arms that rotate slower than the dust passing through them
     float arm = .5 + .5 * cos(2. * (a - uFlow * .018) - rad * 3.2);
     // rare glints: a grain turns into the sun for a second or two
@@ -334,13 +417,17 @@ void main(){
       float age=max(0.,hit.x);
       float envelope=smoothstep(0.,.1,age)*(1.-smoothstep(.15,1.5,age));
       float pick=abs(fract(aSeed.x*17.13+aSeed.y*31.7+hit.z)-.5);
-      float cohort=1.-smoothstep(.00015,.00045,pick);
+      float cohort=1.-smoothstep(.008,.025,pick);
       gl=max(gl,cohort*envelope*hit.y*.32);
     }
+    gl=max(gl,step(.94,aSeed.y)*uBeat.z*uBeat.w*.8);
     // A narrow, slowly drifting ribbon illuminates existing dust grains.
     float trailY=.2*sin(local.x*1.7-uFlow*.045)+.25*sin(uFlow*.022);
-    float trail=exp(-pow((local.y-trailY)/.055,2.))*(.5+.5*sin(local.x*1.2-uFlow*.03));
-    gl=max(gl,trail*uInstruments.w*uLayerTexture.z*.18);
+    float trail=exp(-pow((local.y-trailY)/.10,2.))*(.5+.5*sin(local.x*1.2-uFlow*.03));
+    gl=max(gl,trail*max(uInstruments.w*uLayerTexture.z,uGesture.z)*.18);
+    float shower=step(.86,fract(aSeed.x*37.17+aSeed.y*19.3))*uGesture.x;
+    gl=max(gl,shower*.35);
+    local+=normalize(local+vec2(.0001))*.025*shower*windCalm*uWeather.w;
     pos = uCenter * k + vec2(uAspect, 0.) * (1. - k) * .35 + local * uRadius + uParallax * k * k;
     vec2 excls=pointExclusions(toCss(pos));
     float excl=mix(excls.x,excls.y,uCullExclBlend);
@@ -377,6 +464,59 @@ void main(){
       alpha *= .7;
     }
     size *= (1. + .6 * gl) * mix(.6,1.,uMobile);
+    // Reuse a stable cohort. Far grains are already drawn behind the opaque
+    // body; mid grains use the same soft disc mask as the debris ring.
+    float signatureSeed=fract(aSeed.x*37.17+aSeed.y*19.3);
+    float cohort=kind<1.5?step(signatureSeed,.45):kind<2.5?step(signatureSeed,.18):uMobile*step(signatureSeed,.18);
+    if(uStorm.x>0. && cohort>.5 && !writing) {
+      float rain=step(uStorm.z,-.5);
+      float blend=smoothstep(0.,.6,uStorm.x);
+      float radius=1.06+1.1*sqrt(aSeed.x);
+      float theta=aSeed.y*6.2831853+uSeedPhase.x+uStorm.w*6.2831853*uStormTempo/480.*(.7+.6*aSeed.z)/radius*mix(1.,.6,rain);
+      float fall=.10*mix(1.,.65,rain)*(.6+.8*aSeed.z);
+      float cycle=fract(aSeed.z+uStorm.w*fall);
+      float height=mix(.08,4.8,uStorm.y);
+      float y=(.5-cycle)*height;
+      if(rain<.5 && aSeed.y<.5)y=-y;
+      vec3 column=vec3(radius*sin(theta),y,radius*cos(theta));
+      column.yz=mat2(cos(.38),sin(.38),-sin(.38),cos(.38))*column.yz;
+      vec2 target=uCenter+column.xy*uRadius+uParallax*.25;
+      float calm=1.-exclusion(toCss(target));
+      blend*=calm;
+      pos=mix(pos,target,blend);
+      // Rain stays entirely behind; storm/river occasionally cross the face.
+      float behind=max(rain,1.-smoothstep(-.08,.08,column.z));
+      vec2 disc=(pos-uCenter-uParallax*.25)/uRadius;
+      float occlusion=mix(1.,smoothstep(.96,1.04,length(disc)),behind);
+      float ends=smoothstep(0.,.08,cycle)*(1.-smoothstep(.92,1.,cycle));
+      coverage*=mix(1.,occlusion*ends,blend);
+      alpha*=mix(1.,mix(.65,.9,1.-behind),blend);
+      size*=mix(1.,mix(.8,1.,1.-behind)*mix(1.,.75,rain),blend);
+      soft=mix(soft,mix(.1,.35,1.-behind),blend);
+      vec3 cool=uAccent.b-uAccent.r>uAccent2.b-uAccent2.r?uAccent:uAccent2;
+      col=mix(col,mix(uMoon*.85,cool,.25),blend*.35);
+    }
+    // One static dust cohort samples glyphs only while a word is active.
+    // Existing geometry and point pass; dormant grains make no texture fetch.
+    if(writing) {
+      vec2 uv=(vec2(mod(aInscription,128.),floor(aInscription/128.))+.5)/vec2(128.,48.);
+      vec4 glyph=texture2D(uInscriptionTargets,uv);
+      float stagger=glyph.z*.55;
+      float assemble=smoothstep(stagger,uInscription.y,uInscription.x);
+      float dissolve=smoothstep(uInscription.y+uInscription.z,uInscription.y+uInscription.z+2.5,uInscription.x);
+      float form=assemble*(1.-dissolve)*uInscriptionFade;
+      vec2 css=uInscriptionRect.xy+glyph.xy*uInscriptionRect.zw;
+      vec2 target=vec2((css.x/uViewport.x*2.-1.)*uAspect,1.-css.y/uViewport.y*2.);
+      target+=vec2(sin(uInscription.x*1.3+aSeed.x*17.),cos(uInscription.x*1.1+aSeed.y*17.))*.6*2./uViewport.y;
+      vec2 flight=curlField(vec3(pos*2.,uFlow*.05)).xy*.14*form*(1.-form);
+      vec2 exitWind=vec2(1.,.3)*dissolve*(1.-dissolve)*.22*(.6+.8*uTexture.x);
+      pos=mix(pos,target,form)+flight+exitWind;
+      float safe=1.-smoothstep(0.,.3,exclusion(toCss(pos)));
+      // No blur/halo while formed: preserve sharp counters and letter edges.
+      alpha=mix(alpha,.28*glyph.w,form)*safe;
+      col=mix(col,mix(uAccent,uMoon,.4)*.9,form);
+      size=mix(size,mix(1.1,1.,uMobile),form);soft*=1.-form;glow*=1.-form;
+    }
   } else {
     // ---- variant B: tilted debris ring whose orbit follows the mix
     if (uRingAlpha <= 0.) { hide(); return; }
@@ -448,6 +588,7 @@ void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }
 // Body (opaque, occludes far dust) + atmosphere (additive), premultiplied.
 const BODY_FRAGMENT = /* glsl */ `
 ${COMMON}
+${SURFACE_GLSL}
 uniform float uColourFront,uParticleMode;
 uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight, uSpin;
 uniform vec3 uSeedPhase;
@@ -455,6 +596,7 @@ uniform vec2 uParallax;
 uniform vec3 uLightDir, uAccent, uAccent2, uMoon, uBg;
 uniform vec4 uRipple;
 uniform float uFlow, uPulse, uWave;
+uniform vec4 uTexture, uGesture, uWeather;
 uniform vec4 uBeat, uBands, uMarker, uJourney, uInstruments, uLayerTexture;
 varying vec2 vUv;
 float terrainHash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
@@ -497,7 +639,30 @@ void main(){
     float day=smoothstep(-.12,.18,dot(n,uLightDir));
     float relief=max(0.,dot(normal,uLightDir))*day;
     float maria=smoothstep(.25,.7,h);
+    if(uTexture.z>.001) {
+      float level=h*(6.+12.*uTexture.z+6.*uGesture.w)+uFlow*.006*uWeather.w;
+      float distance_=abs(fract(level)-.5)*2.;
+      float line=1.-smoothstep(0.,max(.001,fwidth(level)*3.),distance_);
+      body+=uMoon*line*.08*uTexture.z*day*relief*(1.-excl)*(1.-.8*uWeather.y);
+    }
     body+=uMoon*(.003+(.018+.055*maria)*relief)*mix(1.,.42,excl);
+    // Amber light on the near face, textured by the terrain already sampled
+    // above. No extra noise, geometry, bloom pass or audio analysis.
+    float face=smoothstep(0.,.55,n.z);
+    float grain=.4+.6*smoothstep(.22,.75,h);
+    float grazing=.45+.55*max(0.,dot(normal,normalize(vec3(-.3,.4,.85))));
+    float warmth=.13*uSurfaceMood.x*face*grain*grazing;
+    body+=vec3(1.,.38,.10)*warmth*(.35+.65*day)*(1.-excl);
+    float earth=uSurfaceMood.y*uEarthReady;
+    if(earth>.001) {
+      float land=earthLand(ground);
+      vec3 earthBody=mix(vec3(.003,.018,.033),vec3(.018,.036,.014),land);
+      earthBody*=.25+.75*day;
+      // Existing relief supplies soft cloud variation; geography is shared
+      // with the particle shader so land, coast and ocean stay aligned.
+      earthBody+=uMoon*smoothstep(.58,.78,h)*.018*day;
+      body=mix(body,earthBody,earth*(1.-excl));
+    }
   }
   // atmosphere: view-angle scattering just inside and a thin shell outside
   float ang = atan(d.y, d.x);
@@ -527,7 +692,7 @@ void main(){
   vec3 atmo = mix(near, far, depth) * glow * mix(1., .58, excl);
   // aurora: slow curtains hanging off the dark limb
   float cur = pow(.5 + .5 * sin(ang * (13. + uMarker.z) + sin(ang * 4. - uFlow * .09) * 2.2 + uFlow * .11), 4.);
-  float band = exp(-pow(out_ / (th * 2.2 * mix(1.,.65+.35*uInstruments.z,uLayerTexture.z)), 1.2)) * smoothstep(1. - px, 1. + px * 2., r);
+  float band = exp(-pow(out_ / (th * 2.2 * mix(1.,.65+.35*max(uInstruments.z,uTexture.w),max(uLayerTexture.z,step(.001,uTexture.w)))), 1.2)) * smoothstep(1. - px, 1. + px * 2., r);
   float aur = cur * band * (1. - litSide) * uAtmoIntensity * .55 * uWave * mix(1., .3, excl) * mix(.5, 1., uMotion);
   vec3 aurCol = mix(uMoon * .6, mix(uAccent2, uAccent, .5 + .5 * sin(ang * 3. + uFlow * .05)), frontShade);
   atmo += aurCol * aur;
@@ -548,7 +713,7 @@ void main(){
   }
   float pulseArc = pow(.5 + .5 * cos(ang - uBeat.x * 6.2831853), 8.);
   atmo += near * (shell + inner * .35) * litSide * uAtmoIntensity * uBeat.z
-    * (.09 * pulseArc + .03 * (.5 + .5 * cos(uBeat.y * 6.2831853)) * uBeat.w) * mix(1., .15, excl);
+    * (.09 * pulseArc + .03 * (.5 + .5 * cos(uBeat.y * 6.2831853)) + .20 * uBeat.w) * mix(1., .15, excl);
   vec3 col = (body * inside + atmo) * uDim;
   gl_FragColor = vec4(col, inside);
 }
@@ -630,6 +795,7 @@ export function buildScene(
     return s / 4294967296;
   };
   const uniforms = makeUniforms(mobile);
+  uniforms.uEarthMap.value.wrapS = RepeatWrapping;
   const surface = mobile ? 24000 : 160000;
   const dustMid = mobile ? 3900 : 45000;
   const dustNear = mobile ? 1050 : 10000;
@@ -671,7 +837,13 @@ export function buildScene(
     seeds.set([rand(), rand(), rand(), kind], i * 4);
   };
   kinds.forEach((kind, i) => fill(pos, seedAttr, i, kind));
+  // Sequential indices are assigned after class shuffle: no frame work,
+  // spatially unbiased cohort, and enough existing phone grains for 3072.
+  const inscriptionIndex=new Float32Array(mainCount).fill(-1);
+  let inscriptionCount=0;
+  for(let i=0;i<mainCount;i++)if(kinds[i]===3||(mobile&&kinds[i]===2))inscriptionIndex[i]=inscriptionCount++;
   const mainGeometry = new BufferGeometry();
+  mainGeometry.setAttribute("aInscription",new BufferAttribute(inscriptionIndex,1));
   mainGeometry.setAttribute("position", new BufferAttribute(pos, 3));
   mainGeometry.setAttribute("aSeed", new BufferAttribute(seedAttr, 4));
   mainGeometry.setAttribute("aOrder",new BufferAttribute(Float32Array.from({length:mainCount},(_,i)=>(i+.5)/mainCount),1));
@@ -680,6 +852,7 @@ export function buildScene(
   const farSeed = new Float32Array(dustFar * 4);
   for (let i = 0; i < dustFar; i++) fill(farPos, farSeed, i, 1);
   const farGeometry = new BufferGeometry();
+  farGeometry.setAttribute("aInscription",new BufferAttribute(new Float32Array(dustFar).fill(-1),1));
   farGeometry.setAttribute("position", new BufferAttribute(farPos, 3));
   farGeometry.setAttribute("aSeed", new BufferAttribute(farSeed, 4));
   farGeometry.setAttribute("aOrder",new BufferAttribute(Float32Array.from({length:dustFar},(_,i)=>(i+.5)/dustFar),1));
@@ -857,6 +1030,8 @@ export function buildScene(
       if(!mobile)await renderer.compileAsync(bloomScene,camera);
     },
     dispose() {
+      uniforms.uInscriptionTargets.value.dispose();
+      uniforms.uEarthMap.value.dispose();
       mainGeometry.dispose();
       farGeometry.dispose();
       quad.dispose();

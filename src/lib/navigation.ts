@@ -1,3 +1,4 @@
+import { backdropDismiss } from './menu-dismiss';
 import { sharedRelease, createTransitionCleanup } from "./navigation-state";
 
 type Preparation = Event & {
@@ -43,9 +44,20 @@ export function bindAppNavigation() {
         indicator.style.transform = `translateY(${active.offsetTop + active.offsetHeight / 2 - 7}px)`;
     }
   }
+  let menuDown:{x:number;y:number}|null=null;
+  document.addEventListener('pointerdown',event=>{
+    const dialog=document.querySelector<HTMLDialogElement>('#mobile-menu[open]');
+    menuDown=dialog&&event.button===0&&event.isPrimary?{x:event.clientX,y:event.clientY}:null;
+  },{capture:true,passive:true});
+  document.addEventListener('pointercancel',()=>{menuDown=null;},true);
   // Delegation binds once, including on the initial page and retained DOM.
   document.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
+    const openMenu=document.querySelector<HTMLDialogElement>('#mobile-menu[open]');
+    const started=menuDown;menuDown=null;
+    if(openMenu&&target===openMenu&&backdropDismiss(started,{x:event.clientX,y:event.clientY},openMenu.getBoundingClientRect())) {
+      event.preventDefault();openMenu.close();return;
+    }
     if (target?.closest("[data-print]")) window.print();
     if (target?.closest(".menu-trigger")) {
       const dialog = document.querySelector<HTMLDialogElement>("#mobile-menu");

@@ -7,6 +7,8 @@ export interface VisualScore {
   bands: readonly ScoreBand[];
   data: Record<ScoreBand, number[]>;
   boundaries: number[];
+  /** Exact-audio transient times, independent of the coarse 4 Hz bands. */
+  onsets?: [number, number][];
 }
 export interface ScoreWindow {
   rateHz: number;
@@ -15,6 +17,7 @@ export interface ScoreWindow {
   endIndex: number; // exclusive; includes the interpolation neighbour
   data: Readonly<Record<ScoreBand, readonly number[]>>;
   boundaries: readonly number[];
+  onsets?: readonly (readonly [number, number])[];
 }
 export function validateScore(value: unknown): VisualScore {
   const s = value as VisualScore;
@@ -45,6 +48,14 @@ export function validateScore(value: unknown): VisualScore {
       throw new Error("Misaligned score bands");
   }
   let previous = -1;
+  for (const onset of s.onsets ?? []) {
+    if (!Array.isArray(onset) || onset.length !== 2 || !Number.isFinite(onset[0]) ||
+      onset[0] < 0 || onset[0] > s.duration || onset[0] <= previous ||
+      !Number.isInteger(onset[1]) || onset[1] < 0 || onset[1] > 255)
+      throw new Error("Invalid score onsets");
+    previous = onset[0];
+  }
+  previous = -1;
   for (const at of s.boundaries) {
     if (!Number.isFinite(at) || at < 0 || at > s.duration || at <= previous)
       throw new Error("Invalid score boundaries");

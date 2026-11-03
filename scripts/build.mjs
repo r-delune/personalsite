@@ -1,9 +1,13 @@
 import { spawnSync } from "node:child_process";
-import { rmSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
 
 const preview = process.argv.includes("--preview");
 // Failed production checks must not leave an apparently publishable artifact.
 rmSync("dist", { recursive: true, force: true });
+if (existsSync(".photo-pipeline/photos.json") || existsSync("public/photos")) {
+  const photos = spawnSync(process.execPath, ["scripts/photo-pipeline.mjs", "publish"], { stdio: "inherit" });
+  if (photos.error || photos.status !== 0) process.exit(photos.status || 1);
+}
 const commands = [
   ["scripts/generate-pwa-icons.mjs"],
   ["scripts/prepare-fixture.mjs"],

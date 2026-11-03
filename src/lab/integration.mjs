@@ -2,6 +2,7 @@
 // never see the routes, their scripts, styles or the helper endpoints.
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { readSuggestions, confirmSuggestion } from "../../scripts/mixes/review.mjs";
 import { validLayers } from "../components/stage/layers.ts";
 
 const AUDIO_HOSTS = new Set(["audio.rdelune.dev"]);
@@ -102,6 +103,12 @@ export function stageLab() {
               writeFileSync(join(SCORE_DIR, `${save[1]}.score.json`), JSON.stringify(score) + "\n");
               res.setHeader("Content-Type", "application/json");
               return res.end(JSON.stringify({ ok: true }));
+            }
+            const suggestion = url.pathname.match(/^\/__lab\/mix-chapters\/([a-z0-9-]+)$/);
+            if (suggestion && req.method === "GET") return json(res, await readSuggestions(suggestion[1]));
+            if (suggestion && req.method === "POST") {
+              await confirmSuggestion(suggestion[1],JSON.parse(await body(req)),{rebuild});
+              return json(res,{ok:true,...await readSuggestions(suggestion[1])});
             }
             const cue = url.pathname.match(/^\/__lab\/cues\/([^/]+)$/);
             if (cue && req.method === "POST") {

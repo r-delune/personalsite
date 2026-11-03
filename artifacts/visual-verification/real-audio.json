@@ -2,13 +2,13 @@
   "snapshot": {
     "ui": "browse",
     "phase": "playing",
-    "phaseSince": 3559.100000023842,
-    "positionSec": 2.529214,
+    "phaseSince": 1958.4000000953674,
+    "positionSec": 2.886334,
     "durationSec": 4214.360775,
     "itemKind": "mix",
     "itemId": "mix:roam-mix-2026",
     "route": "other",
-    "routeSince": 1119.6000000238419,
+    "routeSince": 1205.6000001430511,
     "reducedMotion": false,
     "userPausedAnimation": false,
     "scoreAvailable": true
@@ -16,19 +16,21 @@
   "scoreDuration": 4214.360775,
   "durationMatches": true,
   "stats": {
-    "fps": 60.014585098833194,
-    "frameMs": 16.662616234923235,
+    "fps": 30.003454295720957,
+    "frameMs": 33.329495668857646,
+    "gpuMs": 2.3015142959322827,
+    "particles": 247000,
     "quality": 1,
     "dpr": 1,
     "tier": "active",
-    "colour": 0.9512894926580673,
-    "coupling": 0.9738949109264653,
-    "breath": 0.7928968994400722,
+    "colour": 0.9578491319314419,
+    "coupling": 0.9809011088387578,
+    "breath": 0.7916010240445827,
     "scored": true,
     "arc": 0,
-    "rim": 1.0933460726502897,
+    "rim": 1.1483188256550356,
     "ripple": -1,
-    "frames": 306
+    "frames": 118
   },
-  "hud": "0:02 / 70:14  ×1  playing\n60 fps  16.7 ms  q 1.00  dpr 1  active\nscore matched  colour 0.95  coupling 0.97  breath 0.79  arc 0.00  rim ×1.093"
+  "hud": "0:02 / 70:14  ×1  playing\n30 fps  33.3 ms  q 1.00  dpr 1  active\nscore matched  colour 0.96  coupling 0.98  breath 0.79  arc 0.00  rim ×1.148"
 }

@@ -1,0 +1,100 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { MediaItem } from '../../lib/player';
+import { useStore } from '@nanostores/preact';
+import { $shuffle, next, playTrack, seek, toggle, toggleShuffle } from '../../lib/player';
+import { DIE } from '../../lib/shuffle';
+import { chapterAt } from '../../lib/tracklist.mjs';
+import { playerDisclosure } from '../../lib/player-disclosure';
+import { time } from '../../lib/format';
+import { togglePlayMode } from '../../lib/ui-mode';
+
+/** Typography first; the audio engine continues to own every transport action. */
+export default function Dock({ item, active, state, inert }: {
+  item: MediaItem; active: boolean; inert: boolean;
+  state: { playing: boolean; pending: boolean; error: string; time: number; duration: number; phase: string };
+}) {
+  const root = useRef<HTMLDivElement>(null);
+  const shuffle = useStore($shuffle);
+  const [expanded, setExpanded] = useState(false);
+  const [preview, setPreview] = useState<number | null>(null);
+  const disclosure = useRef<ReturnType<typeof playerDisclosure> | null>(null);
+  if (!disclosure.current) disclosure.current = playerDisclosure(setExpanded);
+  const controls = disclosure.current;
+  useEffect(() => {
+    const dismiss=(event:PointerEvent)=>{
+      if(event.isPrimary&&event.button===0&&root.current&&!event.composedPath().includes(root.current))controls.dismiss();
+    };
+    document.addEventListener('pointerdown',dismiss,true);
+    return ()=>{document.removeEventListener('pointerdown',dismiss,true);controls.dispose();};
+  }, [controls]);
+  useEffect(() => setPreview(null), [item.id]);
+  // Keep both text layers for the full crossfade, including rapid seeks.
+  const chapter = item.kind === 'mix' && active ? chapterAt(item.tracklist || [], state.time) : null;
+  const title = chapter ? `${chapter.artist} – ${chapter.title}` : item.title;
+  const secondary = chapter ? item.title : item.artist;
+  const [previous, setPrevious] = useState<{ title: string; secondary: string } | null>(null);
+  const last = useRef({ title, secondary });
+  useEffect(() => {
+    if (last.current.title === title && last.current.secondary === secondary) return;
+    setPrevious(last.current); last.current = { title, secondary };
+    const timeout = setTimeout(() => setPrevious(null), 300);
+    return () => clearTimeout(timeout);
+  }, [title, secondary]);
+  const duration = active ? state.duration || item.duration : item.duration;
+  const shown = preview ?? (active ? state.time : 0);
+  const transport = () => active ? toggle() : void playTrack(item.id);
+  const move = (direction: number) => {
+    if (item.kind !== 'mix') { next(direction); return; }
+    const chapters = item.tracklist || [];
+    const index = chapters.findIndex(ch => ch.at === chapter?.at);
+    const target = chapters[index + direction];
+    if (target) seek(target.at);
+  };
+  const hasChapters = item.kind === 'mix' && !!item.tracklist?.length;
+  return <div ref={root} class={`player player-dock ${state.pending && active ? 'is-pending' : ''}`}
+    role="region" aria-label="Audio player" data-stage-exclude data-expanded={expanded} data-phase={active ? state.phase : 'idle'} inert={inert}
+    onPointerEnter={e => { if (e.pointerType === 'mouse') { controls.hover(true); } }}
+    onPointerLeave={() => { controls.hover(false); }}
+    onFocusIn={e => controls.focus(true, !(e.target as HTMLElement).closest(".dock-toggle"))} onFocusOut={e => { if (!root.current?.contains(e.relatedTarget as Node)) controls.focus(false); }}
+    onKeyDown={e => { if (e.key === 'Escape') { root.current?.querySelector<HTMLButtonElement>('.dock-play')?.focus(); controls.close(); } }}>
+    <div class="dock-line">
+      <button class="dock-play" onClick={transport} aria-label={`${active && state.pending ? 'Cancel playback of' : active && state.playing ? 'Pause' : 'Play'} ${item.title} by ${item.artist}`}>
+        <svg class="dock-glyph" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">{active && state.playing ? <path d="M2 1h3v10H2zm5 0h3v10H7z"/> : <path d="M2 1v10l9-5z"/>}</svg>
+        <span class="dock-title" aria-live="polite" aria-atomic="true">
+          {previous && <span class="dock-outgoing" aria-hidden="true">{previous.title}</span>}
+          <span class={previous ? 'dock-incoming' : ''}>{title}</span>
+        </span>
+      </button>
+      <span class="dock-context" aria-live="polite" aria-atomic="true">{active && state.error ? <button class="dock-secondary dock-retry" onClick={toggle}>couldn't load · retry</button> :
+        <span class="dock-secondary"><span aria-hidden="true">· </span><span class={previous ? 'dock-incoming' : ''}>{secondary}</span></span>}</span>
+      {active && <span class="dock-elapsed">{time(shown)}</span>}
+      {item.kind === 'track' && <button class="dock-shuffle" aria-pressed={shuffle.on} onClick={toggleShuffle}
+        aria-label={shuffle.on ? 'Shuffle on: next song is a surprise. Turn off' : 'Shuffle the whole catalogue'} title={shuffle.on ? 'Shuffle on · S' : 'Shuffle · S'}>
+        <span key={shuffle.rolls} class="dock-die" aria-hidden="true">{DIE[shuffle.face]}</span>
+      </button>}
+      <button class="dock-toggle" aria-label={expanded ? 'Collapse player' : 'Expand player'} aria-expanded={expanded} aria-controls="dock-details"
+        onClick={() => { controls.toggle(); }}><span aria-hidden="true">{expanded ? '−' : '+'}</span></button>
+    </div>
+    <div id="dock-details" class="dock-details" inert={!expanded} aria-hidden={!expanded}>
+      <div class="dock-actions">
+        {active && (item.kind === 'track' || hasChapters) && <>
+          <button onClick={() => move(-1)} aria-label={hasChapters ? 'Previous chapter' : 'Previous track'}>‹</button>
+          <button onClick={() => move(1)} aria-label={hasChapters ? 'Next chapter' : 'Next track'}>›</button>
+        </>}
+        <span class="dock-times">{time(shown)} / {time(duration)}</span>
+        <a href={item.href} aria-label={item.kind === 'mix' ? 'View mix' : 'View release'}>{item.kind === 'mix' ? 'Mix' : 'Release'} ↗</a>
+        <button class="focus-btn" onClick={togglePlayMode} aria-label="Open full-screen player" title="Full-screen player · F" aria-expanded={inert} aria-controls="focus-mode">Full-screen ↗</button>
+      </div>
+
+    </div>
+      {active && <div class="dock-scrub" inert={!expanded} aria-hidden={!expanded}>
+        <div class="dock-hairline" aria-hidden="true"><span style={{ transform: `scaleX(${duration ? Math.min(1, shown / duration) : 0})` }}/></div>
+        <input type="range" aria-label="Playback position" aria-valuetext={`${time(shown)} of ${time(duration)}`} min="0" max={duration} step="1" value={shown} disabled={!duration || !expanded}
+          onPointerDown={e => { controls.scrub(true); e.currentTarget.setPointerCapture(e.pointerId); }}
+          onInput={e => setPreview(Number(e.currentTarget.value))}
+          onChange={e => { seek(Number(e.currentTarget.value)); setPreview(null); }}
+          onPointerUp={() => { controls.scrub(false); }}
+          onPointerCancel={() => { setPreview(null); controls.scrub(false); }}/>
+      </div>}
+  </div>;
+}

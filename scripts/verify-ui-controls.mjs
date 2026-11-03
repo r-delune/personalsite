@@ -57,6 +57,7 @@ try {
   assert.equal(await toggle.getAttribute('aria-pressed'),'true');
   await toggle.click();await page.waitForTimeout(100);
   assert.equal(await toggle.getAttribute('aria-pressed'),'false');
+  assert.equal(await page.locator('.toast').filter({hasText:'Background motion paused'}).count(),0);
   await page.getByRole('navigation',{name:'Mobile primary'}).getByRole('link',{name:/About/}).click();
   await page.waitForURL('**/about');await page.waitForTimeout(600);
   assert(!await page.locator('html').evaluate(e=>e.classList.contains('menu-open')));
@@ -81,7 +82,7 @@ try {
  await touch.locator('.play-hud .play-btn').tap();await touch.waitForTimeout(200);
  assert.equal(await touch.getAttribute('html','data-ui'),'storyboard');
  await touch.getByRole('button',{name:'Exit focus mode',exact:true}).tap();await touch.waitForTimeout(400);
- await touch.locator('.player-text').tap();assert(await touch.locator('.now-sheet').evaluate(e=>e.open));
+ await touch.locator('.player-text').tap();await touch.waitForFunction(()=>document.querySelector('.now-sheet')?.open);
  await touch.getByRole('button',{name:'Close now playing'}).tap();
  await touch.locator('.menu-trigger').tap();assert(await touch.locator('#mobile-menu').evaluate(e=>e.open));
  await touch.getByRole('button',{name:'Close menu'}).tap();await touch.close();

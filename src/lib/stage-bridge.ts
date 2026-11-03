@@ -53,6 +53,8 @@ export interface StageBridge {
   subscribe(event: StageEvent, cb: (s: StageSnapshot) => void): () => void;
 }
 export interface StageItemMeta {
+  /** Confirmed authored labels for the inscription consumer; never detected suggestions. */
+  inscriptionItem?: import("../components/stage/inscriptions.ts").InscriptionItem;
   itemKind: "track" | "mix";
   itemId: string;
   durationSec: number | null;
@@ -229,6 +231,7 @@ export function createStageBridge(
                 endIndex: 0,
                 data: score.data,
                 boundaries: score.boundaries,
+                onsets: score.onsets,
               }
             : null;
         });

@@ -3,7 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "local:analyze": "node scripts/analyze-local-tracks.mjs",
+    "catalogue:sync": "node scripts/sync-showcase.mjs",
     "dev": "node scripts/astro.mjs dev --host 127.0.0.1 --port 4357",
+    "predev:phone": "node scripts/prepare-fixture.mjs",
+    "dev:phone": "node scripts/phone-access.mjs",
     "check": "node scripts/astro.mjs check",
     "build": "node scripts/build.mjs",
     "build:preview": "node scripts/build.mjs --preview",
@@ -13,7 +17,17 @@
     "precheck": "node scripts/prepare-fixture.mjs",
     "test": "node scripts/test.mjs",
     "check:site": "node scripts/check-site.mjs",
-    "storyboards": "node scripts/build-storyboards.mjs"
+    "visuals:variety": "node --experimental-strip-types scripts/visuals-variety.mjs",
+    "storyboards": "node scripts/build-storyboards.mjs",
+    "visuals:hits": "node scripts/section-hits.mjs",
+    "photos:import": "node scripts/photo-pipeline.mjs import",
+    "photos:suggest": "node scripts/photo-pipeline.mjs suggest",
+    "photos:publish": "node scripts/photo-pipeline.mjs publish",
+    "test:photos": "node scripts/photo-pipeline.mjs test",
+    "mix:ingest": "node scripts/mix-ingest.mjs",
+    "mix:ingest-all": "node scripts/mix-ingest.mjs --all",
+    "mix:publish": "node scripts/publish-mix.mjs",
+    "mix:evaluate-cues": "node scripts/evaluate-mix-cues.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.2",

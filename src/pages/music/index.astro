@@ -8,7 +8,7 @@ import { releases } from "../../lib/catalogue";
   <div class="page-column inner-page">
     <header class="page-header">
       <h1 data-stage-exclude class="page-title">Music</h1>
-      <p data-stage-exclude class="micro route-body">{releases.length} RELEASES</p>
+      <p data-stage-exclude class="micro route-body">{releases.length} RELEASES <span aria-hidden="true">·</span> <button type="button" class="shuffle-all" data-shuffle-all>shuffle all <span class="shuffle-all-die" aria-hidden="true">⚄</span></button></p>
     </header>
     <div data-stage-exclude class="release-grid">
       {releases.map((release) => (

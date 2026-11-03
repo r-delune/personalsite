@@ -1,0 +1,103 @@
+{
+  "viewport": {
+    "width": 1527,
+    "height": 851,
+    "dpr": 2
+  },
+  "source": "Fixed quality=1; real scores, silent /lab transport, Chrome headless. Before = director=0 in current renderer; not a pre-patch binary.",
+  "measurements": [
+    {
+      "director": 0,
+      "position": 60,
+      "medianGpuMs": 8.327152550803214,
+      "p95GpuMs": 8.919326393717151,
+      "stats": {
+        "fps": 60.00268851299309,
+        "frameMs": 16.665919890963856,
+        "gpuMs": 8.14428542258824,
+        "particles": 247000,
+        "quality": 1,
+        "dpr": 2,
+        "tier": "active",
+        "colour": 0.9998919590244983,
+        "coupling": 0.9999889849716065,
+        "breath": 0.9795735628502739,
+        "scored": true,
+        "arc": 0.8068817034767942,
+        "rim": 1.3999955939886426,
+        "ripple": -1,
+        "frames": 554
+      }
+    },
+    {
+      "director": 1,
+      "position": 60,
+      "medianGpuMs": 30.7720542767521,
+      "p95GpuMs": 32.59595963162036,
+      "stats": {
+        "fps": 55.414817323015896,
+        "frameMs": 18.045714996603657,
+        "gpuMs": 35.77622943582592,
+        "particles": 247000,
+        "quality": 1,
+        "dpr": 2,
+        "tier": "active",
+        "colour": 0.9998919590244979,
+        "coupling": 0.9999889849716066,
+        "breath": 0.9795645532433015,
+        "scored": true,
+        "arc": 0.8068923836326061,
+        "rim": 1.3999955939886426,
+        "ripple": -1,
+        "frames": 528
+      }
+    },
+    {
+      "director": 0,
+      "position": 60,
+      "medianGpuMs": 33.02227039231072,
+      "p95GpuMs": 36.72030915539008,
+      "stats": {
+        "fps": 59.96160493334779,
+        "frameMs": 16.677338792241827,
+        "gpuMs": 30.203027632979147,
+        "particles": 247000,
+        "quality": 1,
+        "dpr": 2,
+        "tier": "active",
+        "colour": 0.999891959024498,
+        "coupling": 0.9999889849716066,
+        "breath": 0.9795655638571927,
+        "scored": true,
+        "arc": 0.8068924897783497,
+        "rim": 1.3999955939886426,
+        "ripple": -1,
+        "frames": 534
+      }
+    },
+    {
+      "director": 1,
+      "position": 60,
+      "medianGpuMs": 36.26325305438663,
+      "p95GpuMs": 40.42740344610661,
+      "stats": {
+        "fps": 50.36219102458933,
+        "frameMs": 19.856165501452274,
+        "gpuMs": 39.80415819346496,
+        "particles": 247000,
+        "quality": 1,
+        "dpr": 2,
+        "tier": "active",
+        "colour": 0.9998901286036256,
+        "coupling": 0.999988751210105,
+        "breath": 0.9795754547658347,
+        "scored": true,
+        "arc": 0.8069083324820154,
+        "rim": 1.399995500484042,
+        "ripple": -1,
+        "frames": 455
+      }
+    }
+  ],
+  "errors": []
+}

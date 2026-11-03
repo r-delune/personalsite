@@ -8,25 +8,40 @@ const external = { target: "_blank", rel: "noreferrer" };
 
 <Shell title="About — Brían Diolún" section="about">
   <div class="page-column inner-page reading-page about-page">
-    <header class="page-header">
-      <h1 data-stage-exclude class="page-title">Brían Diolún.</h1>
-      <p data-stage-exclude class="fact-line route-body">
-        Brían Diolún makes music, mixes as Roam, and builds software at <a href={cv.contact.consultancy} {...external}>rdelune ↗</a>
-      </p>
-      <nav class="about-jumps" aria-label="On this page" data-stage-exclude>
-        <a href="#bio">Bio</a>
-        <a href="#work">Work & CV</a>
-        <a href="#contact">Contact</a>
-      </nav>
+    <header id="bio" data-stage-exclude class="about-hero" aria-labelledby="about-title">
+      <img class="about-portrait" src="/images/brian-portrait.jpg" width="256" height="256" alt="Brían Diolún" />
+      <div class="about-hero-copy">
+        <h1 id="about-title" class="page-title">About</h1>
+        <p class="about-lede">
+          Greetings from somewhere, and welcome! This is a space for projects I’ve been putting off for too long.
+          I’m Brían, a remote worker, a runner, and a lover of all things tunes.
+        </p>
+        <p class="about-lede">
+          Most recently, I was founding engineer on two health-tech platforms at University College Cork.
+          I now work through <a href={cv.contact.consultancy} {...external}>rdelune ↗</a>, a small engineering and privacy practice.
+          Here you’ll find my <a href="/music">music</a> and <a href="/mixes">mixes</a> as Roam.
+        </p>
+        <p class="about-aside">
+          <a href="#work-with-me">Work with me</a>
+          <a href="#work">Work & CV</a>
+          <a href="#contact">Contact</a>
+        </p>
+      </div>
     </header>
 
-    <section id="bio" data-stage-exclude class="about-copy about-intro" data-row aria-labelledby="bio-heading">
-      <img class="about-portrait" src="/images/brian.jpg" width="256" height="256" alt="Brían Diolún" />
-      <div>
-        <h2 id="bio-heading">Bio</h2>
-        <p>I'm Brían, Brian Dillon on paper. I make music as Brían Diolún, play mixes as Roam, and build software for a living.</p>
-        <p>I studied Music Technology in Cork, put out a few records, then moved into software in 2015. This site brings those parts together: <a href="/music">releases</a>, <a href="/mixes">mixes</a>, and the occasional piece of writing.</p>
-        <p>Away from the desk I run trails and long distances, up to 100 km so far. <a href="https://itra.run/RunnerSpace/dillon.brian.4195938" {...external}>Race history ↗</a></p>
+    <section id="work-with-me" data-stage-exclude class="about-services" aria-labelledby="services-heading">
+      <h2 id="services-heading">Work with me</h2>
+      <div class="service-offers">
+        <article class="service-offer" aria-labelledby="engineering-heading">
+          <h3 id="engineering-heading">Engineering & consultancy</h3>
+          <p>I help founders and teams build software, make architecture decisions, and handle privacy from the start. I work through rdelune, drawing on experience taking research and health-tech products into use.</p>
+          <a class="service-action" href={cv.contact.consultancy} {...external}>Discuss a project at rdelune ↗</a>
+        </article>
+        <article class="service-offer" aria-labelledby="creative-heading">
+          <h3 id="creative-heading">Sound & interactive experiences</h3>
+          <p>Original music, sound design, and interactive websites for artists, labels and creative projects. I bring the sound and the software together, from a listening site to a bespoke audiovisual piece.</p>
+          <a class="service-action" href={`mailto:${cv.contact.email}?subject=${encodeURIComponent("Creative commission enquiry")}`}>Enquire about a commission →</a>
+        </article>
       </div>
     </section>
 
@@ -38,7 +53,6 @@ const external = { target: "_blank", rel: "noreferrer" };
           <button class="text-control" data-print>Print</button>
         </div>
       </div>
-      <p class="about-work-intro">I build web, mobile and audio products, most recently as founding engineer on two health-tech platforms at University College Cork. I now run <a href={cv.contact.consultancy} {...external}>rdelune ↗</a>, a small engineering and privacy practice.</p>
       <div id="cv"><CV /></div>
     </section>
 

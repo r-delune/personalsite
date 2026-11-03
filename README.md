@@ -2,27 +2,103 @@
 
 Static Astro site with a persistent native audio player, ambient visuals, selected work and installable PWA browsing. The authoritative product brief is `SPEC.md`; release operations are documented in `LAUNCH.md`. Audio streams separately from the site and is never included in the offline cache.
 
-## Local preview
+## Licence
+
+The software code is licensed under the [MIT License](LICENSE). Music, mixes,
+cover artwork, photographs, written content and CV content are all rights reserved
+and are not covered by the MIT licence.
+
+## Run from a clean copy
+
+Prerequisites: Node **22.23.4 or newer** (verified here with 24.22.1), pnpm
+**10.5.2**, Python 3 with **NumPy and SciPy**, and FFmpeg/ffprobe on `PATH`.
+The Python/audio tools are required by `pnpm test`, which generates synthetic
+audio in temporary folders. Set `MIX_PYTHON` if the intended Python is not
+`python3`. Install these prerequisites before entering an offline sandbox.
+
+From the unpacked `personalsite/` folder, with no `.env.local` and no `LOCAL_*`,
+`PUBLIC_MIX_MEDIA_BASE` or `PREVIEW` environment overrides:
 
 ```sh
 pnpm install --frozen-lockfile
+pnpm test
+pnpm check
+pnpm build
 pnpm dev
 ```
 
-Open **http://127.0.0.1:4357/** in Chrome. Port 4357 avoids an unrelated site already using 4321. Astro 7 runs its dev server as a detached local process, so the server can stay up between commands and hot reload source changes.
+Open **http://127.0.0.1:4357/**. For a preloaded pnpm dependency store, use
+`pnpm install --offline --frozen-lockfile` to prohibit package downloads.
+A fresh offline machine without that cache cannot install this bundle; the zip
+contains neither dependencies nor tool binaries. Use a compatible Linux cache
+for Linux, including its platform-specific native packages.
 
-```sh
-node scripts/astro.mjs dev status
-node scripts/astro.mjs dev logs
-node scripts/astro.mjs dev stop
-```
+No fixture-mode switch is needed: normal preparation reads the checked-in
+`src/content/showcase.json` snapshot, local scores/artwork and the nine referenced
+`inputs/mixes/*/tracklist.txt` files plus the visual mapping
+`inputs/signatures.json`. It does not fetch the live catalogue.
+The upload omits audio, private photos/photo indexes, local libraries, R2
+credentials and live services. Browsing and local visuals work without them;
+release Play actions still reference external published audio and cannot play
+when offline. Mix playback needs a configured media host. Do not run
+`catalogue:sync`, `check-media.mjs --remote` or publication commands offline.
 
-Use Node >=22.23.4. The launcher first checks your current Node, then `PERSONALSITE_NODE`, then the compatible Codex runtime already installed on this Mac. It does not install Node or modify shell/global settings. On this Mac it uses Node 24.22.1; the default Node 22.22.1 is too old for the pinned Astro release.
+The default Node test suite requires no browser download. Separate `verify-*` and
+capture scripts use Playwright and need its matching browser installation;
+real playback, device recovery and GPU acceptance need additional media/devices.
+
+## Local preview
+
+The clean-copy commands above also work in the source repository. Use a current
+Node executable on `PATH`, or set `PERSONALSITE_NODE` for the Astro launcher.
+The verified clean-copy development server runs in the foreground and hot reloads
+source changes. Keep it in a terminal and use Ctrl-C to stop it.
+
+For unpublished local recordings, set `LOCAL_TRACKS_DIR` in `.env.local` and
+restart development. **Local — DEV ONLY** opens `/unreleased`, with tracks grouped
+by folder and playable through the persistent player. It requires `ffprobe` on
+PATH, reads files in place, and supports byte-range seeking. Sidecars and hidden
+files are ignored. No audio is copied or uploaded; local pages and metadata are
+excluded from static builds. Restart development after adding or renaming files.
+
+For phone access on **trusted Wi-Fi**, run `pnpm dev:phone`. It starts a separate
+loopback-only development server and prints a private link to open on your phone.
+Wait for Astro to be ready, keep your Mac awake, and use the same Wi-Fi on both
+devices. Treat the link as a password. The gateway binds only to your Mac’s
+private IPv4 address, checks the exact host, and requires a random session cookie
+for every page, audio and analysis request. Only GET/HEAD requests are forwarded;
+the development websocket is disabled, so refresh manually after editing.
+Nothing is uploaded or added to production builds. Ctrl-C stops access; restarting
+creates a new link and invalidates old sessions. This uses unencrypted HTTP: use
+only a trusted network, never port-forward it or expose it through a public tunnel.
+If there are several network adapters, set `PHONE_HOST` to the Mac’s Wi-Fi IPv4
+address. Some guest networks block communication between devices.
+
+For private access away from home, connect your Mac and phone to the same
+Tailscale account. Set `LOCAL_REMOTE_HOST` in `.env.local` to your Mac’s exact
+Tailscale DNS hostname (for example, `my-mac.example.ts.net`), then restart the
+development server. With the site running at `http://127.0.0.1:4357`, run
+`tailscale serve --bg http://127.0.0.1:4357` and open the resulting HTTPS address
+with `/unreleased` on your phone. Tailscale must be connected on the phone; your
+Mac must remain awake, online, and running the site. This uses private Serve,
+not public Funnel, and does not upload the recordings. Stop remote web access
+with `tailscale serve --https=443 off`. If Astro reports a different port, point
+Serve to that port instead.
+
+`pnpm local:analyze` generates automatic song sections, energy/band scores and
+storyboards for the local library. It reuses the installed Python 3.11 analysis
+environment (`MIX_PYTHON` can override it), FFmpeg and ffprobe. Results stay in
+ignored `.local-tracks/`, keyed by source audio and analysis recipe. Re-running
+reuses unchanged results; changed recordings lose eligibility until reanalysed.
+Refresh `/unreleased` when analysis finishes, then choose **Demo** next to a track
+for the listening view. Press **Esc** to return. Detected sections are suggestions,
+not confirmed musical annotations; no instrument stems or beat grid are invented.
 
 See [LAUNCH.md](LAUNCH.md) for the production domain, security headers, preview indexing policy, CI, and deployment checks.
 
 ## Commands
 
+- `pnpm catalogue:sync` — fetch the full published Roam Studio catalogue, verify published audio and refresh optimized artwork. Builds use the checked-in `src/content/showcase.json` snapshot.
 - `pnpm check` — prepare the minimal client fixture and type-check Astro/TypeScript.
 - `pnpm run build:preview` — generate local static review output in `dist/`. This intentionally permits preview copy; do not publish this output.
 - `pnpm build` — production build followed by content and site checks; any failure removes `dist`. Rejects any rendered `TODO(copy)` placeholders.
@@ -31,13 +107,29 @@ See [LAUNCH.md](LAUNCH.md) for the production domain, security headers, preview 
 
 ## Review surfaces
 
-- `/` — introduction, release artwork, editorial mix rows, rdelune link.
-- `/music` and `/music/anna-doni` — release grid and artwork handoff experiment.
-- `/mixes` and `/mixes/long-distance-runaround` — mix-list and detail-layout study. Waveform bars are explicitly illustrative; mix audio is not imported.
-- `/work` and `/about` — reading-page layout with draft copy.
+- `/` — ambient landing scene, navigation and persistent player.
+- `/music` and `/music/anna-doni` — checked-in release catalogue and detail page.
+- `/mixes` — the full mix archive. Verified uploaded recordings play here; recordings not yet hosted here link to their existing Mixcloud pages. Development also plays locally derived streams.
+- `/work` and `/about` — CV and biography. Writing and lab routes are development-only.
 
-The footer contains **Pause animation** and, in development only, **Framing: fixed / adaptive**. Adaptive framing makes Work/About quieter using the same scene; switching routes while paused leaves the visual frozen. Small/large screen framing is responsive in both modes.
+The persistent player includes queue/shuffle, time links, mix resume and Media
+Session integration. Real-device interruption/recovery, host CORS/range behavior
+and listening acceptance remain separate from offline unit and build checks.
+Current implementation and acceptance gaps are recorded in `ROADMAP.md` and
+`EXPERIENCE-REVIEW.md`.
 
-Release Play actions use real published MP3 URLs from the curated feed. This small native-output player makes the layout reviewable and supports navigation without deliberately resetting playback. It is not the completed M2 audio engine: Web Audio analysis, Media Session, mix import/resume, full queue rules and interruption recovery remain outstanding.
+Build an upload from the current working tree with:
 
-See `CODEX-M1-HANDOFF.md` for evidence, limitations and review checkpoints. No site has been published.
+```sh
+bash scripts/make-upload-bundle.sh
+```
+
+It writes `../personalsite-upload.zip`, lists the archive, checks excluded paths
+and reports its size and largest entries. An optional first argument selects
+another output path outside this repository. JPEG/PNG copies in the archive have
+EXIF, XMP/IPTC, text and comment metadata removed without recompressing pixels.
+No files are removed or images altered in the source tree.
+
+The upload copy uses placeholder CV contact details, replaces the shared layout's
+personal LinkedIn links, and omits the CV PDF and its download link. The source
+CV, PDF and live site remain unchanged.

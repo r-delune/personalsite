@@ -15,7 +15,7 @@ const { release } = Astro.props;
   description={`Listen to ${release.title} by ${release.artist}. ${release.tracks.length} tracks${release.year ? ` · ${release.year}` : ""}.`}
   image={release.artwork}
 >
-  <div class="page-column inner-page album-page" data-panel>
+  <div class="page-column inner-page album-page" data-release-href={`/music/${release.slug}`} data-panel>
     <a href="/music" class="back-link micro" data-astro-prefetch>
       ← MUSIC
     </a>
