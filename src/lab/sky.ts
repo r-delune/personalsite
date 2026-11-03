@@ -250,6 +250,11 @@ async function main() {
   controller = await initStage({ host: document.getElementById("stage")!, onFrame: (s) => {
     perfLine.textContent=`${s.fps.toFixed(1)} fps · GPU ${s.gpuMs===null?"unavailable":s.gpuMs.toFixed(2)+" ms"} · DPR ${s.dpr} · ${s.particles.toLocaleString()} points · ${s.tier}`;
   } });
+  const reviewId=q.get('item'),reviewAt=Math.max(0,Number(q.get('t'))||0);
+  if(reviewId&&order.includes(reviewId)){
+    const reviewButton=el('button',{},`Audition ${getMedia(reviewId)?.title??reviewId} from ${mmss(reviewAt)}`);
+    reviewButton.onclick=()=>void playTrack(reviewId,reviewAt);panel.prepend(reviewButton);
+  }
   requestAnimationFrame(tick);
   Object.assign(window, { __sky: { controller, playTrack, pause, order, state: () => $player.get(), media: getMedia } });
 }

@@ -1,0 +1,9 @@
+probe-*.json
+verification.json
+worlds.json
+worlds.md
+report.md
+listening.*
+*.png
+clips/
+source-hashes.json

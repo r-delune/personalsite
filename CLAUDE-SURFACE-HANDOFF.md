@@ -120,13 +120,14 @@ Development-only visual comparisons are available as `surface-preview=earth`, `s
 
 - 36 targeted tests passed across surface timing, seeks, existing visual behaviour and section hits.
 - Astro check passed with zero errors; existing informational hints remain.
-- Current ordinary particle mode rendered in desktop Chrome with no captured runtime/shader errors. The initial sample was approximately 3.19 ms median GPU time at 1440×900, fixed quality 1; see the verification report for the exact environment. This is an absolute sample, not a before/after cost delta.
-- The first full multi-mode browser run was interrupted by dev-server refresh/termination. Earth, phone and comparative cost acceptance must be read from the final verification report, not inferred from the ordinary-mode screenshot.
+- The completed multi-mode browser smoke test passed with no captured runtime/shader errors: particle, Earth, amber and complementary-colour modes on desktop; Earth at phone width; and Earth suppression at phone quality .25. It also checked buffering hold and reduced-motion settling. Early attempts were interrupted by dev-server refresh/termination before a stable foreground run completed.
+- Exploratory median GPU samples at 1440×900, DPR 1, fixed quality 1: particles 3.25 ms, Earth 5.01 ms, amber 8.89 ms, complementary colour 4.16 ms. At 390×844: Earth 4.66 ms; Earth-disabled quality .25 0.62 ms. These use separate browser pages/contexts and are **not reliable incremental-cost measurements**. In particular, the unusually high amber sample needs an isolated paired probe before attributing it to the effect. They do not establish physical-phone affordability.
+- Visual inspection caught an east/west mirror in the initial Earth UV mapping; the shared lookup was corrected afterward. Inspect the final Earth still for orientation as well as body/particle alignment.
 - The earlier pass verified energy response, buffering hold, pause release and reduced-motion settling. Recheck them after any scheduling or shader changes.
 - `scripts/verify-surface.mjs` captures the modes and checks quality fallback. It substitutes a real song storyboard into the silent mix lab: useful renderer QA, but not evidence that the substituted score/storyboard pair represents the same audio.
 - No production build, real-phone thermal/battery assessment, long listening evaluation or deployment has been completed for this revision.
 
-Artifacts: `artifacts/surface-effects/`. Do not treat older director GPU figures as certification of the new effects or compare differing DPR/quality tiers as an effect cost.
+Artifacts: `artifacts/surface-effects/`, including `verification.json` and individual mode stills. Open the final Earth screenshot alongside the ordinary-particle screenshot when discussing the direction. Do not treat older director GPU figures as certification of the new effects or compare differing DPR/quality tiers as an effect cost.
 
 ## 8. Feedback and investigation priorities
 

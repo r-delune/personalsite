@@ -1,7 +1,7 @@
 import { navigate } from "astro:transitions/client";
 import { chapterAt } from "../../lib/tracklist.mjs";
 import { useStore } from "@nanostores/preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { JSX } from "preact";
 import {
   $player,
@@ -64,6 +64,7 @@ export function Progress(props: {
   chapters?: { at: number; artist: string; title: string }[];
 }) {
   const [hover, setHover] = useState<{ x: number; t: number } | null>(null);
+  const canceled = useRef(false);
   const pct = props.max ? Math.min(100, (props.value / props.max) * 100) : 0;
   const style = { "--p": `${pct}%` } as Record<string, string>;
   return (
@@ -71,6 +72,7 @@ export function Progress(props: {
       class={`progress progress-${props.variant ?? "capsule"}`}
       style={style}
       onPointerMove={(e) => {
+        if (e.pointerType !== "mouse") return;
         const r = e.currentTarget.getBoundingClientRect();
         const f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
         setHover({ x: f * 100, t: f * props.max });
@@ -107,10 +109,14 @@ export function Progress(props: {
         max={props.max || 0}
         step="1"
         value={props.value}
+        disabled={!props.max}
+        onPointerDown={() => { canceled.current = false; }}
+        onKeyDown={() => { canceled.current = false; }}
         onInput={(e) => props.onPreview(Number(e.currentTarget.value))}
-        onPointerCancel={() => props.onPreview(null)}
+        onPointerCancel={() => { canceled.current = true; setHover(null); props.onPreview(null); }}
         onChange={(e) => {
-          props.onCommit(Number(e.currentTarget.value));
+          if (!canceled.current) props.onCommit(Number(e.currentTarget.value));
+          setHover(null);
           props.onPreview(null);
         }}
       />
@@ -228,6 +234,10 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
         {track?.title ?? idleFeatured?.title ?? "rdeluna"}
         {chapter ? ` · ${chapter.artist} — ${chapter.title}` : track ? ` · ${track.artist}` : ""}
       </p>
+      <div class="mobile-focus-caption" aria-hidden="true">
+        <span>{track?.title ?? idleFeatured?.title ?? "rdeluna"}</span>
+        <span>{chapter ? `${chapter.artist} — ${chapter.title}` : track?.artist ?? idleFeatured?.artist}</span>
+      </div>
       <ParticleTransport active={playMode} awake={hudAwake} playing={state.playing} tracks={track?.kind === "track"}
         toggle={playModeToggle} previous={() => next(-1)} next={() => next(1)} />
       <button

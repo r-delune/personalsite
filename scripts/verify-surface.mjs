@@ -1,69 +1,47 @@
-// Local GPU/shader smoke test and stills for the particle-led surface effects.
+// Integration checks; GPU cost evidence comes from probe-surface.mjs.
 import assert from 'node:assert/strict';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { launchVisualBrowser, labUrl } from './visual-browser.mjs';
-
-const out = 'artifacts/surface-effects';
-await mkdir(out, { recursive: true });
-const story = JSON.parse(await readFile('public/data/storyboards/188598993.json', 'utf8'));
-const browser = await launchVisualBrowser();
-const report = { samples: [], errors: [] };
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {prepareDirector} from '../src/components/stage/director.ts';
+import {launchVisualBrowser,labUrl} from './visual-browser.mjs';
+const out='artifacts/surface-moments';await mkdir(out,{recursive:true});
+const story=JSON.parse(await readFile('public/data/storyboards/188469208.json','utf8'));
+const item=JSON.parse(await readFile('src/fixtures/playable-tracks.json','utf8')).find(x=>x.id==='188469208');
+const mix=JSON.parse(await readFile('src/fixtures/mixes.json','utf8')).find(x=>x.id==='mix:roam-mix-2026');
+const score=JSON.parse(await readFile('public'+item.scoreUrl,'utf8'));
+const world=prepareDirector(story).worlds.find(w=>w.kind===3);assert.ok(world,'real Earth passage required');
+const browser=await launchVisualBrowser(),report={checks:[],errors:[],network:[]};
 try {
-  for (const [mode, width, quality] of [
-    ['particles', 1440, 1], ['earth', 1440, 1], ['amber', 1440, 1],
-    ['colour', 1440, 1], ['earth', 390, 1], ['earth', 390, .25],
-  ]) {
-    const page = await browser.newPage({ viewport: { width, height: width > 767 ? 900 : 844 } });
-    page.on('pageerror', error => report.errors.push(error.message));
-    page.on('console', message => {
-      if (message.type() === 'error' && !message.text().includes('404')) report.errors.push(message.text());
-    });
-    await page.route('**/data/storyboards/mix-roam-mix-2026.json', route => route.fulfill({ json: story }));
-    await page.goto(`${labUrl}/lab?mock=0&inscriptions=0&quality=${quality}&moon=0.5&surface-preview=${mode}`);
-    await page.waitForFunction(() => window.__lab?.controller && window.__lab.writer.bridge.getSnapshot().scoreAvailable);
-    await page.evaluate(() => {
-      const lab = window.__lab;
-      lab.writer.ui('storyboard'); lab.state.phase = 'playing'; lab.state.playing = false;
-      lab.seek(15);
-    });
-    await page.waitForFunction(() => window.__lab.controller.inspect().faceGlow[0] > 0);
-    await page.waitForTimeout(mode === 'earth' ? 8000 : 5000);
-    const uniforms = await page.evaluate(() => window.__lab.controller.inspect());
-    assert.ok(uniforms.faceGlow[0] > 0, 'existing overall energy drives particles');
-    if (mode === 'particles') assert.equal(uniforms.surfaceMood[0], 0, 'ordinary passage has no amber wash');
-    if (mode === 'earth') {
-      assert.ok(quality < .5 ? uniforms.surfaceMood[1] < .01 : uniforms.surfaceMood[1] > .9, 'Earth obeys quality budget');
-    }
-    const gpu = await page.evaluate(async () => {
-      const samples = [];
-      for (let i = 0; i < 50; i++) {
-        await new Promise(resolve => setTimeout(resolve, 35));
-        const ms = window.__lab.stats().gpuMs;
-        if (ms != null) samples.push(ms);
-      }
-      samples.sort((a, b) => a - b);
-      return { medianMs: samples[Math.floor(samples.length / 2)] ?? null, p95Ms: samples[Math.floor(samples.length * .95)] ?? null };
-    });
-    await page.addStyleTag({ content: '.lab-panel,.lab-timeline,.lab-strip,.lab-mock{visibility:hidden!important}' });
-    await page.locator('#stage canvas').screenshot({ path: `${out}/${mode}-${width}-${quality}.png` });
-    if (mode === 'particles') {
-      await page.evaluate(() => window.__lab.state.phase = 'buffering');
-      await page.waitForTimeout(350);
-      const held = await page.evaluate(() => window.__lab.controller.inspect().surfaceMood);
-      await page.waitForTimeout(500);
-      assert.deepEqual(await page.evaluate(() => window.__lab.controller.inspect().surfaceMood), held);
-      await page.evaluate(() => window.__lab.writer.motion(true, false));
-      await page.waitForTimeout(1500);
-      const frames = await page.locator('#stage').getAttribute('data-frames');
-      await page.waitForTimeout(700);
-      assert.equal(await page.locator('#stage').getAttribute('data-frames'), frames);
-    }
-    report.samples.push({ mode, width, quality, gpu, uniforms });
-    await page.close();
-  }
-  assert.deepEqual(report.errors, []);
-} finally {
-  await browser.close();
-  await writeFile(`${out}/verification.json`, JSON.stringify(report, null, 2) + '\n');
-}
-console.log(JSON.stringify(report.samples.map(({ mode, width, quality, gpu }) => ({ mode, width, quality, gpu }))));
+ for(const [width,quality] of [[1440,1],[390,1],[390,.25],[390,.125]]){
+  const page=await browser.newPage({viewport:{width,height:900}});await page.routeWebSocket('**',s=>s.close());
+  page.on('pageerror',e=>report.errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&!m.text().includes('404')&&!m.text().startsWith('[vite] failed to connect')&&!m.text().startsWith('Failed to send error to Vite'))report.errors.push(m.text());});
+  page.on('request',r=>{if(r.url().includes('earth-land'))report.network.push({width,quality,url:r.url()});});
+  await page.route('**/data/storyboards/mix-roam-mix-2026.json',r=>r.fulfill({json:story}));await page.route('**'+mix.score,r=>r.fulfill({json:score}));
+  await page.goto(`${labUrl}/lab?mock=0&quality=${quality}&earth-path=full`);
+  await page.waitForFunction(()=>window.__lab?.controller&&window.__lab.writer.bridge.getSnapshot().scoreAvailable);
+  await page.evaluate(()=>{const l=window.__lab;l.state.phase='playing';l.state.playing=false;l.writer.ui('storyboard');});
+  await page.waitForFunction(()=>window.__lab.controller.inspect().earthReady===1);
+  const t=Math.min(world.holdEnd-1,world.at+6);await page.evaluate(t=>window.__lab.seek(t),t);await page.waitForTimeout(2000);
+  const state=await page.evaluate(()=>window.__lab.controller.inspect());
+  if(quality<.25)assert.equal(state.surfaceMood[1],0);else assert.ok(state.surfaceMood[1]>.1);
+  assert.equal(state.surfaceShape[2]>0,width>767&&quality>=.5,'body sampling follows explicit full path and quality');
+  assert.equal(state.surfaceMood.filter((v,i)=>i<3&&v>0).length,quality<.25?0:1,'one world only');
+  await page.evaluate(()=>window.__lab.state.phase='buffering');await page.waitForTimeout(250);
+  const held=await page.evaluate(()=>window.__lab.controller.inspect().surfaceMood);await page.waitForTimeout(400);assert.deepEqual(await page.evaluate(()=>window.__lab.controller.inspect().surfaceMood),held);
+  await page.evaluate(()=>window.__lab.state.phase='paused');await page.waitForTimeout(400);assert.deepEqual(await page.evaluate(()=>window.__lab.controller.inspect().surfaceMood),held,'pause holds passage');
+  await page.evaluate(t=>{const l=window.__lab;l.state.phase='playing';l.seek(t-3);l.seek(t);},t);await page.waitForTimeout(200);
+  assert.deepEqual(await page.evaluate(()=>window.__lab.controller.inspect().surfaceMood),state.surfaceMood,'seek reconstruction keeps world controls');
+  await page.evaluate(()=>window.__lab.writer.motion(true,false));await page.waitForTimeout(700);
+  const reduced=await page.evaluate(()=>window.__lab.controller.inspect());assert.equal(reduced.faceGlow[1],0);assert.equal(reduced.surfaceShape[2],0);
+  report.checks.push({width,quality,state,reduced});await page.close();
+ }
+ // A legacy/no-world item must never fetch the map; a lab request may load it.
+ const page=await browser.newPage();let fetched=0;page.on('request',r=>{if(r.url().includes('earth-land'))fetched++;});
+ const legacy=structuredClone(story);for(const s of legacy.sections)delete s.surface;
+ await page.route('**/data/storyboards/mix-roam-mix-2026.json',r=>r.fulfill({json:legacy}));
+ await page.goto(`${labUrl}/lab?mock=0&quality=1`);await page.waitForFunction(()=>window.__lab?.controller);
+ await page.evaluate(()=>{window.__lab.writer.ui('storyboard');window.__lab.state.phase='playing';});await page.waitForTimeout(2000);assert.equal(fetched,0,'legacy item is map-free');
+ await page.evaluate(()=>window.__lab.controller.soloSurface(3));await page.waitForFunction(()=>window.__lab.controller.inspect().earthReady===1);assert.equal(fetched,1,'explicit preview loads once');
+ report.checks.push({legacyMapFetches:0,previewMapFetches:fetched});
+ await page.close();assert.deepEqual(report.errors,[]);
+}finally{await browser.close();await writeFile(`${out}/verification.json`,JSON.stringify(report,null,2)+'\n');}
+console.log(`Surface integration: ${report.checks.length} configurations passed.`);

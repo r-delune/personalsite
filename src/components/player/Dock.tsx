@@ -51,11 +51,13 @@ export default function Dock({ item, active, state, inert }: {
     if (target) seek(target.at);
   };
   const hasChapters = item.kind === 'mix' && !!item.tracklist?.length;
+  const chapterIndex = item.tracklist?.findIndex(ch => ch.at === chapter?.at) ?? -1;
   return <div ref={root} class={`player player-dock ${state.pending && active ? 'is-pending' : ''}`}
+    style={{ '--dock-progress': `${duration ? Math.min(100, shown / duration * 100) : 0}%` }}
     role="region" aria-label="Audio player" data-stage-exclude data-expanded={expanded} data-phase={active ? state.phase : 'idle'} inert={inert}
     onPointerEnter={e => { if (e.pointerType === 'mouse') { controls.hover(true); } }}
     onPointerLeave={() => { controls.hover(false); }}
-    onFocusIn={e => controls.focus(true, !(e.target as HTMLElement).closest(".dock-toggle"))} onFocusOut={e => { if (!root.current?.contains(e.relatedTarget as Node)) controls.focus(false); }}
+    onFocusIn={e => controls.focus(true, !(e.target as HTMLElement).closest(".dock-toggle") && (e.target as HTMLElement).matches(':focus-visible'))} onFocusOut={e => { if (!root.current?.contains(e.relatedTarget as Node)) controls.focus(false); }}
     onKeyDown={e => { if (e.key === 'Escape') { root.current?.querySelector<HTMLButtonElement>('.dock-play')?.focus(); controls.close(); } }}>
     <div class="dock-line">
       <button class="dock-play" onClick={transport} aria-label={`${active && state.pending ? 'Cancel playback of' : active && state.playing ? 'Pause' : 'Play'} ${item.title} by ${item.artist}`}>
@@ -63,6 +65,7 @@ export default function Dock({ item, active, state, inert }: {
         <span class="dock-title" aria-live="polite" aria-atomic="true">
           {previous && <span class="dock-outgoing" aria-hidden="true">{previous.title}</span>}
           <span class={previous ? 'dock-incoming' : ''}>{title}</span>
+          <span class="dock-mobile-secondary" aria-hidden="true">{active && state.error ? "Couldn't load · tap to retry" : active && state.pending ? 'Loading audio…' : secondary}</span>
         </span>
       </button>
       <span class="dock-context" aria-live="polite" aria-atomic="true">{active && state.error ? <button class="dock-secondary dock-retry" onClick={toggle}>couldn't load · retry</button> :
@@ -72,14 +75,14 @@ export default function Dock({ item, active, state, inert }: {
         aria-label={shuffle.on ? 'Shuffle on: next song is a surprise. Turn off' : 'Shuffle the whole catalogue'} title={shuffle.on ? 'Shuffle on · S' : 'Shuffle · S'}>
         <span key={shuffle.rolls} class="dock-die" aria-hidden="true">{DIE[shuffle.face]}</span>
       </button>}
-      <button class="dock-toggle" aria-label={expanded ? 'Collapse player' : 'Expand player'} aria-expanded={expanded} aria-controls="dock-details"
-        onClick={() => { controls.toggle(); }}><span aria-hidden="true">{expanded ? '−' : '+'}</span></button>
+      <button class="dock-toggle" aria-label={expanded ? 'Collapse player' : 'Expand player'} aria-expanded={expanded} aria-controls={active ? 'dock-details dock-scrub' : 'dock-details'}
+        onClick={() => { controls.toggle(); }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={expanded ? 'm6 9 6 6 6-6' : 'm6 15 6-6 6 6'}/></svg></button>
     </div>
     <div id="dock-details" class="dock-details" inert={!expanded} aria-hidden={!expanded}>
       <div class="dock-actions">
         {active && (item.kind === 'track' || hasChapters) && <>
-          <button onClick={() => move(-1)} aria-label={hasChapters ? 'Previous chapter' : 'Previous track'}>‹</button>
-          <button onClick={() => move(1)} aria-label={hasChapters ? 'Next chapter' : 'Next track'}>›</button>
+          <button onClick={() => move(-1)} disabled={hasChapters && chapterIndex <= 0} aria-label={hasChapters ? 'Previous chapter' : 'Previous track'}>‹</button>
+          <button onClick={() => move(1)} disabled={hasChapters && chapterIndex >= (item.tracklist?.length ?? 0) - 1} aria-label={hasChapters ? 'Next chapter' : 'Next track'}>›</button>
         </>}
         <span class="dock-times">{time(shown)} / {time(duration)}</span>
         <a href={item.href} aria-label={item.kind === 'mix' ? 'View mix' : 'View release'}>{item.kind === 'mix' ? 'Mix' : 'Release'} ↗</a>
@@ -87,7 +90,7 @@ export default function Dock({ item, active, state, inert }: {
       </div>
 
     </div>
-      {active && <div class="dock-scrub" inert={!expanded} aria-hidden={!expanded}>
+      {active && <div id="dock-scrub" class="dock-scrub" inert={!expanded} aria-hidden={!expanded}>
         <div class="dock-hairline" aria-hidden="true"><span style={{ transform: `scaleX(${duration ? Math.min(1, shown / duration) : 0})` }}/></div>
         <input type="range" aria-label="Playback position" aria-valuetext={`${time(shown)} of ${time(duration)}`} min="0" max={duration} step="1" value={shown} disabled={!duration || !expanded}
           onPointerDown={e => { controls.scrub(true); e.currentTarget.setPointerCapture(e.pointerId); }}

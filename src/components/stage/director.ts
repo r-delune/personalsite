@@ -1,6 +1,7 @@
 import type { Storyboard, Character, Marker } from './storyboard.ts';
 import { sectionEaseSeconds } from './coupling.ts';
 import { MOODS } from './moods.ts';
+import { prepareSignature } from './signatures.ts';
 import { commitCurve } from './section-hits.ts';
 export const CHARACTERS: Character[]=['still','flowing','driving','bright','deep'];
 export const TEXTURES: Record<Character,readonly number[]>={still:[.15,.05,.55,.35,.2],flowing:[.45,.25,.35,.45,.3],driving:[.75,.7,.15,.3,.5],bright:[.5,.35,.25,.8,.25],deep:[.35,.45,.6,.2,.45]};
@@ -17,16 +18,21 @@ export interface DirectorFrame {
   budget:number;
   pressure:number;
   section:number;
+  /** kind, amount, entrance flourish, spatial spread, body reveal, section. */
+  surface:Float32Array;
 }
+export interface WorldWindow {kind:number;strength:number;start:number;at:number;holdEnd:number;end:number;section:number}
 interface Window { start:number; at:number; end:number; kind:number; amplitude:number; budget:boolean; merged:boolean }
 export interface DirectorPlan {
+  worlds:WorldWindow[]; stormStart:number; stormEnd:number;
   story:Storyboard; markers:Marker[]; windows:Window[]; prefixEnd:Float64Array;
   textures:Float32Array[]; acts:Float32Array; fades:Float32Array; leads:Float32Array;
   layers:Float32Array; drops:Float32Array; bands:Float32Array; angles:Float32Array;
   /** Section hit time per section (NaN when the section has none, D-085). */
   hits:Float64Array;
 }
-export const createDirectorFrame=():DirectorFrame=>({texture:new Float32Array(5),channels:new Float32Array(8),hero:-1,act:1,budget:0,pressure:0,section:0});
+function writeSurface(out:DirectorFrame,kind:number,amount:number,flourish:number,spread:number,body:number,section:number){const f=out.surface;f[0]=kind;f[1]=amount;f[2]=flourish;f[3]=spread;f[4]=body;f[5]=section;}
+export const createDirectorFrame=():DirectorFrame=>({texture:new Float32Array(5),channels:new Float32Array(8),hero:-1,act:1,budget:0,pressure:0,section:0,surface:new Float32Array(6)});
 const smooth=(x:number)=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 function sectionAt(story:Storyboard,t:number) {
   let lo=0,hi=story.sections.length;
@@ -88,7 +94,30 @@ export function prepareDirector(story:Storyboard):DirectorPlan {
   }
   let end=-Infinity;
   const prefixEnd=Float64Array.from(windows,w=>end=Math.max(end,w.end));
-  return {story,markers,windows,prefixEnd,textures,acts,fades,leads,layers,drops,bands,angles,hits};
+  const signature=prepareSignature(story);
+  const stormStart=signature?.kind==='storm'?signature.at-signature.lead:story.peakAt??Infinity;
+  const stormEnd=(signature?.kind==='storm'?signature.at:story.peakAt??Infinity)+8;
+  const worlds:WorldWindow[]=[];
+  for(let i=0;i<story.sections.length;i++) {
+    const s=story.sections[i],v=s.surface;if(!v?.[0])continue;
+    const [kind,rawStrength,lead,hold,release]=v;
+    const strength=rawStrength*(story.mood==='drift'?.7:1);
+    let at=Number.isNaN(hits[i])?s.start:hits[i],start=at-lead;
+    // Inscription assembly owns chapter starts. Its first hold frame admits a world.
+    if(story.chapterStarts?.some(t=>Math.abs(t-s.start)<.01)) {start=s.start+2.2;at=start+lead;}
+    if(start<4.2&&at>=2){start=4.2;at=start+lead;}
+    // Entrance intervals must be wholly outside the climax / storm window.
+    if(start<stormEnd&&at>=stormStart){start=stormEnd;at=start+lead;}
+    const end=Math.min(s.end,at+hold+release),holdEnd=Math.max(at,end-release);
+    if(end<=at)continue;
+    while(worlds.length&&worlds[worlds.length-1].end>start){
+      const previous=worlds[worlds.length-1],tail=previous.end-previous.holdEnd;
+      previous.end=start;previous.holdEnd=Math.max(previous.at,Math.min(previous.holdEnd,start-tail));
+      if(previous.end<=previous.at)worlds.pop();else break;
+    }
+    worlds.push({kind,strength,start,at,holdEnd,end,section:i});
+  }
+  return {worlds,stormStart,stormEnd,story,markers,windows,prefixEnd,textures,acts,fades,leads,layers,drops,bands,angles,hits};
 }
 function envelope(w:Window,t:number) {
   if(t<w.start||t>=w.end)return 0;
@@ -130,7 +159,36 @@ export function directorAt(plan:DirectorPlan,t:number,reduced:boolean,out:Direct
   // hero is useful for the inspector, but must not step render amplitudes.
   for(let i=0;i<8;i++)if(best>0)out.channels[i]*=.35+.65*smooth(out.channels[i]/best);
   if(reduced){out.texture[0]=out.texture[1]=out.texture[2]=0;out.channels[1]=out.channels[3]=out.channels[4]=out.channels[5]=out.channels[6]=0;out.budget=0;}
+  surfaceAt(plan,t,reduced,out,suppressedAt);
   return out;
+}
+
+/** Passage state is independent of seek history; only the entrance is gated. */
+export function surfaceAt(plan:DirectorPlan,t:number,reduced:boolean,out:DirectorFrame,suppressedAt=-Infinity) {
+  out.surface.fill(0);
+  for(const w of plan.worlds) {
+    const section=plan.story.sections[w.section];
+    if(reduced){if(t>=section.start&&t<section.end)writeSurface(out,w.kind,w.strength,0,1,0,w.section);continue;}
+    if(t<w.start||t>=w.end)continue;
+    const arrival=smooth((t-w.start)/Math.max(.01,w.at-w.start));
+    const pointsExit=w.kind===3?w.holdEnd+(w.end-w.holdEnd)*.6:w.holdEnd;
+    const exit=1-smooth((t-pointsExit)/Math.max(.01,w.end-pointsExit));
+    const dim=t>=plan.stormStart&&t<plan.stormEnd?.7:1;
+    const age=t-w.at;
+    const flourish=w.at>suppressedAt&&age>=0&&age<1.6?Math.exp(-Math.max(0,age-.08)/.35)*smooth(age/.08):0;
+    // Geography: points first (2s), body follows (3s); exit reverses.
+    const body=smooth((t-w.start-2)/3)*(1-smooth((t-w.holdEnd)/Math.max(.01,(w.end-w.holdEnd)*.6)));
+    writeSurface(out,w.kind,w.strength*arrival*exit*dim,flourish*w.strength,arrival,body,w.section);
+    break;
+  }
+  return out;
+}
+/** Preview uses the same director passage sampler, with no independent renderer timer. */
+export function previewSurface(kind:number,age:number,out:DirectorFrame) {
+  out.surface.fill(0);if(age<0||age>=12||kind<1||kind>3)return;
+  const exit=kind===3?10.8:9;
+  const amount=smooth(age/2)*(1-smooth((age-exit)/(12-exit)));
+  writeSurface(out,kind,amount,age>=2&&age<3.6?Math.exp(-(age-2)/.35):0,smooth(age/2),smooth((age-2)/3)*(1-smooth((age-9)/1.8)),0);
 }
 
 /** Dev solos retain each gesture's attack/hold/release, including the build. */

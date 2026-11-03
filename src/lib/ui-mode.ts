@@ -155,12 +155,12 @@ export function bindPlayMode() {
   bindReducedStoryCaptions();
   lastInput = performance.now();
   syncMode();
-  let down: { x: number; y: number; button: number; hudAsleep: boolean; dockExpanded:boolean } | null = null;
+  let down: { x: number; y: number; button: number; touch: boolean; hudAsleep: boolean; dockExpanded:boolean } | null = null;
   document.addEventListener(
     "pointerdown",
     (e) => {
       lastInput = performance.now();
-      down = { x: e.clientX, y: e.clientY, button: e.button, hudAsleep:$playMode.get()&&!$hudAwake.get(),dockExpanded:!!document.querySelector('.player-dock[data-expanded="true"]') };
+      down = { x: e.clientX, y: e.clientY, button: e.button, touch: e.pointerType === "touch", hudAsleep:$playMode.get()&&!$hudAwake.get(),dockExpanded:!!document.querySelector('.player-dock[data-expanded="true"]') };
     },
     { capture: true, passive: true },
   );
@@ -198,7 +198,7 @@ export function bindPlayMode() {
       selected: !!String(getSelection() || ""),
     });
     if (valid) {
-      if($playMode.get()&&start?.hudAsleep)wakeHud();
+      if($playMode.get()&&(start?.hudAsleep || start?.touch))wakeHud();
       else goUp();
     }
   });

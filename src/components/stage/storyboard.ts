@@ -3,7 +3,9 @@ import { isSignature, type Signature } from './signatures.ts';
 // Data and pure selection shared by the real scene and tests.
 export type Character = 'still'|'flowing'|'driving'|'bright'|'deep';
 export type Act = 'intro'|'rise'|'peak'|'release'|'outro';
-export interface StorySection { start:number; end:number; energy:number; dominant:string; character?:Character; texture?:number[]; act?:Act; pulse?:boolean }
+export type SurfaceWorld = [number,number,number,number,number];
+export const validSurface = (x:unknown):x is SurfaceWorld => Array.isArray(x)&&x.length===5&&x.every(Number.isFinite)&&Number.isInteger(x[0])&&x[0]>=0&&x[0]<=3&&x[1]>=0&&x[1]<=1&&x.slice(2).every(v=>v>=0)&&x[2]<=10&&x[4]<=10;
+export interface StorySection { surface?:SurfaceWorld; start:number; end:number; energy:number; dominant:string; character?:Character; texture?:number[]; act?:Act; pulse?:boolean }
 export interface Marker {
   confidence?: number;
   time: number; at: number;
@@ -34,6 +36,7 @@ export interface Storyboard {
   beatStartAtSec?: number;
   beatSource?: 'layers' | 'metadata';
   palette: [string,string];
+  paletteShares?: number[];
   sections: StorySection[];
   shots: { at: number; pose: number }[];
   /** Section hits (D-085): [at, mag, dir -1|0|1, conf, inhale s, section 0|1]. */
@@ -45,7 +48,8 @@ export function validStoryboard(value: unknown): value is Storyboard {
   const s=value as Storyboard;
   return s?.version===1 && (s.inscription===undefined||(typeof s.inscription==='string'&&s.inscription.length<=24)) && (s.mood===undefined||isMixMood(s.mood)) && typeof s.title==='string' && typeof s.artist==='string'
     && Array.isArray(s.palette) && s.palette.length===2 && s.palette.every(c=>/^#[a-f0-9]{6}$/i.test(c))
-    && Array.isArray(s.sections) && s.sections.length>0 && s.sections.every(x=>Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.end>x.start&&x.energy>=0&&x.energy<=1&&(x.character===undefined||['still','flowing','driving','bright','deep'].includes(x.character))&&(x.texture===undefined||(Array.isArray(x.texture)&&x.texture.length===5&&x.texture.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))&&(x.act===undefined||['intro','rise','peak','release','outro'].includes(x.act))&&(x.pulse===undefined||typeof x.pulse==='boolean'))
+    && (s.paletteShares===undefined||(Array.isArray(s.paletteShares)&&s.paletteShares.length===2&&s.paletteShares.every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&Math.abs(s.paletteShares[0]+s.paletteShares[1]-1)<.02))
+    && Array.isArray(s.sections) && s.sections.length>0 && s.sections.every(x=>(x.surface===undefined||validSurface(x.surface))&&Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.end>x.start&&x.energy>=0&&x.energy<=1&&(x.character===undefined||['still','flowing','driving','bright','deep'].includes(x.character))&&(x.texture===undefined||(Array.isArray(x.texture)&&x.texture.length===5&&x.texture.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))&&(x.act===undefined||['intro','rise','peak','release','outro'].includes(x.act))&&(x.pulse===undefined||typeof x.pulse==='boolean'))
     && (s.markers === undefined || (Array.isArray(s.markers) && s.markers.every(m=>Number.isFinite(m.time)&&Number.isFinite(m.at)&&['manual','feed','score','chapter','suggested','auto','edited'].includes(m.source)&&['arrival','drop','shift','turn','peak'].includes(m.kind)&&m.strength>=0&&m.strength<=1&&(m.confidence===undefined||(Number.isFinite(m.confidence)&&m.confidence>=0&&m.confidence<=1))&&typeof m.minor==='boolean'&&['low','mid','high'].includes(m.band)&&['low','mid','high'].includes(m.from)&&(m.lead===undefined||(Number.isFinite(m.lead)&&m.lead>0&&m.lead<=40))&&(m.moment===undefined||['entry','build','breakdown'].includes(m.moment)))))
     && (s.journey===undefined || (typeof s.journey==='string' && s.journeyHz===1 && Number.isFinite(s.peakAt) && Number.isFinite(s.resolveAt)))
     && (s.chapterStarts===undefined || (Array.isArray(s.chapterStarts)&&s.chapterStarts.every((n,i,a)=>Number.isFinite(n)&&n>=0&&(i===0||n>a[i-1]))))

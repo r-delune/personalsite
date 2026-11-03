@@ -18,7 +18,7 @@ import {
   Points,
   Scene,
   ShaderMaterial,
-  TextureLoader, RepeatWrapping,
+  Texture, TextureLoader, RepeatWrapping, LinearFilter,
   UnsignedByteType,
   Vector2,
   Vector3,
@@ -57,7 +57,12 @@ function makeUniforms(mobile: boolean) {
     uFaceGlow: { value: new Vector2(0, 0) },
     uSurfaceMood: { value: new Vector4(0, 0, 0, 0) },
     uComplement: { value: linear('#7ca8bb') },
-    uEarthMap: { value: new TextureLoader().load('/textures/earth-land.png', () => { earthReady.value = 1; }) },
+    uEarthMap: { value: new Texture() },
+    uComplement2: { value: linear('#7ca8bb') },
+    uComplementShare: {value:.5},
+    uSurfaceShape: {value:new Vector4(2,1,0,0)},
+    uEarthOcean: {value:linear('#a9c5e5')},
+    uEarthLand: {value:linear('#a080b5')},
     uEarthReady: earthReady,
     uDensity: { value: 0.88 },
     uDustAlpha: { value: 0.3 },
@@ -164,12 +169,21 @@ float exclusion(vec2 css) {
 const SURFACE_GLSL = /* glsl */ `
 uniform vec2 uFaceGlow;
 uniform vec4 uSurfaceMood;
-uniform vec3 uComplement;
+uniform vec3 uComplement,uComplement2,uEarthOcean,uEarthLand;
+uniform float uComplementShare;
+// mask (seed/band/patch), arrival spread, body reveal, literal palette preview
+uniform vec4 uSurfaceShape;
 uniform sampler2D uEarthMap;
 uniform float uEarthReady;
-float earthLand(vec3 ground) {
-  vec2 uv=vec2(fract(atan(ground.z,ground.x)/6.2831853+.25),asin(clamp(ground.y,-1.,1.))/3.14159265+.5);
-  return texture2D(uEarthMap,uv).r;
+vec3 surfaceTone(vec3 before,vec3 after) {
+  return after*min(1.,dot(before,vec3(.2126,.7152,.0722))/max(.00001,dot(after,vec3(.2126,.7152,.0722))));
+}
+vec2 earthUV(vec3 ground) {
+  vec2 uv=vec2(fract(.75-atan(ground.z,ground.x)/6.2831853),asin(clamp(ground.y,-1.,1.))/3.14159265+.5);
+  return uv;
+}
+vec2 earthGeography(vec3 ground) {
+  return texture2D(uEarthMap,earthUV(ground)).rg;
 }
 `;
 
@@ -311,12 +325,14 @@ void main(){
     float hi = .5 + .5 * sin(q2.x + sin(q2.y * 1.7 + q2.z * .6)) * sin(q2.y * 1.3 + sin(q2.z * 1.9 + q2.x));
     float terr = clamp(low * .72 + hi * .42 - .08, 0., 1.);
     float earth=uSurfaceMood.y*uEarthReady;
-    float land=0.;
-    if(earth>.001)land=earthLand(position);
+    vec2 geography=vec2(0.);
+    if(earth>.001)geography=earthGeography(position);
+    float land=geography.r;
     float keep = mix(.34, 1., pow(limb, .55));
     // Reveal existing grains across the near face rather than allocate more.
     float face=smoothstep(.08,.65,p.z);
-    keep=min(1.,keep+face*(.16+.15*uFaceGlow.x+.12*uFaceGlow.y)*uSurfaceMood.w);
+    float densityRoom=max(0.,1.25/max(1.,uCullDensity/.88)-1.);
+    keep=min(1.,keep*(1.+min(densityRoom,face*(.08+.12*uFaceGlow.x+.05*uFaceGlow.y)*uSurfaceMood.w)));
     keep*=mix(1.,.7+.3*land,earth);
     // points cluster on the bright ground and thin out over the dark maria
     keep *= mix(.55, 1., terr);
@@ -358,21 +374,36 @@ void main(){
     col = mix(col, uAccent2, (1. - day) * uColour * .3 * (1.-uParticleMode));
     // Stable cohorts keep neighbouring depths coherent; only sparse seeds
     // carry the complementary tint or a broad halo. No CPU colour uploads.
-    float cohort=step(.82,aSeed.y);
+    float cohort=step(.9,aSeed.y);
     float glint=pow(.5+.5*sin(uTwinkle*(.13+.1*aSeed.z)+aSeed.x*41.),6.);
-    float grainLight=face*uSurfaceMood.w*(.3+.7*day)*(.4+.6*terr);
-    alpha+=uSurfaceAlpha*grainLight*(.07+.16*uFaceGlow.x+.24*uFaceGlow.y)*(.65+.35*glint);
+    float ridge=smoothstep(.45,.85,terr);
+    float grazing=max(1.-smoothstep(.04,.3,abs(lit)),smoothstep(.65,.95,limb)*day);
+    float grainLight=face*uSurfaceMood.w*(.1+.9*day)*ridge*(.25+.75*grazing);
+    float baseAlpha=alpha;
+    // Share the continuous light budget rather than stack another luminous layer.
+    float reliefGain=grainLight*(.12+.18*uFaceGlow.x+.12*uFaceGlow.y)*(.65+.35*glint);
+    alpha=min(baseAlpha*1.35,baseAlpha*(1.+reliefGain));
     col=mix(col,mix(uAccent,uAccent2,aSeed.z),grainLight*.16);
-    col=mix(col,uComplement,cohort*grainLight*uSurfaceMood.z*.65);
-    if(earth>.001) {
-      vec3 earthTone=mix(vec3(.065,.29,.42),vec3(.22,.4,.2),land);
-      earthTone=mix(earthTone,uMoon,smoothstep(.74,.9,cloud)*.4);
-      col=mix(col,earthTone,earth*(.55+.45*face));
-      float cities=land*step(.96,aSeed.y)*face*(1.-day)*earth;
-      col=mix(col,vec3(.85,.55,.22),cities*.65);
-      alpha+=uSurfaceAlpha*land*face*earth*.16;
+    if(uSurfaceMood.z>.001) {
+    float patchDistance=1.-max(dot(position,normalize(vec3(.4,.3,1.))),max(dot(position,normalize(vec3(-.8,-.3,.2))),dot(position,normalize(vec3(.3,.8,-.5)))));
+    patchDistance+=.015*sin(position.x*4.+position.y*3.)*sin(position.z*3.);
+    float distance_=uSurfaceShape.x<.5?1.-aSeed.y:uSurfaceShape.x<1.5?abs(position.y-.2):patchDistance;
+    float edge=uSurfaceShape.x<1.5?.1:.07;
+    cohort=1.-smoothstep(edge*uSurfaceShape.y,edge*uSurfaceShape.y+.015,distance_);
+    if(uSurfaceShape.y<.001)cohort=0.;
+    vec3 companion=mix(uComplement2,uComplement,step(aSeed.z,uComplementShare));
+    companion*=1.+(aSeed.x-.5)*.08;
+    col=mix(col,surfaceTone(col,companion),cohort*uSurfaceMood.z*.85);
     }
-    glow=cohort*grainLight*(.08+.18*uFaceGlow.y)*(.4+.6*glint);
+    if(earth>.001) {
+      vec3 earthTone=mix(uEarthOcean,uEarthLand,land);
+      if(uSurfaceShape.w>.5)earthTone=mix(vec3(.065,.29,.42),vec3(.22,.4,.2),land);
+      earthTone=mix(earthTone,uMoon,smoothstep(.74,.9,cloud)*.4);
+      col=mix(col,surfaceTone(col,earthTone),earth*(.55+.45*face));
+      float cities=geography.g*step(.985,aSeed.y)*face*(1.-day)*earth;
+      col=mix(col,mix(uEarthLand,uMoon,.15),cities*.35);
+    }
+    glow=cohort*grainLight*.025*(.4+.6*glint);
     // calm behind UI: alpha and contrast
     col *= mix(1., .72, excl);
     alpha *= mix(1., .58, excl);
@@ -648,20 +679,23 @@ void main(){
     body+=uMoon*(.003+(.018+.055*maria)*relief)*mix(1.,.42,excl);
     // Amber light on the near face, textured by the terrain already sampled
     // above. No extra noise, geometry, bloom pass or audio analysis.
+    if(uSurfaceMood.x>.001) {
     float face=smoothstep(0.,.55,n.z);
     float grain=.4+.6*smoothstep(.22,.75,h);
     float grazing=.45+.55*max(0.,dot(normal,normalize(vec3(-.3,.4,.85))));
     float warmth=.13*uSurfaceMood.x*face*grain*grazing;
-    body+=vec3(1.,.38,.10)*warmth*(.35+.65*day)*(1.-excl);
-    float earth=uSurfaceMood.y*uEarthReady;
+    body=mix(body,surfaceTone(body,body*uEarthLand*2.),min(.35,warmth*2.)*(1.-excl));
+    }
+    float earth=uSurfaceMood.y*uEarthReady*uSurfaceShape.z;
     if(earth>.001) {
-      float land=earthLand(ground);
-      vec3 earthBody=mix(vec3(.003,.018,.033),vec3(.018,.036,.014),land);
+      float land=earthGeography(ground).r;
+      vec3 earthBody=mix(uEarthOcean,uEarthLand,land)*.055;
+      if(uSurfaceShape.w>.5)earthBody=mix(vec3(.003,.018,.033),vec3(.018,.036,.014),land);
       earthBody*=.25+.75*day;
       // Existing relief supplies soft cloud variation; geography is shared
       // with the particle shader so land, coast and ocean stay aligned.
       earthBody+=uMoon*smoothstep(.58,.78,h)*.018*day;
-      body=mix(body,earthBody,earth*(1.-excl));
+      body=mix(body,surfaceTone(body,earthBody),earth*(1.-excl));
     }
   }
   // atmosphere: view-angle scattering just inside and a thin shell outside
@@ -778,7 +812,10 @@ export interface BuiltScene {
   snapColour(): void;
   drawQuality(): number;
   setBloom(enabled: boolean): void;
+  ensureEarth(onReady?:()=>void):void;
+  releaseEarth():void;
   gpuMs(): number | null;
+  probeStats(): {gpu: number|null; serial:number; cpu:number; calls:number; submitted:number; visible:null};
   compile(): Promise<void>;
   counts: { surface: number; dust: number; ring: number };
   dispose(): void;
@@ -795,7 +832,18 @@ export function buildScene(
     return s / 4294967296;
   };
   const uniforms = makeUniforms(mobile);
-  uniforms.uEarthMap.value.wrapS = RepeatWrapping;
+  let earthRequested=false,earthGeneration=0;const earthCallbacks:(()=>void)[]=[];
+  function releaseEarth(){earthCallbacks.length=0;earthGeneration++;earthRequested=false;uniforms.uEarthReady.value=0;uniforms.uEarthMap.value.dispose();}
+  function ensureEarth(onReady?:()=>void){
+    if(onReady){if(uniforms.uEarthReady.value>0)onReady();else earthCallbacks.push(onReady);}
+    if(earthRequested)return;earthRequested=true;const generation=earthGeneration;
+    new TextureLoader().load('/textures/earth-land.png',texture=>{
+      if(generation!==earthGeneration){texture.dispose();return;}
+      texture.wrapS=RepeatWrapping;texture.generateMipmaps=false;texture.minFilter=LinearFilter;
+      uniforms.uEarthMap.value.dispose();uniforms.uEarthMap.value=texture;uniforms.uEarthReady.value=1;
+      for(const callback of earthCallbacks)callback();earthCallbacks.length=0;
+    },undefined,()=>{earthCallbacks.length=0; /* Keep this play map-free after failure. */ });
+  }
   const surface = mobile ? 24000 : 160000;
   const dustMid = mobile ? 3900 : 45000;
   const dustNear = mobile ? 1050 : 10000;
@@ -912,6 +960,7 @@ export function buildScene(
   const bloomScene=new Scene(); bloomScene.add(new Mesh(quad,bloomMaterial));
   const gl=renderer.getContext() as WebGL2RenderingContext;
   const timer=gl.getExtension("EXT_disjoint_timer_query_webgl2");
+  let rawGpu:number|null=null, querySerial=0, cpuMs=0;
   let pending: WebGLQuery | null=null, gpu: number | null=null, timerFrame=0, lastQuality=1;
   const composite = new ShaderMaterial({
     uniforms: {
@@ -994,12 +1043,17 @@ export function buildScene(
       composite.uniforms.uResolution.value.set(width, height);
     },
     setBloom(enabled) { bloomEnabled=enabled&&!mobile; uniforms.uBloom.value=bloomEnabled?1:0; },
+    ensureEarth,releaseEarth,
     gpuMs: () => gpu,
+    probeStats:()=>({gpu:rawGpu,serial:querySerial,cpu:cpuMs,calls:renderer.info.render.calls,submitted:renderer.info.render.points,visible:null}),
     render(dt=0) {
+      const cpuStart=performance.now();
+      renderer.info.autoReset=false;renderer.info.reset();
       organicStep(dt);
       if(timer && pending && gl.getQueryParameter(pending,gl.QUERY_RESULT_AVAILABLE)) {
         if(!gl.getParameter(timer.GPU_DISJOINT_EXT)) {
           const ms=gl.getQueryParameter(pending,gl.QUERY_RESULT)/1e6;
+          rawGpu=ms;querySerial++;
           gpu=gpu===null?ms:gpu+(ms-gpu)*.12;
         }
         gl.deleteQuery(pending);pending=null;
@@ -1023,6 +1077,7 @@ export function buildScene(
       renderer.setRenderTarget(null);
       renderer.render(post, camera);
       if(measuring)gl.endQuery(timer.TIME_ELAPSED_EXT);
+      cpuMs=performance.now()-cpuStart;
     },
     async compile() {
       await renderer.compileAsync(scene, camera);
@@ -1031,7 +1086,7 @@ export function buildScene(
     },
     dispose() {
       uniforms.uInscriptionTargets.value.dispose();
-      uniforms.uEarthMap.value.dispose();
+      releaseEarth();
       mainGeometry.dispose();
       farGeometry.dispose();
       quad.dispose();

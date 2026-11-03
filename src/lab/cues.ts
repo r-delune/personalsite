@@ -41,12 +41,15 @@ const KIND_HELP: Record<Kind, string> = {
 };
 interface Cue { at: number; kind: Kind; strength: number; source: "auto" | "edited" }
 interface Score { rateHz: number; duration: number; data: Record<string, number[]> }
+type WorldOverrides = Record<string,number[]|"auto"|"off">;
 interface Story {
+  sections?: {start:number;end:number;surface?:number[]}[];
   signature?:Signature;
   bpm: number | null; beatStartAtSec: number | null; peakAt?: number | null;
   markers?: { at: number; time?: number; kind: string; strength: number; minor?: boolean }[];
 }
 interface Doc {
+  surfaceWorlds?:WorldOverrides;
   signature?:Signature;signatureStrength?:number;
   id: string; title: string; duration: number;
   auto: Cue[]; cues: Cue[]; savedJson: string; hasSaved: boolean;
@@ -108,7 +111,7 @@ async function load(id: string): Promise<Doc> {
   const key = safe(id);
   const [story, saved, score, layers] = await Promise.all([
     getJson<Story>(`/data/storyboards/${key}.json`),
-    getJson<{ version: 1; markers: Cue[];signature?:Signature;signatureStrength?:number }>(`/data/cues/${key}.json`),
+    getJson<{ version: 1; markers: Cue[];signature?:Signature;signatureStrength?:number;surfaceWorlds?:WorldOverrides }>(`/data/cues/${key}.json`),
     media.scoreUrl ? getJson<Score>(media.scoreUrl) : Promise.resolve(null),
     getJson<Layers>(`/data/layers/${key}.json`),
   ]);
@@ -122,8 +125,8 @@ async function load(id: string): Promise<Doc> {
   const d: Doc = {
     id, title: media.title, duration: media.duration,
     auto, cues: (saved?.markers ?? auto).map((c) => ({ ...c })),
-    signature:saved?.signature,signatureStrength:saved?.signatureStrength,
-    savedJson: JSON.stringify({markers:saved?.markers??auto,signature:saved?.signature,signatureStrength:saved?.signatureStrength}), hasSaved: !!saved,
+    surfaceWorlds:saved?.surfaceWorlds,signature:saved?.signature,signatureStrength:saved?.signatureStrength,
+    savedJson: JSON.stringify({surfaceWorlds:saved?.surfaceWorlds,markers:saved?.markers??auto,signature:saved?.signature,signatureStrength:saved?.signatureStrength}), hasSaved: !!saved,
     score, layers, story,
     bpm: useLayersBeat ? layers!.beat.bpm : story?.bpm ?? media.bpm ?? null,
     beatStart: (useLayersBeat ? layers!.beat.startSec : story?.beatStartAtSec ?? media.beatStartAtSec) ?? 0,
@@ -132,7 +135,7 @@ async function load(id: string): Promise<Doc> {
   docs.set(id, d);
   return d;
 }
-const draft=(d:Doc)=>({markers:d.cues,signature:d.signature,signatureStrength:d.signatureStrength});
+const draft=(d:Doc)=>({surfaceWorlds:d.surfaceWorlds,markers:d.cues,signature:d.signature,signatureStrength:d.signatureStrength});
 const isDirty = (d: Doc) => JSON.stringify(draft(d)) !== d.savedJson;
 const beatLen = (d: Doc) => (d.bpm ? 60 / d.bpm : 0);
 function snap(d: Doc, t: number, mode: "beat" | "bar" | "free") {
@@ -231,8 +234,9 @@ const auditionBtn = el("button", { title: "Enter" }, "Audition") as HTMLButtonEl
 const deleteBtn = el("button", { title: "⌫" }, "Delete") as HTMLButtonElement;
 selActions.append(auditionBtn, deleteBtn);
 sel.append(selTime, kindRow, kindHelp, strengthLabel, selActions);
+const worldReview=el('section', {'aria-label':'Surface worlds per section'});
 const chapterReview=el("section", {"aria-label":"Suggested mix chapters"});
-inspector.append(title, info, status, actions, signatureLabel, chapterReview, layerRow, layersNote, sel);
+inspector.append(title, info, status, actions, signatureLabel, worldReview, chapterReview, layerRow, layersNote, sel);
 async function refreshChapterReview(id:string) {
   chapterReview.replaceChildren();
   const mix=mixes.find(m=>m.id===id);if(!mix)return;
@@ -295,6 +299,16 @@ function refreshInspector() {
   if (!doc) return;
   if(chapterReview.dataset.item!==doc.id) {chapterReview.dataset.item=doc.id;void refreshChapterReview(doc.id);}
   title.textContent = doc.title;
+  if(worldReview.dataset.item!==doc.id){
+    worldReview.dataset.item=doc.id;worldReview.replaceChildren(el('h2',{},'Surface worlds'));
+    (doc.story?.sections??[]).forEach((section,i)=>{
+      const row=el('label',{class:'row'},`${i+1} · ${mmss(section.start)} `),select=el('select',{'aria-label':`Section ${i+1} world`});
+      for(const [value,label] of [['auto','Auto'],['off','Off'],['1','Complement'],['2','Amber'],['3','Earth']])select.append(el('option',{value},label));
+      const v=doc!.surfaceWorlds?.[i];select.value=Array.isArray(v)?String(v[0]):v??'auto';
+      select.onchange=()=>{if(!doc)return;const value=select.value;doc.surfaceWorlds??={};doc.surfaceWorlds[i]=value==='auto'||value==='off'?value:[Number(value),.5,2,Math.max(0,Math.min(30,section.end-section.start)-3),3];changed();};
+      row.append(select);worldReview.append(row);
+    });
+  }
   signatureSelect.value=doc.signature??'automatic';
   const counts = KINDS.map((k) => [k, doc!.cues.filter((c) => c.kind === k).length] as const).filter(([, n]) => n);
   info.textContent = [
@@ -384,7 +398,8 @@ async function save() {
 }
 function revert() {
   if (!doc) return;
-  const saved=JSON.parse(doc.savedJson);doc.cues=saved.markers;doc.signature=saved.signature;doc.signatureStrength=saved.signatureStrength;
+  worldReview.dataset.item='';
+  const saved=JSON.parse(doc.savedJson);doc.surfaceWorlds=saved.surfaceWorlds;doc.cues=saved.markers;doc.signature=saved.signature;doc.signatureStrength=saved.signatureStrength;
   select(-1);
   changed();
 }

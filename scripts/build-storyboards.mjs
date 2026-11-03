@@ -1,3 +1,5 @@
+import surfaceMap from '../inputs/surface-worlds.json' with {type:'json'};
+import {selectWorlds,validSurfaceOverrides} from './surface-worlds.mjs';
 import { scoreSections } from './director-score.mjs';
 import signatureMap from '../inputs/signatures.json' with {type:'json'};
 import { isSignature } from '../src/components/stage/signatures.ts';
@@ -43,7 +45,9 @@ export async function paletteFromArt(file) {
     if(!ranked.length)throw new Error('No visible cover colours');
     const a=ranked[0][1];
     const b=ranked.find(([,bin])=>bin.sum.some((v,i)=>Math.abs(v/bin.count-a.sum[i]/a.count)>32))?.[1]||ranked[1]?.[1]||a;
-    return [a,b].map(bin=>mutedHex(bin.sum.map(v=>v/bin.count)));
+    const palette=[a,b].map(bin=>mutedHex(bin.sum.map(v=>v/bin.count)));
+    palette.shares=[round(a.count/(a.count+b.count)),round(b.count/(a.count+b.count))];
+    return palette;
   } catch { return [[169,197,229],[160,128,181]].map(mutedHex); }
 }
 export function shotFor(energy, dominant, previous, counts = [0,0,0,0,0]) {
@@ -53,7 +57,7 @@ export function shotFor(energy, dominant, previous, counts = [0,0,0,0,0]) {
   return preferred.filter(n=>n!==previous).sort((a,b)=>counts[a]-counts[b])[0];
 }
 export function validCueEdits(cues, duration = Infinity) {
-  return cues?.version===1 && Array.isArray(cues.markers) && cues.markers.length<=200
+  return cues?.version===1 && validSurfaceOverrides(cues.surfaceWorlds) && Array.isArray(cues.markers) && cues.markers.length<=200
     && (cues.signature===undefined||isSignature(cues.signature))
     && (cues.signatureStrength===undefined||(Number.isFinite(cues.signatureStrength)&&cues.signatureStrength>=0&&cues.signatureStrength<=1))
     && cues.markers.filter(m=>m.kind==='peak').length<=1
@@ -177,9 +181,11 @@ export function makeStoryboard(item, score, palette, options = {}) {
   const slug=item.slug||item.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const signature=options.signature??cues?.signature??signatureMap[slug];
   if(signature!==undefined&&!isSignature(signature))throw new Error(`Invalid signature for ${item.id}`);
-  const result={...(mixMood?{mood:mixMood}:{}),...(signature!==undefined?{signature}:{}),...(cues?.signatureStrength!==undefined?{signatureStrength:cues.signatureStrength}:{}),journey:packJourney([...build.values,...chapterValues]),journeyHz:1,peakAt:build.peakAt,resolveAt:round(build.resolveAt),...(chapterStarts.length?{chapterStarts}:{}),markers,version:1,title:item.title,artist:item.artist||'Roam',bpm,beatStartAtSec:origin,beatSource,palette,sections,shots};
+  const result={...(mixMood?{mood:mixMood}:{}),...(signature!==undefined?{signature}:{}),...(cues?.signatureStrength!==undefined?{signatureStrength:cues.signatureStrength}:{}),journey:packJourney([...build.values,...chapterValues]),journeyHz:1,peakAt:build.peakAt,resolveAt:round(build.resolveAt),...(chapterStarts.length?{chapterStarts}:{}),markers,version:1,title:item.title,artist:item.artist||'Roam',bpm,beatStartAtSec:origin,beatSource,palette,...(palette.shares?{paletteShares:palette.shares}:{}),sections,shots};
   // Section hits (D-085): precise strike times; onset-refined when cached.
   if(scored&&!mixMood)applyHits(result,computeHits(result,scored,options.refinedHits?.src===item.src?options.refinedHits:null));
+  const surfaceReport=selectWorlds(result,scored,slug,options.surfaceWorlds??surfaceMap[slug]??'auto',cues?.surfaceWorlds,options.surfaceLog);
+  options.surfaceSummary?.(surfaceReport);
   // Full suggestions remain in their sidecar/editor. Only optional internal
   // gestures may be pruned to honour the storyboard budget; never chapters.
   while(Buffer.byteLength(JSON.stringify(result))+1>=6144) {
@@ -219,7 +225,7 @@ export async function buildStoryboards(root=process.cwd()) {
     const key=item.id.replace(/[^a-zA-Z0-9_-]/g,'-');
     const optional=dir=>existsSync(resolve(root,`public/data/${dir}/${key}.json`))?read(`public/data/${dir}/${key}.json`):null;
     const refinedHits=existsSync(resolve(root,REFINED_FILE))?read(REFINED_FILE).tracks?.[item.id]??null:null;
-    const output=JSON.stringify(makeStoryboard(item,score,palette,{refinedHits,cues:optional('cues'),layers:optional('layers'),evidenceLog:entry=>{if(process.env.DIRECTOR_EVIDENCE==='1')console.log(JSON.stringify({id:item.id,...entry}));}}))+'\n';
+    const output=JSON.stringify(makeStoryboard(item,score,palette,{refinedHits,surfaceLog:entry=>{if(process.env.SURFACE_EVIDENCE==='1')console.log(JSON.stringify(entry));},cues:optional('cues'),layers:optional('layers'),evidenceLog:entry=>{if(process.env.DIRECTOR_EVIDENCE==='1')console.log(JSON.stringify({id:item.id,...entry}));}}))+'\n';
     if(Buffer.byteLength(output)>=6144)throw new Error(`Storyboard ${item.id} exceeds 6 KiB; review source section count.`);
     const file=resolve(root,`public/data/storyboards/${item.id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`);
     outputs.push({file,output});

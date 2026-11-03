@@ -32,7 +32,7 @@ export default function OrbitPlayhead(props: {
   const f = max > 0 ? Math.max(0, Math.min(1, shown / max)) : 0;
   const R = 49;
   const at = (t: number) => {
-    const a = (t / max) * Math.PI * 2;
+    const a = (max > 0 ? t / max : 0) * Math.PI * 2;
     return [Math.cos(a), Math.sin(a)] as const;
   };
   const [dx, dy] = at(shown);
@@ -76,6 +76,7 @@ export default function OrbitPlayhead(props: {
           r={R}
           vector-effect="non-scaling-stroke"
           onPointerDown={(e) => {
+            if (!max) return;
             (e.currentTarget as Element).setPointerCapture(e.pointerId);
             const t = fraction(e) * max;
             setDrag(t); props.onPreview(t);

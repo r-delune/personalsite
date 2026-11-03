@@ -1,6 +1,8 @@
+import {companions,earthTones} from './surface-colour.ts';
+import {EarthLoadGate} from './surface-loading.ts';
 import { RhythmResponse } from './rhythm.ts';
-import { sectionGlow, surfaceMoment, createSurfaceMoment } from './moon-glow.ts';
-import { prepareDirector, directorAt, directorStructure, createDirectorFrame, previewDirector, previewSeconds, GESTURES, TEXTURES, type DirectorPlan } from './director.ts';
+import { sectionGlow } from './moon-glow.ts';
+import { prepareDirector, directorAt, directorStructure, createDirectorFrame, previewSurface, previewDirector, previewSeconds, GESTURES, TEXTURES, type DirectorPlan } from './director.ts';
 import { applyDirector } from './director-apply.ts';
 import { prepareSignature, signatureAt, createSignatureFrame, isSignature, type Signature, type SignaturePlan } from './signatures.ts';
 import { prepareHits, hitAt, hitMotion, createHitFrame, MEDIUM_TIER, type HitPlan } from './section-hits.ts';
@@ -95,6 +97,8 @@ export interface StageController {
   refreshMusicData(): Promise<void>;
   setSeed(seed: number | null): void;
   renderNow(): void;
+  surfaceProbe(mode: string | null): void;
+  soloSurface(kind:number,mask?:number,literal?:boolean):void;
   destroy(): void;
   /** Development-only diagnostics read from the actual uniforms and renderer. */
   inspect?: () => { palette: string[]; light: number[]; rim: number; atmosphere: number; geometries: number; textures: number; tempo: ReturnType<typeof tempoProfile>; breath: number; high: number; twinkleRate: number; sparkle: number; rippleSeconds: number; inscription:{age:number;count:number;rect:number[];active:boolean} };
@@ -142,7 +146,17 @@ async function start(options: StageOptions): Promise<StageController | null> {
     return null;
   }
   const u = built.uniforms;
-  const surfaceFrame = createSurfaceMoment();
+  let probeMode: string | null = null;
+  const earthGate=new EarthLoadGate();
+  let surfaceSoloKind=0,surfaceSoloAt=-1,surfaceMask=2,literalEarth=import.meta.env.DEV&&query.get('earth-palette')==='literal';
+  let surfaceClock=performance.now()/1000;
+  let surfaceFadeAt=-1,surfaceExit=0,surfaceFlourish=0,surfaceWaiting=false,surfaceResumeAt=-1;
+  const surfaceExitMood=u.uSurfaceMood.value.clone(),surfaceExitShape=u.uSurfaceShape.value.clone();
+  const surfaceEnabled=query.get('surface')!=='0';
+  // Full-body Earth remains a lab path until paired costs are qualified.
+  const fullEarth=import.meta.env.DEV&&query.get('earth-path')==='full';
+  let complementAvailable=1;
+
   const smooth = new VisualSmoother();
   const { Color, SRGBColorSpace } = await import("three");
   const fixedPalette = [new Color(PALETTE.accent),new Color(PALETTE.accent2)];
@@ -187,7 +201,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const storyCache = new Map<string, Storyboard | null>();
   const loadStory = async (id: string | null, refresh = false, presentTitle = false) => {
     const request = ++storyRequest;
-    storyItem = id; story = null; directorPlan=null; signaturePlan=null; hitPlan=null; captionKey = ""; markerHit=null; suppressUntil=-1;
+    const sameItem=storyItem===id;
+    storyItem = id;
+    if(!sameItem){story=null;directorPlan=null;signaturePlan=null;hitPlan=null;}
+    captionKey = ""; markerHit=null; suppressUntil=-1;
     instrumentLayers=null;
     if (!id) return;
     if(refresh) {storyCache.delete(id);layerCache.delete(id);}
@@ -226,6 +243,14 @@ async function start(options: StageOptions): Promise<StageController | null> {
     signatureBuild=!!story&&!!signaturePlan&&(journeyAt(story,signaturePlan.at-signaturePlan.lead)?.amount??1)>=.5;
     inscriptions.load(story,bridge.getSnapshot().positionSec,presentTitle&&inscriptionsEnabled);
     directorPlan=story?prepareDirector(hitsEnabled?story:{...story,hits:undefined}):null;
+    const lateWorld=directorPlan?.worlds.find(w=>bridge.getSnapshot().positionSec>w.start&&bridge.getSnapshot().positionSec<w.end);
+    const continuing=sameItem&&(lateWorld?.kind??0)===directorFrame.surface[0];
+    if(!continuing){
+      if(u.uSurfaceMood.value.x+u.uSurfaceMood.value.y+u.uSurfaceMood.value.z>0){surfaceExitMood.copy(u.uSurfaceMood.value);surfaceExitShape.copy(u.uSurfaceShape.value);surfaceExit=.8;}
+      earthGate.reset(lateWorld?.kind===3?lateWorld.section:-1);
+      surfaceFadeAt=surfaceClock+surfaceExit;
+    }
+    if(directorPlan?.worlds.some(w=>w.kind===3))built.ensureEarth(()=>{if(!destroyed&&!contextLost){if(reduced())renderNow();else schedule();}});
     hitPlan=story&&hitsEnabled?prepareHits(story):null;
     directorSuppressedAt=bridge.getSnapshot().positionSec>2?bridge.getSnapshot().positionSec:-Infinity;
     if(refresh)peakFired=story?.peakAt!==undefined&&bridge.getSnapshot().positionSec>=story.peakAt;
@@ -244,8 +269,12 @@ async function start(options: StageOptions): Promise<StageController | null> {
         particlePalette[i].setHSL(hsl.h,Math.min(.55,hsl.s),Math.max(.2,Math.min(.75,hsl.l+(i%2?-.18:.08))),SRGBColorSpace);
       }
       particlePalette[4].copy(u.uMoon.value);
-      storyPalette[0].getHSL(hsl,SRGBColorSpace);
-      u.uComplement.value.setHSL((hsl.h + .5) % 1, Math.min(.42, Math.max(.2, hsl.s)), .58, SRGBColorSpace);
+      const colours=companions(story.palette);
+      complementAvailable=colours.some(Boolean)?1:0;
+      u.uComplement.value.set(colours[0]??story.palette[0]);
+      u.uComplement2.value.set(colours[1]??story.palette[1]);
+      u.uComplementShare.value=story.paletteShares?.[0]??.5;
+      const tones=earthTones(story.palette);u.uEarthOcean.value.set(tones[0]);u.uEarthLand.value.set(tones[1]);
     }
     if (reduced()) updateCaption(bridge.getSnapshot(),performance.now());
     schedule();
@@ -510,7 +539,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if (storyMode && snap.itemId !== storyItem) void loadStory(snap.itemId,false,snap.ui==='storyboard');
     const directing=directorEnabled&&storyMode&&!!directorPlan;
     if(directing)directorAt(directorPlan!,snap.positionSec,reduced(),directorFrame,directorSuppressedAt);
-    else {directorFrame.texture.fill(0);directorFrame.channels.fill(0);directorFrame.hero=-1;directorFrame.budget=0;}
+    else {directorFrame.surface.fill(0);directorFrame.texture.fill(0);directorFrame.channels.fill(0);directorFrame.hero=-1;directorFrame.budget=0;}
     const soloActive=import.meta.env.DEV&&soloAt>=0&&now-soloAt<(previewSeconds(soloKind)+.7)*1000&&soloKind>=0;
     const signatureSoloActive=import.meta.env.DEV&&signatureSolo!==null&&signatureSolo!=='none'&&now-signatureSoloAt<12000;
     if(signatureSoloActive){
@@ -560,31 +589,15 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const bloom=reduced()?0:bloomEnvelope, peakBloom=reduced()?0:directing||soloActive?directorFrame.channels[7]*directorPresence:peakEnvelope;
 
     env.step(dt, phase, Math.max(0, (now - snap.phaseSince) / 1000));
+    if(phase!=='buffering'&&(phase!=='paused'||surfaceSoloKind>0&&now-surfaceSoloAt<12000))surfaceClock+=dt;
 
-    // Level animates fine surface grains. Broad colour is reserved for sparse
-    // musical moments; quality pressure removes Earth before adding GPU work.
+    // Everyday relief follows the existing score energy and section-hit envelope.
     if (!env.hold || reduced()) {
-      const active = phase === 'playing' && !reduced();
-      const level = active ? Math.max(0, Math.min(1, features.energy)) : 0;
-      const transition = active && storyMode ? sectionGlow(story, snap.positionSec, directorSuppressedAt) : 0;
-      u.uFaceGlow.value.set(
-        smooth.scalar('faceLevel', level, dt, level > u.uFaceGlow.value.x ? .22 : .9),
-        smooth.scalar('faceTransition', transition, dt, .28),
-      );
-      surfaceMoment(active && storyMode ? story : null, snap.positionSec, directorSuppressedAt, surfaceFrame);
-      if (import.meta.env.DEV && active && storyMode) {
-        const preview = query.get('surface-preview');
-        if (preview === 'earth') { surfaceFrame.earth = 1; surfaceFrame.amber = 0; }
-        if (preview === 'amber') surfaceFrame.amber = 1;
-        if (preview === 'colour') surfaceFrame.complement = 1;
-      }
-      const earthBudget = Math.max(0, Math.min(1, (governor.quality - (mobile ? .5 : .25)) / .25));
-      u.uSurfaceMood.value.set(
-        smooth.scalar('surfaceAmber', surfaceFrame.amber, dt, 1.6),
-        smooth.scalar('surfaceEarth', surfaceFrame.earth * earthBudget, dt, 2.4),
-        smooth.scalar('surfaceComplement', surfaceFrame.complement, dt, 1.8),
-        reduced() ? 0 : smooth.scalar('surfacePresence', active ? 1 : 0, dt, 1),
-      );
+      const character=story?.sections[directorFrame.section]?.character;
+      const quiet=character==='still'||character==='deep';
+      const act=storyMode?directorFrame.act:1;
+      const level=Math.max(0,Math.min(1,features.energy))*act*(quiet?.4:1);
+      u.uFaceGlow.value.set(reduced()?0:smooth.scalar('faceLevel',level,dt,.3),reduced()?0:sectionGlow(hitFrame));
     }
 
     if (!reduced()) presence.step(dt, phase);
@@ -660,7 +673,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uAccent.value.copy(fixedPalette[0]).lerp(storyPalette[0], tint);
     u.uAccent2.value.copy(fixedPalette[1]).lerp(storyPalette[1], tint);
     if(mood) {
-      const nudge=chapterPaletteStep(story?.chapterStarts,snap.positionSec);
+      const nudge=story?.sections[directorFrame.section]?.surface?.[0]?0:chapterPaletteStep(story?.chapterStarts,snap.positionSec);
       const firstWarm=storyPalette[0].r-storyPalette[0].b>storyPalette[1].r-storyPalette[1].b;
       const warm=storyPalette[firstWarm?0:1];
       u.uAccent.value.lerp(storyPalette[1],Math.max(0,nudge)).lerp(warm,mood.warmth);
@@ -800,12 +813,47 @@ async function start(options: StageOptions): Promise<StageController | null> {
       built.composite.uniforms.uGrain.value=Math.min(.05,params.grain*(.85+.3*directorFrame.texture[4])*(mood?.grain??1));
     } else {u.uTexture.value.set(0,0,0,0);u.uGesture.value.set(0,0,0,0);u.uWeather.value.set(0,0,0,0);}
 
-    const inscriptionActive=inscriptions.frame(snap,dt,governor.quality,storyMode,reduced()||!inscriptionsEnabled);
+    const surfaceSoloActive=import.meta.env.DEV&&surfaceSoloKind>0&&now-surfaceSoloAt<12000;
+    const stillPreview=import.meta.env.DEV?query.get('surface-preview'):null;
+    if(surfaceSoloActive)previewSurface(surfaceSoloKind,(now-surfaceSoloAt)/1000,directorFrame);
+    else if(stillPreview&&stillPreview!=='particles')previewSurface(stillPreview==='earth'?3:stillPreview==='amber'?2:1,6,directorFrame);
+    const inscriptionActive=inscriptions.frame(snap,probeMode==='earth+inscription'?0:dt,governor.quality,storyMode,reduced()||!inscriptionsEnabled);
     if(inscriptionActive&&inscriptions.assembling) {
       u.uGesture.value.multiplyScalar(.35);u.uGesture.value.x=0;
       u.uWeather.value.x*=.35;
       u.uMarker.value.x*=.35;u.uMarker.value.y*=.35;
       for(const onset of u.uOnsets.value)onset.y=0;
+    }
+    if(!env.hold||reduced()) {
+      const f=directorFrame.surface;
+      const kind=f[0];let world;
+      if(directorPlan)for(const w of directorPlan.worlds)if(w.section===f[5]&&w.kind===kind){world=w;break;}
+      // A forming inscription admits no new entrance. Planned chapter delays
+      // are clock-pure; this guard also protects manually requested words.
+      const assembling=inscriptionActive&&inscriptions.assembling;
+      const entering=world?snap.positionSec<=world.at+1.6:surfaceSoloActive&&(now-surfaceSoloAt)<3600;
+      if(assembling&&entering){surfaceWaiting=true;surfaceResumeAt=-1;}
+      else if(surfaceWaiting&&!assembling){surfaceWaiting=false;surfaceResumeAt=surfaceClock;}
+      const allowed=surfaceEnabled&&!surfaceWaiting;
+      const resumed=surfaceResumeAt<0?1:Math.max(0,Math.min(1,(surfaceClock-surfaceResumeAt)/1.5));
+      const late=reduced()||surfaceFadeAt<0?1:Math.max(0,Math.min(1,(surfaceClock-surfaceFadeAt)/1.5));
+      const browse=storyMode?1:.4;
+      const presence=(phase==='playing'||phase==='paused'||reduced()||surfaceSoloActive||!!stillPreview)?1:0;
+      let amount=allowed?f[1]*late*resumed*browse*presence:0;
+      if(kind===3) {
+        if(surfaceSoloActive||stillPreview==='earth')built.ensureEarth();
+        amount*=governor.quality<.25?0:reduced()?(u.uEarthReady.value>0?1:0):earthGate.sample(f[5],world?.start??Infinity,snap.positionSec,u.uEarthReady.value>0,surfaceClock);
+      }
+      const paused=phase==='paused'?0:1;
+      // World light spends the same .35 continuous gain ceiling as base glow.
+      // Optional extra entrance light is a proposal and defaults off.
+      const extra=import.meta.env.DEV&&query.get('surface-budget')==='1'&&!reduced()?f[2]*paused:0;
+      surfaceFlourish=reduced()?0:approach(surfaceFlourish,!allowed?0:f[2]*paused,dt,.18);
+      u.uFaceGlow.value.y=Math.max(u.uFaceGlow.value.y,surfaceFlourish*(.2+extra*.3));
+      u.uSurfaceMood.value.set(kind===2?amount:0,kind===3?amount:0,kind===1?amount*complementAvailable:0,browse*presence);
+      u.uSurfaceShape.value.set(surfaceMask,reduced()?1:f[3],(!mobile&&governor.quality>=.5&&fullEarth?f[4]:0),literalEarth?1:0);
+      if(fullEarth&&!mobile&&governor.quality>=.5&&query.get('earth-reveal')==='simultaneous')u.uSurfaceShape.value.z=f[1];
+      if(surfaceExit>0){surfaceExit=Math.max(0,surfaceExit-dt);u.uSurfaceMood.value.copy(surfaceExitMood).multiplyScalar(surfaceExit/.8);u.uSurfaceShape.value.copy(surfaceExitShape);}
     }
     const signatureAmount=reduced()?0:signatureFrame.amount*directorPresence*(inscriptionActive&&inscriptions.assembling?.35:1);
     u.uStorm.value.set(smooth.scalar('signature',signatureAmount,dt,.12),signatureFrame.spread,signatureFrame.direction,signatureFrame.age);
@@ -825,6 +873,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
     // Reserve the fast accent's rim budget after smoothing and director output.
     // It must not be delayed by the continuous-channel low-pass filter.
     u.uRimGain.value = Math.min(u.uRimGain.value, 1 + CAPS.rim - (.12 + .20 * u.uBeat.value.w) * u.uBeat.value.z);
+    // Surface grains spend the continuous caps before the existing hit takes
+    // its transient slot. Worlds only redistribute cover luminance.
+    const surfaceLight=.35*Math.min(1,u.uSurfaceMood.value.w);
+    u.uRimGain.value=Math.min(u.uRimGain.value,(1+CAPS.rim)/(1+surfaceLight));
+    u.uSparkle.value=Math.min(u.uSparkle.value,params.sparkle*(1+CAPS.sparkle)/(1+surfaceLight));
     applyHit(dt);
     if(signatureFrame.direction<0)built.composite.uniforms.uExposure.value*=1-.05*u.uStorm.value.x;
     for (let i=0;i<particlePalette.length;i++) {
@@ -841,7 +894,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     stats.ripple = rippleAge;
     return (
       phase === "playing" ||
-      soloActive || signatureSoloActive ||
+      soloActive || signatureSoloActive || surfaceSoloActive || surfaceExit>0 ||
       poseStart >= 0 ||
       (rippleAge >= 0 && !env.hold) ||
       disturb > 0.01 ||
@@ -883,6 +936,19 @@ async function start(options: StageOptions): Promise<StageController | null> {
   }
   function draw(dt=0) {
     built.setBloom(!mobile && !reduced());
+    if(import.meta.env.DEV && probeMode!==null) {
+      const m=probeMode;
+      u.uCenter.value.set(0,0);u.uRadius.value=.72;u.uSpin.value=.4;
+      u.uFlow.value=2;u.uTwinkle.value=2;u.uLifeTime.value=2;
+      u.uFaceGlow.value.set(m==='base'?0:.7,0);
+      u.uSurfaceMood.value.set(m==='amber'?1:0,m.startsWith('earth')?1:0,m.startsWith('complement')?1:0,m==='base'?0:1);
+      u.uWeather.value.x=m==='earth+hit'?1:0;
+      u.uMarker.value.y=m==='earth+hit'?1:0;
+      u.uStorm.value.set(m==='storm+glow'?1:0,1,0,4);
+      u.uSurfaceShape.value.set(m.includes('seed')?0:m.includes('band')?1:2,1,mobile||m==='earth-points'?0:1,m==='earth-literal'?1:0);
+      if(m==='earth+hit'){u.uRimGain.value=1.65;u.uSparkle.value=params.sparkle*1.95;}
+      if(m==='earth+inscription'){u.uInscription.value.x=1;u.uInscription.value.w=Math.max(1,u.uInscription.value.w);}
+    }
     built.render(dt);
     publishMoon();
     stats.gpuMs=built.gpuMs();
@@ -1007,7 +1073,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       inscriptions.seek(s.positionSec);
       presence.seek();
       rhythm.reset(s.positionSec);
-      directorSuppressedAt=s.positionSec;
+      directorSuppressedAt=s.positionSec;surfaceWaiting=false;surfaceResumeAt=-1;
       layerEnvelopes.seek(s.positionSec);
       markerHit=null; peakEventAt=-1; snapStoryPose=true;
       if(story?.peakAt!==undefined && s.positionSec>=story.peakAt)peakFired=true;
@@ -1020,6 +1086,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       schedule();
     }),
     bridge.subscribe("itemchange", (s) => {
+      surfaceExitMood.copy(u.uSurfaceMood.value);surfaceExitShape.copy(u.uSurfaceShape.value);surfaceExit=.8;surfaceWaiting=false;surfaceResumeAt=-1;
       inscriptions.cancel();
       presence.reset();
       rhythm.reset(s.positionSec);
@@ -1126,12 +1193,14 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const onLost = (event: Event) => {
     event.preventDefault();
     contextLost = true;
+    built.releaseEarth();
     host.classList.remove("is-ready");
     cancelAnimationFrame(frame);
     frame = 0;
   };
   const onRestored = () => {
     contextLost = false;
+    if(directorPlan?.worlds.some(w=>w.kind===3)){earthGate.reset(directorFrame.surface[5]);built.ensureEarth(()=>{if(reduced())renderNow();else schedule();});}
     resize();
     if (frozen()) draw();
     host.classList.add("is-ready");
@@ -1222,6 +1291,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
       schedule();
     },
     renderNow,
+    surfaceProbe(mode) {if(import.meta.env.DEV){probeMode=mode;if(mode!=='earth+inscription')inscriptions.cancel();if(mode?.startsWith('earth'))built.ensureEarth();schedule();}},
+    soloSurface(kind,mask=2,literal=false) {if(!import.meta.env.DEV)return;surfaceSoloKind=kind;surfaceMask=mask;literalEarth=literal;surfaceSoloAt=performance.now();if(kind===3)built.ensureEarth();schedule();},
     inspect: import.meta.env.DEV ? () => ({
       inscription:{age:u.uInscription.value.x,count:u.uInscription.value.w,rect:u.uInscriptionRect.value.toArray(),active:inscriptions.active},
       tempo: { ...tempo },
@@ -1235,6 +1306,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
       faceGlow: u.uFaceGlow.value.toArray(),
       surfaceMood: u.uSurfaceMood.value.toArray(),
       atmosphere: u.uAtmoThick.value,
+      surfaceShape:u.uSurfaceShape.value.toArray(),
+      earthReady:u.uEarthReady.value,
+      probe: built.probeStats(),
       geometries: renderer.info.memory.geometries,
       textures: renderer.info.memory.textures,
     }) : undefined,

@@ -1,3 +1,4 @@
+import {validSurfaceOverrides} from '../../scripts/surface-worlds.mjs';
 // Registers /lab and /sky while running `astro dev` only. Production builds
 // never see the routes, their scripts, styles or the helper endpoints.
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
@@ -15,7 +16,7 @@ const LAYER_DIR = "public/data/layers";
 const CUE_KINDS = new Set(["arrival", "drop", "shift", "turn", "peak"]);
 const safeId = (id) => decodeURIComponent(id).replace(/[^a-zA-Z0-9_-]/g, "-");
 const validCues = (c) =>
-  c && c.version === 1 && Array.isArray(c.markers) && c.markers.length <= 200 &&
+  c && c.version === 1 && validSurfaceOverrides(c.surfaceWorlds) && Array.isArray(c.markers) && c.markers.length <= 200 &&
   c.markers.filter(m => m.kind === "peak").length <= 1 &&
   c.markers.every((m) => Number.isFinite(m.at) && m.at >= 0 && CUE_KINDS.has(m.kind) &&
     ["auto", "edited"].includes(m.source) && Number.isFinite(m.strength) && m.strength >= 0 && m.strength <= 1);
