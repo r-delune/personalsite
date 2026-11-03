@@ -1,4 +1,365 @@
 {
-  "samples": [],
+  "samples": [
+    {
+      "mode": "particles",
+      "width": 1440,
+      "quality": 1,
+      "gpu": {
+        "medianMs": 3.249258284164656,
+        "p95Ms": 3.381032988173624
+      },
+      "uniforms": {
+        "inscription": {
+          "age": -1,
+          "count": 0,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "active": false
+        },
+        "tempo": {
+          "felt": 80,
+          "drive": 1,
+          "barSec": 3,
+          "breathSec": 6,
+          "breathDepth": 0.35000000000000003,
+          "shimmer": 0.4,
+          "twinkleRate": 1.0895238095238096,
+          "rippleScale": 1.25
+        },
+        "breath": 0.9095099741177473,
+        "high": 0.7751401448250788,
+        "twinkleRate": 1.0895238095239328,
+        "sparkle": 1.1759257066306044,
+        "rippleSeconds": 4,
+        "palette": [
+          "8c72c0",
+          "d19061"
+        ],
+        "light": [
+          0.502049202307336,
+          0.682786915137977,
+          0.5307999877344882
+        ],
+        "rim": 1.16,
+        "faceGlow": [
+          0.9176470587114901,
+          0
+        ],
+        "surfaceMood": [
+          0,
+          0,
+          0,
+          0.9934814283556761
+        ],
+        "atmosphere": 0.04115739973207116,
+        "geometries": 3,
+        "textures": 4
+      }
+    },
+    {
+      "mode": "earth",
+      "width": 1440,
+      "quality": 1,
+      "gpu": {
+        "medianMs": 5.005241341751001,
+        "p95Ms": 5.246059259645738
+      },
+      "uniforms": {
+        "inscription": {
+          "age": -1,
+          "count": 0,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "active": false
+        },
+        "tempo": {
+          "felt": 80,
+          "drive": 1,
+          "barSec": 3,
+          "breathSec": 6,
+          "breathDepth": 0.35000000000000003,
+          "shimmer": 0.4,
+          "twinkleRate": 1.0895238095238096,
+          "rippleScale": 1.25
+        },
+        "breath": 0.916491545672636,
+        "high": 0.7764369235601908,
+        "twinkleRate": 1.0895238095238096,
+        "sparkle": 1.1759259293053956,
+        "rippleSeconds": 4,
+        "palette": [
+          "8c72c0",
+          "d19061"
+        ],
+        "light": [
+          0.4964617036936001,
+          0.6751879170232962,
+          0.5455703927738296
+        ],
+        "rim": 1.16,
+        "faceGlow": [
+          0.9176470588235289,
+          0
+        ],
+        "surfaceMood": [
+          0,
+          0.964813167157511,
+          0,
+          0.9996754269722032
+        ],
+        "atmosphere": 0.04115740752568128,
+        "geometries": 3,
+        "textures": 4
+      }
+    },
+    {
+      "mode": "amber",
+      "width": 1440,
+      "quality": 1,
+      "gpu": {
+        "medianMs": 8.888956494610351,
+        "p95Ms": 9.306257298750802
+      },
+      "uniforms": {
+        "inscription": {
+          "age": -1,
+          "count": 0,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "active": false
+        },
+        "tempo": {
+          "felt": 80,
+          "drive": 1,
+          "barSec": 3,
+          "breathSec": 6,
+          "breathDepth": 0.35000000000000003,
+          "shimmer": 0.4,
+          "twinkleRate": 1.0895238095238096,
+          "rippleScale": 1.25
+        },
+        "breath": 0.9092223698902503,
+        "high": 0.7750961095633271,
+        "twinkleRate": 1.0895238095239437,
+        "sparkle": 1.1759256902873443,
+        "rippleSeconds": 4,
+        "palette": [
+          "8c72c0",
+          "d19061"
+        ],
+        "light": [
+          0.502108921159109,
+          0.6828681327763884,
+          0.5306389964287627
+        ],
+        "rim": 1.16,
+        "faceGlow": [
+          0.917647058700059,
+          0
+        ],
+        "surfaceMood": [
+          0.9565111197499007,
+          0,
+          0,
+          0.9933716541457951
+        ],
+        "atmosphere": 0.041157399160057034,
+        "geometries": 3,
+        "textures": 4
+      }
+    },
+    {
+      "mode": "colour",
+      "width": 1440,
+      "quality": 1,
+      "gpu": {
+        "medianMs": 4.15936689248624,
+        "p95Ms": 4.596042920627857
+      },
+      "uniforms": {
+        "inscription": {
+          "age": -1,
+          "count": 0,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "active": false
+        },
+        "tempo": {
+          "felt": 80,
+          "drive": 1,
+          "barSec": 3,
+          "breathSec": 6,
+          "breathDepth": 0.35000000000000003,
+          "shimmer": 0.4,
+          "twinkleRate": 1.0895238095238096,
+          "rippleScale": 1.25
+        },
+        "breath": 0.9092097119022766,
+        "high": 0.7750942664526455,
+        "twinkleRate": 1.0895238095239437,
+        "sparkle": 1.1759256902865314,
+        "rippleSeconds": 4,
+        "palette": [
+          "8c72c0",
+          "d19061"
+        ],
+        "light": [
+          0.5021085621504808,
+          0.6828676445246541,
+          0.5306399644547398
+        ],
+        "rim": 1.16,
+        "faceGlow": [
+          0.917647058699642,
+          0
+        ],
+        "surfaceMood": [
+          0,
+          0,
+          0.9383874003070898,
+          0.9933716541457954
+        ],
+        "atmosphere": 0.04115739916002859,
+        "geometries": 3,
+        "textures": 4
+      }
+    },
+    {
+      "mode": "earth",
+      "width": 390,
+      "quality": 1,
+      "gpu": {
+        "medianMs": 4.655462496514492,
+        "p95Ms": 4.858567206913622
+      },
+      "uniforms": {
+        "inscription": {
+          "age": -1,
+          "count": 0,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "active": false
+        },
+        "tempo": {
+          "felt": 80,
+          "drive": 1,
+          "barSec": 3,
+          "breathSec": 6,
+          "breathDepth": 0.35000000000000003,
+          "shimmer": 0.4,
+          "twinkleRate": 1.0895238095238096,
+          "rippleScale": 1.25
+        },
+        "breath": 0.9164740380636307,
+        "high": 0.7764370028854121,
+        "twinkleRate": 1.0895238095238096,
+        "sparkle": 1.175925929302353,
+        "rippleSeconds": 4,
+        "palette": [
+          "8c72c0",
+          "d19061"
+        ],
+        "light": [
+          0.4964475833871234,
+          0.675168713406488,
+          0.5456070063572434
+        ],
+        "rim": 1.16,
+        "faceGlow": [
+          0.9176470588235285,
+          0
+        ],
+        "surfaceMood": [
+          0,
+          0.9645674716212768,
+          0,
+          0.99966996108955
+        ],
+        "atmosphere": 0.041157407525580315,
+        "geometries": 3,
+        "textures": 2
+      }
+    },
+    {
+      "mode": "earth",
+      "width": 390,
+      "quality": 0.25,
+      "gpu": {
+        "medianMs": 0.6191306116550874,
+        "p95Ms": 0.7683338265076611
+      },
+      "uniforms": {
+        "inscription": {
+          "age": -1,
+          "count": 0,
+          "rect": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "active": false
+        },
+        "tempo": {
+          "felt": 80,
+          "drive": 1,
+          "barSec": 3,
+          "breathSec": 6,
+          "breathDepth": 0.35000000000000003,
+          "shimmer": 0.4,
+          "twinkleRate": 1.0895238095238096,
+          "rippleScale": 1.25
+        },
+        "breath": 0.9164898710139372,
+        "high": 0.7764376227520359,
+        "twinkleRate": 1.0895238095238096,
+        "sparkle": 1.1759259293023856,
+        "rippleSeconds": 4,
+        "palette": [
+          "8c72c0",
+          "d19061"
+        ],
+        "light": [
+          0.49643341042715944,
+          0.6751494381809369,
+          0.5456437529520747
+        ],
+        "rim": 1.16,
+        "faceGlow": [
+          0.9176470588235285,
+          0
+        ],
+        "surfaceMood": [
+          0,
+          0,
+          0,
+          0.9996699940917909
+        ],
+        "atmosphere": 0.04115740752558349,
+        "geometries": 3,
+        "textures": 2
+      }
+    }
+  ],
   "errors": []
 }
