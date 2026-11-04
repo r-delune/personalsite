@@ -7,3 +7,4 @@ listening.*
 *.png
 clips/
 source-hashes.json
+glow-seam-*.json

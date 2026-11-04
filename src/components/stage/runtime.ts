@@ -945,6 +945,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       u.uWeather.value.x=m==='earth+hit'?1:0;
       u.uMarker.value.y=m==='earth+hit'?1:0;
       u.uStorm.value.set(m==='storm+glow'?1:0,1,0,4);
+      if(m==='seam'){u.uMarker.value.z=1.37;u.uWave.value=1;}
       u.uSurfaceShape.value.set(m.includes('seed')?0:m.includes('band')?1:2,1,mobile||m==='earth-points'?0:1,m==='earth-literal'?1:0);
       if(m==='earth+hit'){u.uRimGain.value=1.65;u.uSparkle.value=params.sparkle*1.95;}
       if(m==='earth+inscription'){u.uInscription.value.x=1;u.uInscription.value.w=Math.max(1,u.uInscription.value.w);}

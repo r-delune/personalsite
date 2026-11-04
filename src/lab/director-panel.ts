@@ -26,7 +26,7 @@ export function mountDirectorPanel(panel:HTMLElement,controller:()=>StageControl
   for(const [label,dir,amp] of [['hit ↑ full',1,.9],['hit ↑ medium',1,.4],['hit ↓ hush',-1,.8],['hit — flat',0,.4]] as const){const b=document.createElement('button');b.textContent=label;b.onclick=()=>controller()?.soloHit(dir,amp);hits.append(b);}
   box.append(hits);
   const q=new URLSearchParams(location.search);
-  for(const [key,label,defaultValue] of [['surface','Surface worlds',true],['surface-budget','Surface burst budget (approval pending)',false],['director','Director',true],['hits','Section hits (D-085)',true],['gesture-budget','Expanded budget preview (approval pending)',false]] as const) {
+  for(const [key,label,defaultValue] of [['surface','Surface worlds',true],['surface-budget','Surface entrance boost',false],['director','Director',true],['hits','Section hits (D-085)',true],['gesture-budget','Expanded budget preview (approval pending)',false]] as const) {
     const row=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.checked=q.has(key)?q.get(key)==='1':defaultValue;
     input.onchange=()=>{const url=new URL(location.href);url.searchParams.set(key,input.checked?'1':'0');location.href=url.href;};row.append(input,document.createTextNode(label));box.append(row);
   }

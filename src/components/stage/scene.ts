@@ -725,7 +725,14 @@ void main(){
   vec3 far = mix(uMoon * .55, mix(uAccent2,temperature,temperatureMix), frontShade);
   vec3 atmo = mix(near, far, depth) * glow * mix(1., .58, excl);
   // aurora: slow curtains hanging off the dark limb
-  float cur = pow(.5 + .5 * sin(ang * (13. + uMarker.z) + sin(ang * 4. - uFlow * .09) * 2.2 + uFlow * .11), 4.);
+  // Angular fields must meet at -pi/+pi. A fractional frequency creates a
+  // visible horizontal cut on the left limb; blend complete harmonics instead.
+  float bands=13.+uMarker.z;
+  float harmonic=floor(bands);
+  float curtainPhase=sin(ang*4.-uFlow*.09)*2.2+uFlow*.11;
+  float curtainA=pow(.5+.5*sin(ang*harmonic+curtainPhase),4.);
+  float curtainB=pow(.5+.5*sin(ang*(harmonic+1.)+curtainPhase),4.);
+  float cur=mix(curtainA,curtainB,smoothstep(0.,1.,fract(bands)));
   float band = exp(-pow(out_ / (th * 2.2 * mix(1.,.65+.35*max(uInstruments.z,uTexture.w),max(uLayerTexture.z,step(.001,uTexture.w)))), 1.2)) * smoothstep(1. - px, 1. + px * 2., r);
   float aur = cur * band * (1. - litSide) * uAtmoIntensity * .55 * uWave * mix(1., .3, excl) * mix(.5, 1., uMotion);
   vec3 aurCol = mix(uMoon * .6, mix(uAccent2, uAccent, .5 + .5 * sin(ang * 3. + uFlow * .05)), frontShade);

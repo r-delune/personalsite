@@ -6,7 +6,8 @@ import {launchVisualBrowser,labUrl} from './visual-browser.mjs';
 const out='artifacts/surface-moments';await mkdir(out+'/clips',{recursive:true});
 const read=async f=>JSON.parse(await readFile(f,'utf8'));
 const tracks=await read('src/fixtures/playable-tracks.json'),mixes=await read('src/fixtures/mixes.json'),worlds=await read(out+'/worlds.json');
-const base=loadEnv('development',process.cwd(),'PUBLIC_').PUBLIC_MIX_MEDIA_BASE?.replace(/\/$/,'');
+const configuredBase=loadEnv('development',process.cwd(),'PUBLIC_').PUBLIC_MIX_MEDIA_BASE;
+const base=configuredBase?new URL(configuredBase.replace(/\/$/,'')+'/',labUrl).href.replace(/\/$/,''):null;
 const items=[...tracks,...mixes.map(m=>({...m,kind:'mix',src:base&&m.streamFilename?`${base}/${m.streamFilename}`:null,scoreUrl:m.score}))];
 const choices=[...['188496718','188666105','188469208','188470585','mix:holiday-fizzler','mix:bank-holiday-chillout'].map(id=>({id,name:id,start:null,solo:null})),
  ...[['seed',1,0,false],['band',1,1,false],['patch',1,2,false],['amber',2,2,false],['earth-cover',3,2,false],['earth-literal',3,2,true],['earth-simultaneous',3,2,false]].map(([name,kind,mask,literal])=>({id:'16572',name,start:45,solo:{kind,mask,literal}}))];
@@ -19,7 +20,7 @@ try {
   const start=choice.start??Math.max(0,(selected?.runtime?.start??Math.min(60,item.duration*.3))-5),seconds=choice.solo?12:22;
   if(!item.scoreUrl){rows.push({title:item.title,...choice,start,status:'No matched score available; audition in Sky',clip:null});continue;}
   const score=await read('public'+item.scoreUrl),context=await browser.newContext({viewport:{width:960,height:600},recordVideo:{dir:out+'/clips/raw',size:{width:960,height:600}}});
-  const page=await context.newPage();await page.routeWebSocket('**',s=>s.close());page.on('pageerror',e=>errors.push(e.message));
+  const page=await context.newPage();await page.routeWebSocket('**',s=>s.close());page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&m.text().includes('THREE.WebGLProgram'))errors.push(m.text());});
   await page.route('**/data/storyboards/mix-roam-mix-2026.json',r=>r.fulfill({json:story}));
   const originalMix=mixes.find(m=>m.id==='mix:roam-mix-2026');await page.route('**'+originalMix.score,r=>r.fulfill({json:score}));
   const video=page.video(),created=Date.now();
