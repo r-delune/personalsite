@@ -1,7 +1,8 @@
 // Paired, same-context GPU probe. Raw timer-query completions, never EMA samples.
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';
-const label=process.argv.find(x=>x.startsWith('--label='))?.split('=')[1]??'after';
+const requestedLabel=process.argv.find(x=>x.startsWith('--label='))?.split('=')[1]??'after';
+const label=process.argv.includes('--shader-check')&&!requestedLabel.endsWith('shader-check')?`${requestedLabel}-shader-check`:requestedLabel;
 const out='artifacts/surface-moments';await mkdir(out,{recursive:true});
 let browser;
 const report={label,harnessVersion:3,method:'6 AB rounds per effect; 4s condition, discard 1s; raw disjoint-safe GPU query; paired base deltas',visiblePoints:null,visiblePointsReason:'Shader culling has no readback counter; submitted counts are exact, visible counts unavailable.',samples:[],errors:[],network:[],renderers:[]};

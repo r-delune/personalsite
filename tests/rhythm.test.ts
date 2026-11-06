@@ -29,16 +29,21 @@ test('legacy scores use actual rising edges and constant scores never invent rhy
   const silence=score([]);r.reset(.9);
   assert.equal(r.step(silence,1,.1,true,null,null),0);
 });
-test('known tempo has a sharp pulse; pause releases and seeks skip crossed events', () => {
+test('pause releases detected accents and seeks skip crossed events', () => {
   const r=new RhythmResponse(),s=score([[1,255],[2,255]]);
   r.reset(.9);r.step(s,1,.1,true,null,null);assert(r.accent>.8);
   for(let i=0;i<20;i++)r.step(s,1,1/60,false,null,null);
   assert(r.accent<.1);
   r.reset(0);assert.equal(r.step(s,2.1,.016,true,null,null),0);
   r.reset(1);assert.equal(r.step(s,.5,.016,true,null,null),0);
-  r.reset(0);let peak=0;
-  for(let t=.5;t<.8;t+=1/60)peak=Math.max(peak,r.step(null,t,1/60,true,120,0));
-  assert(peak>r.accent*2);
+});
+test('known tempo never invents accents in sustained, empty or unavailable audio', () => {
+  for(const s of [score(),score([]),null]) {
+    const r=new RhythmResponse();r.reset(0);
+    for(let i=1;i<180;i++)assert.equal(r.step(s,i/60,1/60,true,145,0),0);
+  }
+  const r=new RhythmResponse();r.reset(.9);
+  assert(r.step(score([[1,255]]),1,.1,true,145,0)>.8,'Real attacks still respond with a known tempo');
 });
 test('play and pause become visible within 350 ms', () => {
   const p=new PlayingPresence(),e=new PhaseEnvelopes(.1);

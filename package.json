@@ -28,7 +28,8 @@
     "mix:ingest-all": "node scripts/mix-ingest.mjs --all",
     "mix:publish": "node scripts/publish-mix.mjs",
     "mix:evaluate-cues": "node scripts/evaluate-mix-cues.mjs",
-    "visuals:surface": "node --experimental-strip-types scripts/visuals-surface.mjs"
+    "visuals:surface": "node --experimental-strip-types scripts/visuals-surface.mjs",
+    "arcs:report": "node scripts/arcs-report.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "8.1.2",

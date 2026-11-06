@@ -3,6 +3,7 @@ import { approach } from "./coupling.ts";
  * seeds and discrete IDs remain exact; amplitudes and framing always ease.
  * Retained buffers avoid allocations after a control's first frame. */
 export class VisualSmoother {
+  reset(){this.scalars.clear();this.vectors.clear();}
   private scalars = new Map<string, number>();
   private vectors = new Map<string, { current: number[]; target: number[] }>();
   scalar(key: string, target: number, dt: number, tau = .35) {

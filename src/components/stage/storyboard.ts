@@ -1,11 +1,13 @@
+import {validArc, type ArcPlan} from './arc-ladder.ts';
 import { isMixMood, type MixMood } from "./moods.ts";
 import { isSignature, type Signature } from './signatures.ts';
+import { validSectionLook, type SectionLook } from './section-look.ts';
 // Data and pure selection shared by the real scene and tests.
 export type Character = 'still'|'flowing'|'driving'|'bright'|'deep';
 export type Act = 'intro'|'rise'|'peak'|'release'|'outro';
 export type SurfaceWorld = [number,number,number,number,number];
 export const validSurface = (x:unknown):x is SurfaceWorld => Array.isArray(x)&&x.length===5&&x.every(Number.isFinite)&&Number.isInteger(x[0])&&x[0]>=0&&x[0]<=3&&x[1]>=0&&x[1]<=1&&x.slice(2).every(v=>v>=0)&&x[2]<=10&&x[4]<=10;
-export interface StorySection { surface?:SurfaceWorld; start:number; end:number; energy:number; dominant:string; character?:Character; texture?:number[]; act?:Act; pulse?:boolean }
+export interface StorySection { rung?:number; break?:boolean; look?:SectionLook; surface?:SurfaceWorld; start:number; end:number; energy:number; dominant:string; character?:Character; texture?:number[]; act?:Act; pulse?:boolean }
 export interface Marker {
   confidence?: number;
   time: number; at: number;
@@ -19,6 +21,7 @@ export interface Marker {
 }
 export interface Storyboard {
   version: 1;
+  arc?:ArcPlan;
   inscription?: string;
   mood?: MixMood;
   /** Deflated 6-bit 1 Hz samples: whole item, then one array per chapter. */
@@ -46,6 +49,8 @@ export const validHits = (h: unknown, duration: number) => h===undefined || (Arr
   &&x[0]>0&&x[0]<duration&&(i===0||x[0]>a[i-1][0])&&x[1]>=0&&x[1]<=1&&[-1,0,1].includes(x[2])&&x[3]>=0&&x[3]<=1&&x[4]>=0&&x[4]<=2&&(x[5]===0||x[5]===1)));
 export function validStoryboard(value: unknown): value is Storyboard {
   const s=value as Storyboard;
+  if(Array.isArray(s?.sections)&&s.sections.some(x=>x.look!==undefined&&!validSectionLook(x.look)))return false;
+  if(Array.isArray(s?.sections)&&(!validArc(s.arc,s.sections.at(-1)?.end??0)||s.sections.some(x=>x.rung!==undefined&&(!Number.isInteger(x.rung)||x.rung<1||x.rung>5)||x.break!==undefined&&typeof x.break!=='boolean')))return false;
   return s?.version===1 && (s.inscription===undefined||(typeof s.inscription==='string'&&s.inscription.length<=24)) && (s.mood===undefined||isMixMood(s.mood)) && typeof s.title==='string' && typeof s.artist==='string'
     && Array.isArray(s.palette) && s.palette.length===2 && s.palette.every(c=>/^#[a-f0-9]{6}$/i.test(c))
     && (s.paletteShares===undefined||(Array.isArray(s.paletteShares)&&s.paletteShares.length===2&&s.paletteShares.every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&Math.abs(s.paletteShares[0]+s.paletteShares[1]-1)<.02))

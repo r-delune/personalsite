@@ -1,3 +1,4 @@
+import {validateStructure} from './locators.mjs';
 import assert from "node:assert/strict";
 
 export const albumSlug = (name) => name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -56,6 +57,7 @@ export function projectShowcase(feed) {
         id: track.id, title: track.title, is_published: true, format: "mp3",
         r2_url: src, duration_seconds: track.duration_seconds,
         section_times: Array.isArray(track.section_times) ? track.section_times.filter(Number.isFinite) : [],
+        ...(track.structure ? {structure:validateStructure(track.structure,track.duration_seconds).structure} : {}),
         section_times_source: track.section_times_source ?? null,
         bpm: Number.isFinite(track.bpm) ? track.bpm : null,
         beat_start_at: Number.isFinite(track.beat_start_at) ? track.beat_start_at : null,

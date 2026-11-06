@@ -1,0 +1,172 @@
+[
+  {
+    "input": "== Intro",
+    "expected": {
+      "kind": "major",
+      "name": "Intro"
+    }
+  },
+  {
+    "input": "== Drop 5 PEAK",
+    "expected": {
+      "kind": "major",
+      "name": "Drop",
+      "intensity": 5,
+      "peak": true
+    }
+  },
+  {
+    "input": "== name 4",
+    "expected": {
+      "kind": "major",
+      "name": "name",
+      "intensity": 4
+    }
+  },
+  {
+    "input": "== Breakdown BREAK",
+    "expected": {
+      "kind": "major",
+      "name": "Breakdown",
+      "break": true
+    }
+  },
+  {
+    "input": "== Apex PEAK",
+    "expected": {
+      "kind": "major",
+      "name": "Apex",
+      "peak": true
+    }
+  },
+  {
+    "input": "PEAK",
+    "expected": {
+      "kind": "peak",
+      "name": "PEAK"
+    }
+  },
+  {
+    "input": "~ vocal # check timing",
+    "expected": {
+      "kind": "minor",
+      "name": "vocal"
+    }
+  },
+  {
+    "input": "@arc SLOW-BUILD",
+    "expected": {
+      "kind": "arc",
+      "name": "slow-build"
+    }
+  },
+  {
+    "input": "@sig rain",
+    "expected": {
+      "kind": "sig",
+      "name": "rain"
+    }
+  },
+  {
+    "input": "working label",
+    "expected": {
+      "kind": "ignored",
+      "name": "working label"
+    }
+  },
+  {
+    "input": "== dRoP 3 pEaK # note",
+    "expected": {
+      "kind": "major",
+      "name": "dRoP",
+      "intensity": 3,
+      "peak": true
+    }
+  },
+  {
+    "input": "@arc rise-fall",
+    "expected": {
+      "kind": "arc",
+      "name": "rise-fall"
+    }
+  },
+  {
+    "input": "@arc slow-build",
+    "expected": {
+      "kind": "arc",
+      "name": "slow-build"
+    }
+  },
+  {
+    "input": "@arc two-peak",
+    "expected": {
+      "kind": "arc",
+      "name": "two-peak"
+    }
+  },
+  {
+    "input": "@arc plateau",
+    "expected": {
+      "kind": "arc",
+      "name": "plateau"
+    }
+  },
+  {
+    "input": "@arc fade",
+    "expected": {
+      "kind": "arc",
+      "name": "fade"
+    }
+  },
+  {
+    "input": "@sig storm",
+    "expected": {
+      "kind": "sig",
+      "name": "storm"
+    }
+  },
+  {
+    "input": "@sig rain",
+    "expected": {
+      "kind": "sig",
+      "name": "rain"
+    }
+  },
+  {
+    "input": "@sig river",
+    "expected": {
+      "kind": "sig",
+      "name": "river"
+    }
+  },
+  {
+    "input": "@sig corona",
+    "expected": {
+      "kind": "sig",
+      "name": "corona"
+    }
+  },
+  {
+    "input": "@sig none",
+    "expected": {
+      "kind": "sig",
+      "name": "none"
+    }
+  },
+  {
+    "input": "== Drop 0",
+    "error": true
+  },
+  {
+    "input": "== Drop 6",
+    "error": true
+  },
+  {
+    "input": "@arc other",
+    "error": true
+  },
+  {
+    "input": "@sig other",
+    "error": true
+  }
+]

@@ -1,9 +1,10 @@
+import {arcAt,createArcFrame} from './arc-ladder.ts';
 import {companions,earthTones} from './surface-colour.ts';
 import {EarthLoadGate} from './surface-loading.ts';
 import { RhythmResponse } from './rhythm.ts';
 import { sectionGlow } from './moon-glow.ts';
 import { prepareDirector, directorAt, directorStructure, createDirectorFrame, previewSurface, previewDirector, previewSeconds, GESTURES, TEXTURES, type DirectorPlan } from './director.ts';
-import { applyDirector } from './director-apply.ts';
+import { applyDirector, createDirectorContribution } from './director-apply.ts';
 import { prepareSignature, signatureAt, createSignatureFrame, isSignature, type Signature, type SignaturePlan } from './signatures.ts';
 import { prepareHits, hitAt, hitMotion, createHitFrame, MEDIUM_TIER, type HitPlan } from './section-hits.ts';
 import { createInscriptionPlayer } from "./inscription-player.ts";
@@ -45,8 +46,13 @@ import type { BuiltScene } from "./scene.ts";
 import { validStoryboard, storyboardAt, storyboardTint, isListeningSurface, markerState, crossedMarker, markerAnticipation, type Marker, type Character, type Storyboard } from "./storyboard.ts";
 import { LayerEnvelopes, validLayers, type InstrumentLayers } from "./layers.ts";
 import {prepareJourney,journeyAt,journeyPose,crossedPeak} from "./journey.ts";
+import {prepareSectionLooks,sectionLookAt} from './section-look.ts';
 import "./storyboard.css";
 import { VisualSmoother } from "./smoothing.ts";
+import { JumpJournal, JUMP_EVENTS, uniformReaders } from './jump-journal.ts';
+import { createControlDraft, composeControls, CONTROL_OWNERS, type CompositionInput } from './compositor.ts';
+import { prepareMotionTimeline, sampleMotionTimeline, sampleNativeFeatures, type MotionTimeline } from './motion-timeline.ts';
+import { PathHandoff } from './path-handoff.ts';
 
 export interface StageOptions {
   host?: HTMLElement;
@@ -78,6 +84,10 @@ export interface StageStats {
   frames: number;
 }
 export interface StageController {
+  continuityReference(view:{width:number;height:number;cx:number;cy:number;radius:number}):number[];
+  continuityVertex(source:string|null):void;
+  continuityFrame(options:{dt:number;uniforms?:Record<string,number|number[]>;quality?:number;render?:boolean;readback?:boolean}):any;
+  jumpCapture():void;
   inscribe(text:string,options?:{cohort?:number;assembly?:number;debug?:boolean}):Promise<void>;
   directorInfo(): {plan:DirectorPlan|null;frame:ReturnType<typeof createDirectorFrame>;preview:string|null};
   setDirector(enabled:boolean):void;
@@ -134,7 +144,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       alpha: false,
       antialias: false,
       powerPreference: "high-performance",
-      preserveDrawingBuffer: !!options.still,
+      preserveDrawingBuffer: !!options.still || import.meta.env.DEV && query.get('debug')==='1',
     });
     renderer.outputColorSpace = three.SRGBColorSpace;
     renderer.toneMapping = three.ACESFilmicToneMapping;
@@ -145,13 +155,82 @@ async function start(options: StageOptions): Promise<StageController | null> {
     console.warn("Ambient scene using static fallback.", error);
     return null;
   }
-  const u = built.uniforms;
+  const renderU=built.uniforms,controlsDraft=createControlDraft(renderU),u=controlsDraft.draft;
+  const outgoing=createControlDraft(renderU),handoff=new PathHandoff();
+  const arcFrame=createArcFrame(),ladderEnabled=query.get('ladder')!=='0';
+  const composition:CompositionInput={arc:arcFrame,persistent:{authoredPalette:null,fixedCamera:false,cx:0,cy:0,radius:1},phases:{spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0},transients:{textCalm:0,hit:createHitFrame(),hitPresence:0,reduced:false,rippleStrength:0,rippleAngle:0,sparkleBase:params.sparkle,surfaceLight:0},director:createDirectorContribution()};
+  const nativePhases={spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0};
+  let motionTimeline:MotionTimeline|null=null;
+  let outgoingPlanVersion=0;
+  const nativeFeatures={energy:0,low:0,mid:0,high:0,playing:1};
+  let reconstruct=false;
+  const presentationClock=()=>isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)&&bridge.getSnapshot().itemId?bridge.getSnapshot().positionSec*1000:performance.now();
+  function requestHandoff(){outgoing.capture();outgoingPlanVersion=planVersion;handoff.request();}
+  function prepareMotion(){
+    const s=bridge.getSnapshot(),candidate=bridge.getScoreWindow(0,s.durationSec??0);
+    const score=candidate&&scoreMatchesDuration(candidate.duration,s.durationSec)?candidate:null;
+    motionTimeline=s.durationSec?prepareMotionTimeline(s.durationSec,score?.data.energy??null,score?.rateHz??4,params,directorPlan,hitPlan,score?.data):null;
+    planVersion++;
+  }
+  let manualContinuity=false,manualNow=0,planVersion=0,journalDelta=0;
+  const winnerNames=['defaults/route','inferred analysis/layers','native plan/journey','reviewed section look','fixed preview','authored hit','inscription','renderer lifecycle','signature','surface world','outgoing plan handoff','interruption camera glide'];
+  function winnerCode(channel:string){
+    if(handoff.holdOld&&channel!=='camera'&&channel!=='visibility'&&channel!=='material')return 10;
+    if(handoff.active&&channel==='camera'&&!fixedCamera)return 11;
+    switch(channel){
+      case 'palette':return composition.persistent.authoredPalette?3:story?1:0;
+      case 'displacement':return sectionLooks?3:directorEnabled&&directorPlan?1:0;
+      case 'camera':return fixedCamera?4:cameraMode?2:0;
+      case 'light':return hitFrame.strike>0||hitFrame.settle>0?5:directorFrame.surface[0]>0?9:1;
+      case 'background':return sectionLooks?3:0;
+      case 'text':return inscriptions.active?6:0;
+      case 'phases':return bridge.getSnapshot().itemId?2:0;
+      case 'surface':return renderU.uSurfaceMood.value.x+renderU.uSurfaceMood.value.y+renderU.uSurfaceMood.value.z>0?9:0;
+      case 'visibility':return 7;
+      case 'events':return hitFrame.strike>0||hitFrame.settle>0?5:1;
+      case 'signature':return signatureFrame.amount>0?8:0;
+      default:return 0;
+    }
+  }
+  const winnerReaders=Object.fromEntries(Object.keys(CONTROL_OWNERS).map(channel=>[`winner.${channel}`,()=>winnerCode(channel)]));
+  const diagnostic=import.meta.env.DEV&&(query.get('debug')==='1'||location.pathname==='/sky');
+  const journal=diagnostic?new JumpJournal({nativeTime:()=>bridge.getSnapshot().positionSec,frameDelta:()=>journalDelta,planVersion:()=>planVersion,
+    renderedPlanVersion:()=>handoff.holdOld?outgoingPlanVersion:planVersion,handoffAlpha:()=>handoff.alpha,handoffHeldOld:()=>handoff.holdOld?1:0,
+    section:()=>directorFrame.section,quality:()=>built.drawQuality(),phase:()=>['idle','loading','playing','buffering','paused','ended','error'].indexOf(bridge.getSnapshot().phase),
+    cue:()=>hitFrame.index,hitInhale:()=>hitFrame.inhale,hitStrike:()=>hitFrame.strike,hitSettle:()=>hitFrame.settle,signatureAge:()=>signatureFrame.age,
+    ...winnerReaders,
+    ...uniformReaders(built.composite.uniforms)}):null;
+  const screenshots=diagnostic?[document.createElement('canvas'),document.createElement('canvas')]:null;
+  let screenshotIndex=0,capturePending=false,captureBefore='',captureJournal:unknown=null;
+  let captureNativeTime=0,captureItem:string|null=null;
+  const captureButton=diagnostic?document.createElement('button'):null;
+  function jumpCapture(){
+    if(!journal||!screenshots||capturePending)return;
+    captureJournal={...journal.snapshot(),owners:CONTROL_OWNERS,sourceCodes:winnerNames};captureBefore=screenshots[1-screenshotIndex].toDataURL('image/png');capturePending=true;
+    captureNativeTime=bridge.getSnapshot().positionSec;captureItem=bridge.getSnapshot().itemId;
+    if(frozen()||reduced())requestAnimationFrame(()=>draw());else schedule();
+  }
+  const onMarkJump=(event:KeyboardEvent)=>{
+    if(event.code!=='KeyJ'||event.repeat||event.metaKey||event.ctrlKey||event.altKey||(event.target as HTMLElement)?.closest('input,textarea,select,[contenteditable]'))return;
+    jumpCapture();
+  };
+  if(captureButton){captureButton.type='button';captureButton.textContent='Mark jump (J)';captureButton.setAttribute('data-stage-exclude','');captureButton.style.cssText='position:fixed;right:12px;bottom:90px;z-index:10000;min-height:44px;padding:8px 12px;background:#0b0c0eee;color:#a9c5e5;border:1px solid #2d3947;border-radius:6px;font:12px monospace';captureButton.onclick=jumpCapture;document.body.append(captureButton);addEventListener('keydown',onMarkJump);}
+  const ownersOverlay=diagnostic&&location.pathname==='/sky'?document.createElement('pre'):null;
+  if(ownersOverlay){ownersOverlay.style.cssText='position:fixed;left:12px;bottom:110px;max-width:560px;white-space:pre-wrap;font:10px monospace;background:#0b0c0edd;color:#a9c5e5;z-index:9999;pointer-events:none';document.body.append(ownersOverlay);}
+  const arcStrip=diagnostic&&location.pathname==='/sky'?document.createElement('div'):null;
+  if(arcStrip){arcStrip.style.cssText='position:fixed;left:12px;right:12px;bottom:80px;z-index:9998;display:flex;height:20px;font:11px monospace;color:white;pointer-events:none';document.body.append(arcStrip);}
+  const ownersTimer=ownersOverlay?setInterval(()=>{ownersOverlay.textContent=`Ladder ${ladderEnabled?'on':'off'} · rung ${arcFrame.rung} · ${story?.arc?.source??'legacy'} ${story?.arc?.shape??''}\nControl owners (plan ${planVersion})\n`+Object.entries(CONTROL_OWNERS).map(([k,v])=>`${k}: ${winnerNames[winnerCode(k)]}\n  ${v}`).join('\n');},500):null;
   let probeMode: string | null = null;
   const earthGate=new EarthLoadGate();
   let surfaceSoloKind=0,surfaceSoloAt=-1,surfaceMask=2,literalEarth=import.meta.env.DEV&&query.get('earth-palette')==='literal';
   let surfaceClock=performance.now()/1000;
   let surfaceFadeAt=-1,surfaceExit=0,surfaceFlourish=0,surfaceWaiting=false,surfaceResumeAt=-1;
   const surfaceExitMood=u.uSurfaceMood.value.clone(),surfaceExitShape=u.uSurfaceShape.value.clone();
+  function startSurfaceExit(){
+    const mood=renderU.uSurfaceMood.value;
+    if(mood.x+mood.y+mood.z<=0)return 0;
+    surfaceExitMood.copy(mood);surfaceExitShape.copy(renderU.uSurfaceShape.value);surfaceExit=.8;return .8;
+  }
   const surfaceEnabled=query.get('surface')!=='0';
   // Full-body Earth remains a lab path until paired costs are qualified.
   const fullEarth=import.meta.env.DEV&&query.get('earth-path')==='full';
@@ -161,6 +240,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const { Color, SRGBColorSpace } = await import("three");
   const fixedPalette = [new Color(PALETTE.accent),new Color(PALETTE.accent2)];
   const storyPalette = fixedPalette.map(c=>c.clone());
+  let sectionLooks:ReturnType<typeof prepareSectionLooks>=null;
+  const sectionLookFrame={index:0,blend:0,phase:0,stream:0,glow:0,background:0,density:1,build:-1};
+  let sectionLookColours:{previous:InstanceType<typeof Color>[];current:InstanceType<typeof Color>[]}[]=[];
   const particlePalette = u.uParticlePalette.value.map(c=>c.clone());
   let moodOverride: MixMood | null = import.meta.env.DEV&&isMixMood(query.get("mood"))?query.get("mood") as MixMood:null;
   const activeMood=()=>storyItem?.startsWith("mix:") ? MOODS[moodOverride ?? story?.mood ?? "dusk"] : null;
@@ -179,6 +261,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   // Section hits (D-085). `?hits=0` (dev) compares against the plain crossfade;
   // `?ticks=1` flashes and `?ticks=click` also clicks on every hit/marker.
   const hitsEnabled=!(import.meta.env.DEV&&query.get('hits')==='0');
+  const fixedCamera=import.meta.env.DEV&&query.get('camera')==='fixed';
   const ticks=import.meta.env.DEV?query.get('ticks'):null;
   let hitPlan:HitPlan|null=null,soloHitPlan:HitPlan|null=null,soloHitAt=-1,poseEaseOut=false,tickPos=-1,tickFlash=0;
   let tickAudio:AudioContext|null=null;
@@ -224,9 +307,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
     let data = storyCache.get(id);
     if (data === undefined) {
       try {
-        const storyURL = import.meta.env.DEV && id.startsWith("local:")
+        const storyURL = bridge.getItemMeta()?.storyboardUrl || (import.meta.env.DEV && id.startsWith("local:")
           ? `/__local-tracks/data/${id.slice(6)}/storyboard.json`
-          : `/data/storyboards/${id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`;
+          : `/data/storyboards/${id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`);
         const r = await fetch(storyURL,{cache:import.meta.env.DEV?'no-store':'default'});
         const json: unknown = r.ok ? await r.json() : null;
         data = validStoryboard(json) ? json : null;
@@ -237,12 +320,25 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const layers=await pendingLayers;
     if (destroyed || request !== storyRequest) return;
     instrumentLayers=layers;
+    if(bridge.getSnapshot().positionSec>0)requestHandoff();
     layerEnvelopes.seek(bridge.getSnapshot().positionSec);
     story = data;
-    signaturePlan=story?prepareSignature(story):null;
+    reconstruct=true;
+    planVersion++;journal?.event(JUMP_EVENTS.load);
+    if(arcStrip){
+      arcStrip.replaceChildren();
+      if(story?.arc){const duration=story.sections.at(-1)!.end;
+        for(const section of story.sections){const el=document.createElement('span');el.textContent=String(section.rung);el.style.cssText=`width:${100*(section.end-section.start)/duration}%;background:${['#253140','#43556a','#647c8a','#9c8c76','#d0b38a'][(section.rung??1)-1]};border-right:1px solid #111;`;if(section.break)el.style.backgroundImage='repeating-linear-gradient(45deg,transparent,transparent 3px,#1118 3px,#1118 6px)';arcStrip.append(el);}
+        for(const t of [story.arc.peak,...story.arc.minors]){const el=document.createElement('span');el.textContent=t===story.arc.peak?'◆':'│';el.style.cssText=`position:absolute;left:${100*t/duration}%;top:0`;arcStrip.append(el);}
+      }
+    }
+    sectionLooks=story?prepareSectionLooks(story,ladderEnabled):null;
+    sectionLookColours=sectionLooks?.map(s=>({previous:s.previous.palette.map(c=>new Color(c)),current:s.look.palette.map(c=>new Color(c))}))??[];
+    signaturePlan=story?prepareSignature(story,ladderEnabled):null;
     signatureBuild=!!story&&!!signaturePlan&&(journeyAt(story,signaturePlan.at-signaturePlan.lead)?.amount??1)>=.5;
     inscriptions.load(story,bridge.getSnapshot().positionSec,presentTitle&&inscriptionsEnabled);
-    directorPlan=story?prepareDirector(hitsEnabled?story:{...story,hits:undefined}):null;
+    const directedStory=story?.arc&&ladderEnabled?{...story,markers:story.markers?.filter(m=>!m.moment&&!m.minor),hits:story.hits?.filter(h=>h[5]===1)}:story;
+    directorPlan=directedStory?prepareDirector(hitsEnabled?directedStory:{...directedStory,hits:undefined}):null;
     const lateWorld=directorPlan?.worlds.find(w=>bridge.getSnapshot().positionSec>w.start&&bridge.getSnapshot().positionSec<w.end);
     const continuing=sameItem&&(lateWorld?.kind??0)===directorFrame.surface[0];
     if(!continuing){
@@ -251,7 +347,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
       surfaceFadeAt=surfaceClock+surfaceExit;
     }
     if(directorPlan?.worlds.some(w=>w.kind===3))built.ensureEarth(()=>{if(!destroyed&&!contextLost){if(reduced())renderNow();else schedule();}});
-    hitPlan=story&&hitsEnabled?prepareHits(story):null;
+    hitPlan=directedStory&&hitsEnabled?prepareHits(directedStory):null;
+    prepareMotion();
     directorSuppressedAt=bridge.getSnapshot().positionSec>2?bridge.getSnapshot().positionSec:-Infinity;
     if(refresh)peakFired=story?.peakAt!==undefined&&bridge.getSnapshot().positionSec>=story.peakAt;
     tempo=tempoProfile(story?.bpm ?? bridge.getItemMeta()?.bpm);
@@ -318,7 +415,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   let boundaries: number[] = [];
   let lastPos = 0;
   let tempo = tempoProfile(bridge.getItemMeta()?.bpm);
-  let rippleAge = -1;
+  let rippleAge = -1,rippleOrigin=-1;
   let rippleSeed = 0;
   let rippleStrength = 1;
   // Ambient texture clocks (integrated so tempo/state changes never jump).
@@ -393,11 +490,13 @@ async function start(options: StageOptions): Promise<StageController | null> {
   };
 
   const resize = () => {
+    journal?.event(JUMP_EVENTS.resize);
+    requestHandoff();
     width = Math.max(1, innerWidth);
     height = Math.max(1, innerHeight);
     if (bridge.getSnapshot().phase !== "playing") dpr = governor.dpr(baseDpr);
     built.setSize(width, height, dpr);
-    if (!frozen()) glideTo(poseRoute, performance.now());
+    if (!frozen()) glideTo(poseRoute, presentationClock());
     updateExclusions();
     if (frozen()) draw(); // same uniforms, resized framebuffer
     else renderNow();
@@ -454,6 +553,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if (macroFor === snap.itemId) return;
     macro = macroEnvelope(window.data.energy, window.rateHz);
     macroFor = snap.itemId;
+    requestHandoff();prepareMotion();journal?.event(JUMP_EVENTS.load);
     boundaries = activeBoundaries(bridge.getItemMeta()?.boundariesSec, window.boundaries);
     boundaryItem = snap.itemId;
   };
@@ -490,27 +590,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const f=hitFrame,p=import.meta.env.DEV&&soloHitPlan&&performance.now()-soloHitAt<7000?1:directorPresence,r=reduced();
     const s=f.strike*p,st=f.settle*p,inh=f.inhale*p,up=f.dir>0,down=f.dir<0;
     tickFlash=Math.max(0,tickFlash-dt*4);
-    built.composite.uniforms.uExposure.value=params.exposure*(1-.08*inh+(up?.16:down?.04:.08)*s-(down?.12*st:0)+.35*tickFlash);
-    if(r||!(s>0||st>0||inh>0))return;
-    // Inhale: the dust draws in (same channel as build anticipation).
-    u.uMarker.value.x=Math.max(u.uMarker.value.x,inh);
-    // Strike: limb flash, dust bloom, one radial gust, sparkle; a transient
-    // above the D-070 continuous caps for under a second (D-085-BUDGET).
-    u.uMarker.value.y=Math.max(u.uMarker.value.y,(up?1:.5)*s);
-    u.uRimGain.value=Math.min(1+CAPS.rim+.35*s,u.uRimGain.value+.35*s);
-    u.uSparkle.value*=1+(up?.9:.3)*s;
-    u.uAtmoThick.value*=1+(up?.35:.1)*s;
-    u.uWeather.value.x=Math.max(u.uWeather.value.x,(up?1:down?.25:.5)*s);
-    u.uWeather.value.w=1;
-    // Camera: a push on the beat that eases back over the settle (up hits),
-    // and a slight pull-back during the inhale.
-    u.uRadius.value*=1-.025*inh+.045*f.camera*st;
-    if(down){u.uWeather.value.y=Math.max(u.uWeather.value.y,st);u.uColour.value*=1-.18*st;u.uRadius.value*=1-.025*st;}
-    // One clean pressure wave travelling out from the moon through the dust.
-    if(f.amp>=MEDIUM_TIER&&f.age>=0&&f.age<u.uRipple.value.w&&(s>0||st>0)) {
-      u.uRipple.value.x=f.age;u.uRipple.value.z=params.rippleStrength*(1+f.amp)*p*(down?.6:1.2);
-      u.uRipple.value.y=Math.atan2(-pose.cy,-pose.cx)-1.1;u.uRippleLight.value=1;
-    }
+    built.composite.uniforms.uExposure.value=params.exposure*(1-.08*inh+(up?.16:down?.04:.08)*s-(down?.12*st:0)+.35*tickFlash)*(arcFrame.active?.5+.5*arcFrame.light:1);
+    const contribution=composition.transients;
+    contribution.hit=f;contribution.hitPresence=p;contribution.reduced=r;
+    contribution.rippleStrength=params.rippleStrength;contribution.rippleAngle=Math.atan2(-pose.cy,-pose.cx)-1.1;
+    contribution.sparkleBase=params.sparkle;contribution.surfaceLight=.35*Math.min(1,u.uSurfaceMood.value.w);
   }
   function tick(story: Storyboard, pos: number, playing: boolean) {
     if(playing&&tickPos>=0&&pos>tickPos&&pos-tickPos<.5) {
@@ -531,12 +615,15 @@ async function start(options: StageOptions): Promise<StageController | null> {
   }
   function step(now: number, dt: number) {
     const snap = bridge.getSnapshot();
-    const features = bridge.getFeatures();
+    const bridgeFeatures = bridge.getFeatures();
+    const features=motionTimeline?.hasAnalysis?sampleNativeFeatures(motionTimeline,snap.positionSec,nativeFeatures):bridgeFeatures;
     const phase = snap.phase as Phase;
     const sim = dt * (seekBoost > 0 ? 1 : Math.max(1, timeScale()));
     ensureMacro(snap);
     const storyMode = isListeningSurface(snap.ui,snap.route);
     if (storyMode && snap.itemId !== storyItem) void loadStory(snap.itemId,false,snap.ui==='storyboard');
+    arcAt(storyMode?story:null,snap.positionSec,arcFrame,ladderEnabled);
+    const sectionLook=storyMode&&story&&storyItem===snap.itemId&&sectionLooks?sectionLookAt(sectionLooks,snap.positionSec,sectionLookFrame):null;
     const directing=directorEnabled&&storyMode&&!!directorPlan;
     if(directing)directorAt(directorPlan!,snap.positionSec,reduced(),directorFrame,directorSuppressedAt);
     else {directorFrame.surface.fill(0);directorFrame.texture.fill(0);directorFrame.channels.fill(0);directorFrame.hero=-1;directorFrame.budget=0;}
@@ -547,6 +634,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       signatureAt(signaturePreview,(now-signatureSoloAt)/1000,signatureFrame,reduced());
       directorFrame.channels.fill(0);directorFrame.hero=-1;directorFrame.budget=0;
     }else signatureAt(directing&&signatureSolo!=='none'?signaturePlan:null,snap.positionSec,signatureFrame,reduced(),directorSuppressedAt,signatureBuild);
+    if(arcFrame.active&&!signatureSoloActive&&peakFired&&peakEventAt<0)signatureFrame.amount=0;
     if(soloActive)previewDirector(soloKind,(now-soloAt)/1000,directorFrame);
     if(import.meta.env.DEV&&soloCharacter)for(let i=0;i<5;i++)directorFrame.texture[i]=TEXTURES[soloCharacter][i];
     if(import.meta.env.DEV&&soloHitPlan&&now-soloHitAt<7000)hitAt(soloHitPlan,(now-soloHitAt)/1000,reduced(),hitFrame);
@@ -559,9 +647,18 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }
     if(import.meta.env.DEV&&ticks&&story)tick(story,snap.positionSec,phase==='playing');
     const structure = directing ? directorStructure(directorPlan!,snap.positionSec,directorState) : storyMode && story ? markerState(story,snap.positionSec) : null;
+    if(reconstruct){
+      smooth.reset();visualLayers=structure?.layers??0;visualDrop=structure?.drop??0;shiftEnvelope=structure?.bandStrength??0;
+      markerAngle=structure?.angle??0;markerScale=1+.15*visualDrop-.045*visualLayers;
+      anticipationEnvelope=bloomEnvelope=peakEnvelope=0;
+      if(phase==='playing'){env.coupling=env.colour=env.dim=1;env.inhale=0;directorPresence=1;}
+      breath=features.energy;high=features.high;low=features.low;mid=features.mid;
+      arc=macro?sampleEnvelope(macro,snap.positionSec+ARC_LOOKAHEAD_SEC):0;
+    }
     const journey=storyMode&&story?journeyAt(story,snap.positionSec):null;
     const mood=storyMode?activeMood():null;
     const journeyAmount=journey?(mood?moodJourney(journey.amount,mood):journey.amount):0;
+    if(reconstruct){cameraJourney=journeyAmount;cameraDrop=structure?.drop??0;cameraStrength=structure?.strength??0;}
     const amount=journey ? journeyAmount*(1-visualDrop)+Math.min(.06,journeyAmount)*visualDrop : null;
     if(!directing&&storyMode&&story&&phase==='playing'&&crossedPeak(story,lastPos,snap.positionSec,.75+sim*1.5,peakFired,seekBoost>0)) {
       peakFired=true;peakEventAt=story.peakAt!;
@@ -615,7 +712,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if (phase === "playing") {
         const hit = storyMode && story?.markers ? null : crossedBoundary(boundaries, lastPos, pos, 0.75 + sim * 1.5);
         if (hit !== null) {
-          rippleAge = 0;
+          rippleAge = 0;rippleOrigin=hit;
           const w = bridge.getScoreWindow(Math.max(0, hit - 2), hit + 2);
           if (w) {
             const a = w.data.energy[Math.max(0, Math.floor((hit - 1) * w.rateHz))] ?? 0;
@@ -667,11 +764,14 @@ async function start(options: StageOptions): Promise<StageController | null> {
     // Reduced motion keeps the current framing while still showing captions.
     if (reduced() && storyMode) route = poseRoute;
     const targetTint = journey ? Math.min(1,(amount ?? 0)+visualLayers*.06*(1-journey.ending)) : reduced() ? 0 : storyboardTint(storyMode ? "storyboard" : snap.ui, structure?.dropped ? .04 : (currentSection?.energy ?? 0)+.1*(structure?.layers ?? 0));
+    if(reconstruct){colourMix=targetTint;lightZ=moonTarget;}
     const committing=hitFrame.age>=0&&hitFrame.age<.6&&!!hitPlan?.section[hitFrame.index];
     colourMix = storyMode ? (approach(colourMix,targetTint,dt,committing?.15:2)) : 0;
     const tint = (journey && storyMode ? 1 : colourMix)*(mood?.palette ?? 1);
+    if(sectionLook){const colours=sectionLookColours[sectionLook.index];for(let i=0;i<2;i++)storyPalette[i].copy(colours.previous[i]).lerp(colours.current[i],sectionLook.blend);}
     u.uAccent.value.copy(fixedPalette[0]).lerp(storyPalette[0], tint);
     u.uAccent2.value.copy(fixedPalette[1]).lerp(storyPalette[1], tint);
+    if(sectionLook){u.uAccent.value.copy(storyPalette[0]);u.uAccent2.value.copy(storyPalette[1]);for(let i=0;i<4;i++)particlePalette[i].copy(storyPalette[Math.floor(i/2)]);}
     if(mood) {
       const nudge=story?.sections[directorFrame.section]?.surface?.[0]?0:chapterPaletteStep(story?.chapterStarts,snap.positionSec);
       const firstWarm=storyPalette[0].r-storyPalette[0].b>storyPalette[1].r-storyPalette[1].b;
@@ -688,15 +788,16 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const scaleTarget=1+.15*visualDrop-.045*visualLayers;
     markerScale=approach(markerScale,scaleTarget,dt,2);
     markerAngle=approach(markerAngle,structure?.angle ?? 0,dt,2);
-    if(snapStoryPose && !reduced()) { glideTo(route,now); snapStoryPose=false; }
+    const cameraNow=storyMode&&snap.itemId?snap.positionSec*1000:now;
+    if(snapStoryPose && !reduced()) { if(reconstruct)snapPose(route);else glideTo(route,cameraNow); snapStoryPose=false; }
     if (route !== poseRoute) {
       // A pose change on a section hit starts moving on the beat (ease-out),
       // rather than waiting through an eleven-second ease-in.
       poseEaseOut=storyMode&&hitFrame.age>=0&&hitFrame.age<.6&&hitFrame.amp>=MEDIUM_TIER;
-      glideTo(route, now);
+      glideTo(route, cameraNow);
     }
     if (poseStart >= 0) {
-      const t = (now - poseStart) / 1000 / poseSeconds;
+      const t = (cameraNow - poseStart) / 1000 / poseSeconds;
       mixPose(poseFrom, poseTo, poseEaseOut ? 1 - (1 - Math.min(1, Math.max(0, t))) ** 3 : easeInOut(t), pose);
       if (t >= 1) poseStart = -1;
     }
@@ -711,12 +812,19 @@ async function start(options: StageOptions): Promise<StageController | null> {
     pulse += (dt * motion) / (REST_PULSE_SEC + (tempo.breathSec - REST_PULSE_SEC) * c);
     disturb = approach(disturb, 0, dt, 0.6);
     if (rippleAge >= 0 && !env.hold) {
-      rippleAge += dt;
+      rippleAge = snap.itemId?snap.positionSec-rippleOrigin:rippleAge+dt;
       if (rippleAge > params.rippleSeconds * tempo.rippleScale) rippleAge = -1;
     }
-    seedPhase.x = approach(seedPhase.x, seedTarget.x, dt, 1);
-    seedPhase.y = approach(seedPhase.y, seedTarget.y, dt, 1);
-    seedPhase.z = approach(seedPhase.z, seedTarget.z, dt, 1);
+    if(snap.itemId){seedPhase.x=seedTarget.x;seedPhase.y=seedTarget.y;seedPhase.z=seedTarget.z;}
+    else {seedPhase.x=approach(seedPhase.x,seedTarget.x,dt,1);seedPhase.y=approach(seedPhase.y,seedTarget.y,dt,1);seedPhase.z=approach(seedPhase.z,seedTarget.z,dt,1);}
+    // A selected recording owns every positional phase. Idle alone keeps
+    // ambient integration. Paused/buffering native position holds these.
+    if(snap.itemId&&!reduced()){
+      sampleMotionTimeline(motionTimeline,snap.positionSec,params,story?.bpm??bridge.getItemMeta()?.bpm??120,nativePhases);
+      spin=nativePhases.spin;drift=nativePhases.drift;twinkle=nativePhases.twinkle;
+      flow=nativePhases.flow;pulse=nativePhases.pulse;life=nativePhases.life;
+      orbit=(snap.durationSec?snap.positionSec/snap.durationSec:0)*params.ringTurnsPerItem*Math.PI*2;
+    }
 
     // ---- uniforms
     let framing=pose;
@@ -733,17 +841,20 @@ async function start(options: StageOptions): Promise<StageController | null> {
       cameraMode = nextCameraMode;
       cameraFrom.cx = u.uCenter.value.x; cameraFrom.cy = u.uCenter.value.y;
       cameraFrom.r = u.uRadius.value; cameraFrom.calm = u.uCalm.value;
-      cameraTransition = now;
+      cameraTransition = cameraNow;
     }
     if (cameraTransition >= 0) {
-      const elapsed = (now-cameraTransition)/1200;
+      const elapsed = (cameraNow-cameraTransition)/500;
       mixPose(cameraFrom,framing,easeInOut(elapsed),cameraBlend);
       framing = cameraBlend;
       if (elapsed >= 1) cameraTransition = -1;
     }
-    u.uCenter.value.set(framing.cx + (!reduced() && structure ? Math.sin(markerAngle*.7)*.07*(1-(journey?.ending ?? 0)) : 0), framing.cy);
-    u.uRadius.value = framing.r * (reduced() || journey ? 1 : markerScale);
+    if(fixedCamera){poseFor('home',width/Math.max(1,height),homePose);framing=homePose;}
+    u.uCenter.value.set(framing.cx + (!fixedCamera && !reduced() && structure ? Math.sin(markerAngle*.7)*.07*(1-(journey?.ending ?? 0)) : 0), framing.cy);
+    u.uRadius.value = framing.r * (fixedCamera || reduced() || journey ? 1 : markerScale);
     u.uJourney.value.set(amount ?? 0,peakBloom,amount===null?0:(1/3+2/3*amount)*c,journey?1:0);
+    u.uSectionLook.value.set(sectionLook&&!reduced()?sectionLook.phase:0,!reduced()?(arcFrame.active?arcFrame.stream:sectionLook?.stream??0):0,sectionLook?.glow??0,sectionLook?1:0);
+    u.uOrganic.value.set(sectionLook?.background??0,reduced()?0:snap.positionSec);
     u.uMarker.value.set(anticipation,Math.max(bloom,peakBloom),visualLayers,visualDrop);
     u.uInstruments.value.set(layer.bass,layer.drums,layer.pads,layer.lead);
     u.uLayerTexture.value.set(layer.air,layer.brightness,reduced()?0:layerMix*c,0);
@@ -753,6 +864,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uLifeTime.value=life;
     u.uParticleMode.value=storyMode?1:0;
     const enteringBand=visualDrop>.99?0:structure?.band==='low'?1:structure?.band==='mid'?2:structure?.band==='high'?3:0;
+    if(reconstruct)u.uBandTint.value.x=enteringBand;
     const tintStrength = smooth.scalar("bandStrength", enteringBand === u.uBandTint.value.x ? 1 : 0, dt, .18);
     if (tintStrength < .03) u.uBandTint.value.x = enteringBand;
     u.uBandTint.value.set(u.uBandTint.value.x, tintStrength * (enteringBand ? .65*shiftEnvelope*(1-visualDrop)*env.colour*(journey?Math.min(1,(amount ?? 0)*4):1) : 0),0,0);
@@ -761,7 +873,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uTwinkle.value = twinkle;
     u.uDisturb.value = disturb;
     u.uRimGain.value = Math.min(1 + CAPS.rim - .12 * presence.pulse, gains.rim * (1 + 0.04 * env.inhale) + anticipation*.04);
-    u.uDensity.value = gains.density;
+    u.uDensity.value = gains.density * (reduced()?1:sectionLook?.density??1);
     u.uSparkle.value = params.sparkle * gains.sparkle;
     u.uAtmoThick.value = params.atmoThickness * gains.atmosphere;
     u.uEdge.value = gains.edge;
@@ -784,7 +896,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uBands.value.set(bandLevel('low',low)*(1-layerMix)+layer.bass*layerMix, bandLevel('mid',mid), bandLevel('high',high), reduced() ? 0 : presence.orbits*(journey?1/3+2/3*(amount ?? 0):1));
     if(mood) { u.uBands.value.w*=mood.orbit; u.uColour.value*=mood.palette; }
     if(hit && (hit.kind==='turn' || hit.minor) && !reduced()) {
-      rippleAge=0; rippleStrength=hit.strength*(hit.minor ? .25 : .45);
+      rippleAge=0;rippleOrigin=hit.at; rippleStrength=hit.strength*(hit.minor ? .25 : .45);
       u.uRipple.value.x=0; u.uRipple.value.z=params.rippleStrength*rippleStrength*(journey?1/3+2/3*(amount ?? 0):1);
       u.uRipple.value.y=Math.atan2(-pose.cy,-pose.cx)-1.1;
     }
@@ -802,28 +914,30 @@ async function start(options: StageOptions): Promise<StageController | null> {
     parallax.y = approach(parallax.y, parallax.ty, dt, 0.9);
     const unit = 2 / Math.max(1, height);
     u.uParallax.value.set(-parallax.x * 6 * unit * pose.calm, parallax.y * 6 * unit * pose.calm);
-    built.composite.uniforms.uTime.value += dt;
+    built.composite.uniforms.uTime.value = snap.itemId?snap.positionSec:built.composite.uniforms.uTime.value+dt;
 
     if(directing||(import.meta.env.DEV&&(soloAt>=0||soloCharacter))) {
-      applyDirector(directorFrame,u,CAPS,directorPresence,governor.quality,reduced(),gestureBudget,params.sparkle);
+      applyDirector(directorFrame,u,CAPS,directorPresence,governor.quality,reduced(),gestureBudget,params.sparkle,composition.director);
       let gestureDucking=0;
       for(let i=1;i<8;i++)gestureDucking=Math.max(gestureDucking,directorFrame.channels[i]);
       for(const onset of u.uOnsets.value)onset.y*=1-.65*gestureDucking;
       if(mobile&&!storyMode)u.uTexture.value.z=0;
       built.composite.uniforms.uGrain.value=Math.min(.05,params.grain*(.85+.3*directorFrame.texture[4])*(mood?.grain??1));
-    } else {u.uTexture.value.set(0,0,0,0);u.uGesture.value.set(0,0,0,0);u.uWeather.value.set(0,0,0,0);}
+    } else {u.uTexture.value.set(0,0,0,0);u.uGesture.value.set(0,0,0,0);u.uWeather.value.set(0,0,0,0);
+      const d=composition.director;d.radius=d.sparkleFactor=d.colourFactor=1;d.rimAdd=d.colourFloor=d.gather=d.bloom=0;d.rimCap=CAPS.rim;d.sparkleCap=CAPS.sparkle;
+    }
 
     const surfaceSoloActive=import.meta.env.DEV&&surfaceSoloKind>0&&now-surfaceSoloAt<12000;
     const stillPreview=import.meta.env.DEV?query.get('surface-preview'):null;
     if(surfaceSoloActive)previewSurface(surfaceSoloKind,(now-surfaceSoloAt)/1000,directorFrame);
     else if(stillPreview&&stillPreview!=='particles')previewSurface(stillPreview==='earth'?3:stillPreview==='amber'?2:1,6,directorFrame);
     const inscriptionActive=inscriptions.frame(snap,probeMode==='earth+inscription'?0:dt,governor.quality,storyMode,reduced()||!inscriptionsEnabled);
-    if(inscriptionActive&&inscriptions.assembling) {
-      u.uGesture.value.multiplyScalar(.35);u.uGesture.value.x=0;
-      u.uWeather.value.x*=.35;
-      u.uMarker.value.x*=.35;u.uMarker.value.y*=.35;
-      for(const onset of u.uOnsets.value)onset.y=0;
-    }
+    const textAge=u.uInscription.value.x,textEnd=u.uInscription.value.y+u.uInscription.value.z+2.5;
+    const textEdge=Math.max(0,Math.min(1,textAge/.6,(textEnd-textAge)/.6));
+    composition.transients.textCalm=inscriptionActive?textEdge*textEdge*(3-2*textEdge)*u.uInscriptionFade.value:0;
+    composition.persistent.authoredPalette=sectionLook?storyPalette:null;
+    composition.persistent.fixedCamera=fixedCamera;
+    composition.persistent.cx=homePose.cx;composition.persistent.cy=homePose.cy;composition.persistent.radius=homePose.r;
     if(!env.hold||reduced()) {
       const f=directorFrame.surface;
       const kind=f[0];let world;
@@ -853,10 +967,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
       u.uSurfaceMood.value.set(kind===2?amount:0,kind===3?amount:0,kind===1?amount*complementAvailable:0,browse*presence);
       u.uSurfaceShape.value.set(surfaceMask,reduced()?1:f[3],(!mobile&&governor.quality>=.5&&fullEarth?f[4]:0),literalEarth?1:0);
       if(fullEarth&&!mobile&&governor.quality>=.5&&query.get('earth-reveal')==='simultaneous')u.uSurfaceShape.value.z=f[1];
-      if(surfaceExit>0){surfaceExit=Math.max(0,surfaceExit-dt);u.uSurfaceMood.value.copy(surfaceExitMood).multiplyScalar(surfaceExit/.8);u.uSurfaceShape.value.copy(surfaceExitShape);}
+      if(surfaceExit>0){const everyday=u.uSurfaceMood.value.w;surfaceExit=Math.max(0,surfaceExit-dt);u.uSurfaceMood.value.copy(surfaceExitMood).multiplyScalar(surfaceExit/.8);u.uSurfaceMood.value.w=everyday;u.uSurfaceShape.value.copy(surfaceExitShape);}
     }
     const signatureAmount=reduced()?0:signatureFrame.amount*directorPresence*(inscriptionActive&&inscriptions.assembling?.35:1);
-    u.uStorm.value.set(smooth.scalar('signature',signatureAmount,dt,.12),signatureFrame.spread,signatureFrame.direction,signatureFrame.age);
+    u.uStorm.value.set(signatureAmount,signatureFrame.spread,signatureFrame.direction,signatureFrame.age);
     if(reduced())u.uStorm.value.x=0;
     u.uStormTempo.value=story?.bpm&&story.bpm>0?story.bpm:120;
 
@@ -870,14 +984,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
     // deliberate section strike, which keeps its original attack timing.
     for(const key of ["uTexture","uGesture","uWeather"] as const)
       smooth.vector(key,u[key].value,dt,.18);
+    if(arcFrame.active){composition.director.gather=u.uGesture.value.w;composition.director.bloom=Math.max(u.uWeather.value.x,u.uJourney.value.y);}
     // Reserve the fast accent's rim budget after smoothing and director output.
     // It must not be delayed by the continuous-channel low-pass filter.
-    u.uRimGain.value = Math.min(u.uRimGain.value, 1 + CAPS.rim - (.12 + .20 * u.uBeat.value.w) * u.uBeat.value.z);
-    // Surface grains spend the continuous caps before the existing hit takes
-    // its transient slot. Worlds only redistribute cover luminance.
-    const surfaceLight=.35*Math.min(1,u.uSurfaceMood.value.w);
-    u.uRimGain.value=Math.min(u.uRimGain.value,(1+CAPS.rim)/(1+surfaceLight));
-    u.uSparkle.value=Math.min(u.uSparkle.value,params.sparkle*(1+CAPS.sparkle)/(1+surfaceLight));
     applyHit(dt);
     if(signatureFrame.direction<0)built.composite.uniforms.uExposure.value*=1-.05*u.uStorm.value.x;
     for (let i=0;i<particlePalette.length;i++) {
@@ -892,6 +1001,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     stats.arc = arc;
     stats.rim = gains.rim;
     stats.ripple = rippleAge;
+    reconstruct=false;
     return (
       phase === "playing" ||
       soloActive || signatureSoloActive || surfaceSoloActive || surfaceExit>0 ||
@@ -902,6 +1012,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       Math.abs(parallax.x - parallax.tx) + Math.abs(parallax.y - parallax.ty) > 0.004 ||
       env.settling(phase) ||
       seekBoost > 0
+      || handoff.active
     );
   }
 
@@ -927,7 +1038,24 @@ async function start(options: StageOptions): Promise<StageController | null> {
   // Written only when it moves by more than half a pixel.
   let moonX=-1,moonY=-1,moonR=-1;
   const rootStyle=document.documentElement.style;
+  function commitControls(dt:number){
+    const p=composition.phases;
+    p.spin=u.uSpin.value;p.drift=u.uDrift.value;p.twinkle=u.uTwinkle.value;p.flow=u.uFlow.value;p.pulse=u.uPulse.value;p.life=u.uLifeTime.value;p.orbit=u.uOrbit.value;
+    composeControls(u,renderU,composition,controlsDraft.copy);
+    const cx=renderU.uCenter.value.x,cy=renderU.uCenter.value.y,radius=renderU.uRadius.value,px=renderU.uParallax.value.x,py=renderU.uParallax.value.y;
+    const held=handoff.holdOld;handoff.step(dt);if(handoff.holdOld)outgoing.copy();renderU.uPathFade.value=handoff.alpha;
+    // Retain the opaque globe through an interruption; its known camera
+    // transform glides while the relocating grains pass through zero light.
+    if(handoff.active){
+      const old=outgoing.draft,t=handoff.progress;
+      renderU.uCenter.value.set(old.uCenter.value.x+(cx-old.uCenter.value.x)*t,old.uCenter.value.y+(cy-old.uCenter.value.y)*t);
+      renderU.uRadius.value=old.uRadius.value+(radius-old.uRadius.value)*t;
+      renderU.uParallax.value.set(old.uParallax.value.x+(px-old.uParallax.value.x)*t,old.uParallax.value.y+(py-old.uParallax.value.y)*t);
+    }
+    if(held&&!handoff.holdOld)built.snapColour();
+  }
   function publishMoon() {
+    const u=renderU;
     const w=u.uViewport.value.x,h=u.uViewport.value.y;
     const x=(u.uCenter.value.x/u.uAspect.value+1)*w/2,y=(1-u.uCenter.value.y)*h/2,r=u.uRadius.value*h/2;
     if(Math.abs(x-moonX)+Math.abs(y-moonY)+Math.abs(r-moonR)<.5)return;
@@ -950,11 +1078,24 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(m==='earth+hit'){u.uRimGain.value=1.65;u.uSparkle.value=params.sparkle*1.95;}
       if(m==='earth+inscription'){u.uInscription.value.x=1;u.uInscription.value.w=Math.max(1,u.uInscription.value.w);}
     }
+    commitControls(dt);
     built.render(dt);
+    if(journal&&screenshots){
+      journalDelta=dt;journal.record();
+      const shot=screenshots[screenshotIndex];
+      if(shot.width!==canvas!.width||shot.height!==canvas!.height){shot.width=canvas!.width;shot.height=canvas!.height;}
+      shot.getContext('2d')!.drawImage(canvas!,0,0);
+      if(capturePending){
+        const blob=new Blob([JSON.stringify({journal:captureJournal,itemId:captureItem,markedAt:captureNativeTime,afterAt:bridge.getSnapshot().positionSec,afterItemId:bridge.getSnapshot().itemId,screenshots:{before:captureBefore,after:shot.toDataURL('image/png')}})],{type:'application/json'});
+        const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`jump-${Date.now()}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);capturePending=false;
+      }
+      screenshotIndex=1-screenshotIndex;
+    }
     publishMoon();
     stats.gpuMs=built.gpuMs();
     stats.particles=Math.round((built.counts.surface+built.counts.dust+built.counts.ring)*built.drawQuality());
     if(import.meta.env.DEV) {
+      const u=renderU;
       host!.dataset.fps=stats.fps.toFixed(1);
       host!.dataset.gpuMs=stats.gpuMs?.toFixed(2)||"unavailable";
       host!.dataset.quality=String(governor.quality);
@@ -971,6 +1112,17 @@ async function start(options: StageOptions): Promise<StageController | null> {
       host!.dataset.radius=u.uRadius.value.toFixed(3);
       host!.dataset.density=u.uDensity.value.toFixed(3);
       host!.dataset.marker=u.uMarker.value.toArray().map(n=>n.toFixed(3)).join(",");
+      host!.dataset.storyItem=storyItem??'';
+      host!.dataset.cueCount=String(story?.markers?.length??0);
+      host!.dataset.arcRung=arcFrame.active?String(arcFrame.rung):'off';
+      host!.dataset.sectionLook=u.uSectionLook.value.toArray().map(n=>n.toFixed(3)).join(',');
+      host!.dataset.buildProgress=(sectionLooks?sectionLookFrame.build:-1).toFixed(3);
+      host!.dataset.organic=u.uOrganic.value.toArray().map(n=>n.toFixed(3)).join(',');
+      host!.dataset.inscriptionRect=u.uInscriptionRect.value.toArray().map(n=>n.toFixed(1)).join(',');
+      host!.dataset.inscription=u.uInscription.value.toArray().map(n=>n.toFixed(2)).join(',');
+      host!.dataset.hitStrike=hitFrame.strike.toFixed(3);
+      host!.dataset.gesture=u.uGesture.value.toArray().map(n=>n.toFixed(3)).join(',');
+      host!.dataset.exposure=built.composite.uniforms.uExposure.value.toFixed(3);
       host!.dataset.mood=activeMood() ? moodOverride ?? story?.mood ?? "dusk" : "none";
       host!.dataset.instrumentSource=instrumentLayers?.source ?? 'score';
       host!.dataset.instruments=u.uInstruments.value.toArray().map(n=>n.toFixed(3)).join(',');
@@ -1000,6 +1152,13 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if (!isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)) snapPose(bridge.getSnapshot().route);
       step(performance.now(), 0);
       stats.tier = "still";
+      if(handoff.active){
+        // Reduced motion uses two stills: an exact zero-contribution sample,
+        // then the reconstructed static state. No animation loop is started.
+        handoff.request();handoff.step(.25);draw();
+        requestAnimationFrame(()=>{if(!destroyed&&!contextLost){handoff.step(.25);draw();options.onFrame?.(stats);}});
+        return;
+      }
     }
     draw();
     options.onFrame?.(stats);
@@ -1007,6 +1166,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
   function loop(now: number) {
     frame = 0;
+    if(manualContinuity)return;
     if (destroyed || document.hidden || contextLost || !inView) {
       previous = 0;
       return;
@@ -1030,7 +1190,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
       const frameMs = lastRender ? now - lastRender : 16.7;
       lastRender = now;
       if (isActive && bridge.getSnapshot().phase === "playing") {
+        const previousQuality=governor.quality;
         if(fixedQuality===null)governor.sample(frameMs, Math.min(frameMs / 1000, 0.25), built.gpuMs());
+        if(governor.quality!==previousQuality)journal?.event(JUMP_EVENTS.quality);
         built.setQuality(governor.quality);
       }
       if (bridge.getSnapshot().phase !== "playing") {
@@ -1044,13 +1206,14 @@ async function start(options: StageOptions): Promise<StageController | null> {
       stats.quality = governor.quality;
       stats.dpr = dpr;
       stats.tier = isActive ? "active" : "idle";
-      draw(Math.min(.1,frameMs/1000));
+      draw(frameMs/1000);
       options.onFrame?.(stats);
     }
     frame = requestAnimationFrame(loop);
   }
 
   function schedule() {
+    if(manualContinuity)return;
     if (!frame && !document.hidden && !destroyed && !contextLost && inView && !frozen() && !reduced()) {
       previous = 0;
       lastRender = 0;
@@ -1069,8 +1232,12 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
   // ---- bridge events
   const unsubscribe = [
-    bridge.subscribe("phase", () => schedule()),
+    bridge.subscribe("phase", () => {journal?.event(JUMP_EVENTS.phase);requestHandoff();schedule();}),
     bridge.subscribe("seek", (s) => {
+      journal?.event(JUMP_EVENTS.seek);
+      requestHandoff();
+      reconstruct=true;
+      cameraTransition=-1;
       inscriptions.seek(s.positionSec);
       presence.seek();
       rhythm.reset(s.positionSec);
@@ -1087,6 +1254,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
       schedule();
     }),
     bridge.subscribe("itemchange", (s) => {
+      journal?.event(JUMP_EVENTS.item);
+      requestHandoff();motionTimeline=null;
       surfaceExitMood.copy(u.uSurfaceMood.value);surfaceExitShape.copy(u.uSurfaceShape.value);surfaceExit=.8;surfaceWaiting=false;surfaceResumeAt=-1;
       inscriptions.cancel();
       presence.reset();
@@ -1113,11 +1282,12 @@ async function start(options: StageOptions): Promise<StageController | null> {
       // Paused animation: never move the scene; apply the pose on resume.
       if (frozen()) return;
       if (reduced()) { if (!isListeningSurface(s.ui,s.route)) snapPose(s.route); }
-      else glideTo(s.route, performance.now());
+      else glideTo(s.route, presentationClock());
       if (reduced() && !isListeningSurface(s.ui,s.route)) renderNow();
       schedule();
     }),
     bridge.subscribe("motionprefs", (s) => {
+      requestHandoff();
       controls();
       if (s.userPausedAnimation) {
         cancelAnimationFrame(frame);
@@ -1125,10 +1295,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
         previous = 0;
         stats.tier = "frozen";
       } else if (poseStart >= 0) {
-        glideTo(s.route, performance.now());
+        glideTo(s.route, presentationClock());
       }
       if (!s.userPausedAnimation && !s.reducedMotion && s.route !== poseRoute)
-        glideTo(s.route, performance.now());
+        glideTo(s.route, presentationClock());
       if (s.reducedMotion && !s.userPausedAnimation) renderNow();
       schedule();
     }),
@@ -1192,6 +1362,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   document.addEventListener("visibilitychange", onVisibility);
   addEventListener("resize", resize);
   const onLost = (event: Event) => {
+    journal?.event(JUMP_EVENTS.context);
     event.preventDefault();
     contextLost = true;
     built.releaseEarth();
@@ -1238,12 +1409,36 @@ async function start(options: StageOptions): Promise<StageController | null> {
   schedule();
 
   return {
+    continuityReference(view){
+      if(!import.meta.env.DEV)throw Error('Development-only camera compensation');
+      const width=renderU.uViewport.value.x,height=renderU.uViewport.value.y,aspect=renderU.uAspect.value,cx=renderU.uCenter.value.x,cy=renderU.uCenter.value.y,radius=renderU.uRadius.value,px=renderU.uParallax.value.x,py=renderU.uParallax.value.y;
+      try{renderU.uViewport.value.set(view.width,view.height);renderU.uAspect.value=view.width/view.height;renderU.uCenter.value.set(view.cx,view.cy);renderU.uRadius.value=view.radius;renderU.uParallax.value.set(0,0);return Array.from(built.motionReadback(undefined,true).pixels);}
+      finally{renderU.uViewport.value.set(width,height);renderU.uAspect.value=aspect;renderU.uCenter.value.set(cx,cy);renderU.uRadius.value=radius;renderU.uParallax.value.set(px,py);}
+    },
+    continuityVertex(source){built.probeVertex(source);},
+    jumpCapture,
+    continuityFrame(settings){
+      if(!import.meta.env.DEV)throw Error('Development-only probe');
+      manualContinuity=true;cancelAnimationFrame(frame);frame=0;manualNow+=settings.dt*1000;
+      step(manualNow,settings.dt);
+      if(settings.quality!==undefined){built.setQuality(settings.quality);journal?.event(JUMP_EVENTS.quality);}
+      for(const [key,value] of Object.entries(settings.uniforms??{})){
+        const entry=(u as any)[key];if(!entry)throw Error(`Unknown probe uniform ${key}`);
+        if(Array.isArray(value))entry.value.fromArray(value);else entry.value=value;
+      }
+      if(settings.render!==false)draw(settings.dt);
+      else commitControls(settings.dt);
+      if(settings.readback===false){if(settings.render===false)built.update(settings.dt);return null;}
+      const readback=built.motionReadback(settings.render===false?settings.dt:undefined);
+      return {ids:readback.ids,pixels:Array.from(readback.pixels),camera:[renderU.uCenter.value.x,renderU.uCenter.value.y,renderU.uRadius.value],time:bridge.getSnapshot().positionSec,quality:built.drawQuality(),hit:hitFrame.age>=0&&hitFrame.age<1.6&&hitFrame.amp>0};
+    },
     inscribe: (text,options)=>inscriptionsEnabled?inscriptions.test(text,options):Promise.resolve(),
-    setDirector(enabled) {if(import.meta.env.DEV)directorEnabled=enabled;},
+    setDirector(enabled) {if(import.meta.env.DEV){requestHandoff();const exit=startSurfaceExit();surfaceFadeAt=surfaceClock+exit;directorEnabled=enabled;}},
     directorInfo:()=>({plan:directorPlan,frame:directorFrame,preview:import.meta.env.DEV?(soloCharacter??(soloAt>=0&&performance.now()-soloAt<(previewSeconds(soloKind)+.7)*1000?GESTURES[soloKind]??null:null)):null}),
-    soloDirector(gesture,character=null) {soloKind=gesture;soloAt=performance.now();soloCharacter=character;signatureSolo=null;schedule();},
+    soloDirector(gesture,character=null) {requestHandoff();soloKind=gesture;soloAt=performance.now();soloCharacter=character;signatureSolo=null;schedule();},
     soloSignature(kind) {
       if(!import.meta.env.DEV)return;
+      requestHandoff();
       signatureSolo=kind;signatureSoloAt=performance.now();soloKind=-1;soloAt=-1;soloCharacter=null;
       smooth.scalar('signature',0,0,0);u.uStorm.value.x=0;schedule();
     },
@@ -1267,7 +1462,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     },
     setMood(value) {
       moodOverride=value;
-      if(!reduced()&&(story?.mood||storyItem?.startsWith('mix:')))glideTo(poseRoute,performance.now());
+      if(!reduced()&&(story?.mood||storyItem?.startsWith('mix:')))glideTo(poseRoute,presentationClock());
       if(reduced()&&!frozen())renderNow();
       schedule();
     },
@@ -1280,21 +1475,26 @@ async function start(options: StageOptions): Promise<StageController | null> {
       schedule();
     },
     setParam(key, value) {
+      const phaseChange=key==='driftSpeed'||key==='spinSpeed'||key==='ringTurnsPerItem'||key==='rippleSeconds';
+      if(phaseChange)requestHandoff();
       params[key] = value;
+      if(phaseChange)prepareMotion();
       applyParams();
       if (reduced() && !frozen()) renderNow();
     },
     params: () => params,
     refreshMusicData,
     setSeed(seed) {
+      requestHandoff();
       seedOverride = seed;
       applySeed(bridge.getSnapshot().itemId);
       schedule();
     },
     renderNow,
     surfaceProbe(mode) {if(import.meta.env.DEV){probeMode=mode;if(mode!=='earth+inscription')inscriptions.cancel();if(mode?.startsWith('earth'))built.ensureEarth();schedule();}},
-    soloSurface(kind,mask=2,literal=false) {if(!import.meta.env.DEV)return;surfaceSoloKind=kind;surfaceMask=mask;literalEarth=literal;surfaceSoloAt=performance.now();if(kind===3)built.ensureEarth();schedule();},
-    inspect: import.meta.env.DEV ? () => ({
+    soloSurface(kind,mask=2,literal=false) {if(!import.meta.env.DEV)return;const exit=startSurfaceExit();surfaceSoloKind=kind;surfaceMask=mask;literalEarth=literal;surfaceSoloAt=performance.now()+exit*1000;if(kind===3)built.ensureEarth();schedule();},
+    inspect: import.meta.env.DEV ? () => {const u=renderU;return ({
+      camera:{fixed:fixedCamera,center:u.uCenter.value.toArray(),radius:u.uRadius.value},
       inscription:{age:u.uInscription.value.x,count:u.uInscription.value.w,rect:u.uInscriptionRect.value.toArray(),active:inscriptions.active},
       tempo: { ...tempo },
       breath, high,
@@ -1312,8 +1512,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
       probe: built.probeStats(),
       geometries: renderer.info.memory.geometries,
       textures: renderer.info.memory.textures,
-    }) : undefined,
+    });} : undefined,
     destroy() {
+      captureButton?.remove();removeEventListener('keydown',onMarkJump);
+      ownersOverlay?.remove();arcStrip?.remove();if(ownersTimer)clearInterval(ownersTimer);
       destroyed = true;
       storyRequest++;
       if(import.meta.env.DEV)removeEventListener('stage:musicdata',onMusicData);

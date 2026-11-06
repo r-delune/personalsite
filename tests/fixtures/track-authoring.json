@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "track": {
+    "id": "local:111111111111111111111111",
+    "slug": "synthetic",
+    "duration": 16
+  },
+  "source": {
+    "masterSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "projectSha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "importerVersion": "fixture-v1"
+  },
+  "bpm": 120,
+  "exportOriginQuarterNotes": 0,
+  "originStatus": "synthetic bar 1",
+  "energyPrecision": 3,
+  "anchors": [
+    {
+      "id": "anchor-1",
+      "name": "Rise",
+      "quarterNotes": 16,
+      "seconds": 8
+    }
+  ],
+  "sections": [
+    {
+      "anchorId": "intro",
+      "pose": 0,
+      "look": {
+        "palette": [
+          "#74cbe8",
+          "#8e8de5"
+        ],
+        "flow": -0.4,
+        "stream": 0.4,
+        "glow": 0.2
+      },
+      "clear": [
+        "surface",
+        "texture"
+      ]
+    },
+    {
+      "anchorId": "anchor-1",
+      "pose": 0,
+      "look": {
+        "palette": [
+          "#d87cae",
+          "#eeae68"
+        ],
+        "flow": 0.5,
+        "stream": 0.85,
+        "glow": 0.6
+      },
+      "clear": [
+        "surface",
+        "texture"
+      ]
+    }
+  ],
+  "top": {
+    "version": 1,
+    "title": "Synthetic authoring",
+    "artist": "Fixture",
+    "palette": [
+      "#74cbe8",
+      "#8e8de5"
+    ],
+    "signature": "none",
+    "hits": [],
+    "markers": []
+  },
+  "omit": [
+    "journey",
+    "journeyHz",
+    "peakAt",
+    "resolveAt"
+  ]
+}

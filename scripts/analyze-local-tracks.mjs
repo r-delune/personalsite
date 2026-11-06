@@ -11,18 +11,22 @@ import { makeStoryboard } from "./build-storyboards.mjs";
 import { validateScore } from "../src/lib/visual-score.ts";
 import { validStoryboard } from "../src/components/stage/storyboard.ts";
 import { prepareJourney } from "../src/components/stage/journey.ts";
+import {findAuthoring,verifyAuthoringSources,digest,writeAnalysisBundle} from './track-authoring.mjs';
 
 const exec = promisify(execFile);
 const directory = process.env.LOCAL_TRACKS_DIR || loadEnv("development", process.cwd(), "LOCAL_TRACKS_DIR").LOCAL_TRACKS_DIR;
 if (!directory) throw new Error("Set LOCAL_TRACKS_DIR in .env.local first.");
-const { tracks, files } = await indexLocalTracks(directory);
-const cache = resolve(".local-tracks");
+const indexed = await indexLocalTracks(directory),files=indexed.files;
+const requested=process.env.LOCAL_TRACKS_ONLY?.split(',');
+const tracks=requested?indexed.tracks.filter(t=>requested.includes(t.id)||requested.includes(t.id.slice(6))):indexed.tracks;
+if(requested&&tracks.length!==requested.length)throw Error('Requested local track IDs were not found');
+const cache = resolve(process.env.LOCAL_TRACKS_CACHE||".local-tracks");
 await mkdir(join(cache, "data"), { recursive: true });
 let manifest = { version: 1, entries: {} };
 try { manifest = JSON.parse(await readFile(join(cache, "manifest.json"), "utf8")); } catch {}
 // Changes to analysis or choreography invalidate derived data, not source audio.
 const recipe = createHash("sha256");
-for (const file of ["analyze-local-track.py", "analyze-mix.py", "mixes/detect_cues.py", "mixes/transients.py", "build-storyboards.mjs", "storyboard-journey.mjs", "director-score.mjs", "moments.mjs"])
+for (const file of ["analyze-local-track.py", "analyze-mix.py", "mixes/detect_cues.py", "mixes/transients.py", "build-storyboards.mjs", "storyboard-journey.mjs", "director-score.mjs", "moments.mjs", "track-authoring.mjs", "arc-ladder.mjs", "locators.mjs"])
   recipe.update(await readFile(join("scripts", file)));
 const version = recipe.digest("hex");
 const hashFile = async (path) => {
@@ -44,7 +48,11 @@ await Promise.all(Array.from({ length: 2 }, async () => {
     let staging;
     try {
       const before = await stat(source), sha = await hashFile(source);
-      const key = createHash("sha256").update(sha + version + track.id + track.group + track.title).digest("hex");
+      const authoring=await findAuthoring(cache,track.id);
+      if(!authoring&&manifest.entries[id]?.authoringDigest)throw Error('Reviewed authoring is missing; last-good entry retained.');
+      if(authoring)await verifyAuthoringSources(authoring,sha);
+      const authoringDigest=authoring?digest(authoring):null;
+      const key = createHash("sha256").update(sha + version + track.id + track.group + track.title+(authoringDigest??'')).digest("hex");
       const output = join(cache, "data", key);
       let score, story;
       try {
@@ -54,25 +62,36 @@ await Promise.all(Array.from({ length: 2 }, async () => {
         if (score.sourceSha256 !== sha || !validStoryboard(story)) throw new Error("Stale analysis");
         reused++;
       } catch {
-        staging = await mkdtemp(join(tmpdir(), "local-track-analysis-"));
-        const { stdout } = await exec(process.env.MIX_PYTHON || "/usr/local/bin/python3.11", ["scripts/analyze-local-track.py", source, "--output", staging], { maxBuffer: 4 * 1024 * 1024 });
-        const result = JSON.parse(stdout);
-        if (result.sourceSha256 !== sha) throw new Error("Source changed during analysis");
-        score = JSON.parse(await readFile(join(staging, `${result.base}.score.json`), "utf8"));
-        validateScore(score);
-        story = makeStoryboard({ ...track, boundariesSec: score.boundaries, boundariesSource: "detected", releaseSlug: track.group }, score, ["#7d919e", "#a6a18b"]);
+        score=null;
+        let peaks;
+        // A reviewed trial can reuse its matching analysis while compiling a
+        // new authoring version. Never invoke a disposable per-track script.
+        if(authoring&&manifest.entries[id]?.sourceSha256===sha)try{
+          const previous=join(cache,'data',manifest.entries[id].key);
+          score=JSON.parse(await readFile(join(previous,'score.json'),'utf8'));validateScore(score);
+          if(score.sourceSha256!==sha)throw Error('Stale analysis');
+          peaks=JSON.parse(await readFile(join(previous,'peaks.json'),'utf8'));
+        }catch{score=null;}
+        if(!score){
+          staging = await mkdtemp(join(tmpdir(), "local-track-analysis-"));
+          const { stdout } = await exec(process.env.MIX_PYTHON || "/usr/local/bin/python3.11", ["scripts/analyze-local-track.py", source, "--output", staging], { maxBuffer: 4 * 1024 * 1024 });
+          const result = JSON.parse(stdout);
+          if (result.sourceSha256 !== sha) throw new Error("Source changed during analysis");
+          score = JSON.parse(await readFile(join(staging, `${result.base}.score.json`), "utf8"));
+          validateScore(score);peaks=JSON.parse(await readFile(join(staging, `${result.base}.peaks.json`), "utf8"));analysed++;
+        }else reused++;
+        story = makeStoryboard({ ...track, boundariesSec: score.boundaries, boundariesSource: "detected", releaseSlug: track.group }, score, ["#7d919e", "#a6a18b"],{authoring});
         if (!validStoryboard(story) || Buffer.byteLength(JSON.stringify(story)) + 1 >= 6144) throw new Error("Invalid or oversized storyboard");
         await prepareJourney(story);
-        await mkdir(output, { recursive: true });
-        for (const [name, data] of [["score", score], ["storyboard", story], ["peaks", JSON.parse(await readFile(join(staging, `${result.base}.peaks.json`), "utf8"))]])
-          await writeFile(join(output, `${name}.json`), JSON.stringify(data) + "\n");
-        analysed++;
+        await writeAnalysisBundle(cache,key,{score,storyboard:story,peaks});
       }
       const after = await stat(source);
       if (before.size !== after.size || before.mtimeMs !== after.mtimeMs) throw new Error("Source changed during analysis");
-      manifest.entries[id] = { key, recipe: version, sourceSha256: sha, size: after.size, mtimeMs: after.mtimeMs, duration: score.duration, boundaries: score.boundaries };
+      const starts=authoring?[0,...authoring.anchors.filter(a=>a.seconds>0).map(a=>a.seconds)]:[];
+      const builds=authoring?authoring.sections.flatMap((section,i)=>section.look?.build?[{start:starts[i],end:starts[i+1]??score.duration,label:'Build'}]:[]):[];
+      manifest.entries[id] = { key, recipe: version, sourceSha256: sha, size: after.size, mtimeMs: after.mtimeMs, duration: score.duration, boundaries: authoring?authoring.anchors.filter(a=>a.seconds>0).map(a=>a.seconds):score.boundaries,builds,...(authoringDigest?{authoringDigest}:{} ) };
       writes = writes.then(saveManifest); await writes;
-      console.log(`[${analysed + reused}/${tracks.length}] ${track.group} / ${track.title} — ${score.boundaries.length} section changes`);
+      console.log(`[${analysed + reused}/${tracks.length}] ${track.group} / ${track.title} — ${authoring ? `${story.sections.length} authored sections` : `${score.boundaries.length} section changes`}`);
     } catch (error) { failures.push({ id: track.id, title: track.title, error: error.message }); console.error(`${track.title}: ${error.message}`); }
     finally { if (staging) await rm(staging, { recursive: true, force: true }); }
   }

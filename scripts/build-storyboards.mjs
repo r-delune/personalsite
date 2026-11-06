@@ -1,5 +1,7 @@
+import {resolveStructure,applyArcLadder} from './arc-ladder.mjs';
 import surfaceMap from '../inputs/surface-worlds.json' with {type:'json'};
 import {selectWorlds,validSurfaceOverrides} from './surface-worlds.mjs';
+import {compileAuthoring} from './track-authoring.mjs';
 import { scoreSections } from './director-score.mjs';
 import signatureMap from '../inputs/signatures.json' with {type:'json'};
 import { isSignature } from '../src/components/stage/signatures.ts';
@@ -117,18 +119,20 @@ function scoreMean(score, start, end) {
  * @param {any} item
  * @param {any} score
  * @param {string[]} palette
- * @param {{cues?: object|null, layers?: object|null}} [options]
+ * @param {{cues?: object|null, layers?: object|null, authoring?: any, signature?:any, refinedHits?:any, surfaceLog?:any, surfaceSummary?:any, surfaceWorlds?:any, evidenceLog?:any}} [options]
  */
 export function makeStoryboard(item, score, palette, options = {}) {
   const {cues = null, layers = null}=options;
   const duration=item.duration;
+  const locatorStructure=resolveStructure(item,options);
+  if(locatorStructure)item={...item,boundariesSec:locatorStructure.majors.map(m=>m.t),boundariesSource:"locators"};
   const validScore=score?.version===1 && Math.abs(score.duration-duration)<=2 && score.rateHz===4;
   const scored=validScore ? score : null;
   if(cues && !validCueEdits(cues,duration))throw new Error(`Invalid cue edits for ${item.id}`);
   const mixMood=item.id?.startsWith("mix:")?resolveMixMood(item):null;
-  let selected=cues?cues.markers.map(m=>({time:m.at,at:m.at,source:m.source,minor:false,kind:m.kind,strength:m.strength})).sort((a,b)=>a.at-b.at):markerPoints(item,scored);
+  let selected=cues?cues.markers.map(m=>({time:m.at,at:m.at,source:m.source,minor:false,kind:m.kind,strength:m.strength})).sort((a,b)=>a.at-b.at):locatorStructure?locatorStructure.majors.filter(m=>m.t>0).map(m=>({time:m.t,source:'feed',minor:false})):markerPoints(item,scored);
   if(mixMood&&cues)selected=[...selected,...markerPoints(item,scored).filter(m=>m.source==='chapter'&&!selected.some(c=>c.time===m.time)).map(m=>({...m,at:m.time}))].sort((a,b)=>a.time-b.time);
-  const points=mixMood?(item.tracklist||[]).filter(c=>!c.suggested).map(c=>c.at):cues?selected.map(m=>m.at):selected.length?selected.filter(m=>!m.minor).map(m=>m.time):[duration/4,duration/2,duration*3/4];
+  const points=locatorStructure?locatorStructure.majors.map(m=>m.t):mixMood?(item.tracklist||[]).filter(c=>!c.suggested).map(c=>c.at):cues?selected.map(m=>m.at):selected.length?selected.filter(m=>!m.minor).map(m=>m.time):[duration/4,duration/2,duration*3/4];
   const clean=[0,...[...new Set(points.filter(n=>Number.isFinite(n)&&n>0&&n<duration))].sort((a,b)=>a-b),duration];
   const sections=[]; const shots=[]; let previous=-1; const poseCounts=[0,0,0,0,0];
   const {bpm,beatStartAtSec:origin,beatSource}=preferredBeat(item,layers);
@@ -162,7 +166,7 @@ export function makeStoryboard(item, score, palette, options = {}) {
       markers.push({time:m.at,source:'score',minor:false,...m});
     markers.sort((a,b)=>a.at-b.at||Number(a.minor)-Number(b.minor));
   }
-  const peakOverride=markers.find(m=>m.kind==='peak')?.at;
+  const peakOverride=locatorStructure?.peak ?? markers.find(m=>m.kind==='peak')?.at;
   // Moving ordinary cues must not move the automatically chosen climax.
   const peakAt=peakOverride ?? (cues ? makeStoryboard(item,score,palette,{layers}).peakAt : undefined);
   const build=makeJourney(scored,round(duration),sections,peakAt);
@@ -186,6 +190,15 @@ export function makeStoryboard(item, score, palette, options = {}) {
   if(scored&&!mixMood)applyHits(result,computeHits(result,scored,options.refinedHits?.src===item.src?options.refinedHits:null));
   const surfaceReport=selectWorlds(result,scored,slug,options.surfaceWorlds??surfaceMap[slug]??'auto',cues?.surfaceWorlds,options.surfaceLog);
   options.surfaceSummary?.(surfaceReport);
+  // Reviewed authoring composes before the additive ladder; it owns its sections.
+  const authored=options.authoring&&!cues?compileAuthoring(options.authoring,result,score):result;
+  applyArcLadder(authored,scored,locatorStructure,cues?'reviewed':locatorStructure?'locators':'inferred');
+  if(cues?.signature!==undefined)authored.arc.signatureOverride=true;
+  if(cues?.markers.some(m=>m.kind==='peak'))delete authored.arc.peakInferred;
+  if(authored!==result) {
+    while(Buffer.byteLength(JSON.stringify(authored))+1>=6144){const s=authored.sections.findLast(s=>s.texture&&!options.authoring.sections.some(a=>a.texture===s.texture));if(!s)throw Error('Authored ladder exceeds 6 KiB');delete s.texture;}
+    return /** @type {Omit<typeof result,"sections"> & import("../src/components/stage/storyboard.ts").Storyboard & {arc: import("../src/components/stage/arc-ladder.ts").ArcPlan}} */(authored);
+  }
   // Full suggestions remain in their sidecar/editor. Only optional internal
   // gestures may be pruned to honour the storyboard budget; never chapters.
   while(Buffer.byteLength(JSON.stringify(result))+1>=6144) {
@@ -206,7 +219,9 @@ export function makeStoryboard(item, score, palette, options = {}) {
     if(section.act==='rise')delete section.act;
     if(!section.texture&&section.character===(section.energy<.3?'still':'flowing'))delete section.character;
   }
-  return result;
+  for(let i=result.sections.length-1;i>=0&&Buffer.byteLength(JSON.stringify(result))+1>=6144;i--)delete result.sections[i].texture;
+  // Keep the established compiler shape for its un-authored JS callers.
+  return /** @type {Omit<typeof result,"sections"> & import("../src/components/stage/storyboard.ts").Storyboard & {arc: import("../src/components/stage/arc-ladder.ts").ArcPlan}} */(result);
 }
 export async function buildStoryboards(root=process.cwd()) {
   const read=(f)=>JSON.parse(readFileSync(resolve(root,f),'utf8'));

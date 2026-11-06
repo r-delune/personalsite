@@ -41,3 +41,9 @@ coverage/
 .pytest_cache/
 test-results/
 playwright-report/
+
+# Local GPU evidence is retained losslessly; full sampled runs are too large
+# for source control. Summaries, review sheets and the report remain visible.
+/artifacts/continuity/*/*
+!/artifacts/continuity/*/summary.json
+!/artifacts/continuity/viewport-regression/*.png

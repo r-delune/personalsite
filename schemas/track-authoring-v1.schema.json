@@ -1,0 +1,348 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "track-authoring-v1.schema.json",
+  "title": "Reviewed local track authoring v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "track",
+    "source",
+    "bpm",
+    "exportOriginQuarterNotes",
+    "originStatus",
+    "anchors",
+    "sections",
+    "top",
+    "omit",
+    "energyPrecision"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "track": {
+      "type": "object",
+      "required": [
+        "id",
+        "slug",
+        "duration"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^local:[a-f0-9]{24}$"
+        },
+        "slug": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]+$"
+        },
+        "duration": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "masterSha256",
+        "projectSha256"
+      ],
+      "properties": {
+        "masterSha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "projectSha256": {
+          "$ref": "#/$defs/sha"
+        },
+        "projectPath": {
+          "type": "string"
+        },
+        "masterRelativePath": {
+          "type": "string"
+        },
+        "importerVersion": {
+          "type": "string"
+        }
+      }
+    },
+    "bpm": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 300
+    },
+    "exportOriginQuarterNotes": {
+      "type": "number"
+    },
+    "originStatus": {
+      "type": "string"
+    },
+    "energyPrecision": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 8
+    },
+    "anchors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "quarterNotes",
+          "seconds"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string"
+          },
+          "quarterNotes": {
+            "type": "number"
+          },
+          "seconds": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "sections": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "anchorId",
+          "pose"
+        ],
+        "properties": {
+          "anchorId": {
+            "type": "string"
+          },
+          "pose": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "look": {
+            "$ref": "#/$defs/look"
+          },
+          "character": {
+            "enum": [
+              "still",
+              "flowing",
+              "driving",
+              "bright",
+              "deep"
+            ]
+          },
+          "act": {
+            "enum": [
+              "intro",
+              "rise",
+              "peak",
+              "release",
+              "outro"
+            ]
+          },
+          "pulse": {
+            "type": "boolean"
+          },
+          "dominant": {
+            "enum": [
+              "low",
+              "mid",
+              "high"
+            ]
+          },
+          "clear": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "surface",
+                "texture",
+                "look",
+                "character",
+                "act",
+                "pulse"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "top": {
+      "type": "object",
+      "description": "Explicit reviewed runtime controls (palette, markers, hits, signature, title). Validated as a runtime storyboard after composition."
+    },
+    "omit": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "journey",
+          "journeyHz",
+          "peakAt",
+          "resolveAt",
+          "chapterStarts",
+          "inscription"
+        ]
+      }
+    },
+    "structure": {
+      "$ref": "#/$defs/structure"
+    }
+  },
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "look": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "palette",
+        "flow",
+        "stream",
+        "glow"
+      ],
+      "properties": {
+        "palette": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "pattern": "^#[a-fA-F0-9]{6}$"
+          }
+        },
+        "flow": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "stream": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "glow": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "build": {
+          "type": "boolean"
+        },
+        "background": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "structure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "source",
+        "majors",
+        "minors"
+      ],
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "source": {
+          "const": "locators"
+        },
+        "majors": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "t",
+              "name"
+            ],
+            "properties": {
+              "t": {
+                "type": "number",
+                "minimum": 0
+              },
+              "name": {
+                "type": "string"
+              },
+              "intensity": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "break": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "minors": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "t",
+              "name"
+            ],
+            "properties": {
+              "t": {
+                "type": "number",
+                "minimum": 0
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "peak": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "arc": {
+          "enum": [
+            null,
+            "rise-fall",
+            "slow-build",
+            "two-peak",
+            "plateau",
+            "fade"
+          ]
+        },
+        "sig": {
+          "enum": [
+            null,
+            "storm",
+            "rain",
+            "river",
+            "corona",
+            "none"
+          ]
+        }
+      }
+    }
+  }
+}

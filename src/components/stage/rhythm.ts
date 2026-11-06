@@ -1,5 +1,5 @@
 import type { ScoreWindow } from '../../lib/visual-score.ts';
-import { approach, beatGrid } from './coupling.ts';
+import { approach } from './coupling.ts';
 
 /** Separate fast path: section/journey smoothing must never smear transients. */
 export class RhythmResponse {
@@ -8,7 +8,7 @@ export class RhythmResponse {
   private previous = -1;
   reset(position: number) { this.previous = position; this.accent = 0; this.transient = 0; }
   step(score: ScoreWindow | null, position: number, dt: number, playing: boolean,
-    bpm: number | null | undefined, start: number | null | undefined, onset = 0) {
+    _bpm: number | null | undefined, _start: number | null | undefined, onset = 0) {
     const continuous = this.previous >= 0 && position > this.previous && position - this.previous < .75 + dt * 1.5;
     let detected = 0;
     if (playing && continuous) {
@@ -31,10 +31,9 @@ export class RhythmResponse {
       }
       detected = Math.max(detected, onset);
     }
-    const grid = playing && Number.isFinite(bpm) && bpm! > 0 && position >= (start ?? 0)
-      ? .6 * Math.exp(-beatGrid(bpm, start, position).beat * (60 / bpm!) / .12) : 0;
+    // Tempo supplies phase elsewhere; it is not evidence of an audible hit.
     this.transient = playing ? Math.max(detected, this.transient * Math.exp(-dt / .16)) : 0;
-    const target = playing ? Math.max(this.transient, grid) : 0;
+    const target = playing ? this.transient : 0;
     // Keep the transient clock exact, but give its visible amplitude a short
     // attack. A one-frame jump was moving the whole field like a camera cut.
     this.accent = approach(this.accent, target, dt, target > this.accent ? .045 : .14);

@@ -17,7 +17,7 @@ const slug = (s) =>
 // Section times come from the feed. Manual ones are hand-placed; detected ones
 // come from the upstream analysis and are what rdelune-productions ships
 // (TRUST_DETECTED_SECTION_TIMES). Fallback/unknown sources are guesses: skip.
-const TRUSTED_SECTION_SOURCES = new Set(["manual", "detected"]);
+const TRUSTED_SECTION_SOURCES = new Set(["manual", "locators", "detected"]);
 // Detected boundaries closer than this are merged; a visual section shorter
 // than a few seconds reads as a glitch, not a section.
 const MIN_DETECTED_SECTION_SEC = 6;
@@ -73,6 +73,7 @@ for (const album of feed.albums) {
     seen.add(track.id);
     tracks.push({
       peaksUrl: null,
+      ...(track.structure?{structure:track.structure}:{}),
       boundariesSec: boundaries(track),
       boundariesSource: boundaries(track).length
         ? track.section_times_source

@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "title": "Continuity fixture",
+  "artist": "Synthetic",
+  "bpm": 145,
+  "palette": [
+    "#74cbe8",
+    "#8e8de5"
+  ],
+  "signature": "none",
+  "markers": [],
+  "hits": [
+    [
+      48,
+      0.4,
+      1,
+      1,
+      0.8,
+      1
+    ]
+  ],
+  "sections": [
+    {
+      "start": 0,
+      "end": 24,
+      "energy": 0.5,
+      "dominant": "mid",
+      "character": "flowing",
+      "look": {
+        "palette": [
+          "#74cbe8",
+          "#8e8de5"
+        ],
+        "flow": -1,
+        "stream": 0,
+        "glow": 0.35,
+        "background": 0
+      }
+    },
+    {
+      "start": 24,
+      "end": 48,
+      "energy": 0.5,
+      "dominant": "mid",
+      "character": "flowing",
+      "look": {
+        "palette": [
+          "#74cbe8",
+          "#8e8de5"
+        ],
+        "flow": -1,
+        "stream": 0.2,
+        "glow": 0.35,
+        "background": 0
+      }
+    },
+    {
+      "start": 48,
+      "end": 72,
+      "energy": 0.5,
+      "dominant": "mid",
+      "character": "flowing",
+      "look": {
+        "palette": [
+          "#74cbe8",
+          "#8e8de5"
+        ],
+        "flow": -1,
+        "stream": 0.4,
+        "glow": 0.35,
+        "background": 0
+      }
+    },
+    {
+      "start": 72,
+      "end": 96,
+      "energy": 0.5,
+      "dominant": "mid",
+      "character": "flowing",
+      "look": {
+        "palette": [
+          "#74cbe8",
+          "#8e8de5"
+        ],
+        "flow": -1,
+        "stream": 0.65,
+        "glow": 0.35,
+        "background": 0
+      }
+    },
+    {
+      "start": 96,
+      "end": 120,
+      "energy": 0.5,
+      "dominant": "mid",
+      "character": "flowing",
+      "look": {
+        "palette": [
+          "#74cbe8",
+          "#8e8de5"
+        ],
+        "flow": 1,
+        "stream": 0.85,
+        "glow": 0.35,
+        "background": 0
+      }
+    },
+    {
+      "start": 120,
+      "end": 144,
+      "energy": 0.5,
+      "dominant": "mid",
+      "character": "flowing",
+      "look": {
+        "palette": [
+          "#74cbe8",
+          "#8e8de5"
+        ],
+        "flow": 1,
+        "stream": 1,
+        "glow": 0.35,
+        "background": 0
+      }
+    },
+    {
+      "start": 144,
+      "end": 168,
+      "energy": 0.5,
+      "dominant": "mid",
+      "character": "flowing",
+      "look": {
+        "palette": [
+          "#74cbe8",
+          "#8e8de5"
+        ],
+        "flow": 1,
+        "stream": 0.4,
+        "glow": 0.35,
+        "background": 0.22
+      }
+    },
+    {
+      "start": 168,
+      "end": 192,
+      "energy": 0.5,
+      "dominant": "mid",
+      "character": "flowing",
+      "look": {
+        "palette": [
+          "#74cbe8",
+          "#8e8de5"
+        ],
+        "flow": 1,
+        "stream": 0,
+        "glow": 0.35,
+        "background": 0
+      }
+    }
+  ],
+  "shots": [
+    {
+      "at": 0,
+      "pose": 0
+    },
+    {
+      "at": 24,
+      "pose": 0
+    },
+    {
+      "at": 48,
+      "pose": 0
+    },
+    {
+      "at": 72,
+      "pose": 0
+    },
+    {
+      "at": 96,
+      "pose": 0
+    },
+    {
+      "at": 120,
+      "pose": 0
+    },
+    {
+      "at": 144,
+      "pose": 0
+    },
+    {
+      "at": 168,
+      "pose": 0
+    }
+  ]
+}

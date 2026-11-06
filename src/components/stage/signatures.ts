@@ -4,11 +4,11 @@ import type { Storyboard } from './storyboard.ts';
 export const SIGNATURES=['storm','rain','river','corona','none'] as const;
 export type Signature=typeof SIGNATURES[number];
 export const isSignature=(value:unknown):value is Signature=>SIGNATURES.includes(value as Signature);
-export interface SignaturePlan {kind:Signature;strength:number;at:number;lead:number}
+export interface SignaturePlan {kind:Signature;strength:number;at:number;lead:number;strictPeak?:boolean}
 export interface SignatureFrame {amount:number;spread:number;direction:number;age:number}
 export const createSignatureFrame=():SignatureFrame=>({amount:0,spread:0,direction:0,age:0});
 const smooth=(x:number)=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
-export function prepareSignature(story:Storyboard):SignaturePlan|null {
+export function prepareSignature(story:Storyboard,ladder=true):SignaturePlan|null {
   if(story.peakAt===undefined||!Number.isFinite(story.peakAt))return null;
   const section=story.sections.find(s=>story.peakAt!>=s.start&&story.peakAt!<s.end)??story.sections.at(-1)!;
   const character=section.character??'flowing';
@@ -18,12 +18,13 @@ export function prepareSignature(story:Storyboard):SignaturePlan|null {
   let strength=story.signatureStrength??(character==='still'?.5:1);
   // Use the same ambient test as the hit generator; no full storm in a hush.
   const ambient=!story.sections.some(s=>s.character==='driving');
-  if(ambient&&(kind==='storm'||kind==='corona'))kind='river';
+  if(ambient&&!(ladder&&story.arc?.signatureOverride)&&(kind==='storm'||kind==='corona'))kind='river';
   // Corona is a later family; retain its authored choice and use a soft storm.
   if(kind==='corona'){kind='storm';strength*=.6;}
   let at=story.peakAt;
   const hit=story.hits?.find(h=>Math.abs(h[0]-at)<=.5);
-  if(hit)at=hit[0];
+  if(hit&&(!story.arc||!ladder))at=hit[0];
+  if(story.arc&&ladder)return {kind,strength,at:story.arc.peak,lead:0,strictPeak:true};
   return {kind,strength,at,lead:Math.max(4,Math.min(12,story.bpm&&story.bpm>0?960/story.bpm:8))};
 }
 /** Playback-clock envelope; seeking reconstructs motion, never fires a burst. */
@@ -31,6 +32,11 @@ export function signatureAt(plan:SignaturePlan|null,t:number,out:SignatureFrame,
   out.amount=out.spread=out.direction=out.age=0;
   if(!plan||plan.kind==='none'||reduced)return out;
   const age=t-plan.at;
+  if(plan.strictPeak){
+    if(age<0||age>=8||suppressedAt>=plan.at)return out;
+    out.age=age;out.direction=plan.kind==='rain'?-1:0;out.amount=smooth(age/.75)*(1-smooth((age-5)/3))*plan.strength;out.spread=smooth(age/.75);
+    if(plan.kind==='river'){out.amount*=.7;out.spread*=.35;}if(plan.kind==='rain')out.amount*=.7;return out;
+  }
   if(age < -plan.lead||age>=8)return out;
   out.age=t-(plan.at-plan.lead);
   out.direction=plan.kind==='rain'?-1:0;

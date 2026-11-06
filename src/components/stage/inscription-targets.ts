@@ -13,7 +13,9 @@ export async function prepareInscription(text:string,view:SkyRect,obstacles:read
   const context=canvas.getContext('2d') as OffscreenCanvasRenderingContext2D|CanvasRenderingContext2D|null;if(!context)return null;
   context.font=`400 ${minSize}px "Geist Variable", sans-serif`;
   const minWidth=Math.max(...lines.map(line=>context.measureText(line).width))*1.02+16,minHeight=minSize*1.35*lines.length+16;
-  const rect=inscriptionPlacement(view,obstacles,minWidth,minHeight,true);if(!rect)return null;
+  // Prefer a right-hand region, with the full safe area as a narrow-screen fallback.
+  const right={...view,x:view.x+view.width*.52,width:view.width*.48};
+  const rect=inscriptionPlacement(right,obstacles,minWidth,minHeight,false)??inscriptionPlacement(view,obstacles,minWidth,minHeight,false);if(!rect)return null;
   let fontSize=Math.min(mobile?30:42,(rect.width-16)/Math.max(...lines.map(line=>context.measureText(line).width))*minSize/1.02,(rect.height-16)/(1.35*lines.length));
   if(fontSize<minSize)return null;
   // Rasterize only the glyph bounds, not the entire free rectangle.
@@ -26,5 +28,5 @@ export async function prepareInscription(text:string,view:SkyRect,obstacles:read
   const tx=new Uint16Array(128*48*4);
   for(let i=0;i<points.length;i++)tx[i]=DataUtils.toHalfFloat(points[i]);
   const texture=new DataTexture(tx,128,48,RGBAFormat,HalfFloatType);texture.minFilter=texture.magFilter=NearestFilter;texture.needsUpdate=true;
-  return {texture,count,text,rect:{x:rect.x+(rect.width-width)/2,y:rect.y+(rect.height-height)/2,width,height}};
+  return {texture,count,text,rect:{x:rect.x+rect.width-width,y:rect.y+(rect.height-height)/2,width,height}};
 }

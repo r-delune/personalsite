@@ -14,6 +14,8 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
   let fallbackText='',fallbackUntil=-1,seekedId:string|null=null;
   let queuedTitle=false,titleDelay=0;
   let displayPhase='';
+  let startedAt=0,zeroDrawn=false;
+  let queued:{cue:InscriptionCue;result:PreparedInscription}|null=null;
   function reportPhase(phase:string) {
     if(displayPhase===phase)return;
     displayPhase=phase;
@@ -24,7 +26,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     const list:SkyRect[]=[];
     // Include live menus/HUD even in storyboard mode, where bridge exclusions are empty.
     for(const element of document.querySelectorAll<HTMLElement>('[data-stage-exclude], .play-hud-caption, .play-hud-controls, .play-hud-exit, .play-hud-sky-title, .play-hud-time, .progress-hud, .sky-panel, dialog[open], header')) {
-      const style=getComputedStyle(element);if(style.display==='none'||style.visibility==='hidden'||(Number(style.opacity)<.1&&!(element instanceof HTMLDialogElement&&element.open)&&!element.closest('.play-hud.is-on'))||element.inert)continue;
+      const style=getComputedStyle(element);if(style.display==='none'||style.visibility==='hidden'||(Number(style.opacity)<.1&&!(element instanceof HTMLDialogElement&&element.open)&&!element.closest('.play-hud.is-on'))||element.closest('[inert]'))continue;
       const r=element.getBoundingClientRect();if(r.width>0&&r.height>0)list.push({x:r.x-12,y:r.y-12,width:r.width+24,height:r.height+24});
     }
     const w=u.uViewport.value.x,h=u.uViewport.value.y,r=u.uRadius.value*h/2+20;
@@ -39,7 +41,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     const r=activeResult.rect;
     for(const block of obstacles())if(r.x<block.x+block.width&&r.x+r.width>block.x&&r.y<block.y+block.height&&r.y+r.height>block.y) {
       // Open menus take precedence immediately, including their fade-in.
-      fade=0;cancelling=true;u.uInscription.value.x=-1;fallback(activeCue);break;
+      fade=0;cancelling=true;fallback(activeCue);break;
     }
   });
   menuObserver.observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class','inert','aria-hidden','open','hidden','data-ui','data-expanded']});
@@ -48,10 +50,10 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     try {
       const result=await prepareInscription(cue.text,{x:16,y:40,width:w-32,height:h-120},obstacles(),mobile,quality,Math.round(cue.at*1000)+cue.text.length,cohort);
       if(current!==generation) {result?.texture.dispose();return;}
-      if(next) {nextPrepared?.texture.dispose();nextPrepared=result;}else {prepared?.texture.dispose();prepared=result;}
+      if(next) {nextPrepared?.texture.dispose();nextPrepared=result;}else {if(prepared!==activeResult)prepared?.texture.dispose();prepared=result;}
     } catch { /* Fonts, canvas and vertex textures can fail: caption remains. */ }
   }
-  function cancel() { queuedTitle=false; if(activeCue)cancelling=true;else u.uInscription.value.x=-1; }
+  function cancel() { queuedTitle=false;queued=null; if(activeCue)cancelling=true;else u.uInscription.value.x=-1; }
   function load(story:Storyboard|null,position:number,presentTitle=false) {
     generation++;cancel();if(prepared!==activeResult)prepared?.texture.dispose();nextPrepared?.texture.dispose();prepared=nextPrepared=null;
     const item=bridge.getItemMeta()?.inscriptionItem;
@@ -80,6 +82,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
   }
   function start(cue:InscriptionCue,result:PreparedInscription|null) {
     if(!result||quality<=.25) {fallback(cue);return;}
+    if(activeCue){queued={cue,result};cancelling=true;return;}
     if(activeResult&&activeResult!==result)activeResult.texture.dispose();
     if(prepared!==result) {if(prepared!==activeResult)prepared?.texture.dispose();prepared=result;}
     activeResult=result;
@@ -88,6 +91,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     u.uInscriptionTargets.value=result.texture;
     u.uInscriptionRect.value.set(result.rect.x,result.rect.y,result.rect.width,result.rect.height);
     activeCue=cue;age=0;fade=1;cancelling=false;
+    startedAt=bridge.getSnapshot().positionSec;zeroDrawn=false;
     u.uInscription.value.set(age,assembly,cue.hold,result.count);
   }
   function frame(snap:StageSnapshot,dt:number,tier:number,listening:boolean,reduced:boolean) {
@@ -98,7 +102,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     }
     if(!listening||reduced||tier<=.25) {
       if(activeCue) {fallback(activeCue);cancel();}
-      if(reduced||!listening) {age=-1;activeCue=null;u.uInscription.value.x=-1;}
+      if(reduced) {age=-1;activeCue=null;u.uInscription.value.x=-1;}
     }
     const cue=session?.next(snap.positionSec,snap.phase==='playing'&&listening);
     if(cue) {
@@ -110,7 +114,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     }
     if(activeCue) {
       if(cancelling)fade=Math.max(0,fade-dt/.6);
-      else if(snap.phase==='playing')age+=dt;
+      else age=Math.max(0,snap.positionSec-startedAt);
       // Recheck obstacles as the camera/menu moves. No new rectangles or arrays per frame.
       const r=activeResult?.rect;
       if(r) {
@@ -121,7 +125,10 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
       }
       if(r)for(const rect of bridge.getExclusionRects())if(r.x<rect.right+12&&r.x+r.width>rect.left-12&&r.y<rect.bottom+12&&r.y+r.height>rect.top-12)cancelling=true;
       u.uInscription.value.x=age;u.uInscriptionFade.value=fade;
-      if(age>assembly+activeCue.hold+2.5||fade===0) {activeCue=null;age=-1;u.uInscription.value.x=-1;if(activeResult!==prepared)activeResult?.texture.dispose();activeResult=null;}
+      if(age>assembly+activeCue.hold+2.5||fade===0&&zeroDrawn) {activeCue=null;age=-1;u.uInscription.value.x=-1;if(activeResult!==prepared&&activeResult!==queued?.result)activeResult?.texture.dispose();activeResult=null;
+        if(queued){const next=queued;queued=null;start(next.cue,next.result);}
+      }
+      zeroDrawn=fade===0;
     }
     if(debug&&activeResult&&activeCue) {
       if(!debugBox) {debugBox=document.createElement('div');debugBox.setAttribute('aria-hidden','true');debugBox.style.cssText='position:fixed;pointer-events:none;border:1px solid #88eecc;z-index:10000';document.body.append(debugBox);}

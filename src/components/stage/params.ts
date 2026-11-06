@@ -167,3 +167,12 @@ export const PARAM_RANGES: Record<keyof SceneParams, [number, number, number]> =
 export function variantFromString(value: string | null | undefined): VariantId {
   return value === "b" || value === "c" ? value : "a";
 }
+
+/** Plan F provisional values, all light multipliers <= the existing baseline. */
+export const ARC_RUNGS = [
+  {light:.32,chroma:.4,stream:0,glints:.35,camera:1},
+  {light:.48,chroma:.7,stream:.22,glints:.5,camera:1},
+  {light:.65,chroma:1,stream:.45,glints:.7,camera:1},
+  {light:.82,chroma:1,stream:.7,glints:.85,camera:1.025},
+  {light:1,chroma:1,stream:1,glints:1,camera:1.045},
+] as const;

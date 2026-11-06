@@ -29,6 +29,7 @@ import {
 
 import { QualityFade, CullThreshold, ColourFront, EXCLUSION_FADE_STEP, COLOUR_HISTORY, CULL_BAND, LIFE_PHASE, LIFE_PERIOD } from "./coupling.ts";
 import { MAX_EXCLUSIONS, PALETTE } from "./params.ts";
+import { createMotionReadback } from './motion-readback.ts';
 
 const linear = (hex: string) => new Color(hex); // three converts sRGB hex → linear
 
@@ -55,6 +56,8 @@ function makeUniforms(mobile: boolean) {
     uRimAlpha: { value: 0.6 },
     uRimGain: { value: 1 },
     uFaceGlow: { value: new Vector2(0, 0) },
+    uSectionLook: { value: new Vector4(0,0,0,0) },
+    uOrganic: { value: new Vector2(0,0) },
     uSurfaceMood: { value: new Vector4(0, 0, 0, 0) },
     uComplement: { value: linear('#7ca8bb') },
     uEarthMap: { value: new Texture() },
@@ -85,6 +88,7 @@ function makeUniforms(mobile: boolean) {
     uCullExclCount: { value: 0 }, uPrevCullExclCount: { value: 0 },
     uCullExclBlend: { value: 1 }, uCullExclStable: { value: 1 },
     uDim: { value: 1 },
+    uPathFade: { value: 1 },
     uLightDir: { value: new Vector3(0.5, 0.68, 0.3).normalize() },
     uSeedPhase: { value: new Vector3(0, 0, 0) },
     // x = age (s, <0 = none), y = start angle, z = strength, w = duration
@@ -167,6 +171,8 @@ float exclusion(vec2 css) {
 `;
 
 const SURFACE_GLSL = /* glsl */ `
+uniform vec4 uSectionLook;
+uniform vec2 uOrganic;
 uniform vec2 uFaceGlow;
 uniform vec4 uSurfaceMood;
 uniform vec3 uComplement,uComplement2,uEarthOcean,uEarthLand;
@@ -200,6 +206,7 @@ uniform vec2 uParallax;
 uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,
   uDensity, uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;
 uniform float uMobile;
+uniform float uPathFade;
 uniform vec3 uLightDir, uSeedPhase, uAccent, uAccent2, uMoon, uMoonDark;
 uniform vec4 uRipple;
 uniform vec4 uOnsets[4];
@@ -309,11 +316,12 @@ void main(){
     // Tangential wind vanishes at the silhouette; all added motion shares
     // the exclusion field so text never gets a new moving highlight.
     if(uTexture.x>.001) {
+      float windGate=smoothstep(.001,.003,uTexture.x);
       float windCalm=1.-exclusion(toCss(uCenter+p.xy*uRadius));
       vec3 wind=curlField(p*(2.+uTexture.y*3.)+vec3(uFlow*(.035+.04*uTexture.x)));
       wind-=p*dot(wind,p);
-      p+=wind*.006*uTexture.x*smoothstep(.02,.3,p.z)*uMotion*windCalm;
-      p.xy+=vec2(-p.y,p.x)*uGesture.w*.004*smoothstep(.02,.3,p.z)*windCalm;
+      p+=wind*.006*uTexture.x*smoothstep(.02,.3,p.z)*uMotion*windCalm*windGate;
+      p.xy+=vec2(-p.y,p.x)*uGesture.w*.004*smoothstep(.02,.3,p.z)*windCalm*windGate;
     }
     float limb = 1. - p.z;
     float lit = dot(p, uLightDir);
@@ -372,6 +380,8 @@ void main(){
     col = mix(surf, rimCol, clamp(rim / max(alpha, 1e-3), 0., 1.));
     col=mix(col,mix(surf,tone,colour),uParticleMode);
     col = mix(col, uAccent2, (1. - day) * uColour * .3 * (1.-uParticleMode));
+    col=mix(col,mix(uAccent,uAccent2,aSeed.y),uSectionLook.w*.8);
+    alpha*=1.+uSectionLook.z*face*.7;
     // Stable cohorts keep neighbouring depths coherent; only sparse seeds
     // carry the complementary tint or a broad halo. No CPU colour uploads.
     float cohort=step(.9,aSeed.y);
@@ -412,6 +422,16 @@ void main(){
   } else if (kind < 3.5) {
     // ---- dust in three parallax depths, orbiting the moon
     bool writing=uInscription.x>=0. && aInscription>=0. && aInscription<uInscription.w;
+    vec4 glyph=vec4(0.);float form=0.;
+    if(writing){
+      vec2 uv=(vec2(mod(aInscription,128.),floor(aInscription/128.))+.5)/vec2(128.,48.);
+      glyph=texture2D(uInscriptionTargets,uv);
+      float stagger=glyph.z*.55;
+      float assemble=smoothstep(stagger,uInscription.y,uInscription.x);
+      float dissolve=smoothstep(uInscription.y+uInscription.z,uInscription.y+uInscription.z+2.5,uInscription.x);
+      form=assemble*(1.-dissolve);
+    }
+    bool glyphOwned=form>.5;
     coverage *= writing ? 1. : softCull(aSeed.z,uCullDustDensity);
     if(coverage<.0005) {hide();return;}
     float k = kind < 1.5 ? .55 : kind < 2.5 ? 1. : 1.28;
@@ -424,7 +444,8 @@ void main(){
     vec3 flowA = curlField(fieldPoint);
     vec3 flowB = curlField(fieldPoint + flowA * .28 + vec3(0.,0.,uFlow * .018));
     float windCalm=1.;
-    if(uTexture.x+uGesture.x+uGesture.y+uGesture.w+uWeather.x+uWeather.y>.001)windCalm=1.-exclusion(toCss(uCenter*k+local*uRadius));
+    float movement=uTexture.x+uGesture.x+uGesture.y+uGesture.w+uWeather.x+uWeather.y;
+    if(movement>.001)windCalm=1.-exclusion(toCss(uCenter*k+local*uRadius))*smoothstep(.001,.003,movement);
     float wind=mix(1.,.6+.8*uTexture.x,uWeather.w); // neutral path exactly preserved at zero
     local += (flowA.xy*.045+flowB.xy*(.025+.025*uTexture.y))*uMotion*wind*(1.-.85*uWeather.y);
     float pressure=exp(-pow((rad-1.-uWeather.z*2.4)/.18,2.))*uGesture.y;
@@ -435,8 +456,7 @@ void main(){
     // pressure wave: one ring leaves the moon per pulse and travels outwards
     float rw = sin(uPulse * 6.2831853 - rad * 5.);
     local *= (1. + .022 * rw * uWave * uMotion) * (1. - .045*uMarker.x + .12*uMarker.y + .10*uJourney.y + .025*uMarker.z) * (1. + .6*uJourney.x*smoothstep(1.,3.4,rad));
-    // Fast musical accents move the existing dust independently of the slow arc.
-    local *= 1. + .018 * uBeat.z * uBeat.w * mix(1., .15, exclusion(toCss(uCenter*k+local*uRadius)));
+    // Rhythmic accents illuminate grains below; they do not rescale the field.
     // spiral density arms that rotate slower than the dust passing through them
     float arm = .5 + .5 * cos(2. * (a - uFlow * .018) - rad * 3.2);
     // rare glints: a grain turns into the sun for a second or two
@@ -474,7 +494,7 @@ void main(){
     alpha *= smoothstep(1.0, 1.08, rad) * (1. - smoothstep(2.2, 3.4, rad * spread));
     alpha += uDustAlpha * 1.1 * gl * uWave * mix(1., .15, excl);
     alpha *= mix(1., .58, excl);
-    coverage *= exclusionCull(aSeed.x,1.,excls);
+    coverage *= glyphOwned?1.:exclusionCull(aSeed.x,1.,excls);
     if(coverage<.0005) {hide();return;}
     vec2 planetLocal=(pos-uCenter-uParallax*.25)/uRadius;
     float colour=uColour*.35*aSeed.z;
@@ -499,9 +519,15 @@ void main(){
     // body; mid grains use the same soft disc mask as the debris ring.
     float signatureSeed=fract(aSeed.x*37.17+aSeed.y*19.3);
     float cohort=kind<1.5?step(signatureSeed,.45):kind<2.5?step(signatureSeed,.18):uMobile*step(signatureSeed,.18);
-    if(uStorm.x>0. && cohort>.5 && !writing) {
+    if(cohort>.5 && !glyphOwned) {
       float rain=step(uStorm.z,-.5);
       float blend=smoothstep(0.,.6,uStorm.x);
+      // The climax ramp can change amount at 2.4/s. A .48-wide handoff
+      // leaves .096/2.4 = 40 ms of exact zero, covering a 30 Hz sample.
+      float threshold=.24+.22*signatureSeed/(kind<1.5?.45:.18);
+      float membership=clamp((uStorm.x-threshold)/.48+.5,0.,1.);
+      coverage*=smoothstep(.2,1.,abs(2.*membership-1.));
+      if(membership>.5) {
       float radius=1.06+1.1*sqrt(aSeed.x);
       float theta=aSeed.y*6.2831853+uSeedPhase.x+uStorm.w*6.2831853*uStormTempo/480.*(.7+.6*aSeed.z)/radius*mix(1.,.6,rain);
       float fall=.10*mix(1.,.65,rain)*(.6+.8*aSeed.z);
@@ -513,40 +539,54 @@ void main(){
       column.yz=mat2(cos(.38),sin(.38),-sin(.38),cos(.38))*column.yz;
       vec2 target=uCenter+column.xy*uRadius+uParallax*.25;
       float calm=1.-exclusion(toCss(target));
-      blend*=calm;
-      pos=mix(pos,target,blend);
+      pos=target;
       // Rain stays entirely behind; storm/river occasionally cross the face.
       float behind=max(rain,1.-smoothstep(-.08,.08,column.z));
       vec2 disc=(pos-uCenter-uParallax*.25)/uRadius;
       float occlusion=mix(1.,smoothstep(.96,1.04,length(disc)),behind);
-      float ends=smoothstep(0.,.08,cycle)*(1.-smoothstep(.92,1.,cycle));
-      coverage*=mix(1.,occlusion*ends,blend);
+      float ends=smoothstep(.02,.08,cycle)*(1.-smoothstep(.92,.98,cycle));
+      coverage*=occlusion*ends*calm;
       alpha*=mix(1.,mix(.65,.9,1.-behind),blend);
       size*=mix(1.,mix(.8,1.,1.-behind)*mix(1.,.75,rain),blend);
       soft=mix(soft,mix(.1,.35,1.-behind),blend);
       vec3 cool=uAccent.b-uAccent.r>uAccent2.b-uAccent2.r?uAccent:uAccent2;
       col=mix(col,mix(uMoon*.85,cool,.25),blend*.35);
+      }
     }
+    if(aSeed.z<.58&&!glyphOwned) {
+      // Membership changes light, never mixes two trajectories. A zero-light
+      // interval surrounds the selector and both ends of the wrapped path.
+      float threshold=.04+.92*aSeed.z/.58;
+      float membership=clamp((uSectionLook.y-threshold)/.08+.5,0.,1.);
+      coverage*=smoothstep(.2,1.,abs(2.*membership-1.));
+      if(membership>.5) {
+      float cycle=fract(aSeed.y+uSectionLook.x*(.65+aSeed.z*.7)/6.);
+      vec2 target=vec2((aSeed.x*2.-1.)*(uAspect+.3),(cycle-.5)*6.);
+      float calm=1.-exclusion(toCss(target));
+      float ends=smoothstep(.015,.08,cycle)*(1.-smoothstep(.92,.985,cycle));
+      vec2 disc=(target-uCenter-uParallax*.25)/uRadius;
+      float behind=smoothstep(.96,1.04,length(disc));
+      pos=target;
+      coverage*=ends*behind*calm;
+      alpha*=1.8;
+      }
+    }
+    col=mix(col,mix(uAccent,uAccent2,aSeed.x),uSectionLook.w*.85);
     // One static dust cohort samples glyphs only while a word is active.
     // Existing geometry and point pass; dormant grains make no texture fetch.
     if(writing) {
-      vec2 uv=(vec2(mod(aInscription,128.),floor(aInscription/128.))+.5)/vec2(128.,48.);
-      vec4 glyph=texture2D(uInscriptionTargets,uv);
-      float stagger=glyph.z*.55;
-      float assemble=smoothstep(stagger,uInscription.y,uInscription.x);
-      float dissolve=smoothstep(uInscription.y+uInscription.z,uInscription.y+uInscription.z+2.5,uInscription.x);
-      float form=assemble*(1.-dissolve)*uInscriptionFade;
+      coverage*=smoothstep(.2,1.,abs(2.*form-1.))*uInscriptionFade;
+      if(glyphOwned){
       vec2 css=uInscriptionRect.xy+glyph.xy*uInscriptionRect.zw;
       vec2 target=vec2((css.x/uViewport.x*2.-1.)*uAspect,1.-css.y/uViewport.y*2.);
       target+=vec2(sin(uInscription.x*1.3+aSeed.x*17.),cos(uInscription.x*1.1+aSeed.y*17.))*.6*2./uViewport.y;
-      vec2 flight=curlField(vec3(pos*2.,uFlow*.05)).xy*.14*form*(1.-form);
-      vec2 exitWind=vec2(1.,.3)*dissolve*(1.-dissolve)*.22*(.6+.8*uTexture.x);
-      pos=mix(pos,target,form)+flight+exitWind;
+      pos=target;
       float safe=1.-smoothstep(0.,.3,exclusion(toCss(pos)));
       // No blur/halo while formed: preserve sharp counters and letter edges.
-      alpha=mix(alpha,.28*glyph.w,form)*safe;
-      col=mix(col,mix(uAccent,uMoon,.4)*.9,form);
-      size=mix(size,mix(1.1,1.,uMobile),form);soft*=1.-form;glow*=1.-form;
+      alpha=.28*glyph.w*safe;
+      col=mix(uAccent,uMoon,.4)*.9;
+      size=mix(1.1,1.,uMobile);soft=0.;glow=0.;
+      }
     }
   } else {
     // ---- variant B: tilted debris ring whose orbit follows the mix
@@ -575,12 +615,13 @@ void main(){
     size = .9 + aSeed.z * .9;
   }
   if(uQualityFade.w>.5 && aOrder>uQualityFade.x && aOrder<=uQualityFade.y)coverage*=uQualityFade.z;
-  alpha=min(1.,alpha*uDim*mix(.8,1.,uCalm))*coverage;
+  alpha=min(1.,alpha*uDim*mix(.8,1.,uCalm))*coverage*uPathFade;
   size*=sqrt(max(0.,coverage));
   // Mean-one luminance lifecycle, independent of transport tempo and culling.
   if(kind<.5 || kind>3.5)col*=1.+.15*sin(uLifeTime*6.2831853/lifePeriod+lifePhase);
   if(alpha<.0005) {hide();return;}
-  vAlpha = alpha;
+  bool isText=kind>.5&&kind<3.5&&uInscription.x>=0.&&aInscription>=0.&&aInscription<uInscription.w;
+  vAlpha = alpha*(isText?1.:1.-uOrganic.x);
   vColor = col;
   gl_Position = vec4(pos.x / uAspect, pos.y, 0., 1.);
   // Draw every point as an anti-aliased disc at its true sub-pixel position.
@@ -677,6 +718,8 @@ void main(){
       body+=uMoon*line*.08*uTexture.z*day*relief*(1.-excl)*(1.-.8*uWeather.y);
     }
     body+=uMoon*(.003+(.018+.055*maria)*relief)*mix(1.,.42,excl);
+    float face=smoothstep(0.,.65,n.z);
+    body+=mix(uAccent,uAccent2,h)*uSectionLook.z*.10*face*(.3+.7*maria)*(1.-excl);
     // Amber light on the near face, textured by the terrain already sampled
     // above. No extra noise, geometry, bloom pass or audio analysis.
     if(uSurfaceMood.x>.001) {
@@ -756,7 +799,21 @@ void main(){
   atmo += near * (shell + inner * .35) * litSide * uAtmoIntensity * uBeat.z
     * (.09 * pulseArc + .03 * (.5 + .5 * cos(uBeat.y * 6.2831853)) + .20 * uBeat.w) * mix(1., .15, excl);
   vec3 col = (body * inside + atmo) * uDim;
-  gl_FragColor = vec4(col, inside);
+  float opacity=inside;
+  if(uOrganic.x>.001) {
+    // A rare authored section replaces the sphere with a slowly living field.
+    // Native playback time keeps pause/seek behaviour aligned with the music.
+    float time=uOrganic.y*.025;
+    vec3 q=vec3(ndc*vec2(uAspect,1.)*1.7,time);
+    q.xy+=.45*vec2(sin(q.y+time*.7),cos(q.x-time*.6));
+    float broad=terrainNoise(q),detail=terrainNoise(q*3.7+vec3(4.,1.,time*.2));
+    float field=smoothstep(.12,.88,.72*broad+.28*detail);
+    float grain=fract(sin(dot(floor(css*.7),vec2(12.9898,78.233)))*43758.5453);
+    vec3 organic=mix(uAccent,uAccent2,field)*(.07+.24*field)*(.85+.15*grain);
+    organic*=mix(1.,.35,excl);
+    col=mix(col,organic*uDim,uOrganic.x);opacity=mix(inside,1.,uOrganic.x);
+  }
+  gl_FragColor = vec4(col, opacity);
 }
 `;
 
@@ -810,6 +867,9 @@ void main(){
 `;
 
 export interface BuiltScene {
+  probeVertex(source:string|null):void;
+  update(dt:number):void;
+  motionReadback(dt?:number,reference?:boolean): {ids:ReturnType<typeof createMotionReadback>['ids'];pixels:Float32Array};
   uniforms: StageUniforms;
   composite: ShaderMaterial;
   /** Fraction (0.125..1) of points drawn; buffers are allocated once. */
@@ -1031,7 +1091,18 @@ export function buildScene(
     snapFront=false;uniforms.uColourFront.value=front.value;
     uniforms.uColourHistory.value.set(front.history);
   }
+  let motionProbe:ReturnType<typeof createMotionReadback>|null=null;
+  let referenceProbe:ReturnType<typeof createMotionReadback>|null=null;
   return {
+    probeVertex(source){if(!import.meta.env.DEV)throw Error('Development-only shader comparison');pointsMaterial.vertexShader=source??POINTS_VERTEX;pointsMaterial.needsUpdate=true;},
+    update:organicStep,
+    motionReadback(dt,reference=false){
+      if(!import.meta.env.DEV)throw Error('Development-only readback');
+      if(dt!==undefined)organicStep(dt);
+      if(reference){referenceProbe??=createMotionReadback(renderer,POINTS_VERTEX,uniforms,mainGeometry,farGeometry,true);return {ids:referenceProbe.ids,pixels:referenceProbe.read(qualityFade.draw)};}
+      motionProbe??=createMotionReadback(renderer,POINTS_VERTEX,uniforms,mainGeometry,farGeometry);
+      return {ids:motionProbe.ids,pixels:motionProbe.read(qualityFade.draw)};
+    },
     uniforms,
     composite,
     counts: { surface, dust: dustMid + dustNear + dustFar, ring },
@@ -1092,6 +1163,8 @@ export function buildScene(
       if(!mobile)await renderer.compileAsync(bloomScene,camera);
     },
     dispose() {
+      motionProbe?.dispose();
+      referenceProbe?.dispose();
       uniforms.uInscriptionTargets.value.dispose();
       releaseEarth();
       mainGeometry.dispose();
