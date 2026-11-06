@@ -61,6 +61,13 @@ PATH, reads files in place, and supports byte-range seeking. Sidecars and hidden
 files are ignored. No audio is copied or uploaded; local pages and metadata are
 excluded from static builds. Restart development after adding or renaming files.
 
+For private versions, session order and album drafts, use the master list at
+`.local-tracks/studio/TRACKS.md` through chat or edit it and ask Codex to import it.
+`node scripts/studio-manage.mjs refresh --apply` discovers recordings and selects
+likely associated versions. Local music pages reflect the private drafts; static
+builds retain the published catalogue. `/studio` remains an optional picker.
+See [STUDIO-VERSIONS.md](STUDIO-VERSIONS.md) for editing and later Roam reconciliation.
+
 For phone access on **trusted Wi-Fi**, run `pnpm dev:phone`. It starts a separate
 loopback-only development server and prints a private link to open on your phone.
 Wait for Astro to be ready, keep your Mac awake, and use the same Wi-Fi on both
@@ -95,6 +102,8 @@ for the listening view. Press **Esc** to return. Detected sections are suggestio
 not confirmed musical annotations; no instrument stems or beat grid are invented.
 
 See [LAUNCH.md](LAUNCH.md) for the production domain, security headers, preview indexing policy, CI, and deployment checks.
+
+See [VISUAL-SYSTEM-SPEC.md](VISUAL-SYSTEM-SPEC.md) for the visual-system architecture, authored trial tracks, extension contract, default-playthrough requirements and Claude review handoff. It documents the unresolved particle-continuity defect; the current trials are not a finished catalogue-wide authoring pipeline.
 
 ## Commands
 
@@ -133,3 +142,19 @@ No files are removed or images altered in the source tree.
 The upload copy uses placeholder CV contact details, replaces the shared layout's
 personal LinkedIn links, and omits the CV PDF and its download link. The source
 CV, PDF and live site remain unchanged.
+
+## Particle continuity diagnostics
+
+See [Plan E’s report](CONTINUITY-REPORT.md) for the GPU evidence, complete control
+ownership inventory, trial-authoring schema and section comparisons. `/sky`
+shows current control owners. On `/unreleased?debug=1`, press **J** or use
+**Mark jump** to download the recent frame journal and screenshot pair.
+
+Real trial authoring stays in ignored `.local-tracks/authoring/` files. Reanalysis
+verifies master/ALS identities and retains last-good output on failure. Run
+`node --experimental-strip-types scripts/verify-trial-authoring.mjs` to verify
+preservation on copies. No catalogue-wide reanalysis is needed for this check.
+
+### Locator arcs
+
+The [locator convention](docs/locator-convention.md) maps Ableton structure to a five-rung visual arc without per-song look tuning. `npm run storyboards` compiles published inputs; `npm run arcs:report` prints source, rungs, peak and warnings. `/sky?ladder=0|1` compares the old path and the ladder, with a live timeline strip. [CODEX-ARCS.md](CODEX-ARCS.md) records the provisional values, rendered measurements, continuity evidence and listening clips. F1's upstream Ableton/SQLite/planner implementation is a separate repository task.

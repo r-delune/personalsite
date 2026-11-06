@@ -1,0 +1,124 @@
+{
+  "version": 2,
+  "label": "arcs-breakdown",
+  "method": "RGBA32F debug target; unchanged production vertex shader; point-centre fragment opacity before body occlusion/postprocessing",
+  "limitations": [
+    "Fixed-camera runs; far-dust opacity is before opaque body occlusion, so flags require attribution.",
+    "Synthetic lab transport samples real trial storyboards, not an audible-device alignment test.",
+    "No claim of exhaustive seed coverage."
+  ],
+  "detector": {
+    "acceleration": 12,
+    "hitAcceleration": 830.9071874999998,
+    "alphaFloor": 0.004
+  },
+  "tracks": [
+    {
+      "slug": "sports-day",
+      "storyHash": "21ea5cd72b3f56b26b80d34d3c72cf8bb24b9e4f52395b7543d5bcca375ae43a",
+      "matchingAnalysis": true,
+      "scenarios": [
+        {
+          "name": "boundary-36-30",
+          "file": "sports-day-boundary-36-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-49-30",
+          "file": "sports-day-boundary-49-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-68-30",
+          "file": "sports-day-boundary-68-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-80-30",
+          "file": "sports-day-boundary-80-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-138-30",
+          "file": "sports-day-boundary-138-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-153-30",
+          "file": "sports-day-boundary-153-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "peak-30",
+          "file": "sports-day-peak-30.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-36-60",
+          "file": "sports-day-boundary-36-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-49-60",
+          "file": "sports-day-boundary-49-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-68-60",
+          "file": "sports-day-boundary-68-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-80-60",
+          "file": "sports-day-boundary-80-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-138-60",
+          "file": "sports-day-boundary-138-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-153-60",
+          "file": "sports-day-boundary-153-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "peak-60",
+          "file": "sports-day-peak-60.json.gz",
+          "frames": 720,
+          "jumps": 0,
+          "stalls": 0
+        }
+      ],
+      "sections": []
+    }
+  ],
+  "errors": []
+}

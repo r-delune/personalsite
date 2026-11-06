@@ -1,0 +1,2048 @@
+{
+  "method": "Fixed camera, native-clock simulation at 60Hz; 3fps canvas captures encoded to 20s. Linear sRGB Rec.709 mean over canvas. Eight one-second samples per rung at identical native times; forced rung for controlled comparison.",
+  "measurements": [
+    {
+      "track": "electrocratloe10_cm26",
+      "ladder": false,
+      "values": [
+        {
+          "rung": 0,
+          "mean": 0.009814563772890129,
+          "samples": [
+            0.009562522704073748,
+            0.009994562979694257,
+            0.009574279381792093,
+            0.009943867239715482,
+            0.009805407714323151,
+            0.009503887512200005,
+            0.010254822277553245,
+            0.009877160373769053
+          ]
+        }
+      ]
+    },
+    {
+      "track": "monica3",
+      "ladder": false,
+      "values": [
+        {
+          "rung": 0,
+          "mean": 0.011920111500470409,
+          "samples": [
+            0.01194084095036592,
+            0.012272776948449145,
+            0.012108044384778242,
+            0.01185374192029647,
+            0.011981535450018501,
+            0.011560544227069158,
+            0.012059648299294175,
+            0.011583759823491645
+          ]
+        }
+      ]
+    },
+    {
+      "track": "ehten",
+      "ladder": false,
+      "values": [
+        {
+          "rung": 0,
+          "mean": 0.008459236303218869,
+          "samples": [
+            0.008202350888937358,
+            0.008547009256366044,
+            0.00868391556725935,
+            0.008360761788336377,
+            0.008114706067727065,
+            0.008201423247795225,
+            0.008596760745126967,
+            0.00896696286420256
+          ]
+        }
+      ]
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "ladder": true,
+      "values": [
+        {
+          "rung": 1,
+          "mean": 0.0026145801991819804,
+          "samples": [
+            0.002554658682630575,
+            0.002678290275236153,
+            0.0026368736567960174,
+            0.002626302559513073,
+            0.0025964774709471127,
+            0.0025493563657837987,
+            0.002664416486643239,
+            0.0026102660959058744
+          ]
+        },
+        {
+          "rung": 2,
+          "mean": 0.0039326004338979354,
+          "samples": [
+            0.003739782040131842,
+            0.004271107549098355,
+            0.004257564454298263,
+            0.003899368156182789,
+            0.0038122871637348097,
+            0.003716311159683891,
+            0.0039371639753963995,
+            0.003827218972657132
+          ]
+        },
+        {
+          "rung": 3,
+          "mean": 0.005550421614512703,
+          "samples": [
+            0.005320422230402494,
+            0.005831896425084317,
+            0.005844624821370557,
+            0.005576094877418209,
+            0.0054388897028031565,
+            0.005281271787318548,
+            0.005644018420979338,
+            0.0054661546507250025
+          ]
+        },
+        {
+          "rung": 4,
+          "mean": 0.0074484712223905954,
+          "samples": [
+            0.007170481822083633,
+            0.00782731420559431,
+            0.007640158646864041,
+            0.0074828548014527225,
+            0.007332325917822683,
+            0.00711320806042394,
+            0.007640244075586073,
+            0.007381182249297358
+          ]
+        },
+        {
+          "rung": 5,
+          "mean": 0.009744054957130037,
+          "samples": [
+            0.0094217782285257,
+            0.010023736695512684,
+            0.009840369014309428,
+            0.00985585911399192,
+            0.009651904193323756,
+            0.009353911200405574,
+            0.010079604153795899,
+            0.009725277057175323
+          ]
+        }
+      ]
+    },
+    {
+      "track": "monica3",
+      "ladder": true,
+      "values": [
+        {
+          "rung": 1,
+          "mean": 0.0030203140481255657,
+          "samples": [
+            0.003007842345541795,
+            0.003120861082204034,
+            0.003112574371654426,
+            0.003007056216889789,
+            0.0030172686463665996,
+            0.002948282231804997,
+            0.0030178631218148845,
+            0.002930764368728
+          ]
+        },
+        {
+          "rung": 2,
+          "mean": 0.004501716611990796,
+          "samples": [
+            0.0044704830163616975,
+            0.004714996824394039,
+            0.004743590332314521,
+            0.004467572673309977,
+            0.004480112249702532,
+            0.0043475107806250505,
+            0.004478963779068117,
+            0.004310503240150431
+          ]
+        },
+        {
+          "rung": 3,
+          "mean": 0.006412619542795654,
+          "samples": [
+            0.006394366361889298,
+            0.006684458397329959,
+            0.00667578673248349,
+            0.0063772230132293885,
+            0.00641518329454148,
+            0.006202587946384249,
+            0.006411427676731981,
+            0.006139922919775384
+          ]
+        },
+        {
+          "rung": 4,
+          "mean": 0.008674211896519284,
+          "samples": [
+            0.008663652608767627,
+            0.009009971476189581,
+            0.008966605872327118,
+            0.00864016761977674,
+            0.008706865595448763,
+            0.00840219175627744,
+            0.008697034311910476,
+            0.008307205931456533
+          ]
+        },
+        {
+          "rung": 5,
+          "mean": 0.011435269653239282,
+          "samples": [
+            0.011434859163316886,
+            0.011872005297106525,
+            0.011748426780095704,
+            0.011396441930133826,
+            0.011503342377566266,
+            0.011092513953368658,
+            0.011481632852985414,
+            0.010952934871340978
+          ]
+        }
+      ]
+    },
+    {
+      "track": "ehten",
+      "ladder": true,
+      "values": [
+        {
+          "rung": 1,
+          "mean": 0.0017304151709368917,
+          "samples": [
+            0.0016919962827783416,
+            0.0018301411150202988,
+            0.0018634353001896727,
+            0.0017129714168072976,
+            0.0016716744814747006,
+            0.0016820323124283828,
+            0.001722104351566763,
+            0.0016689661072296768
+          ]
+        },
+        {
+          "rung": 2,
+          "mean": 0.002664901221792216,
+          "samples": [
+            0.0026452989996374934,
+            0.0028810493435217467,
+            0.002914646389511138,
+            0.002633970377429243,
+            0.0025067651843010265,
+            0.0025209783724369837,
+            0.002604305738604792,
+            0.0026121953688953044
+          ]
+        },
+        {
+          "rung": 3,
+          "mean": 0.003870246870619744,
+          "samples": [
+            0.003840253487726247,
+            0.00410153836062457,
+            0.004112247558476073,
+            0.0037982489243477964,
+            0.0036533474288696164,
+            0.0036846422189290963,
+            0.0038355474176358178,
+            0.003936149568348736
+          ]
+        },
+        {
+          "rung": 4,
+          "mean": 0.005366069825092631,
+          "samples": [
+            0.005300909712040957,
+            0.005598154932940011,
+            0.005669939236628021,
+            0.005284083681835852,
+            0.00506357609745892,
+            0.0051071081529956795,
+            0.005338780945496647,
+            0.005566005841344955
+          ]
+        },
+        {
+          "rung": 5,
+          "mean": 0.007215787790859934,
+          "samples": [
+            0.007078683231910225,
+            0.007438350401092418,
+            0.007544241345532709,
+            0.007103208594797963,
+            0.006820538415899519,
+            0.0068842548262548495,
+            0.007229261836510273,
+            0.007627763674881519
+          ]
+        }
+      ]
+    },
+    {
+      "track": "rathmore-lawn",
+      "ladder": false,
+      "values": [
+        {
+          "rung": 0,
+          "mean": 0.00926261133879857,
+          "samples": [
+            0.009284934915018462,
+            0.009387944958255866,
+            0.009311621906207511,
+            0.009277082169078217,
+            0.009237547048529903,
+            0.009119248510463855,
+            0.009296381455724987,
+            0.009186129747109745
+          ]
+        }
+      ]
+    },
+    {
+      "track": "rathmore-lawn",
+      "ladder": true,
+      "values": [
+        {
+          "rung": 1,
+          "mean": 0.00198689216815838,
+          "samples": [
+            0.0019625240659633773,
+            0.0020473490485179743,
+            0.002057265790762677,
+            0.0019819584717685164,
+            0.0019603398179741144,
+            0.0019569137576603713,
+            0.0019732031006425756,
+            0.001955583291977434
+          ]
+        },
+        {
+          "rung": 2,
+          "mean": 0.0031400673353771296,
+          "samples": [
+            0.003049571778812103,
+            0.0032994080633634757,
+            0.0034240516132079493,
+            0.003109716984979481,
+            0.003061124021061266,
+            0.0030489675289191837,
+            0.0030792190694906357,
+            0.0030484796231829412
+          ]
+        },
+        {
+          "rung": 3,
+          "mean": 0.004632513957809833,
+          "samples": [
+            0.004535826272737959,
+            0.0047879484581787556,
+            0.0049037403993324145,
+            0.004606869984840906,
+            0.0045543225071893925,
+            0.004539778047098553,
+            0.004589427866888987,
+            0.0045421981262116886
+          ]
+        },
+        {
+          "rung": 4,
+          "mean": 0.006486598809415243,
+          "samples": [
+            0.006367763338117321,
+            0.006672519434773106,
+            0.006768814449493793,
+            0.0064653398191384884,
+            0.00639933569920159,
+            0.006376066774011051,
+            0.0064549193919030915,
+            0.006388031568683509
+          ]
+        },
+        {
+          "rung": 5,
+          "mean": 0.008801009104440987,
+          "samples": [
+            0.008657608711199602,
+            0.008901011444482465,
+            0.009164015947186159,
+            0.008814190032437757,
+            0.008711798121443189,
+            0.008671097239641358,
+            0.008787516174637033,
+            0.008700835164500329
+          ]
+        }
+      ]
+    },
+    {
+      "track": "robitussen",
+      "ladder": false,
+      "values": [
+        {
+          "rung": 0,
+          "mean": 0.008029097999952045,
+          "samples": [
+            0.007925180685165739,
+            0.008224803864278714,
+            0.008023466739083655,
+            0.007975988758688895,
+            0.00841300863572789,
+            0.007778009209369018,
+            0.007598078177260843,
+            0.008294247930041606
+          ]
+        }
+      ]
+    },
+    {
+      "track": "robitussen",
+      "ladder": true,
+      "values": [
+        {
+          "rung": 1,
+          "mean": 0.0017260658755189446,
+          "samples": [
+            0.0017018534167733605,
+            0.0017945609296428674,
+            0.001790149953244801,
+            0.00171877783208679,
+            0.0017367824914259567,
+            0.001684792256846525,
+            0.0016660361159092053,
+            0.00171557400822205
+          ]
+        },
+        {
+          "rung": 2,
+          "mean": 0.00251174322250138,
+          "samples": [
+            0.0024215343156650105,
+            0.0027282001200072863,
+            0.0027479690334219317,
+            0.0024663304212908083,
+            0.0024951503915245934,
+            0.0023974065139851946,
+            0.0023651529695168597,
+            0.002472202014599355
+          ]
+        },
+        {
+          "rung": 3,
+          "mean": 0.003514148756498734,
+          "samples": [
+            0.0034012251045084053,
+            0.0036952441873640217,
+            0.0037428691935325127,
+            0.003471374018205639,
+            0.003546767827204289,
+            0.0033891569855586737,
+            0.003338561633244647,
+            0.003527991102371682
+          ]
+        },
+        {
+          "rung": 4,
+          "mean": 0.004757247364339396,
+          "samples": [
+            0.0046075647696890605,
+            0.0049958866447055135,
+            0.0050513250922405535,
+            0.004661839022188418,
+            0.004827734742143914,
+            0.004593553349491158,
+            0.004516612083278761,
+            0.004803463210977789
+          ]
+        },
+        {
+          "rung": 5,
+          "mean": 0.006219036943018796,
+          "samples": [
+            0.006096491039191781,
+            0.0062970635831958045,
+            0.0062370744937741505,
+            0.006194468226146459,
+            0.0064383534704494875,
+            0.006100664492529512,
+            0.005988168324217207,
+            0.006400011914645969
+          ]
+        }
+      ]
+    },
+    {
+      "track": "rona-jam",
+      "ladder": false,
+      "values": [
+        {
+          "rung": 0,
+          "mean": 0.010494282785606355,
+          "samples": [
+            0.01086590885117863,
+            0.01061886627311192,
+            0.010271296636509704,
+            0.010523721419540812,
+            0.010393630181805957,
+            0.010615415055821194,
+            0.010215954483118133,
+            0.0104494693837645
+          ]
+        }
+      ]
+    },
+    {
+      "track": "rona-jam",
+      "ladder": true,
+      "values": [
+        {
+          "rung": 1,
+          "mean": 0.0020805859648750764,
+          "samples": [
+            0.00210312245165303,
+            0.0021723163976625453,
+            0.0021500652671089283,
+            0.0020738113337142395,
+            0.002039633119058802,
+            0.0020669729045456908,
+            0.0019929164623026657,
+            0.0020458497829547117
+          ]
+        },
+        {
+          "rung": 2,
+          "mean": 0.003345508829260516,
+          "samples": [
+            0.003373956559195055,
+            0.0035266461289140474,
+            0.0035594390607207402,
+            0.003315676093527393,
+            0.003250805453020626,
+            0.0033025554264517307,
+            0.0031621330150042606,
+            0.003272858897250278
+          ]
+        },
+        {
+          "rung": 3,
+          "mean": 0.0050560081158461416,
+          "samples": [
+            0.005127493687089344,
+            0.0058831572440744585,
+            0.00482883722085077,
+            0.004969577650811508,
+            0.0049161679800595855,
+            0.0049895330553616475,
+            0.004767504915146306,
+            0.004965793173375512
+          ]
+        },
+        {
+          "rung": 4,
+          "mean": 0.00709881150874064,
+          "samples": [
+            0.0072779205797839945,
+            0.007352456753638237,
+            0.007239753709797285,
+            0.007103172854282673,
+            0.006973932082512988,
+            0.0070555821328935646,
+            0.006738870546833554,
+            0.007048803410182834
+          ]
+        },
+        {
+          "rung": 5,
+          "mean": 0.009666924533511388,
+          "samples": [
+            0.009971173068898323,
+            0.009946654978265815,
+            0.009684142236134235,
+            0.009685179203037818,
+            0.009541692526618198,
+            0.00963193889339599,
+            0.009210680791106811,
+            0.009663934570633909
+          ]
+        }
+      ]
+    },
+    {
+      "track": "sports-day",
+      "ladder": false,
+      "values": [
+        {
+          "rung": 0,
+          "mean": 0.007310907584498589,
+          "samples": [
+            0.007545952188186571,
+            0.006972339649430027,
+            0.0077498912624726895,
+            0.007215067659597742,
+            0.007418527293099353,
+            0.00694828046757989,
+            0.007110703851885905,
+            0.007526498303736527
+          ]
+        }
+      ]
+    },
+    {
+      "track": "sports-day",
+      "ladder": true,
+      "values": [
+        {
+          "rung": 1,
+          "mean": 0.001491431650250263,
+          "samples": [
+            0.0015264153624077082,
+            0.0015232375563375513,
+            0.0016139200375800498,
+            0.0014554254472829496,
+            0.0014788359316215915,
+            0.0014204762511748584,
+            0.0014299503557289464,
+            0.0014831922598684483
+          ]
+        },
+        {
+          "rung": 2,
+          "mean": 0.001901560485280145,
+          "samples": [
+            0.0018797453288839036,
+            0.002016385479682928,
+            0.0022726943152367647,
+            0.0018345666381713232,
+            0.0018305678501359007,
+            0.0017606341700814232,
+            0.0017751758203400543,
+            0.0018427142797088603
+          ]
+        },
+        {
+          "rung": 3,
+          "mean": 0.0024828819035312704,
+          "samples": [
+            0.0025082795919200997,
+            0.0028316200102665055,
+            0.002957151734546108,
+            0.0023713605108471774,
+            0.0023451372716055373,
+            0.00223980434692055,
+            0.0022589430544301104,
+            0.0023507587077140762
+          ]
+        },
+        {
+          "rung": 4,
+          "mean": 0.0032864659461240985,
+          "samples": [
+            0.0032101681450377654,
+            0.0037166938883609305,
+            0.003916683514516058,
+            0.0031352727820286646,
+            0.003140781183100745,
+            0.002990100979879855,
+            0.003022220476835801,
+            0.0031598065992329673
+          ]
+        },
+        {
+          "rung": 5,
+          "mean": 0.00418685987421697,
+          "samples": [
+            0.0042129175610661285,
+            0.004271017725235015,
+            0.0047021222665010265,
+            0.004085206572131227,
+            0.004141437185785134,
+            0.003930835648519775,
+            0.003976815959344245,
+            0.004174526075153205
+          ]
+        }
+      ]
+    }
+  ],
+  "clips": [
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "major-0",
+      "at": 0,
+      "start": 0,
+      "ladder": false,
+      "file": "clips/electrocratloe10_cm26-major-0-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "major-1",
+      "at": 16.551724137931036,
+      "start": 6.551724137931036,
+      "ladder": false,
+      "file": "clips/electrocratloe10_cm26-major-1-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "major-2",
+      "at": 46.3448275862069,
+      "start": 36.3448275862069,
+      "ladder": false,
+      "file": "clips/electrocratloe10_cm26-major-2-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "major-3",
+      "at": 72.82758620689656,
+      "start": 62.827586206896555,
+      "ladder": false,
+      "file": "clips/electrocratloe10_cm26-major-3-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "major-4",
+      "at": 86.06896551724138,
+      "start": 76.06896551724138,
+      "ladder": false,
+      "file": "clips/electrocratloe10_cm26-major-4-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "major-5",
+      "at": 129.10344827586206,
+      "start": 119.10344827586206,
+      "ladder": false,
+      "file": "clips/electrocratloe10_cm26-major-5-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "major-6",
+      "at": 168.82758620689654,
+      "start": 158.82758620689654,
+      "ladder": false,
+      "file": "clips/electrocratloe10_cm26-major-6-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "peak",
+      "at": 148.315405,
+      "start": 138.315405,
+      "ladder": false,
+      "file": "clips/electrocratloe10_cm26-peak-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-0",
+      "at": 0,
+      "start": 0,
+      "ladder": false,
+      "file": "clips/monica3-major-0-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-1",
+      "at": 6.620689655172414,
+      "start": 0,
+      "ladder": false,
+      "file": "clips/monica3-major-1-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-2",
+      "at": 26.482758620689655,
+      "start": 16.482758620689655,
+      "ladder": false,
+      "file": "clips/monica3-major-2-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-3",
+      "at": 52.354592175066315,
+      "start": 42.354592175066315,
+      "ladder": false,
+      "file": "clips/monica3-major-3-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-4",
+      "at": 65.79310344827586,
+      "start": 55.79310344827586,
+      "ladder": false,
+      "file": "clips/monica3-major-4-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-5",
+      "at": 79.44827586206897,
+      "start": 69.44827586206897,
+      "ladder": false,
+      "file": "clips/monica3-major-5-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-6",
+      "at": 132.41379310344828,
+      "start": 122.41379310344828,
+      "ladder": false,
+      "file": "clips/monica3-major-6-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-7",
+      "at": 145.6551724137931,
+      "start": 135.6551724137931,
+      "ladder": false,
+      "file": "clips/monica3-major-7-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-8",
+      "at": 158.89655172413794,
+      "start": 148.89655172413794,
+      "ladder": false,
+      "file": "clips/monica3-major-8-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-9",
+      "at": 165.51724137931035,
+      "start": 155.51724137931035,
+      "ladder": false,
+      "file": "clips/monica3-major-9-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-10",
+      "at": 184.85298968273105,
+      "start": 174.85298968273105,
+      "ladder": false,
+      "file": "clips/monica3-major-10-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-11",
+      "at": 198.6206896551724,
+      "start": 188.6206896551724,
+      "ladder": false,
+      "file": "clips/monica3-major-11-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-12",
+      "at": 244.9655172413793,
+      "start": 234.9655172413793,
+      "ladder": false,
+      "file": "clips/monica3-major-12-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-13",
+      "at": 277.28014345568226,
+      "start": 267.28014345568226,
+      "ladder": false,
+      "file": "clips/monica3-major-13-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-14",
+      "at": 317.7931034482759,
+      "start": 307.7931034482759,
+      "ladder": false,
+      "file": "clips/monica3-major-14-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-15",
+      "at": 369.96979862809604,
+      "start": 359.96979862809604,
+      "ladder": false,
+      "file": "clips/monica3-major-15-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "peak",
+      "at": 287.3416875,
+      "start": 277.3416875,
+      "ladder": false,
+      "file": "clips/monica3-peak-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "ehten",
+      "window": "major-0",
+      "at": 0,
+      "start": 0,
+      "ladder": false,
+      "file": "clips/ehten-major-0-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "ehten",
+      "window": "major-1",
+      "at": 48,
+      "start": 38,
+      "ladder": false,
+      "file": "clips/ehten-major-1-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "ehten",
+      "window": "peak",
+      "at": 55,
+      "start": 45,
+      "ladder": false,
+      "file": "clips/ehten-peak-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-0",
+      "at": 0,
+      "start": 0,
+      "ladder": false,
+      "file": "clips/rathmore-lawn-major-0-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "major-0",
+      "at": 0,
+      "start": 0,
+      "ladder": true,
+      "file": "clips/electrocratloe10_cm26-major-0-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "major-1",
+      "at": 16.551724137931036,
+      "start": 6.551724137931036,
+      "ladder": true,
+      "file": "clips/electrocratloe10_cm26-major-1-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "major-2",
+      "at": 46.3448275862069,
+      "start": 36.3448275862069,
+      "ladder": true,
+      "file": "clips/electrocratloe10_cm26-major-2-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "major-3",
+      "at": 72.82758620689656,
+      "start": 62.827586206896555,
+      "ladder": true,
+      "file": "clips/electrocratloe10_cm26-major-3-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "major-4",
+      "at": 86.06896551724138,
+      "start": 76.06896551724138,
+      "ladder": true,
+      "file": "clips/electrocratloe10_cm26-major-4-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "major-5",
+      "at": 129.10344827586206,
+      "start": 119.10344827586206,
+      "ladder": true,
+      "file": "clips/electrocratloe10_cm26-major-5-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "major-6",
+      "at": 168.82758620689654,
+      "start": 158.82758620689654,
+      "ladder": true,
+      "file": "clips/electrocratloe10_cm26-major-6-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "electrocratloe10_cm26",
+      "window": "peak",
+      "at": 148.315405,
+      "start": 138.315405,
+      "ladder": true,
+      "file": "clips/electrocratloe10_cm26-peak-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-0",
+      "at": 0,
+      "start": 0,
+      "ladder": true,
+      "file": "clips/monica3-major-0-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-1",
+      "at": 6.620689655172414,
+      "start": 0,
+      "ladder": true,
+      "file": "clips/monica3-major-1-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-2",
+      "at": 26.482758620689655,
+      "start": 16.482758620689655,
+      "ladder": true,
+      "file": "clips/monica3-major-2-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-3",
+      "at": 52.354592175066315,
+      "start": 42.354592175066315,
+      "ladder": true,
+      "file": "clips/monica3-major-3-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-4",
+      "at": 65.79310344827586,
+      "start": 55.79310344827586,
+      "ladder": true,
+      "file": "clips/monica3-major-4-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-5",
+      "at": 79.44827586206897,
+      "start": 69.44827586206897,
+      "ladder": true,
+      "file": "clips/monica3-major-5-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-6",
+      "at": 132.41379310344828,
+      "start": 122.41379310344828,
+      "ladder": true,
+      "file": "clips/monica3-major-6-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-7",
+      "at": 145.6551724137931,
+      "start": 135.6551724137931,
+      "ladder": true,
+      "file": "clips/monica3-major-7-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-8",
+      "at": 158.89655172413794,
+      "start": 148.89655172413794,
+      "ladder": true,
+      "file": "clips/monica3-major-8-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-9",
+      "at": 165.51724137931035,
+      "start": 155.51724137931035,
+      "ladder": true,
+      "file": "clips/monica3-major-9-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-10",
+      "at": 184.85298968273105,
+      "start": 174.85298968273105,
+      "ladder": true,
+      "file": "clips/monica3-major-10-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-11",
+      "at": 198.6206896551724,
+      "start": 188.6206896551724,
+      "ladder": true,
+      "file": "clips/monica3-major-11-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-12",
+      "at": 244.9655172413793,
+      "start": 234.9655172413793,
+      "ladder": true,
+      "file": "clips/monica3-major-12-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-13",
+      "at": 277.28014345568226,
+      "start": 267.28014345568226,
+      "ladder": true,
+      "file": "clips/monica3-major-13-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-14",
+      "at": 317.7931034482759,
+      "start": 307.7931034482759,
+      "ladder": true,
+      "file": "clips/monica3-major-14-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "major-15",
+      "at": 369.96979862809604,
+      "start": 359.96979862809604,
+      "ladder": true,
+      "file": "clips/monica3-major-15-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "monica3",
+      "window": "peak",
+      "at": 287.3416875,
+      "start": 277.3416875,
+      "ladder": true,
+      "file": "clips/monica3-peak-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "ehten",
+      "window": "major-0",
+      "at": 0,
+      "start": 0,
+      "ladder": true,
+      "file": "clips/ehten-major-0-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "ehten",
+      "window": "major-1",
+      "at": 48,
+      "start": 38,
+      "ladder": true,
+      "file": "clips/ehten-major-1-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "ehten",
+      "window": "peak",
+      "at": 55,
+      "start": 45,
+      "ladder": true,
+      "file": "clips/ehten-peak-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-1",
+      "at": 13.75,
+      "start": 3.75,
+      "ladder": false,
+      "file": "clips/rathmore-lawn-major-1-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-2",
+      "at": 54.75,
+      "start": 44.75,
+      "ladder": false,
+      "file": "clips/rathmore-lawn-major-2-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-3",
+      "at": 83.75,
+      "start": 73.75,
+      "ladder": false,
+      "file": "clips/rathmore-lawn-major-3-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-4",
+      "at": 111,
+      "start": 101,
+      "ladder": false,
+      "file": "clips/rathmore-lawn-major-4-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-5",
+      "at": 143,
+      "start": 133,
+      "ladder": false,
+      "file": "clips/rathmore-lawn-major-5-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-6",
+      "at": 196.25,
+      "start": 186.25,
+      "ladder": false,
+      "file": "clips/rathmore-lawn-major-6-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-7",
+      "at": 307.75,
+      "start": 297.75,
+      "ladder": false,
+      "file": "clips/rathmore-lawn-major-7-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-8",
+      "at": 328.75,
+      "start": 318.75,
+      "ladder": false,
+      "file": "clips/rathmore-lawn-major-8-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-9",
+      "at": 390,
+      "start": 380,
+      "ladder": false,
+      "file": "clips/rathmore-lawn-major-9-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "peak",
+      "at": 368,
+      "start": 358,
+      "ladder": false,
+      "file": "clips/rathmore-lawn-peak-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-0",
+      "at": 0,
+      "start": 0,
+      "ladder": true,
+      "file": "clips/rathmore-lawn-major-0-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-1",
+      "at": 13.75,
+      "start": 3.75,
+      "ladder": true,
+      "file": "clips/rathmore-lawn-major-1-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-2",
+      "at": 54.75,
+      "start": 44.75,
+      "ladder": true,
+      "file": "clips/rathmore-lawn-major-2-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-3",
+      "at": 83.75,
+      "start": 73.75,
+      "ladder": true,
+      "file": "clips/rathmore-lawn-major-3-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-4",
+      "at": 111,
+      "start": 101,
+      "ladder": true,
+      "file": "clips/rathmore-lawn-major-4-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-5",
+      "at": 143,
+      "start": 133,
+      "ladder": true,
+      "file": "clips/rathmore-lawn-major-5-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-6",
+      "at": 196.25,
+      "start": 186.25,
+      "ladder": true,
+      "file": "clips/rathmore-lawn-major-6-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-7",
+      "at": 307.75,
+      "start": 297.75,
+      "ladder": true,
+      "file": "clips/rathmore-lawn-major-7-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-8",
+      "at": 328.75,
+      "start": 318.75,
+      "ladder": true,
+      "file": "clips/rathmore-lawn-major-8-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "major-9",
+      "at": 390,
+      "start": 380,
+      "ladder": true,
+      "file": "clips/rathmore-lawn-major-9-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rathmore-lawn",
+      "window": "peak",
+      "at": 368,
+      "start": 358,
+      "ladder": true,
+      "file": "clips/rathmore-lawn-peak-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "robitussen",
+      "window": "major-0",
+      "at": 0,
+      "start": 0,
+      "ladder": false,
+      "file": "clips/robitussen-major-0-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "robitussen",
+      "window": "major-1",
+      "at": 10,
+      "start": 0,
+      "ladder": false,
+      "file": "clips/robitussen-major-1-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "robitussen",
+      "window": "major-2",
+      "at": 29,
+      "start": 19,
+      "ladder": false,
+      "file": "clips/robitussen-major-2-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "robitussen",
+      "window": "peak",
+      "at": 27,
+      "start": 17,
+      "ladder": false,
+      "file": "clips/robitussen-peak-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "robitussen",
+      "window": "major-0",
+      "at": 0,
+      "start": 0,
+      "ladder": true,
+      "file": "clips/robitussen-major-0-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "robitussen",
+      "window": "major-1",
+      "at": 10,
+      "start": 0,
+      "ladder": true,
+      "file": "clips/robitussen-major-1-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "robitussen",
+      "window": "major-2",
+      "at": 29,
+      "start": 19,
+      "ladder": true,
+      "file": "clips/robitussen-major-2-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "robitussen",
+      "window": "peak",
+      "at": 27,
+      "start": 17,
+      "ladder": true,
+      "file": "clips/robitussen-peak-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rona-jam",
+      "window": "major-0",
+      "at": 0,
+      "start": 0,
+      "ladder": false,
+      "file": "clips/rona-jam-major-0-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rona-jam",
+      "window": "major-1",
+      "at": 30,
+      "start": 20,
+      "ladder": false,
+      "file": "clips/rona-jam-major-1-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rona-jam",
+      "window": "major-2",
+      "at": 51,
+      "start": 41,
+      "ladder": false,
+      "file": "clips/rona-jam-major-2-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rona-jam",
+      "window": "major-3",
+      "at": 85,
+      "start": 75,
+      "ladder": false,
+      "file": "clips/rona-jam-major-3-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rona-jam",
+      "window": "major-4",
+      "at": 119,
+      "start": 109,
+      "ladder": false,
+      "file": "clips/rona-jam-major-4-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rona-jam",
+      "window": "peak",
+      "at": 107,
+      "start": 97,
+      "ladder": false,
+      "file": "clips/rona-jam-peak-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rona-jam",
+      "window": "major-0",
+      "at": 0,
+      "start": 0,
+      "ladder": true,
+      "file": "clips/rona-jam-major-0-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rona-jam",
+      "window": "major-1",
+      "at": 30,
+      "start": 20,
+      "ladder": true,
+      "file": "clips/rona-jam-major-1-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rona-jam",
+      "window": "major-2",
+      "at": 51,
+      "start": 41,
+      "ladder": true,
+      "file": "clips/rona-jam-major-2-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rona-jam",
+      "window": "major-3",
+      "at": 85,
+      "start": 75,
+      "ladder": true,
+      "file": "clips/rona-jam-major-3-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rona-jam",
+      "window": "major-4",
+      "at": 119,
+      "start": 109,
+      "ladder": true,
+      "file": "clips/rona-jam-major-4-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "rona-jam",
+      "window": "peak",
+      "at": 107,
+      "start": 97,
+      "ladder": true,
+      "file": "clips/rona-jam-peak-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "major-0",
+      "at": 0,
+      "start": 0,
+      "ladder": false,
+      "file": "clips/sports-day-major-0-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "major-1",
+      "at": 36,
+      "start": 26,
+      "ladder": false,
+      "file": "clips/sports-day-major-1-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "major-2",
+      "at": 49,
+      "start": 39,
+      "ladder": false,
+      "file": "clips/sports-day-major-2-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "major-3",
+      "at": 68,
+      "start": 58,
+      "ladder": false,
+      "file": "clips/sports-day-major-3-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "major-4",
+      "at": 80,
+      "start": 70,
+      "ladder": false,
+      "file": "clips/sports-day-major-4-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "major-5",
+      "at": 138,
+      "start": 128,
+      "ladder": false,
+      "file": "clips/sports-day-major-5-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "major-6",
+      "at": 153,
+      "start": 143,
+      "ladder": false,
+      "file": "clips/sports-day-major-6-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "peak",
+      "at": 128,
+      "start": 118,
+      "ladder": false,
+      "file": "clips/sports-day-peak-off.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "major-0",
+      "at": 0,
+      "start": 0,
+      "ladder": true,
+      "file": "clips/sports-day-major-0-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "major-1",
+      "at": 36,
+      "start": 26,
+      "ladder": true,
+      "file": "clips/sports-day-major-1-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "major-2",
+      "at": 49,
+      "start": 39,
+      "ladder": true,
+      "file": "clips/sports-day-major-2-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "major-3",
+      "at": 68,
+      "start": 58,
+      "ladder": true,
+      "file": "clips/sports-day-major-3-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "major-4",
+      "at": 80,
+      "start": 70,
+      "ladder": true,
+      "file": "clips/sports-day-major-4-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "major-5",
+      "at": 138,
+      "start": 128,
+      "ladder": true,
+      "file": "clips/sports-day-major-5-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "major-6",
+      "at": 153,
+      "start": 143,
+      "ladder": true,
+      "file": "clips/sports-day-major-6-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    },
+    {
+      "track": "sports-day",
+      "window": "peak",
+      "at": 128,
+      "start": 118,
+      "ladder": true,
+      "file": "clips/sports-day-peak-on.mp4",
+      "status": "matched audio; 3fps native-clock visual",
+      "noticed": "",
+      "motivated": "",
+      "tooMuch": ""
+    }
+  ],
+  "errors": []
+}

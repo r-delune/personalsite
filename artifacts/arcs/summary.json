@@ -1,0 +1,172 @@
+{
+  "rows": [
+    {
+      "track": "electrocratloe10_cm26",
+      "baseline": 0.009814563772890129,
+      "rungs": [
+        0.0026145801991819804,
+        0.0039326004338979354,
+        0.005550421614512703,
+        0.0074484712223905954,
+        0.009744054957130037
+      ],
+      "peakToQuiet": 3.7268143314856603,
+      "quietReduction": 0.7336019960047541,
+      "ambientLowNoHigher": true
+    },
+    {
+      "track": "monica3",
+      "baseline": 0.011920111500470409,
+      "rungs": [
+        0.0030203140481255657,
+        0.004501716611990796,
+        0.006412619542795654,
+        0.008674211896519284,
+        0.011435269653239282
+      ],
+      "peakToQuiet": 3.7861194137530547,
+      "quietReduction": 0.7466203191130911,
+      "ambientLowNoHigher": true
+    },
+    {
+      "track": "ehten",
+      "baseline": 0.008459236303218869,
+      "rungs": [
+        0.0017304151709368917,
+        0.002664901221792216,
+        0.003870246870619744,
+        0.005366069825092631,
+        0.007215787790859934
+      ],
+      "peakToQuiet": 4.169974877735913,
+      "quietReduction": 0.7954407337836819,
+      "ambientLowNoHigher": true
+    },
+    {
+      "track": "rathmore-lawn",
+      "baseline": 0.00926261133879857,
+      "rungs": [
+        0.00198689216815838,
+        0.0031400673353771296,
+        0.004632513957809833,
+        0.006486598809415243,
+        0.008801009104440987
+      ],
+      "peakToQuiet": 4.429535354502156,
+      "quietReduction": 0.7854933025381485,
+      "ambientLowNoHigher": true
+    },
+    {
+      "track": "robitussen",
+      "baseline": 0.008029097999952045,
+      "rungs": [
+        0.0017260658755189446,
+        0.00251174322250138,
+        0.003514148756498734,
+        0.004757247364339396,
+        0.006219036943018796
+      ],
+      "peakToQuiet": 3.6030125102548776,
+      "quietReduction": 0.7850236881491228,
+      "ambientLowNoHigher": true
+    },
+    {
+      "track": "rona-jam",
+      "baseline": 0.010494282785606355,
+      "rungs": [
+        0.0020805859648750764,
+        0.003345508829260516,
+        0.0050560081158461416,
+        0.00709881150874064,
+        0.009666924533511388
+      ],
+      "peakToQuiet": 4.64625095848506,
+      "quietReduction": 0.801741004375378,
+      "ambientLowNoHigher": true
+    },
+    {
+      "track": "sports-day",
+      "baseline": 0.007310907584498589,
+      "rungs": [
+        0.001491431650250263,
+        0.001901560485280145,
+        0.0024828819035312704,
+        0.0032864659461240985,
+        0.00418685987421697
+      ],
+      "peakToQuiet": 2.807275729675183,
+      "quietReduction": 0.7959991105054365,
+      "ambientLowNoHigher": true
+    }
+  ],
+  "continuity": [
+    {
+      "directory": "arcs-breakdown-2026-11-06T14-43-16-772Z",
+      "errors": [],
+      "tracks": [
+        {
+          "slug": "sports-day",
+          "scenarios": 14,
+          "frames": 4320,
+          "flags": 0
+        }
+      ]
+    },
+    {
+      "directory": "arcs-ownership-2026-11-06T14-40-01-103Z",
+      "errors": [],
+      "tracks": [
+        {
+          "slug": "electrocratloe10_cm26",
+          "scenarios": 14,
+          "frames": 4320,
+          "flags": 0
+        },
+        {
+          "slug": "monica3",
+          "scenarios": 32,
+          "frames": 9180,
+          "flags": 0
+        },
+        {
+          "slug": "ehten",
+          "scenarios": 4,
+          "frames": 1620,
+          "flags": 0
+        },
+        {
+          "slug": "rathmore-lawn",
+          "scenarios": 20,
+          "frames": 5940,
+          "flags": 0
+        },
+        {
+          "slug": "robitussen",
+          "scenarios": 6,
+          "frames": 2160,
+          "flags": 0
+        },
+        {
+          "slug": "rona-jam",
+          "scenarios": 10,
+          "frames": 3240,
+          "flags": 0
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "result": {
+      "before": 0,
+      "first": 0.7,
+      "after": 0.7,
+      "replay": 0,
+      "once": true
+    },
+    "errors": []
+  },
+  "clips": 114,
+  "clipErrors": [],
+  "boards": 136,
+  "maxBytes": 6142
+}

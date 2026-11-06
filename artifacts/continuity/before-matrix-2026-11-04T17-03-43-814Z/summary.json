@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "label": "before-matrix",
+  "method": "RGBA32F debug target; unchanged production vertex shader; point-centre fragment opacity before body occlusion/postprocessing",
+  "limitations": [
+    "Fixed-camera runs; far-dust opacity is before opaque body occlusion, so flags require attribution.",
+    "Synthetic lab transport samples real trial storyboards, not an audible-device alignment test.",
+    "No claim of exhaustive seed coverage."
+  ],
+  "detector": {
+    "acceleration": 12,
+    "hitAcceleration": 192,
+    "alphaFloor": 0.004
+  },
+  "tracks": [],
+  "errors": [
+    "Error: page.evaluate: Target page, context or browser has been closed"
+  ]
+}

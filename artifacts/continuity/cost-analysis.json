@@ -1,0 +1,116 @@
+{
+  "source": "cost-2026-11-05T01-06-24-701Z.json",
+  "method": "Standard median (average middle pair for even sample count); p95 nearest rank; arithmetic reanalysis of preserved raw query completions",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+  "pairs": [
+    {
+      "round": 0,
+      "beforeMedian": 8.552395,
+      "afterMedian": 10.697249,
+      "deltaMedian": 2.1448539999999987,
+      "beforeP95": 12.07425,
+      "afterP95": 13.706708,
+      "deltaP95": 1.6324580000000015,
+      "calls": [
+        6,
+        6
+      ],
+      "submitted": [
+        247000,
+        247000
+      ]
+    },
+    {
+      "round": 1,
+      "beforeMedian": 8.02875,
+      "afterMedian": 8.368208,
+      "deltaMedian": 0.3394579999999987,
+      "beforeP95": 9.214958,
+      "afterP95": 11.000958,
+      "deltaP95": 1.7860000000000014,
+      "calls": [
+        6,
+        6
+      ],
+      "submitted": [
+        247000,
+        247000
+      ]
+    },
+    {
+      "round": 2,
+      "beforeMedian": 8.418708,
+      "afterMedian": 6.8213740000000005,
+      "deltaMedian": -1.597334,
+      "beforeP95": 9.755166,
+      "afterP95": 8.092375,
+      "deltaP95": -1.6627909999999986,
+      "calls": [
+        6,
+        6
+      ],
+      "submitted": [
+        247000,
+        247000
+      ]
+    },
+    {
+      "round": 3,
+      "beforeMedian": 7.3464995,
+      "afterMedian": 7.457269999999999,
+      "deltaMedian": 0.11077049999999922,
+      "beforeP95": 8.769375,
+      "afterP95": 9.445624,
+      "deltaP95": 0.6762490000000003,
+      "calls": [
+        6,
+        6
+      ],
+      "submitted": [
+        247000,
+        247000
+      ]
+    },
+    {
+      "round": 4,
+      "beforeMedian": 7.809,
+      "afterMedian": 8.943208,
+      "deltaMedian": 1.134208,
+      "beforeP95": 9.258624,
+      "afterP95": 10.510833,
+      "deltaP95": 1.2522090000000006,
+      "calls": [
+        6,
+        6
+      ],
+      "submitted": [
+        247000,
+        247000
+      ]
+    },
+    {
+      "round": 5,
+      "beforeMedian": 7.2145,
+      "afterMedian": 8.435708,
+      "deltaMedian": 1.2212079999999998,
+      "beforeP95": 11.857833,
+      "afterP95": 12.698624,
+      "deltaP95": 0.8407910000000012,
+      "calls": [
+        6,
+        6
+      ],
+      "submitted": [
+        247000,
+        247000
+      ]
+    }
+  ],
+  "medianPairedDelta": 0.7368329999999994,
+  "medianP95Delta": 1.0465000000000009,
+  "range": [
+    -1.597334,
+    2.1448539999999987
+  ],
+  "errors": []
+}

@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "label": "before",
+  "method": "RGBA32F debug target; unchanged production vertex shader; point-centre fragment opacity before body occlusion/postprocessing",
+  "limitations": [
+    "Fixed-camera runs; far-dust opacity is before opaque body occlusion, so flags require attribution.",
+    "Synthetic lab transport samples real trial storyboards, not an audible-device alignment test.",
+    "No claim of exhaustive seed coverage."
+  ],
+  "detector": {
+    "acceleration": 12,
+    "hitAcceleration": 192,
+    "alphaFloor": 0.004
+  },
+  "tracks": [
+    {
+      "slug": "synthetic",
+      "storyHash": "a6a8a187896f6b6c27d9cdd79c9d15296ad3f489e618a7a508dcdb944f400c25",
+      "scenarios": [
+        {
+          "name": "held-0-30",
+          "file": "synthetic-held-0-30.json",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        }
+      ],
+      "sections": [
+        {
+          "index": 0,
+          "time": 10,
+          "file": "synthetic-section-0.png"
+        },
+        {
+          "index": 1,
+          "time": 34,
+          "file": "synthetic-section-1.png"
+        },
+        {
+          "index": 2,
+          "time": 58,
+          "file": "synthetic-section-2.png"
+        },
+        {
+          "index": 3,
+          "time": 82,
+          "file": "synthetic-section-3.png"
+        },
+        {
+          "index": 4,
+          "time": 106,
+          "file": "synthetic-section-4.png"
+        },
+        {
+          "index": 5,
+          "time": 130,
+          "file": "synthetic-section-5.png"
+        },
+        {
+          "index": 6,
+          "time": 154,
+          "file": "synthetic-section-6.png"
+        },
+        {
+          "index": 7,
+          "time": 178,
+          "file": "synthetic-section-7.png"
+        }
+      ]
+    },
+    {
+      "slug": "electrocratloe10_cm26",
+      "storyHash": "9d171ee8e999650da6838d7dbed6134535879d1c9d8174b66933062d76d6a689",
+      "scenarios": [
+        {
+          "name": "held-0-30",
+          "file": "electrocratloe10_cm26-held-0-30.json",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        }
+      ],
+      "sections": [
+        {
+          "index": 0,
+          "time": 10,
+          "file": "electrocratloe10_cm26-section-0.png"
+        },
+        {
+          "index": 1,
+          "time": 26.551724137931036,
+          "file": "electrocratloe10_cm26-section-1.png"
+        },
+        {
+          "index": 2,
+          "time": 56.3448275862069,
+          "file": "electrocratloe10_cm26-section-2.png"
+        },
+        {
+          "index": 3,
+          "time": 82.82758620689656,
+          "file": "electrocratloe10_cm26-section-3.png"
+        },
+        {
+          "index": 4,
+          "time": 96.06896551724138,
+          "file": "electrocratloe10_cm26-section-4.png"
+        },
+        {
+          "index": 5,
+          "time": 139.10344827586206,
+          "file": "electrocratloe10_cm26-section-5.png"
+        },
+        {
+          "index": 6,
+          "time": 178.82758620689654,
+          "file": "electrocratloe10_cm26-section-6.png"
+        }
+      ]
+    },
+    {
+      "slug": "monica3",
+      "storyHash": "e48485c8915ac62a4d369f6add6fdd03e318aab270329d0a883fe70e5fc6c0b3",
+      "scenarios": [
+        {
+          "name": "held-0-30",
+          "file": "monica3-held-0-30.json",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        }
+      ],
+      "sections": [
+        {
+          "index": 0,
+          "time": 6.520689655172414,
+          "file": "monica3-section-0.png"
+        },
+        {
+          "index": 1,
+          "time": 16.620689655172413,
+          "file": "monica3-section-1.png"
+        },
+        {
+          "index": 2,
+          "time": 36.48275862068965,
+          "file": "monica3-section-2.png"
+        },
+        {
+          "index": 3,
+          "time": 62.354592175066315,
+          "file": "monica3-section-3.png"
+        },
+        {
+          "index": 4,
+          "time": 75.79310344827586,
+          "file": "monica3-section-4.png"
+        },
+        {
+          "index": 5,
+          "time": 89.44827586206897,
+          "file": "monica3-section-5.png"
+        },
+        {
+          "index": 6,
+          "time": 142.41379310344828,
+          "file": "monica3-section-6.png"
+        },
+        {
+          "index": 7,
+          "time": 155.6551724137931,
+          "file": "monica3-section-7.png"
+        },
+        {
+          "index": 8,
+          "time": 165.41724137931035,
+          "file": "monica3-section-8.png"
+        },
+        {
+          "index": 9,
+          "time": 175.51724137931035,
+          "file": "monica3-section-9.png"
+        },
+        {
+          "index": 10,
+          "time": 194.85298968273105,
+          "file": "monica3-section-10.png"
+        },
+        {
+          "index": 11,
+          "time": 208.6206896551724,
+          "file": "monica3-section-11.png"
+        },
+        {
+          "index": 12,
+          "time": 254.9655172413793,
+          "file": "monica3-section-12.png"
+        },
+        {
+          "index": 13,
+          "time": 287.28014345568226,
+          "file": "monica3-section-13.png"
+        },
+        {
+          "index": 14,
+          "time": 327.7931034482759,
+          "file": "monica3-section-14.png"
+        },
+        {
+          "index": 15,
+          "time": 379.96979862809604,
+          "file": "monica3-section-15.png"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

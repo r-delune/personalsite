@@ -1,0 +1,477 @@
+
+> arcs:report
+> node scripts/arcs-report.mjs
+
+Border Radius Safety [10314] | inferred rise-fall | 0:2 → 55:3 → 94:4 → 122:5 → 145:3 → 164:1 | PEAK 127 | minors 0
+  ! No authored PEAK; inferred from score
+Houseonthehill [111765937] | inferred rise-fall | 0:1 → 30:1 → 54:1 → 78:1 → 102:1 → 126:1 → 156:2 → 211:3 → 245:4 → 300:5 → 315:3 → 336:1 → 372:1 | PEAK 304 | minors 0
+  ! No authored PEAK; inferred from score
+Exploring (Safe Again) [112793527] | inferred rise-fall | 0:1 → 29:1 → 43:2 → 65:3 → 86:4 → 105:5 → 119:3 → 146:1 → 178:1 → 227:1 → 248:1 → 270:1 → 297:1 | PEAK 117 | minors 0
+  ! No authored PEAK; inferred from score
+Rewaken [113853554] | inferred rise-fall | 0:1 → 76:1 → 102:1 → 127:1 → 153:1 → 191:1 → 216:1 → 242:2 → 260:3 → 282:4 → 328:5 → 350:3 → 366:1 | PEAK 338 | minors 0
+  ! No authored PEAK; inferred from score
+Ssaee [140] | inferred rise-fall | 0:3 → 34:4 → 62:5 | PEAK 62 | minors 0
+  ! No authored PEAK; inferred from score
+Wevan [14226] | inferred rise-fall | 0:2 → 14:3 → 34:4 → 62:5 | PEAK 62 | minors 0
+  ! No authored PEAK; inferred from score
+Supermalaria [160] | inferred rise-fall | 0:3 → 21:4 → 51:5 → 99:3 → 141:1 → 197:1 → 219:1 | PEAK 88 | minors 0
+  ! No authored PEAK; inferred from score
+Doing The 66 [161] | inferred rise-fall | 0:1 → 21:1 → 45:1 → 70:2 → 96:3 → 119:4 → 138:5 → 181:3 | PEAK 177 | minors 0
+  ! No authored PEAK; inferred from score
+Techno15Arr Repeater [16572] | inferred rise-fall | 0:1 → 15:2 → 46:3 → 59:4 → 75:5 → 105:3 → 122:1 | PEAK 104 | minors 0
+  ! No authored PEAK; inferred from score
+Porchrr [187] | inferred rise-fall | 0:1 → 47:2 → 67:3 → 83:4 → 98:5 → 114:3 | PEAK 99 | minors 0
+  ! No authored PEAK; inferred from score
+M4Lday [188459743] | inferred rise-fall | 0:3 → 18:4 → 41:5 | PEAK 41 | minors 0
+  ! No authored PEAK; inferred from score
+Weekender 8 [188469208] | inferred rise-fall | 0:1 → 8.25:1 → 77.75:1 → 225:1 → 255.75:1 → 306.5:1 → 340.75:2 → 410.25:3 → 433.5:4 → 487.75:5 → 530.75:3 | PEAK 507 | minors 0
+  ! No authored PEAK; inferred from score
+Sports Day [188470557] | inferred rise-fall | 0:1 → 36:2 → 49:3 → 68:4 → 80:5 → 138:3 → 153:1 | PEAK 128 | minors 0
+  ! No authored PEAK; inferred from score
+Rathmore Lawn [188470585] | inferred rise-fall | 0:1 → 13.75:1 → 54.75:1 → 83.75:1 → 111:1 → 143:2 → 196.25:3 → 307.75:4 → 328.75:5 → 390:3 | PEAK 368 | minors 0
+  ! No authored PEAK; inferred from score
+June1St [188472026] | inferred rise-fall | 0:2 → 22:3 → 39:4 → 74:5 → 89:3 → 111:1 | PEAK 75 | minors 0
+  ! No authored PEAK; inferred from score
+Belgrading [188473400] | inferred rise-fall | 0:1 → 23:2 → 44:3 → 67:4 → 97:5 → 113:3 → 129:1 → 144:1 | PEAK 111 | minors 0
+  ! No authored PEAK; inferred from score
+Untitledff [188473452] | inferred rise-fall | 0:1 → 37:2 → 50:3 → 72:4 → 89:5 | PEAK 89 | minors 0
+  ! No authored PEAK; inferred from score
+Long Beer [188473513] | inferred rise-fall | 0:1 → 13:1 → 32:1 → 61:1 → 82:2 → 100:3 → 119:4 → 139:5 | PEAK 139 | minors 0
+  ! No authored PEAK; inferred from score
+Remembersweetness [188473529] | inferred rise-fall | 0:1 → 38:1 → 53:2 → 68:3 → 98:4 → 113:5 | PEAK 113 | minors 0
+  ! No authored PEAK; inferred from score
+Sellingmicrokorgarr [188477884] | inferred rise-fall | 0:3 → 34:4 → 58:5 → 86:3 → 120:1 → 182:1 | PEAK 72 | minors 0
+  ! No authored PEAK; inferred from score
+Sdc2 [188477903] | inferred rise-fall | 0:3 → 100:4 → 150:5 → 246:3 | PEAK 227 | minors 0
+  ! No authored PEAK; inferred from score
+Jammyjamjam [188482496] | inferred rise-fall | 0:5 → 88:3 | PEAK 63 | minors 0
+  ! No authored PEAK; inferred from score
+  ! Fewer than 3 sections: 3 distinct rungs impossible
+Protome [188496408] | inferred rise-fall | 0:1 → 30:1 → 45:2 → 64:3 → 82:4 → 101:5 | PEAK 101 | minors 0
+  ! No authored PEAK; inferred from score
+Left For [188496718] | inferred rise-fall | 0:1 → 36:2 → 50:3 → 78:4 → 107:5 → 149:3 → 178:1 → 192:1 → 206:1 → 225:1 | PEAK 134 | minors 0
+  ! No authored PEAK; inferred from score
+Live Erfds [188514929] | inferred rise-fall | 0:4 → 25:5 → 85:3 → 100:1 → 114:1 → 128:1 → 142:1 | PEAK 60 | minors 0
+  ! No authored PEAK; inferred from score
+Helf [188526121] | inferred rise-fall | 0:4 → 33:5 | PEAK 33 | minors 0
+  ! No authored PEAK; inferred from score
+  ! Fewer than 3 sections: 3 distinct rungs impossible
+Pink [188526390] | inferred rise-fall | 0:1 → 30:1 → 60:1 → 97:1 → 176:1 → 203:1 → 225:1 → 245:1 → 278:1 → 312:2 → 342:3 → 360:4 → 412:5 | PEAK 412 | minors 0
+  ! No authored PEAK; inferred from score
+Capped Peaks [188598983] | inferred rise-fall | 0:1 → 21:2 → 37:3 → 64:4 → 80:5 → 100:3 → 115:1 → 130:1 → 153:1 → 185:1 → 200:1 | PEAK 90 | minors 0
+  ! No authored PEAK; inferred from score
+Lazy Blueness [188598986] | inferred rise-fall | 0:2 → 30:3 → 56:4 → 71:5 → 127:3 → 179:1 → 193:1 → 208:1 | PEAK 85 | minors 0
+  ! No authored PEAK; inferred from score
+Ms20 [188598990] | inferred rise-fall | 0:2 → 26:3 → 44:4 → 61:5 → 79:3 → 105:1 | PEAK 62 | minors 0
+  ! No authored PEAK; inferred from score
+Roomchange [188598992] | inferred rise-fall | 0:3 → 27:4 → 56:5 → 92:3 → 109:1 | PEAK 89 | minors 0
+  ! No authored PEAK; inferred from score
+Ehten [188598993] | inferred rise-fall | 0:4 → 48:5 | PEAK 55 | minors 0
+  ! No authored PEAK; inferred from score
+  ! Fewer than 3 sections: 3 distinct rungs impossible
+Resemblo [188598995] | inferred rise-fall | 0:1 → 99:1 → 127:2 → 146:3 → 180:4 → 200:5 → 224:3 | PEAK 201 | minors 0
+  ! No authored PEAK; inferred from score
+Malay Outlier [188598998] | inferred rise-fall | 0:2 → 12:3 → 57:4 → 75:5 → 90:3 | PEAK 78 | minors 0
+  ! No authored PEAK; inferred from score
+Malay [188599000] | inferred rise-fall | 0:4 → 68:5 → 101:3 | PEAK 89 | minors 0
+  ! No authored PEAK; inferred from score
+Shoulder Blades [188631883] | inferred rise-fall | 0:1 → 20:2 → 34:3 → 47:4 → 59:5 → 134:3 → 147:1 → 161:1 | PEAK 84 | minors 0
+  ! No authored PEAK; inferred from score
+Kronikole [188631886] | inferred rise-fall | 0:4 → 12:5 → 48:3 → 72:1 | PEAK 34 | minors 0
+  ! No authored PEAK; inferred from score
+Out1Als [188631893] | inferred rise-fall | 0:2 → 24:3 → 51:4 → 75:5 → 93:3 | PEAK 75 | minors 0
+  ! No authored PEAK; inferred from score
+Sometimes Rain++ [188631895] | inferred rise-fall | 0:2 → 19:3 → 49:4 → 73:5 → 85:3 → 102:1 → 146:1 | PEAK 84 | minors 0
+  ! No authored PEAK; inferred from score
+Fern [188631900] | inferred rise-fall | 0:2 → 14:3 → 53:4 → 66:5 → 97:3 → 118:1 | PEAK 82 | minors 0
+  ! No authored PEAK; inferred from score
+Try This Beat [188648371] | inferred rise-fall | 0:1 → 24:1 → 49:1 → 73:1 → 129:1 → 170:1 → 194:1 → 210:2 → 225:3 → 237:4 → 255:5 | PEAK 255 | minors 0
+  ! No authored PEAK; inferred from score
+Circle [188648374] | inferred rise-fall | 0:1 → 22:1 → 117:1 → 136:1 → 156:1 → 182:1 → 208:2 → 234:3 → 259:4 → 285:5 → 344:3 → 363:1 | PEAK 322 | minors 0
+  ! No authored PEAK; inferred from score
+Rona Jam [188648375] | inferred rise-fall | 0:2 → 30:3 → 51:4 → 85:5 → 119:3 | PEAK 107 | minors 0
+  ! No authored PEAK; inferred from score
+Rona [188648376] | inferred rise-fall | 0:2 → 22:3 → 49:4 → 66:5 → 86:3 → 108:1 → 125:1 → 144:1 → 166:1 → 183:1 | PEAK 83 | minors 0
+  ! No authored PEAK; inferred from score
+Ftrlghtsun [188648379] | inferred rise-fall | 0:2 → 25:3 → 68:4 → 105:5 → 130:3 | PEAK 128 | minors 0
+  ! No authored PEAK; inferred from score
+Rilibigshew [188648381] | inferred rise-fall | 0:1 → 21:1 → 32:1 → 48:1 → 67:2 → 90:3 → 118:4 → 160:5 → 187:3 → 213:1 → 235:1 → 256:1 | PEAK 170 | minors 0
+  ! No authored PEAK; inferred from score
+Tinntinnabulation [188648801] | inferred rise-fall | 0:1 → 16.75:2 → 36.75:3 → 56.75:4 → 76.75:5 → 96.75:3 → 116.75:1 → 136.75:1 → 156.75:1 → 176.75:1 → 196.75:1 → 216.75:1 | PEAK 82 | minors 0
+  ! No authored PEAK; inferred from score
+Monkstown [188664860] | inferred rise-fall | 0:1 → 43:1 → 71:2 → 90:3 → 104:4 → 137:5 → 149:3 → 173:1 | PEAK 147 | minors 0
+  ! No authored PEAK; inferred from score
+Rain [188664861] | inferred rise-fall | 0:2 → 18:3 → 51:4 → 64:5 → 83:3 → 96:1 → 112:1 → 128:1 → 147:1 | PEAK 71 | minors 0
+  ! No authored PEAK; inferred from score
+Untitledalice [188664863] | inferred rise-fall | 0:1 → 23:2 → 41:3 → 60:4 → 124:5 → 137:3 | PEAK 133 | minors 0
+  ! No authored PEAK; inferred from score
+Scam Chasm [188664865] | inferred rise-fall | 0:1 → 29:2 → 64:3 → 84:4 → 106:5 → 117:3 | PEAK 116 | minors 0
+  ! No authored PEAK; inferred from score
+Heartak [188665976] | inferred rise-fall | 0:1 → 20:2 → 58:3 → 77:4 → 104:5 → 119:3 → 144:1 | PEAK 114 | minors 0
+  ! No authored PEAK; inferred from score
+Slow Cloud [188665978] | inferred rise-fall | 0:1 → 25:1 → 37:1 → 50:1 → 75:1 → 125:1 → 137:1 → 157:2 → 179:3 → 199:4 → 217:5 → 254:3 → 305:1 | PEAK 234 | minors 0
+  ! No authored PEAK; inferred from score
+Pyrrhic [188665979] | inferred rise-fall | 0:2 → 38:3 → 67:4 → 82:5 → 112:3 → 127:1 → 142:1 → 158:1 → 173:1 → 188:1 | PEAK 100 | minors 0
+  ! No authored PEAK; inferred from score
+The Eternal City [188666071] | inferred rise-fall | 0:2 → 21:3 → 63:4 → 82:5 → 105:3 → 152:1 → 173:1 → 188:1 → 200:1 → 216:1 | PEAK 94 | minors 0
+  ! No authored PEAK; inferred from score
+Push [188666072] | inferred rise-fall | 0:1 → 25:1 → 42:2 → 80:3 → 96:4 → 128:5 | PEAK 128 | minors 0
+  ! No authored PEAK; inferred from score
+Afteropenear [188666081] | inferred rise-fall | 0:3 → 25:4 → 44:5 | PEAK 44 | minors 0
+  ! No authored PEAK; inferred from score
+More Important Things [188666090] | inferred rise-fall | 0:2 → 144:3 → 163:4 → 175:5 | PEAK 175 | minors 0
+  ! No authored PEAK; inferred from score
+Castle45 [188666091] | inferred rise-fall | 0:2 → 30:3 → 64:4 → 88:5 → 104:3 → 128:1 → 144:1 → 168:1 → 183:1 | PEAK 90 | minors 0
+  ! No authored PEAK; inferred from score
+Interfaces Interlude [188666092] | inferred rise-fall | 0:1 → 31:2 → 46:3 → 69:4 → 111:5 → 127:3 → 140:1 → 158:1 | PEAK 111 | minors 0
+  ! No authored PEAK; inferred from score
+Lckdwnr [188666103] | inferred rise-fall | 0:2 → 45:3 → 75:4 → 90:5 → 116:3 → 133:1 | PEAK 99 | minors 0
+  ! No authored PEAK; inferred from score
+Roundy DN [188666104] | inferred rise-fall | 0:1 → 23:1 → 36:1 → 90:1 → 127:2 → 149:3 → 166:4 → 194:5 → 209:3 | PEAK 204 | minors 0
+  ! No authored PEAK; inferred from score
+Enrose [188666105] | reviewed rise-fall | 0:1 → 12:1 → 27:2 → 45:3 → 54:4 → 74:5 → 87:3 | PEAK 74 | minors 0
+Dip [188666110] | inferred rise-fall | 0:2 → 23:3 → 45:4 → 68:5 → 90:3 → 113:1 | PEAK 68 | minors 0
+  ! No authored PEAK; inferred from score
+Sick In Bansko [188666116] | inferred rise-fall | 0:1 → 40:1 → 112:1 → 173:1 → 273:1 → 318:1 → 384:1 → 427:1 → 493:2 → 560:3 → 600:4 → 693:5 → 933:3 | PEAK 786 | minors 0
+  ! No authored PEAK; inferred from score
+Cloud Again [188666117] | inferred rise-fall | 0:1 → 34:1 → 55:1 → 114:1 → 135:1 → 164:1 → 193:1 → 213:1 → 230:1 → 264:2 → 286:3 → 314:4 → 350:5 → 398:3 | PEAK 397 | minors 0
+  ! No authored PEAK; inferred from score
+Snow [188683681] | inferred rise-fall | 0:1 → 33:1 → 67:1 → 93:1 → 107:1 → 129:2 → 162:3 → 200:4 → 213:5 → 230:3 → 244:1 | PEAK 223 | minors 0
+  ! No authored PEAK; inferred from score
+Luther [188683691] | inferred rise-fall | 0:1 → 179:1 → 194:1 → 211:2 → 232:3 → 258:4 → 274:5 → 290:3 | PEAK 284 | minors 0
+  ! No authored PEAK; inferred from score
+Microfraek1 [188701251] | inferred rise-fall | 0:1 → 8:2 → 28:3 → 48:4 → 68:5 → 88:3 → 108:1 → 128:1 → 148:1 → 168:1 → 188:1 → 208:1 | PEAK 73 | minors 0
+  ! No authored PEAK; inferred from score
+Forever Sunday [188718851] | inferred rise-fall | 0:4 → 8:5 → 91:3 → 218.5:1 | PEAK 82 | minors 0
+  ! No authored PEAK; inferred from score
+Japan Bus From Cork [188736449] | inferred rise-fall | 0:1 → 18:2 → 33:3 → 55:4 → 82:5 → 115:3 → 133:1 | PEAK 100 | minors 0
+  ! No authored PEAK; inferred from score
+Down [188736451] | inferred rise-fall | 0:1 → 31:1 → 62:1 → 111:1 → 133:2 → 167:3 → 186:4 → 223:5 → 334:3 → 381:1 → 406:1 → 480:1 | PEAK 308 | minors 0
+  ! No authored PEAK; inferred from score
+It'S Nan (Take 1) [188736458] | inferred rise-fall | 0:3 → 34:4 → 51:5 → 65:3 → 81:1 → 109:1 | PEAK 64 | minors 0
+  ! No authored PEAK; inferred from score
+Week3Tokyo [188736468] | inferred rise-fall | 0:1 → 24:1 → 72:1 → 126:1 → 174:1 → 198:1 → 222:2 → 246:3 → 270:4 → 294:5 → 318:3 → 342:1 → 366:1 → 404:1 | PEAK 301 | minors 0
+  ! No authored PEAK; inferred from score
+Damit [188736474] | inferred rise-fall | 0:1 → 37:1 → 53:1 → 75:1 → 96:2 → 132:3 → 171:4 → 197:5 → 216:3 | PEAK 199 | minors 0
+  ! No authored PEAK; inferred from score
+Rte [188736476] | inferred rise-fall | 0:1 → 31:1 → 63:1 → 76:1 → 93:1 → 124:1 → 149:1 → 173:1 → 185:2 → 215:3 → 232:4 → 262:5 | PEAK 262 | minors 0
+  ! No authored PEAK; inferred from score
+Vihren [188754081] | inferred rise-fall | 0:1 → 24:1 → 37:1 → 49:1 → 61:1 → 73:1 → 85:1 → 97:2 → 109:3 → 122:4 → 134:5 → 219:3 | PEAK 198 | minors 0
+  ! No authored PEAK; inferred from score
+Opensesame [188754093] | inferred rise-fall | 0:1 → 26:1 → 46:2 → 61:3 → 103:4 → 119:5 | PEAK 119 | minors 0
+  ! No authored PEAK; inferred from score
+Untitled3Arr [188754094] | inferred rise-fall | 0:1 → 34:1 → 56:1 → 94:2 → 131:3 → 265:4 → 287:5 → 309:3 → 402:1 → 421:1 → 441:1 | PEAK 299 | minors 0
+  ! No authored PEAK; inferred from score
+Robitussen [188754097] | inferred rise-fall | 0:4 → 10:5 → 29:3 | PEAK 27 | minors 0
+  ! No authored PEAK; inferred from score
+Said [188754098] | inferred rise-fall | 0:2 → 36:3 → 63:4 → 83:5 → 111:3 | PEAK 85 | minors 0
+  ! No authored PEAK; inferred from score
+Tet [188754099] | inferred rise-fall | 0:1 → 19:2 → 38:3 → 58:4 → 86:5 | PEAK 86 | minors 0
+  ! No authored PEAK; inferred from score
+Pre Guys Arrive [188754100] | inferred rise-fall | 0:1 → 52:2 → 69:3 → 86:4 → 104:5 | PEAK 104 | minors 0
+  ! No authored PEAK; inferred from score
+Endzone Meguro [188754101] | inferred rise-fall | 0:3 → 28:4 → 52:5 → 66:3 | PEAK 62 | minors 0
+  ! No authored PEAK; inferred from score
+Outhere [188754103] | inferred rise-fall | 0:2 → 16:3 → 32:4 → 64:5 | PEAK 64 | minors 0
+  ! No authored PEAK; inferred from score
+Sun Interface [188754111] | inferred rise-fall | 0:3 → 64.46:4 → 76.35:5 → 89.16:3 → 164.3:1 → 175.91:1 → 188.08:1 → 199.88:1 → 227.56:1 | PEAK 89 | minors 0
+  ! No authored PEAK; inferred from score
+Pa Pae [196] | inferred rise-fall | 0:1 → 52:1 → 113:2 → 188:3 → 207:4 → 236:5 → 255:3 → 320:1 → 352:1 → 395:1 → 426:1 → 452:1 | PEAK 238 | minors 0
+  ! No authored PEAK; inferred from score
+Cordova [213] | inferred rise-fall | 0:1 → 17:1 → 48:1 → 67:2 → 83:3 → 118:4 → 135:5 → 153:3 → 200:1 | PEAK 145 | minors 0
+  ! No authored PEAK; inferred from score
+Retrograde Amnesia [228] | inferred rise-fall | 0:1 → 16:2 → 64:3 → 76:4 → 108:5 → 123:3 → 144:1 → 176:1 → 201:1 → 217:1 → 259:1 → 288:1 → 307:1 | PEAK 119 | minors 0
+  ! No authored PEAK; inferred from score
+Pause [259] | inferred rise-fall | 0:1 → 24:1 → 40:1 → 55:1 → 72:2 → 96:3 → 112:4 → 128:5 → 144:3 → 166:1 → 199:1 → 231:1 | PEAK 137 | minors 0
+  ! No authored PEAK; inferred from score
+Disco [261] | inferred rise-fall | 0:4 → 15:5 → 50:3 → 82:1 | PEAK 45 | minors 0
+  ! No authored PEAK; inferred from score
+Sky Race [290] | inferred rise-fall | 0:4 → 28:5 → 61:3 | PEAK 32 | minors 0
+  ! No authored PEAK; inferred from score
+Reclo [338] | inferred rise-fall | 0:2 → 24:3 → 45:4 → 60:5 → 91:3 → 125:1 | PEAK 70 | minors 0
+  ! No authored PEAK; inferred from score
+Darklnr [342] | inferred rise-fall | 0:1 → 38:1 → 73:2 → 125:3 → 148:4 → 168:5 → 180:3 → 202:1 | PEAK 171 | minors 0
+  ! No authored PEAK; inferred from score
+Pdffs [345] | inferred rise-fall | 0:2 → 21:3 → 46:4 → 70:5 → 100:3 | PEAK 70 | minors 0
+  ! No authored PEAK; inferred from score
+Night Safari [351] | inferred rise-fall | 0:3 → 16:4 → 39:5 | PEAK 39 | minors 0
+  ! No authored PEAK; inferred from score
+Luddite [363] | inferred rise-fall | 0:1 → 82:1 → 124:1 → 147:1 → 164:1 → 187:1 → 209:1 → 231:2 → 249:3 → 262:4 → 280:5 → 300:3 | PEAK 298 | minors 0
+  ! No authored PEAK; inferred from score
+Banana Bread [364] | inferred rise-fall | 0:1 → 85:1 → 118:1 → 161:1 → 173:1 → 206:1 → 227:2 → 249:3 → 271:4 → 293:5 → 310:3 | PEAK 303 | minors 0
+  ! No authored PEAK; inferred from score
+Sepia [366] | inferred rise-fall | 0:4 → 36:5 → 90:3 → 117:1 → 137:1 | PEAK 77 | minors 0
+  ! No authored PEAK; inferred from score
+Sss [367] | inferred rise-fall | 0:1 → 36:1 → 57:2 → 78:3 → 100:4 → 121:5 → 164:3 → 185:1 → 228:1 → 249:1 → 270:1 → 341:1 | PEAK 149 | minors 0
+  ! No authored PEAK; inferred from score
+Two Series [383] | inferred rise-fall | 0:1 → 17:1 → 51:1 → 80:1 → 108:1 → 136:1 → 163:1 → 175:1 → 193:2 → 206:3 → 220:4 → 233:5 → 275:3 | PEAK 256 | minors 0
+  ! No authored PEAK; inferred from score
+Visiting Time [390] | inferred rise-fall | 0:3 → 15:4 → 27:5 → 49:3 | PEAK 48 | minors 0
+  ! No authored PEAK; inferred from score
+Grso [405] | inferred rise-fall | 0:1 → 19:2 → 32:3 → 53:4 → 73:5 → 105:3 | PEAK 93 | minors 0
+  ! No authored PEAK; inferred from score
+Kresyl Tolis [438] | inferred rise-fall | 0:1 → 28:1 → 48:1 → 61:1 → 84:2 → 98:3 → 112:4 → 154:5 → 210:3 | PEAK 201 | minors 0
+  ! No authored PEAK; inferred from score
+Halloween [447] | inferred rise-fall | 0:1 → 35:2 → 52:3 → 79:4 → 97:5 → 122:3 → 149:1 → 162:1 → 184:1 | PEAK 112 | minors 0
+  ! No authored PEAK; inferred from score
+Pc2 Adapter [454] | inferred rise-fall | 0:3 → 29:4 → 86:5 → 134:3 | PEAK 113 | minors 0
+  ! No authored PEAK; inferred from score
+Subtangent [456] | inferred rise-fall | 0:4 → 30:5 → 55:3 | PEAK 51 | minors 0
+  ! No authored PEAK; inferred from score
+Fog [475] | inferred rise-fall | 0:1 → 21:1 → 43:1 → 64:1 → 85:2 → 112:3 → 128:4 → 149:5 | PEAK 149 | minors 0
+  ! No authored PEAK; inferred from score
+Swimming With The Fishies [493] | inferred rise-fall | 0:1 → 35:1 → 50:1 → 67:1 → 90:1 → 105:1 → 118:1 → 132:1 → 157:2 → 187:3 → 221:4 → 240:5 → 277:3 → 293:1 | PEAK 256 | minors 0
+  ! No authored PEAK; inferred from score
+Mooded [504] | inferred rise-fall | 0:1 → 27:1 → 49:1 → 82:1 → 104:2 → 119:3 → 137:4 → 165:5 → 192:3 → 219:1 → 234:1 → 305:1 | PEAK 182 | minors 0
+  ! No authored PEAK; inferred from score
+Lust [505] | inferred rise-fall | 0:1 → 28:1 → 43:1 → 57:1 → 71:1 → 91:1 → 160:1 → 176:1 → 199:2 → 242:3 → 256:4 → 276:5 | PEAK 276 | minors 0
+  ! No authored PEAK; inferred from score
+Aster Vale [510] | inferred rise-fall | 0:1 → 21:1 → 36:2 → 60:3 → 81:4 → 108:5 → 132:3 → 156:1 → 180:1 | PEAK 117 | minors 0
+  ! No authored PEAK; inferred from score
+PdaScaLgg122 [525] | inferred rise-fall | 0:1 → 19:1 → 73:1 → 101:2 → 145:3 → 163:4 → 178:5 → 211:3 → 252:1 → 271:1 → 291:1 → 312:1 → 331:1 | PEAK 201 | minors 0
+  ! No authored PEAK; inferred from score
+Tues [539] | inferred rise-fall | 0:1 → 24:1 → 40:1 → 61:1 → 85:2 → 116:3 → 131:4 → 162:5 → 180:3 | PEAK 176 | minors 0
+  ! No authored PEAK; inferred from score
+Chc [542] | inferred rise-fall | 0:4 → 11:5 → 57:3 → 80:1 → 101:1 | PEAK 44 | minors 0
+  ! No authored PEAK; inferred from score
+Nyewg [548] | inferred rise-fall | 0:1 → 34:1 → 57:1 → 71:1 → 100:1 → 114:1 → 128:2 → 149:3 → 194:4 → 208:5 | PEAK 208 | minors 0
+  ! No authored PEAK; inferred from score
+Athena [5665] | inferred rise-fall | 0:1 → 39:2 → 65:3 → 84:4 → 109:5 → 162:3 → 183:1 → 202:1 → 222:1 → 264:1 → 287:1 | PEAK 123 | minors 0
+  ! No authored PEAK; inferred from score
+Caravaning [9279] | inferred rise-fall | 0:1 → 19:1 → 35:2 → 67:3 → 87:4 → 105:5 → 144:3 | PEAK 120 | minors 0
+  ! No authored PEAK; inferred from score
+Shangai To Phuket [9337] | inferred rise-fall | 0:4 → 9:5 | PEAK 9 | minors 0
+  ! No authored PEAK; inferred from score
+  ! Fewer than 3 sections: 3 distinct rungs impossible
+Bansko Last Week A [9496] | inferred rise-fall | 0:3 → 31:4 → 50:5 → 81:3 | PEAK 80 | minors 0
+  ! No authored PEAK; inferred from score
+Ambivilant [9609] | inferred rise-fall | 0:1 → 26:2 → 47:3 → 69:4 → 87:5 | PEAK 92 | minors 0
+  ! No authored PEAK; inferred from score
+Skirmish Blog AUTNOTE series #1 [mix-autnote-1] | inferred rise-fall | 0:5 | PEAK 1452 | minors 0
+  ! No authored PEAK; inferred from score
+  ! All sections same rung
+  ! Fewer than 3 sections: 3 distinct rungs impossible
+Skirmish Blog AUTNOTE series #6 (Jazz, Lo-fi, Eastern) [mix-autnote-6] | inferred rise-fall | 0:1 → 334:1 → 526:1 → 733:1 → 1027:1 → 1173:1 → 1370:1 → 1666:1 → 1845:1 → 2046:1 → 2248:2 → 2408:3 → 2561:4 → 2674:5 → 2832:3 → 2982:1 → 3105:1 → 3633:1 | PEAK 2734 | minors 0
+  ! No authored PEAK; inferred from score
+Bank Holiday Chillout [mix-bank-holiday-chillout] | inferred rise-fall | 0:1 → 137:1 → 308:1 → 447:1 → 814:1 → 1043:1 → 1228:1 → 1502:1 → 1633:1 → 1772:1 → 1923:2 → 2064:3 → 2181:4 → 2341:5 → 2570:3 → 2652:1 → 2844:1 → 3087:1 → 3209:1 → 3401:1 | PEAK 2515 | minors 0
+  ! No authored PEAK; inferred from score
+Dream Gathering DJ set (African Vibes) [mix-dream-gathering-african-vibes] | inferred rise-fall | 0:3 → 2220:4 → 2853:5 → 3243:3 | PEAK 3242 | minors 0
+  ! No authored PEAK; inferred from score
+19' sleep [mix-holiday-fizzler] | inferred rise-fall | 0:5 | PEAK 1589 | minors 0
+  ! No authored PEAK; inferred from score
+  ! All sections same rung
+  ! Fewer than 3 sections: 3 distinct rungs impossible
+Long Distance Runaround // Running Tunes [mix-long-distance-runaround] | inferred rise-fall | 0:5 | PEAK 2903 | minors 0
+  ! No authored PEAK; inferred from score
+  ! All sections same rung
+  ! Fewer than 3 sections: 3 distinct rungs impossible
+ROAM MIX 1 [mix-roam-mix-1-early] | inferred rise-fall | 0:5 | PEAK 613 | minors 0
+  ! No authored PEAK; inferred from score
+  ! All sections same rung
+  ! Fewer than 3 sections: 3 distinct rungs impossible
+Roam mix 1 [mix-roam-mix-1] | inferred rise-fall | 0:5 | PEAK 2173 | minors 0
+  ! No authored PEAK; inferred from score
+  ! All sections same rung
+  ! Fewer than 3 sections: 3 distinct rungs impossible
+26' [mix-roam-mix-2026] | inferred rise-fall | 0:5 | PEAK 1405 | minors 0
+  ! No authored PEAK; inferred from score
+  ! All sections same rung
+  ! Fewer than 3 sections: 3 distinct rungs impossible
+'20 (sleep) [mix-year-20-sleep] | legacy — | 0:— | PEAK 1589 | minors 0
+  ! No ladder
+'20 [mix-year-20] | inferred rise-fall | 0:5 | PEAK 1579 | minors 0
+  ! No authored PEAK; inferred from score
+  ! All sections same rung
+  ! Fewer than 3 sections: 3 distinct rungs impossible
+'21 [mix-year-21] | inferred rise-fall | 0:5 | PEAK 1216 | minors 0
+  ! No authored PEAK; inferred from score
+  ! All sections same rung
+  ! Fewer than 3 sections: 3 distinct rungs impossible
+'22 [mix-year-22] | legacy — | 0:— | PEAK 1439 | minors 0
+  ! No ladder
+'23 [mix-year-23] | inferred rise-fall | 0:5 | PEAK 1153 | minors 0
+  ! No authored PEAK; inferred from score
+  ! All sections same rung
+  ! Fewer than 3 sections: 3 distinct rungs impossible
+'24 [mix-year-24] | inferred rise-fall | 0:5 | PEAK 1201 | minors 0
+  ! No authored PEAK; inferred from score
+  ! All sections same rung
+  ! Fewer than 3 sections: 3 distinct rungs impossible
+electrocratloe10_dn [local:526db19b9e0ec5216275f4e6] | legacy — | 0:— → 26:— → 144:— → 260:— | PEAK 97 | minors 0
+  ! No ladder
+cr.1(a)2 [local:4c351212b9adf33373342563] | legacy — | 0:— → 19:— → 84:— → 147:— → 197:— → 312:— → 371:— → 723:— → 798:— → 948:— → 1023:— | PEAK 1023 | minors 0
+  ! No ladder
+leavingkohphangan_ambient_dn [local:3d525f2ba873c084f00b1d4b] | legacy — | 0:— → 32:— → 237:— → 302:— → 369:— → 474:— | PEAK 289 | minors 0
+  ! No ladder
+Outhere_DN [local:7544a64dca3c068b42efb6e7] | legacy — | 0:— → 18:— → 43:— → 63:— | PEAK 63 | minors 0
+  ! No ladder
+after6825_dn [local:574fa03225fa379673d1199d] | legacy — | 0:— → 17:— → 61:— → 118:— → 149:— → 181:— | PEAK 181 | minors 0
+  ! No ladder
+atlya2_dn [local:f9308cd4683b7eefdcad3475] | legacy — | 0:— → 60:— → 241:— → 429:— → 494:— → 543:— | PEAK 262 | minors 0
+  ! No ladder
+AMBO_X1s21 [local:ad887384c4dcf566676d2247] | legacy — | 0:— → 316:— → 453:— → 525:— → 602:— → 672:— → 720:— → 882:— → 996:— | PEAK 464 | minors 0
+  ! No ladder
+belgrading1 [local:1a9f9456fd34d432eced4cc4] | legacy — | 0:— → 39:— → 118:— → 175:— | PEAK 88 | minors 0
+  ! No ladder
+atlya2_dn_mycm [local:0e466dbbfc2430a97d8bc1eb] | legacy — | 0:— → 45:— → 183:— → 320:— → 367:— | PEAK 218 | minors 0
+  ! No ladder
+cd.2_dn3X [local:f739bf8e8e8ad2ef6ae034f9] | legacy — | 0:— → 21:— → 80:— → 163:— → 235:— → 279:— | PEAK 265 | minors 0
+  ! No ladder
+Doing The 66 [local:49850a4d3320a049c068aff4] | legacy — | 0:— → 18:— → 69:— → 120:— → 178:— → 214:— | PEAK 177 | minors 0
+  ! No ladder
+electrocratloe10_dn1 [local:1cb70386349cb63c6f132f86] | legacy — | 0:— → 42:— → 134:— → 227:— | PEAK 221 | minors 0
+  ! No ladder
+electrocratloe10_dnREADY [local:b60203b6ab149fe815091af9] | legacy — | 0:— → 27:— → 144:— → 206:— | PEAK 114 | minors 0
+  ! No ladder
+interval_lanes [local:c16c43add59a568423064fb8] | legacy — | 0:— → 93:— → 154:— → 211:— | PEAK 90 | minors 0
+  ! No ladder
+leavingkohphangan_ambient_dn_mio [local:1b2ec5a5dd09ec20b5cda26e] | legacy — | 0:— → 149:— → 194:— → 237:— | PEAK 166 | minors 0
+  ! No ladder
+Lust [local:8877424163e0c5f4d95d4ce0] | legacy — | 0:— → 35:— → 160:— → 256:— | PEAK 256 | minors 0
+  ! No ladder
+mana [local:26856a033de13c578a8b0b48] | legacy — | 0:— → 44:— → 97:— → 135:— | PEAK 135 | minors 0
+  ! No ladder
+monica [local:3843fe11738d42ace8dd1cf5] | legacy — | 0:— → 77:— → 147:— → 226:— → 412:— | PEAK 309 | minors 0
+  ! No ladder
+monica2 [local:118d900bdcd005bffed9c26c] | legacy — | 0:— → 47:— → 371:— → 502:— → 565:— | PEAK 274 | minors 0
+  ! No ladder
+sapavmmbus [local:d0a8101f819eaa0beab5eef5] | legacy — | 0:— → 77:— → 157:— → 211:— → 268:— | PEAK 242 | minors 0
+  ! No ladder
+sapavmmbus_dn1 [local:e50d60cd0070986400e56bb8] | legacy — | 0:— → 87:— → 158:— → 306:— | PEAK 148 | minors 0
+  ! No ladder
+Skipping Bansko_dn_4 [local:a6096471f162973cbf3faadf] | legacy — | 0:— → 27:— → 108:— → 286:— | PEAK 160 | minors 0
+  ! No ladder
+Skipping Bansko_dn_4_dns [local:e27a2c9defe9873210d38b5d] | legacy — | 0:— → 26:— → 108:— → 320:— → 427:— → 601:— | PEAK 427 | minors 0
+  ! No ladder
+ROAM_MIX_2026 [local:0c1b19dc80907ff371ad4340] | legacy — | 0:— → 297:— → 953:— → 1021:— → 1142:— → 1320:— → 1624:— → 1815:— → 1993:— → 2110:— → 2429:— | PEAK 1302 | minors 0
+  ! No ladder
+sometimes rain++_dn1 [local:5e31365da2172a1f97913887] | legacy — | 0:— → 49:— → 133:— → 172:— | PEAK 172 | minors 0
+  ! No ladder
+stay sharp2 [local:ed5f2184cc7cec0146964689] | legacy — | 0:— → 22:— → 91:— → 142:— → 187:— | PEAK 187 | minors 0
+  ! No ladder
+stay sharp [local:3cc2f6e99e9c3748da32275c] | legacy — | 0:— → 36:— → 183:— → 235:— → 318:— → 368:— → 718:— → 773:— | PEAK 616 | minors 0
+  ! No ladder
+walkwithalex2_dn_banger [local:32a9110a6bbb72161806f386] | legacy — | 0:— → 60:— → 120:— → 161:— | PEAK 70 | minors 0
+  ! No ladder
+whoam31_DN [local:0b6443a54ac5ce4e67a2ecab] | legacy — | 0:— → 48:— → 64:— | PEAK 64 | minors 0
+  ! No ladder
+xmastechno4_dn1 [local:30d67992fc3efdf87554eff2] | legacy — | 0:— → 55:— → 192:— → 259:— | PEAK 181 | minors 0
+  ! No ladder
+VU_ALBUM3 [local:aeffb7b8716172782053c610] | legacy — | 0:— → 345:— → 626:— → 892:— → 997:— → 1294:— → 1387:— → 1596:— → 1744:— → 1793:— → 1955:— | PEAK 1354 | minors 0
+  ! No ladder
+xmastechno4_dn2 [local:24a3c1e18714d223b1b47546] | legacy — | 0:— → 55:— → 192:— → 228:— → 264:— | PEAK 131 | minors 0
+  ! No ladder
+xmastechno4_dn3_cm2 [local:4e3f1d86b1850e614333c96a] | legacy — | 0:— → 57:— → 284:— → 353:— | PEAK 177 | minors 0
+  ! No ladder
+xmastechno4_dn3_cm3 [local:78bacc0bf759480fc8879e6c] | legacy — | 0:— → 58:— → 185:— → 267:— | PEAK 203 | minors 0
+  ! No ladder
+zeroplusone [cratloe]_dns [local:010493d65a7bc10a5c3ef1e0] | legacy — | 0:— → 32:— → 86:— → 141:— → 203:— → 251:— | PEAK 221 | minors 0
+  ! No ladder
+Outhere_DN2 [local:594d028ed6758a85e061f5c1] | legacy — | 0:— → 9:— → 39:— | PEAK 39 | minors 0
+  ! No ladder
+clank2 - full_DN [local:426342dbabc88b6f651e8cfa] | legacy — | 0:— → 18:— → 104:— → 154:— | PEAK 154 | minors 0
+  ! No ladder
+cratloe_xmas (hoi an3)_DN [local:16e739e27f10fa12c3545550] | legacy — | 0:— → 52:— → 97:— → 181:— → 261:— | PEAK 161 | minors 0
+  ! No ladder
+eve (Seoul) [local:406792be1b2396f230c7824d] | legacy — | 0:— → 48:— → 132:— → 199:— → 263:— | PEAK 249 | minors 0
+  ! No ladder
+friaryARR7-flamingmonks [local:bfb71dcc3723a80574b8ce5c] | legacy — | 0:— → 9:— → 32:— → 82:— → 150:— | PEAK 64 | minors 0
+  ! No ladder
+Hometime4 [local:44c72f4140268b4dafef690e] | legacy — | 0:— → 57:— → 192:— → 255:— | PEAK 207 | minors 0
+  ! No ladder
+iijii (LISBON2), cratloe2 [local:b7c2bef5e4452062502e347c] | legacy — | 0:— → 163:— → 221:— | PEAK 144 | minors 0
+  ! No ladder
+intrvl_ln [local:555b85ee68d759071934bfb9] | legacy — | 0:— → 121:— → 194:— → 234:— → 292:— | PEAK 142 | minors 0
+  ! No ladder
+kohnut charm (kohlanta) - end_dn [local:f52e0cd4d8d316348df123ea] | legacy — | 0:— → 24:— → 166:— → 223:— → 283:— | PEAK 283 | minors 0
+  ! No ladder
+littlehanoi3 [local:90ed725a41ba23054075abb8] | legacy — | 0:— → 22:— → 95:— → 163:— | PEAK 80 | minors 0
+  ! No ladder
+Malay Outlier [local:553e7eb92837c0fb9e7c7e7e] | legacy — | 0:— → 48:— → 93:— | PEAK 93 | minors 0
+  ! No ladder
+Malay_DN [local:284cfcaaaa8f79cd68bffc1f] | legacy — | 0:— → 78:— → 107:— | PEAK 89 | minors 0
+  ! No ladder
+May 16th Disney [local:95af028f6cbb85100fd48307] | legacy — | 0:— → 45:— → 178:— → 229:— → 294:— | PEAK 186 | minors 0
+  ! No ladder
+NIMAH GONE_dn_creep_dn2 [local:01db495b7bad6650d078a82e] | legacy — | 0:— → 21:— → 86:— → 162:— → 208:— | PEAK 130 | minors 0
+  ! No ladder
+Said [local:c1afa289fff1cc870f6c7401] | legacy — | 0:— → 45:— → 65:— | PEAK 65 | minors 0
+  ! No ladder
+Pa Pae [local:7fcbdb06e3fab2dde7a768a3] | legacy — | 0:— → 52:— → 166:— → 225:— → 322:— | PEAK 322 | minors 0
+  ! No ladder
+Subtangent [local:6f7222dd0beeb5eda10c0d6e] | legacy — | 0:— → 18:— → 44:— → 56:— | PEAK 56 | minors 0
+  ! No ladder
+Shynkwyn Teloo [local:fa9550bf3a3cc843f4db3ebe] | legacy — | 0:— → 46:— → 102:— → 178:— → 278:— | PEAK 278 | minors 0
+  ! No ladder
+walkwithalex2_dn_montyhall [local:3af1d13538e1e0f1225b070e] | legacy — | 0:— → 44:— → 118:— → 175:— | PEAK 175 | minors 0
+  ! No ladder
+mydrumlife_pt_2_dn [local:cae76b468e31d2bbb946f40b] | legacy — | 0:— → 22:— → 68:— → 215:— | PEAK 204 | minors 0
+  ! No ladder
+Sick In Bansko_dn_3 [local:0a79145dba10a713ffacc9ea] | legacy — | 0:— → 53:— → 133:— → 199:— | PEAK 162 | minors 0
+  ! No ladder
+Sick In Bansko [local:89d81a81d1d1f58d0bf73931] | legacy — | 0:— → 307:— → 373:— → 426:— → 493:— → 599:— → 694:— | PEAK 694 | minors 0
+  ! No ladder
+anew [cratloe] [local:6987a5c2c17af1e9efed9156] | legacy — | 0:— → 82:— → 110:— | PEAK 82 | minors 0
+  ! No ladder
+Bansko Last Week A [local:c7d7d8304d57b76f7f8394d8] | legacy — | 0:— → 33:— → 51:— | PEAK 51 | minors 0
+  ! No ladder
+anew_+ [local:2958be807402522d51e2c839] | legacy — | 0:— → 17:— → 139:— → 277:— → 350:— → 421:— → 487:— | PEAK 487 | minors 0
+  ! No ladder
+breakop1 [CRATLOE]_dn [local:e837cac3239bd3a35851cbdd] | legacy — | 0:— → 59:— → 79:— | PEAK 33 | minors 0
+  ! No ladder
+cloudagainagainjeju2guitar++cm [craatloe] [local:4902d05794903d5693107316] | legacy — | 0:— → 54:— → 187:— → 252:— | PEAK 252 | minors 0
+  ! No ladder
+corona_5(acid+reflect)_dn [local:c9d81e8f09ff470bd0ae7990] | legacy — | 0:— → 18:— → 78:— → 194:— → 256:— → 305:— | PEAK 150 | minors 0
+  ! No ladder
+derk25 [cratloe]_end_end [local:601e51fb1874a6c5f1d20972] | legacy — | 0:— → 21:— → 102:— → 122:— | PEAK 47 | minors 0
+  ! No ladder
+Heartak (DA NANG)_dn [local:63200233f744d6e28353f556] | legacy — | 0:— → 32:— → 176:— → 230:— | PEAK 124 | minors 0
+  ! No ladder
+Live Set Roundy '19 Close_6 (Live_ready) - loopercali [local:8c900e866e669804443ebe08] | legacy — | 0:— → 38:— → 161:— → 207:— → 258:— | PEAK 113 | minors 0
+  ! No ladder
+live_erfds3 [cratloe] - starshower [local:76366262b89a053766b52652] | legacy — | 0:— → 20:— → 75:— → 153:— | PEAK 59 | minors 0
+  ! No ladder
+Outhere [local:eeb750dab338fee5a8bb3da9] | legacy — | 0:— → 8:— → 16:— → 39.95674793956044:— → 64:— → 80:— → 96:— | PEAK — | minors 0
+  ! No ladder
+  ! No PEAK; inferred from score
+  ! Fewer than 2 majors
+  ! 7 working locator names ignored by convention
+mydrumlife PART 2 (lisbonised) [CRATLOE] [local:ad52e3a3ece19b45c556a92a] | legacy — | 0:— → 111:— → 182:— → 298:— → 356:— → 431:— | PEAK 431 | minors 0
+  ! No ladder
+REBASERmaybes4-CM+ [local:731ff29d74b0a78c859fa2a5] | legacy — | 0:— → 120:— → 155:— → 202:— | PEAK 74 | minors 0
+  ! No ladder
+reflecto2 [local:bb6eb8f7049fa25631b85abb] | legacy — | 0:— → 36:— → 149:— → 191:— | PEAK 85 | minors 0
+  ! No ladder
+roundy123_dn [local:293663019e2b1f537c150eb2] | legacy — | 0:— → 59:— → 120:— | PEAK 120 | minors 0
+  ! No ladder
+turf7_DN [local:e5a348c9f3958b2413ebb0d6] | legacy — | 0:— → 59:— → 111:— → 263:— | PEAK 97 | minors 0
+  ! No ladder
+Untitled_live1 [local:f17505d728f759cd35204f2a] | legacy — | 0:— → 312:— → 373:— → 421:— → 469:— | PEAK 341 | minors 0
+  ! No ladder
+vihren (lanta3a)__(DN)cons [local:81386d0fc19618316eb85682] | legacy — | 0:— → 159:— → 272:— | PEAK 150 | minors 0
+  ! No ladder
+walkwithalex2_dn_XA [local:3bbacf26290e7d8e216eb91a] | legacy — | 0:— → 31:— → 110:— → 149:— | PEAK 149 | minors 0
+  ! No ladder
+week3tokyo_dn3 [local:1eb2a7ce5ace998a11cea425] | legacy — | 0:— → 39:— → 215:— → 261:— | PEAK 158 | minors 0
+  ! No ladder
+xmastechno4_dn [local:fe90e3dd88412d487c674b87] | legacy — | 0:— → 55:— → 192:— → 259:— | PEAK 138 | minors 0
+  ! No ladder
+June1St [local:5e08ece4a6667faf4e4d1b69] | legacy — | 0:— → 22:— | PEAK 43 | minors 0
+  ! No ladder
+zeroplusone [cratloe] [local:dfeacdfa4deea1d305746ea5] | legacy — | 0:— → 91:— → 143:— → 200:— → 249:— → 320:— → 399:— | PEAK 399 | minors 0
+  ! No ladder
+reflecto5_dn [local:0d768ab86beab027c7d705f2] | legacy — | 0:— → 97:— → 164:— | PEAK 164 | minors 0
+  ! No ladder
+xmastechno4_dn1 [local:33fedeb6469cc88574021622] | legacy — | 0:— → 22:— → 55:— → 192:— | PEAK 181 | minors 0
+  ! No ladder
+electrocratloe10_cm26 [local:fb55c2dfa5198cef466d6edb] | inferred rise-fall | 0:1 → 16.551724137931036:1 → 46.3448275862069:2 → 72.82758620689656:3 → 86.06896551724138:4 → 129.10344827586206:5 → 168.82758620689654:3 | PEAK 148.315405 | minors 0
+  ! No authored PEAK; inferred from score
+  ! No PEAK; inferred from score
+  ! Fewer than 2 majors
+  ! 6 working locator names ignored by convention
+monica3 [local:c40df89ad4d255e3b83ef529] | inferred rise-fall | 0:1 → 6.620689655172414:1 → 26.482758620689655:1 → 52.354592175066315:1 → 65.79310344827586:1 → 79.44827586206897:1 → 132.41379310344828:1 → 145.6551724137931:1 → 158.89655172413794:1 → 165.51724137931035:1 → 184.85298968273105:2 → 198.6206896551724:3 → 244.9655172413793:4 → 277.28014345568226:5 → 317.7931034482759:3 → 369.96979862809604:1 | PEAK 287.3416875 | minors 0
+  ! No authored PEAK; inferred from score
+  ! No PEAK; inferred from score
+  ! Fewer than 2 majors
+  ! 16 working locator names ignored by convention
+220 tracks; 136 with ladder.

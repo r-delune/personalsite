@@ -1,0 +1,332 @@
+{
+  "method": "Re-evaluate preserved pre-repair GPU positions with the final displacement detector. Held-stream cases only; earlier sweep/pause harness cases are excluded.",
+  "baseline": [
+    {
+      "slug": "electrocratloe10_cm26",
+      "scenario": "held-0-30",
+      "rawFile": "before-final-2026-11-04T17-10-05-250Z/electrocratloe10_cm26-held-0-30.json.gz",
+      "rawSHA256": "67e3672064468081bf92101716d08bdf66ad77945d89738aacd3c567e05cf698",
+      "jumps": 0,
+      "velocityFlags": 0
+    },
+    {
+      "slug": "electrocratloe10_cm26",
+      "scenario": "held-0.2-30",
+      "rawFile": "before-final-2026-11-04T17-10-05-250Z/electrocratloe10_cm26-held-0.2-30.json.gz",
+      "rawSHA256": "346f97aeaa15881e6b300b2e0515c13f1665cc4d582d29daaeaa1796a3002a87",
+      "jumps": 205,
+      "velocityFlags": 409
+    },
+    {
+      "slug": "electrocratloe10_cm26",
+      "scenario": "held-0.4-30",
+      "rawFile": "before-final-2026-11-04T17-10-05-250Z/electrocratloe10_cm26-held-0.4-30.json.gz",
+      "rawSHA256": "41971fd18e26a9d14d3c96c9fc77d37a0f4401c26592455337f8bae39351c139",
+      "jumps": 33,
+      "velocityFlags": 66
+    },
+    {
+      "slug": "electrocratloe10_cm26",
+      "scenario": "held-0.65-30",
+      "rawFile": "before-final-2026-11-04T17-10-05-250Z/electrocratloe10_cm26-held-0.65-30.json.gz",
+      "rawSHA256": "32ab074b72c60a8725df0a5c8e538f9e39e5b0d58b0cde700b35f48efd58ce0d",
+      "jumps": 21,
+      "velocityFlags": 42
+    },
+    {
+      "slug": "electrocratloe10_cm26",
+      "scenario": "held-0.85-30",
+      "rawFile": "before-final-2026-11-04T17-10-05-250Z/electrocratloe10_cm26-held-0.85-30.json.gz",
+      "rawSHA256": "999d61857e528aa39779fb0c329965b10fdfa3f5686b055cc90e4772a62f2a7e",
+      "jumps": 21,
+      "velocityFlags": 42
+    },
+    {
+      "slug": "electrocratloe10_cm26",
+      "scenario": "held-1-30",
+      "rawFile": "before-final-2026-11-04T17-10-05-250Z/electrocratloe10_cm26-held-1-30.json.gz",
+      "rawSHA256": "4ea21c498d14aab42abdaa4fa534bc85f84f5eae23920495fb03f485e0cc4c76",
+      "jumps": 16,
+      "velocityFlags": 38
+    },
+    {
+      "slug": "electrocratloe10_cm26",
+      "scenario": "held-0-60",
+      "rawFile": "before-final-2026-11-04T17-10-05-250Z/electrocratloe10_cm26-held-0-60.json.gz",
+      "rawSHA256": "ed644c0c18ab401758de7557f8fe616d0c68eca84481380dd63ac41a4d67a1aa",
+      "jumps": 0,
+      "velocityFlags": 0
+    },
+    {
+      "slug": "electrocratloe10_cm26",
+      "scenario": "held-0.2-60",
+      "rawFile": "before-final-2026-11-04T17-10-05-250Z/electrocratloe10_cm26-held-0.2-60.json.gz",
+      "rawSHA256": "7d61077a4e3c6fe3dcfc8b6363d879179a082348534ddc781aa8224b8fcc1a6b",
+      "jumps": 182,
+      "velocityFlags": 364
+    },
+    {
+      "slug": "electrocratloe10_cm26",
+      "scenario": "held-0.4-60",
+      "rawFile": "before-final-2026-11-04T17-10-05-250Z/electrocratloe10_cm26-held-0.4-60.json.gz",
+      "rawSHA256": "916557e9280a90ed106ff98bf6ed40963425ea9e05b3673812baead8669b4aa2",
+      "jumps": 32,
+      "velocityFlags": 64
+    },
+    {
+      "slug": "electrocratloe10_cm26",
+      "scenario": "held-0.65-60",
+      "rawFile": "before-final-2026-11-04T17-10-05-250Z/electrocratloe10_cm26-held-0.65-60.json.gz",
+      "rawSHA256": "2a926f6c1cd90786e6714bc32609da181e43cc83572353fefd1ee38eec8bdc62",
+      "jumps": 22,
+      "velocityFlags": 44
+    },
+    {
+      "slug": "electrocratloe10_cm26",
+      "scenario": "held-0.85-60",
+      "rawFile": "before-final-2026-11-04T17-10-05-250Z/electrocratloe10_cm26-held-0.85-60.json.gz",
+      "rawSHA256": "0893341ffa099fcae15f227f2af6c6d9b8d64d3ddd393f5bd9720b97914f00d9",
+      "jumps": 19,
+      "velocityFlags": 38
+    },
+    {
+      "slug": "electrocratloe10_cm26",
+      "scenario": "held-1-60",
+      "rawFile": "before-final-2026-11-04T17-10-05-250Z/electrocratloe10_cm26-held-1-60.json.gz",
+      "rawSHA256": "317963ed7f6316a59df7d3d54ba2af065b36ac8a4df9ebc90c7845c445bfa820",
+      "jumps": 16,
+      "velocityFlags": 32
+    },
+    {
+      "slug": "monica3",
+      "scenario": "held-0-30",
+      "rawFile": "before-final-2026-11-04T17-10-14-993Z/monica3-held-0-30.json.gz",
+      "rawSHA256": "bec6604177703c3047d263606207167b173fca522e87450b189859aced6f99c0",
+      "jumps": 0,
+      "velocityFlags": 0
+    },
+    {
+      "slug": "monica3",
+      "scenario": "held-0.2-30",
+      "rawFile": "before-final-2026-11-04T17-10-14-993Z/monica3-held-0.2-30.json.gz",
+      "rawSHA256": "303c74697de9e7614826b8e32ad28e933553d7dfa26e4a2f7141c8c6e1a995d5",
+      "jumps": 193,
+      "velocityFlags": 385
+    },
+    {
+      "slug": "monica3",
+      "scenario": "held-0.4-30",
+      "rawFile": "before-final-2026-11-04T17-10-14-993Z/monica3-held-0.4-30.json.gz",
+      "rawSHA256": "bff9274e359d1a7606ed46b6ee554ded9da4da8f3b7e8d864098e36e588e24fc",
+      "jumps": 26,
+      "velocityFlags": 52
+    },
+    {
+      "slug": "monica3",
+      "scenario": "held-0.65-30",
+      "rawFile": "before-final-2026-11-04T17-10-14-993Z/monica3-held-0.65-30.json.gz",
+      "rawSHA256": "3fe477fff38e047d4984bf9569de614e15a377f86ec28156b7f551d65e8e172b",
+      "jumps": 23,
+      "velocityFlags": 46
+    },
+    {
+      "slug": "monica3",
+      "scenario": "held-0.85-30",
+      "rawFile": "before-final-2026-11-04T17-10-14-993Z/monica3-held-0.85-30.json.gz",
+      "rawSHA256": "cdd8a67e2e21863545aab6850db760111d406f42af6b96c406e4e4a7c45b7715",
+      "jumps": 15,
+      "velocityFlags": 30
+    },
+    {
+      "slug": "monica3",
+      "scenario": "held-1-30",
+      "rawFile": "before-final-2026-11-04T17-10-14-993Z/monica3-held-1-30.json.gz",
+      "rawSHA256": "a80fd76b75f03c420cd8497aa6f482103dce82732cb9609d796135e5370d2c8d",
+      "jumps": 16,
+      "velocityFlags": 38
+    },
+    {
+      "slug": "monica3",
+      "scenario": "held-0-60",
+      "rawFile": "before-final-2026-11-04T17-10-14-993Z/monica3-held-0-60.json.gz",
+      "rawSHA256": "a78ab08d4721d81ea54b1d967e4bff02839b620e3f108a43bdce4199197c295b",
+      "jumps": 0,
+      "velocityFlags": 0
+    },
+    {
+      "slug": "monica3",
+      "scenario": "held-0.2-60",
+      "rawFile": "before-final-2026-11-04T17-10-14-993Z/monica3-held-0.2-60.json.gz",
+      "rawSHA256": "9aa9b6e5360231daa2ef336c6562b9448eddc27f1a0c4a82d2f28aa6b0cdc0b3",
+      "jumps": 189,
+      "velocityFlags": 377
+    },
+    {
+      "slug": "monica3",
+      "scenario": "held-0.4-60",
+      "rawFile": "before-final-2026-11-04T17-10-14-993Z/monica3-held-0.4-60.json.gz",
+      "rawSHA256": "e04391e24da84d02aaeea46be76458471d9801007f13ac2d8821c5bd08fa75f8",
+      "jumps": 31,
+      "velocityFlags": 62
+    },
+    {
+      "slug": "monica3",
+      "scenario": "held-0.65-60",
+      "rawFile": "before-final-2026-11-04T17-10-14-993Z/monica3-held-0.65-60.json.gz",
+      "rawSHA256": "3fd4ac6a587d7f78dc872700e3a2cbe95795a372c332806ba945b3062c4a5594",
+      "jumps": 21,
+      "velocityFlags": 42
+    },
+    {
+      "slug": "monica3",
+      "scenario": "held-0.85-60",
+      "rawFile": "before-final-2026-11-04T17-10-14-993Z/monica3-held-0.85-60.json.gz",
+      "rawSHA256": "18d2333b13e68728e0f4a2f83eaf58440a518e24361d1b4c882864e04b9d7bb5",
+      "jumps": 15,
+      "velocityFlags": 30
+    },
+    {
+      "slug": "monica3",
+      "scenario": "held-1-60",
+      "rawFile": "before-final-2026-11-04T17-10-14-993Z/monica3-held-1-60.json.gz",
+      "rawSHA256": "563f267be58f9a5e2c71402f821c9cd6c467ea77657522bde5cb4a1cb08d5b07",
+      "jumps": 18,
+      "velocityFlags": 36
+    },
+    {
+      "slug": "synthetic",
+      "scenario": "held-0-30",
+      "rawFile": "before-final-2026-11-04T17-10-21-949Z/synthetic-held-0-30.json.gz",
+      "rawSHA256": "5459bcd1a6ef900d297707e28fa57b07525af3fe9c9caa0dce8daee41a02d622",
+      "jumps": 0,
+      "velocityFlags": 0
+    },
+    {
+      "slug": "synthetic",
+      "scenario": "held-0.2-30",
+      "rawFile": "before-final-2026-11-04T17-10-21-949Z/synthetic-held-0.2-30.json.gz",
+      "rawSHA256": "caffc30a9fb08400c425e7ef3e17e6b0c091eaba80ad3cc8298a5d938672c260",
+      "jumps": 198,
+      "velocityFlags": 395
+    },
+    {
+      "slug": "synthetic",
+      "scenario": "held-0.4-30",
+      "rawFile": "before-final-2026-11-04T17-10-21-949Z/synthetic-held-0.4-30.json.gz",
+      "rawSHA256": "043985eb10b5c15c5b476fd30de920a527497d4a9e66ed988f3e9a784fa77f0b",
+      "jumps": 33,
+      "velocityFlags": 66
+    },
+    {
+      "slug": "synthetic",
+      "scenario": "held-0.65-30",
+      "rawFile": "before-final-2026-11-04T17-10-21-949Z/synthetic-held-0.65-30.json.gz",
+      "rawSHA256": "3b53e1f9406bb77b2363d74a7f12af8ad4222b181db0c77449d6d97eced3c027",
+      "jumps": 24,
+      "velocityFlags": 48
+    },
+    {
+      "slug": "synthetic",
+      "scenario": "held-0.85-30",
+      "rawFile": "before-final-2026-11-04T17-10-21-949Z/synthetic-held-0.85-30.json.gz",
+      "rawSHA256": "54f41119a9611b6fa5ae0a64998a2dea9090fc98b75d2e8f4ce3052ac6820c84",
+      "jumps": 23,
+      "velocityFlags": 46
+    },
+    {
+      "slug": "synthetic",
+      "scenario": "held-1-30",
+      "rawFile": "before-final-2026-11-04T17-10-21-949Z/synthetic-held-1-30.json.gz",
+      "rawSHA256": "fcf20a85804131ddecbe29794f28b1ff308e73bc0625085cee5c4e8b626f2452",
+      "jumps": 12,
+      "velocityFlags": 30
+    },
+    {
+      "slug": "synthetic",
+      "scenario": "held-0-60",
+      "rawFile": "before-final-2026-11-04T17-10-21-949Z/synthetic-held-0-60.json.gz",
+      "rawSHA256": "16ca6d29d00ddedbd346029b1b89a56ebca13e0c24f8e95f847adc6823e508e6",
+      "jumps": 0,
+      "velocityFlags": 0
+    },
+    {
+      "slug": "synthetic",
+      "scenario": "held-0.2-60",
+      "rawFile": "before-final-2026-11-04T17-10-21-949Z/synthetic-held-0.2-60.json.gz",
+      "rawSHA256": "b1cb2f682d385e4c33bf9a9ef95c7fcd0410ca5f03307d0a3cb404283d8fa30e",
+      "jumps": 181,
+      "velocityFlags": 361
+    },
+    {
+      "slug": "synthetic",
+      "scenario": "held-0.4-60",
+      "rawFile": "before-final-2026-11-04T17-10-21-949Z/synthetic-held-0.4-60.json.gz",
+      "rawSHA256": "4e5581dfe5c7cef25fa3c6a808688e1a794d56f0915ee447f4c3e8374e036de7",
+      "jumps": 27,
+      "velocityFlags": 54
+    },
+    {
+      "slug": "synthetic",
+      "scenario": "held-0.65-60",
+      "rawFile": "before-final-2026-11-04T17-10-21-949Z/synthetic-held-0.65-60.json.gz",
+      "rawSHA256": "2cf4af14f5ee3272fb059eb07e4bee92872dabd6f99d01d1504bd04e1248a999",
+      "jumps": 26,
+      "velocityFlags": 52
+    },
+    {
+      "slug": "synthetic",
+      "scenario": "held-0.85-60",
+      "rawFile": "before-final-2026-11-04T17-10-21-949Z/synthetic-held-0.85-60.json.gz",
+      "rawSHA256": "6992092575d17b0ed66f001ee3a3b49bf7b484b531102846c22a0ead8083aaa2",
+      "jumps": 20,
+      "velocityFlags": 40
+    },
+    {
+      "slug": "synthetic",
+      "scenario": "held-1-60",
+      "rawFile": "before-final-2026-11-04T17-10-21-949Z/synthetic-held-1-60.json.gz",
+      "rawSHA256": "86d5328a421099324caab0df49aee58ae609b617ba3a56f30c1350cd8e9ae88d",
+      "jumps": 15,
+      "velocityFlags": 30
+    }
+  ],
+  "final": [
+    {
+      "directory": "final-2026-11-05T00-54-33-919Z",
+      "errors": [],
+      "tracks": [
+        {
+          "slug": "synthetic",
+          "scenarios": 46,
+          "jumps": 1,
+          "stalls": 4
+        }
+      ]
+    },
+    {
+      "directory": "final-2026-11-05T00-54-38-715Z",
+      "errors": [],
+      "tracks": [
+        {
+          "slug": "electrocratloe10_cm26",
+          "scenarios": 44,
+          "jumps": 0,
+          "stalls": 4
+        }
+      ]
+    },
+    {
+      "directory": "final-2026-11-05T00-54-45-727Z",
+      "errors": [],
+      "tracks": [
+        {
+          "slug": "monica3",
+          "scenarios": 62,
+          "jumps": 0,
+          "stalls": 4
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

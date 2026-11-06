@@ -1,0 +1,68 @@
+Written by Claude, 2026-11-04, for Brian. Source: VISUAL-SYSTEM-SPEC.md (4 Nov). Run after Plans A0, A, B, C1 and D, which are all in the working tree. This plan is mostly a repair and a hardening pass. It adds no new effects.
+
+Read first: VISUAL-SYSTEM-SPEC.md, VISUAL-SYNC-PLAN.md, AGENTS.md/CLAUDE.md if present, DECISIONS.md (D-046, D-070, D-073, D-075, D-076, D-077, D-078, D-079, D-085, D-085-BUDGET, D-DIRECTOR-001, D-INSCRIPTION-001 and the Plan C/D entries), then src/components/stage/{scene,runtime,section-look,director,director-apply,journey,section-hits,signatures,rhythm,layers,inscription-player,inscription-targets,storyboard,params,smoothing}.ts, src/lib/{player,stage-bridge}.ts, scripts/{build-storyboards,analyze-local-tracks,local-tracks}.mjs.
+
+The baseline commit is 2c720b3, but the real state is the working tree. Run git status and read the current files. Do not revert or reformat unrelated changes. .local-tracks/ holds Brian's private audio, the Electro and Monica3 trial storyboards, their prepare.mjs scripts and mapping JSON. Never commit anything from it, never print machine-specific source paths into committed files, and do not run local:analyze on Electro or Monica3 until Part 4 has protected their authored data. Record decisions as the next D-0xx entries.
+Brian likes where Electro and Monica3 are going, but still sees particles jump. Earlier fixes removed some causes, not all. Until visible particles move continuously, every new look is undermined, so nothing else in the visual roadmap proceeds until this is fixed and shown on rendered output.
+A particle may relocate discontinuously only while its entire rendered contribution is zero: coverage, colour, glow, sparkle and any bloom it feeds.
+In uninterrupted playback, every visible particle's screen position is continuous and its velocity is continuous, except where an authored impulse changes velocity on purpose. An impulse never teleports a particle. Known camera motion is accounted for separately and is not counted as particle motion.
+1. Jump journal. A bounded, preallocated ring buffer in the runtime (~10 s at 60 fps; no per-frame allocation). Each frame records: native audio time, frame delta, active section/cue, look-plan version, seek/buffer/load/item-change/resize/quality events, quality tier, camera pose, and the final values of the section-look, director, hit, journey, signature and inscription controls.
+2. "Mark jump". In /sky and on /unreleased when ?debug=1: a key (J) and a button that freeze the last 10 s of the journal plus a screenshot pair (frame before/after) into a downloadable JSON. Brian will use this while listening; make it one keypress.
+3. Rendered-motion probe (scripts/probe-continuity.mjs, real browser). For a deterministic cohort of ~2,000 particles chosen by seed across every particle kind (surface, near/mid/far dust, stream cohort, cohort-edge seeds, seeds near text exclusions, inscription cohort), read back post-shader screen position and final opacity. Use transform feedback, or a debug render target that writes position and alpha per particle id; pick whichever is reliable in the headless Chrome you can run, and say which. CPU replication of the shader does not count as evidence.
+4. Detector. Per particle, flag a frame where it is visible (final alpha above a small floor) on both sides of the step and its screen displacement exceeds what its own velocity envelope allows (derive the envelope from the preceding frames' velocity and the configured maximum acceleration, not from a pixel threshold tuned to pass). Subtract known camera motion. Separately flag frame stalls (delta > 50 ms) so a stall is never misreported as a teleport, or the other way round.
+5. Scenarios (Electro and Monica3 from .local-tracks/, plus one synthetic storyboard committed as a fixture):
+   - stream held at 0, 0.2, 0.4, 0.65, 0.85, 1, and swept across them
+   - flow direction reversal (falling → rising) and the Electro LIGHTS OFF and CRESCENDO boundaries
+   - Monica3's epic breakdown entry at 277.280 s and the return to chorus at 317.793 s (background in and out)
+   - section boundaries with and without hits; an inscription assembling and releasing
+   - 30 fps and 60 fps, plus injected stalls of 100 ms and 400 ms
+   - seek forwards and backwards into a stream section, pause/resume, buffering, window resize, quality tier change up and down, item change
+6. Run the probe on the current code and save the raw output under artifacts/continuity/before-*.json with a short summary: how many visible jumps, in which scenarios, attributed to which code path. Keep the raw files; never overwrite them with a later run (name each run).
+Today in scene.ts the uSectionLook.y block mixes the particle toward a stream target whose y jumps by six units when cycle wraps, while coverage only falls to 1 - blend. Any particle with a partial blend (stream below 1, fractional cohort weight, exclusion attenuation) stays visible while it jumps. At blend 0.2, it moves 1.2 scene units with 80% of its coverage.
+
+Replace position mixing with membership plus a fade handoff. Preferred approach (prove it or choose a better one with evidence):
+- Each particle has a fixed threshold s_i from its seed. Its membership is m = clamp((stream(t) - s_i) / w + 0.5, 0, 1), with w a narrow band (start at 0.08) so membership changes gradually across the cohort as stream eases.
+- The particle is never drawn between two positions. While m < 0.5 it is at its orbit position with its contribution scaled by 1 - 2m. While m > 0.5 it is on the stream path with its contribution scaled by 2m - 1. The position switches exactly when the contribution is zero. Because stream(t) comes from the section-look plan and is continuous in time, this is continuous and clock-pure.
+- On the stream path, the wrap fade (ends) multiplies the whole contribution of stream members, including glow and sparkle. Check the fade covers every frame in which the target crosses the wrap at the fastest flow speed the look plan allows, at 30 fps.
+- Exclusion attenuation and behind masking stay multiplicative on top; they must never be the only thing hiding a relocation.
+Acceptable alternatives if the above looks wrong in the lab: stable cohorts with a fully invisible respawn interval, or a bounded dual-representation crossfade if the probe shows it is worth the cost. Whichever you ship, record it as a decision with the reason.
+
+Also audit every other place in the shaders that uses fract, mod, a categorical flag or a cohort test to place a particle (storm/river/rain wrap, onset cohorts, debris ring, complement cohort, inscription cohort, quality-tier prefixes, culling thresholds) and apply the same invariant. List each site, its status before, and the fix.
+
+Tests: a unit test on the extracted GLSL logic (or a JS mirror marked as a mirror) is fine for fast feedback, but acceptance is the rendered probe.
+After Part 1, rerun the probe. For each remaining flagged jump, find the cause and fix it, starting with:
+1. Clocks. Integrated drift, spin, twinkle, flow, life and ripple clocks accumulated in wall time, versus section/director controls sampled from native audio time. Any phase a particle position depends on must be either a pure function of native time or an integral that is continuous across seeks, pauses, buffering and frame stalls. On seek, reconstruct the target state directly; if a handoff is needed, make it an explicit short crossfade of the contribution (≤ 0.6 s, as D-073/D-079 already suppress transients), never a position jump.
+2. Wall-time transitions. Camera transitions, seek smoothing boosts, legacy marker scaling and hit radius writes. Move them to native time or confine them to channels that do not move particles.
+3. Late data. Storyboard, layers, look plan or land mask arriving after playback starts; track change; hot reload. A changed plan must take effect through a contribution fade, not by reassigning a visible particle's path.
+4. Quality and geometry. Tier changes, draw-range prefixes and culling. A particle leaving the draw range must already be at zero contribution.
+5. Inscriptions. Hand-off between free motion and glyph targets, including pause, seek and item change mid-assembly.
+Do not remove rain/rise, streams, inscriptions or any authored look to make the probe pass, and do not hide the scene.
+Several paths write the same uniforms (section-look, director/director-apply, journey, section hits, signatures, surface worlds, rhythm, legacy marker logic), and the last writer wins. Fix this without an engine rewrite.
+1. Inventory. A table in the report: every uniform/channel the stage writes, every writer, the clock each writer uses (native time, wall time, integrated), and how it combines today.
+2. Compositor. Add src/components/stage/compositor.ts: pure, allocation-free, called once per frame. Each channel has one declared owner and an explicit combination rule for contributors (for example: palette owned by section-look, others may tint within a cap; particle displacement owned by section-look + director; camera owned by journey; text calm applied last as a ceiling). Expose the winning source per channel in the jump journal and in a /sky overlay.
+3. Typed contracts. Keep three kinds separate: persistent section state, continuous phases, and bounded transient events. Selectors (world kind, signature, material) are never linearly interpolated; they change only through a contribution fade.
+4. Precedence as in the spec: Brian's reviewed edits > imported structure for an opted-in track > inferred structure > defaults, per channel only. One family can never wipe an unrelated family's channel.
+5. Remove legacy writes that become dead. Electro and Monica3 must still look recognisably the same: capture stills at every section of both before and after, side by side, and list any visible difference.
+The trial authoring lives in ignored, disposable scripts, and local:analyze can overwrite it.
+1. Extract the recoverable authoring data for Electro and Monica3 (locator names, exact musical positions and resolved seconds, export origin, master and ALS hashes, BPM, the per-section looks, the six Monica3 gesture markers, the breakdown background choice) into a versioned authoring file per track under .local-tracks/authoring/<slug>.json, with a committed JSON schema and a synthetic example fixture under tests/fixtures/.
+2. The storyboard compiler reads authoring files when present. Authored values win for the channels they own; automatic analysis fills the rest.
+3. local:analyze and any reanalysis must never overwrite an authored entry. Compile atomically, keep last-good output, and refuse stale inputs (hash mismatch) with a clear message.
+4. Re-import of locators keeps reviewed looks by stable identity and reports anchors that were deleted, moved or ambiguous.
+5. Section boundaries are never dropped to fit the 6 KiB runtime budget; only optional gesture markers may be thinned. Report Monica3's compiled size (currently 4,907 bytes).
+Do not start the default-playthrough work, the effect registry, new material/texture sketches, video, or catalogue-wide reprocessing. Those come after Brian has watched the fixed Electro and Monica3 and agreed the jumps are gone. Write the extension-contract and default-playthrough proposal as a short section of the report (proposal only, with the interface sketch), so the next plan can be written from it.
+- Rendered continuity: the probe finds zero visible teleports across every Part 0 scenario, on both trial tracks and the synthetic fixture, at 30 and 60 fps. Stalls are reported separately, and any remaining discontinuity is listed with its cause rather than hidden by a threshold.
+- Seeks reconstruct the settled state with no replayed hits and no visible jump; repeated seeks give identical frames at the same time.
+- The trials survive: Electro and Monica3 keep their palettes, flow directions, face glow, breakdown wash and titles, confirmed by before/after stills at every section.
+- Ownership: every channel has one declared owner; no wall-time clock drives particle position; the overlay shows the winning source.
+- Authoring is safe: running local:analyze after Part 4 leaves both trials' authored looks unchanged (test it on copies, not on the only originals).
+- Performance: no new draw calls, passes or per-frame allocations; report GPU deltas from a paired, interleaved run (as in Plan D Part 0), named separately from earlier captures.
+- Checks: node --experimental-strip-types --test tests/section-look.test.ts tests/rhythm.test.ts tests/inscriptions.test.ts tests/director.test.ts tests/local-tracks.test.ts, npm run check and npm run build pass. If npm test fails for environment reasons (Python/audio, loopback), say so rather than treating it as a visual result.
+1. Before/after probe summary, with the raw file names.
+2. Every jump source found, its cause, its fix, and the evidence that it's gone.
+3. The ownership table, before and after.
+4. The authoring schema and what was extracted for each trial.
+5. Stills for both trials, before and after.
+6. The proposal for the default playthrough and the effect contract (prepare/sample/apply/dispose or equivalent), as a sketch only.
+7. DECISIONS entries, PROPOSED ones first.
+8. What wasn't done or verified. Don't claim a command passed unless you ran it and saw it pass. Don't call anything smooth based on uniform values or shader compilation. Physical-phone checks and listening approval are Brian's.
+New effects, material/texture sketches, video textures, Plan C2/C3, the default playthrough implementation, the effect registry implementation, catalogue-wide reanalysis, publishing or deploying.

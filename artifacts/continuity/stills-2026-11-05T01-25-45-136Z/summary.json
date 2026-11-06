@@ -1,0 +1,362 @@
+{
+  "method": "Isolated original/repaired particle shader A/B; same current native controls, matching source analysis, fixed seed/camera/time; canvas only",
+  "tracks": [
+    {
+      "slug": "electrocratloe10_cm26",
+      "sections": [
+        {
+          "index": 0,
+          "time": 10,
+          "look": {
+            "palette": [
+              "#5ba9c9",
+              "#6581bb"
+            ],
+            "flow": 0,
+            "stream": 0,
+            "glow": 0.08
+          },
+          "before": "electrocratloe10_cm26-0-before.png",
+          "after": "electrocratloe10_cm26-0-after.png"
+        },
+        {
+          "index": 1,
+          "time": 26.551724137931036,
+          "look": {
+            "palette": [
+              "#e2a85c",
+              "#b9688d"
+            ],
+            "flow": -0.18,
+            "stream": 0.4,
+            "glow": 0.25
+          },
+          "before": "electrocratloe10_cm26-1-before.png",
+          "after": "electrocratloe10_cm26-1-after.png"
+        },
+        {
+          "index": 2,
+          "time": 56.3448275862069,
+          "look": {
+            "palette": [
+              "#e88951",
+              "#bf5a50"
+            ],
+            "flow": -0.35,
+            "stream": 0.65,
+            "glow": 0.35
+          },
+          "before": "electrocratloe10_cm26-2-before.png",
+          "after": "electrocratloe10_cm26-2-after.png"
+        },
+        {
+          "index": 3,
+          "time": 82.82758620689656,
+          "look": {
+            "palette": [
+              "#74cbe8",
+              "#8e8de5"
+            ],
+            "flow": -0.48,
+            "stream": 0.85,
+            "glow": 0.65
+          },
+          "before": "electrocratloe10_cm26-3-before.png",
+          "after": "electrocratloe10_cm26-3-after.png"
+        },
+        {
+          "index": 4,
+          "time": 96.06896551724138,
+          "look": {
+            "palette": [
+              "#6866a4",
+              "#934b96"
+            ],
+            "flow": 0,
+            "stream": 0.35,
+            "glow": 0.06
+          },
+          "before": "electrocratloe10_cm26-4-before.png",
+          "after": "electrocratloe10_cm26-4-after.png"
+        },
+        {
+          "index": 5,
+          "time": 139.10344827586206,
+          "look": {
+            "palette": [
+              "#d87cae",
+              "#eeae68"
+            ],
+            "flow": 0.5,
+            "stream": 1,
+            "glow": 0.95
+          },
+          "before": "electrocratloe10_cm26-5-before.png",
+          "after": "electrocratloe10_cm26-5-after.png"
+        },
+        {
+          "index": 6,
+          "time": 178.82758620689654,
+          "look": {
+            "palette": [
+              "#67b9ae",
+              "#8698d5"
+            ],
+            "flow": 0.25,
+            "stream": 0.8,
+            "glow": 0.45
+          },
+          "before": "electrocratloe10_cm26-6-before.png",
+          "after": "electrocratloe10_cm26-6-after.png"
+        }
+      ]
+    },
+    {
+      "slug": "monica3",
+      "sections": [
+        {
+          "index": 0,
+          "time": 6.520689655172414,
+          "look": {
+            "palette": [
+              "#708fae",
+              "#8fa4b8"
+            ],
+            "flow": 0,
+            "stream": 0,
+            "glow": 0.1
+          },
+          "before": "monica3-0-before.png",
+          "after": "monica3-0-after.png"
+        },
+        {
+          "index": 1,
+          "time": 16.620689655172413,
+          "look": {
+            "palette": [
+              "#7db7d2",
+              "#9b91d3"
+            ],
+            "flow": -0.1,
+            "stream": 0.2,
+            "glow": 0.2
+          },
+          "before": "monica3-1-before.png",
+          "after": "monica3-1-after.png"
+        },
+        {
+          "index": 2,
+          "time": 36.48275862068965,
+          "look": {
+            "palette": [
+              "#649f9b",
+              "#9877ae"
+            ],
+            "flow": -0.08,
+            "stream": 0.35,
+            "glow": 0.25
+          },
+          "before": "monica3-2-before.png",
+          "after": "monica3-2-after.png"
+        },
+        {
+          "index": 3,
+          "time": 62.354592175066315,
+          "look": {
+            "palette": [
+              "#8a7db5",
+              "#c193af"
+            ],
+            "flow": 0.04,
+            "stream": 0.2,
+            "glow": 0.2
+          },
+          "before": "monica3-3-before.png",
+          "after": "monica3-3-after.png"
+        },
+        {
+          "index": 4,
+          "time": 75.79310344827586,
+          "look": {
+            "palette": [
+              "#7cb5ca",
+              "#9b8ad0"
+            ],
+            "flow": -0.18,
+            "stream": 0.4,
+            "glow": 0.3
+          },
+          "before": "monica3-4-before.png",
+          "after": "monica3-4-after.png"
+        },
+        {
+          "index": 5,
+          "time": 89.44827586206897,
+          "look": {
+            "palette": [
+              "#d6ac72",
+              "#ad829d"
+            ],
+            "flow": 0.08,
+            "stream": 0.4,
+            "glow": 0.4
+          },
+          "before": "monica3-5-before.png",
+          "after": "monica3-5-after.png"
+        },
+        {
+          "index": 6,
+          "time": 142.41379310344828,
+          "look": {
+            "palette": [
+              "#648d99",
+              "#887da9"
+            ],
+            "flow": 0,
+            "stream": 0.2,
+            "glow": 0.15
+          },
+          "before": "monica3-6-before.png",
+          "after": "monica3-6-after.png"
+        },
+        {
+          "index": 7,
+          "time": 155.6551724137931,
+          "look": {
+            "palette": [
+              "#d397b5",
+              "#b3a8d5"
+            ],
+            "flow": 0.18,
+            "stream": 0.5,
+            "glow": 0.55
+          },
+          "before": "monica3-7-before.png",
+          "after": "monica3-7-after.png"
+        },
+        {
+          "index": 8,
+          "time": 165.41724137931035,
+          "look": {
+            "palette": [
+              "#dc9c61",
+              "#b77a9c"
+            ],
+            "flow": 0.3,
+            "stream": 0.7,
+            "glow": 0.7
+          },
+          "before": "monica3-8-before.png",
+          "after": "monica3-8-after.png"
+        },
+        {
+          "index": 9,
+          "time": 175.51724137931035,
+          "look": {
+            "palette": [
+              "#ecb572",
+              "#d688a5"
+            ],
+            "flow": 0.45,
+            "stream": 0.9,
+            "glow": 0.85
+          },
+          "before": "monica3-9-before.png",
+          "after": "monica3-9-after.png"
+        },
+        {
+          "index": 10,
+          "time": 194.85298968273105,
+          "look": {
+            "palette": [
+              "#87b5c1",
+              "#b18bca"
+            ],
+            "flow": 0.18,
+            "stream": 0.6,
+            "glow": 0.5
+          },
+          "before": "monica3-10-before.png",
+          "after": "monica3-10-after.png"
+        },
+        {
+          "index": 11,
+          "time": 208.6206896551724,
+          "look": {
+            "palette": [
+              "#d99b7d",
+              "#b575a4"
+            ],
+            "flow": 0.28,
+            "stream": 0.7,
+            "glow": 0.6
+          },
+          "before": "monica3-11-before.png",
+          "after": "monica3-11-after.png"
+        },
+        {
+          "index": 12,
+          "time": 254.9655172413793,
+          "look": {
+            "palette": [
+              "#83b7b5",
+              "#9b9dc6"
+            ],
+            "flow": 0.08,
+            "stream": 0.4,
+            "glow": 0.3
+          },
+          "before": "monica3-12-before.png",
+          "after": "monica3-12-after.png"
+        },
+        {
+          "index": 13,
+          "time": 287.28014345568226,
+          "look": {
+            "palette": [
+              "#719fa5",
+              "#a58caf"
+            ],
+            "flow": 0,
+            "stream": 0.2,
+            "glow": 0.35,
+            "background": 0.22
+          },
+          "before": "monica3-13-before.png",
+          "after": "monica3-13-after.png"
+        },
+        {
+          "index": 14,
+          "time": 327.7931034482759,
+          "look": {
+            "palette": [
+              "#e99963",
+              "#ca6b9a"
+            ],
+            "flow": 0.45,
+            "stream": 0.9,
+            "glow": 0.9
+          },
+          "before": "monica3-14-before.png",
+          "after": "monica3-14-after.png"
+        },
+        {
+          "index": 15,
+          "time": 379.96979862809604,
+          "look": {
+            "palette": [
+              "#7caea4",
+              "#a59ac8"
+            ],
+            "flow": 0.18,
+            "stream": 0.5,
+            "glow": 0.4
+          },
+          "before": "monica3-15-before.png",
+          "after": "monica3-15-after.png"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}
