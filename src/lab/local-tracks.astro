@@ -16,16 +16,18 @@ const ready = tracks.filter((track: { storyboardReady: boolean }) => track.story
       <h1 class="page-title" data-stage-exclude>Unreleased tracks</h1>
       <p class="micro route-body" data-stage-exclude>{tracks.length} TRACKS · DEV ONLY</p>
       <p>Listen to local drafts, grouped by folder. These tracks stay on this computer.</p>
+      <p><a href="/studio">Studio versions →</a> — choose replacement recordings and save them for later Roam resync.</p>
+      <p><a href="/worksheet">← Production worksheet</a></p>
       <p>{ready} automatic storyboards ready. Choose <strong>Demo</strong> to listen with visuals; press <kbd>Esc</kbd> to return.</p>
       {!tracks.length && <p>Set LOCAL_TRACKS_DIR in .env.local and restart the dev server to load your tracks.</p>}
     </header>
     {groups.map(group => <section id={group} data-stage-exclude>
       <h2>{group}</h2>
       <div class="track-list">
-        {tracks.filter((track: { group: string }) => track.group === group).map((track: { id: string; title: string; duration: number; storyboardReady: boolean }, index: number) => <div class="local-track-item">
+        {tracks.filter((track: { group: string }) => track.group === group).map((track: { id: string; title: string; sourceTitle?: string; duration: number; storyboardReady: boolean }, index: number) => <div class="local-track-item">
           <button class="track-row" data-row data-track-id={track.id}>
           <span class="micro">{String(index + 1).padStart(2, "0")}</span>
-          <span>{track.title}</span>
+          <span>{track.sourceTitle || track.title}</span>
           <span class="micro">{time(track.duration)}</span>
           <span data-play-glyph>▶</span>
           </button>
@@ -43,6 +45,15 @@ const ready = tracks.filter((track: { storyboardReady: boolean }) => track.story
     if (!import.meta.env.DEV) return;
     const data = document.getElementById("local-track-catalogue");
     if (data) for (const track of JSON.parse(data.textContent || "[]") as MediaItem[]) registerDevMedia(track);
+    const params = new URLSearchParams(location.search);
+    const id = params.get('track');
+    if (data && id && params.get('demo') === '1' && !data.dataset.demoStarted) {
+      const tracks = JSON.parse(data.textContent || '[]') as MediaItem[];
+      if (tracks.some(track => track.id === id)) {
+        data.dataset.demoStarted = '1';
+        void playTrack(id).then(() => { if ($player.get().id === id && $player.get().playing) enterPlayMode(); });
+      }
+    }
   }
   registerLocalTracks();
   document.addEventListener("astro:page-load", registerLocalTracks);

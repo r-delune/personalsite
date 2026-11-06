@@ -8,6 +8,8 @@ import { albumVersions, albumQueue, type AlbumMembership } from "./album-playbac
 import { bindStageBridge, stageWriter } from "./stage-bridge";
 import { pickShuffle, rollFace } from "./shuffle";
 export interface MediaItem {
+  storyboardUrl?:string;
+  builds?: { start:number; end:number; label:string }[];
   albums?: AlbumMembership[];
   tracklist?: Chapter[];
   peaksUrl?: string | null;
@@ -53,6 +55,11 @@ let listeners: AbortController | undefined,
   bound = false;
 let lastSaved = 0;
 export const currentTrack = () => resolveMedia($player.get().id);
+let initialTrackId: string | undefined;
+/** One random public song per visit, shared by the idle player and shortcuts. */
+export function getInitialTrackId() {
+  return initialTrackId ??= pickShuffle(initialTracks.filter(t=>!!t.src),undefined,[])?.id;
+}
 // ---- shuffle: whole-catalogue random play; ‹ retraces what you heard.
 const readShuffle = () => { try { return localStorage.getItem("shuffle") === "on"; } catch { return false; } };
 export const $shuffle = atom({ on: false, face: 4, rolls: 0 });
@@ -244,6 +251,7 @@ export async function playTrack(id: string, position?: number, albumHref?: strin
       durationSec: item.duration || null,
       peaksUrl: item.peaksUrl || null,
       scoreUrl: item.scoreUrl || null,
+      storyboardUrl: item.storyboardUrl || null,
       boundariesSec: item.boundariesSec || [],
       bpm: item.bpm ?? null,
       beatStartAtSec: item.beatStartAtSec ?? null,
@@ -324,7 +332,7 @@ export function pause() {
   saveMix();
 }
 export function toggle() {
-  const item = currentTrack();
+  const item = currentTrack() ?? getMedia(getInitialTrackId() || '');
   if (item) void playTrack(item.id);
 }
 function commitSeek(value: number) {
@@ -377,8 +385,10 @@ function registerPageMedia() {
   const element = document.getElementById("media-catalogue");
   if (element) {
     try {
-      for (const item of JSON.parse(element.textContent || "[]") as MediaItem[])
+      for (const item of JSON.parse(element.textContent || "[]") as MediaItem[]) {
         media.set(item.id, item);
+        if (import.meta.env.DEV) registerDevMedia(item);
+      }
     } catch {
       console.error("Page media catalogue is invalid");
     }
@@ -629,11 +639,13 @@ export function bindPlayback() {
       if (currentTrack()) toggleShuffle(); else shuffleAll();
       return;
     }
-    if (!currentTrack()) return;
     if (event.code === "Space") {
       event.preventDefault();
       toggle();
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+      return;
+    }
+    if (!currentTrack()) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
       const direction = event.key === "ArrowLeft" ? -1 : 1;
       if (event.shiftKey) next(direction);

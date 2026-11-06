@@ -1,0 +1,104 @@
+import { stat, readFile } from 'node:fs/promises';
+import { readLibrary, saveLibrary, editAlbum } from './studio-library.mjs';
+import { studioStore, StudioError } from './studio-versions.mjs';
+import { albumSlug } from './showcase.mjs';
+import { createHash } from 'node:crypto';
+import { QUALITY_STEPS, qualityFor, verificationFor } from './studio-quality.mjs';
+
+export function updateWorksheet(library, input) {
+  if (input.revision !== library.revision) throw new StudioError('This worksheet changed elsewhere. Reload before saving.', 409);
+  const track = library.tracks.find(track => track.id === input.id);
+  if (!track) throw new StudioError('Tune no longer exists.');
+  if (input.action === 'move') {
+    const album = input.album && library.albums[input.album];
+    if (input.album && !album) throw new StudioError('Unknown album.');
+    const ids = album ? [...album.trackIds] : library.tracks.map(track => track.id);
+    if (!ids.includes(input.id) || (input.beforeId && !ids.includes(input.beforeId))) throw new StudioError('Invalid move target.');
+    const next = ids.filter(id => id !== input.id);
+    next.splice(input.beforeId ? next.indexOf(input.beforeId) : next.length, 0, input.id);
+    if (album) editAlbum(library, input.album, 'reorder', next, 'Worksheet move');
+    else {
+      library.tracks = next.map(id => library.tracks.find(track => track.id === id));
+      library.history.push({ at: new Date().toISOString(), action: 'session:move', id: input.id, beforeId: input.beforeId || null });
+    }
+  } else if (input.action === 'edit') {
+    const allowed = new Set(['notes', 'nextAction', 'title', 'status', 'locatorsDone', 'projectName', 'qualityChecks', 'projectVerified']);
+    if (!input.patch || Object.keys(input.patch).some(key => !allowed.has(key))) throw new StudioError('Unsupported worksheet field.');
+    const previous = {};
+    for (const [key, value] of Object.entries(input.patch)) {
+      if (key === 'qualityChecks') {
+        if (!value || typeof value !== 'object' || Array.isArray(value) || Object.entries(value).some(([id, checked]) => !QUALITY_STEPS.some(step => step.id === id) || typeof checked !== 'boolean')) throw new StudioError('Invalid quality checklist.');
+        continue;
+      }
+      if (['locatorsDone', 'projectVerified'].includes(key) ? typeof value !== 'boolean' : typeof value !== 'string' || value.length > 8000) throw new StudioError('Invalid field value.');
+      if (['title', 'projectName'].includes(key) && !value.trim()) throw new StudioError('Names cannot be blank.');
+    }
+    if ('projectName' in input.patch && !track.project) throw new StudioError('No project association yet.');
+    if (input.patch.projectVerified && (!track.project?.sha256 || input.expectedProjectSha256 !== track.project.sha256)) throw new StudioError('Project revision changed; refresh its association before confirming.', 409);
+    for (const [key, value] of Object.entries(input.patch)) {
+      previous[key] = key === 'projectName' ? track.project.name : key === 'projectVerified' ? track.projectVerification || null : track[key];
+      if (key === 'title') track.aliases = [...new Set([...(track.aliases || []), track.title])];
+      if (key === 'qualityChecks') {
+        track.qualityChecks = { ...track.qualityChecks, ...value };
+        if ('locators' in value) track.locatorsDone = value.locators;
+      } else if (key === 'projectVerified') {
+        track.projectVerification = value ? { sha256: track.project.sha256, confirmedAt: new Date().toISOString(), assertion: 'User confirmed the working set after review' } : null;
+      } else if (key === 'projectName') {
+        track.project.aliases = [...new Set([...(track.project.aliases || []), track.project.name])];
+        track.project.name = value.trim();
+        track.project.customName = true;
+      } else track[key] = value;
+    }
+    library.history.push({ at: new Date().toISOString(), action: 'worksheet:edit', id: track.id, previous, next: input.patch });
+  } else throw new StudioError('Unknown worksheet action.');
+}
+export function worksheetStore(root = process.cwd()) {
+  let writes = Promise.resolve();
+  async function update(input) {
+    const operation = writes.then(async () => {
+      const library = await readLibrary(root);
+      if (input.patch?.projectVerified) {
+        const project = library.tracks.find(track => track.id === input.id)?.project;
+        if (!project) throw new StudioError('No project to confirm.');
+        const before = await stat(project.path);
+        const sha = createHash('sha256').update(await readFile(project.path)).digest('hex');
+        const after = await stat(project.path);
+        if (sha !== project.sha256 || before.size !== after.size || before.mtimeMs !== after.mtimeMs) throw new StudioError('The Ableton set changed since scanning. Refresh project links before confirming.', 409);
+      }
+      updateWorksheet(library, input);
+      await saveLibrary(library, root);
+      return { revision: library.revision };
+    });
+    writes = operation.catch(() => {}); return operation;
+  }
+  async function view() {
+    const library = await readLibrary(root);
+    const versions = (await studioStore(root).read()).selections;
+    const feed = JSON.parse(await readFile(`${root}/src/content/showcase.json`, 'utf8'));
+    const published = new Map(feed.albums.flatMap(album => album.tracks.map(track => [String(track.id), { ...track, album: album.name }])));
+    const tracks = await Promise.all(library.tracks.map(async track => {
+      const selected = track.id.startsWith('site:') ? versions[track.id.slice(5)] : track.selectedVersion;
+      const original = published.get(track.id.slice(5));
+      let local = null;
+      if (selected) try {
+        const info = await stat(selected.sourcePath);
+        if (info.size === selected.bytes && info.mtimeMs === selected.mtimeMs) local = selected;
+      } catch {}
+      let project = track.project;
+      let unchanged = false;
+      if (project) { try {
+        const info = await stat(project.path);
+        unchanged = info.size === project.bytes && Math.abs(info.mtimeMs - project.mtimeMs) < .01;
+        project = { ...project, changedSinceScan: !unchanged };
+      } catch { project = { ...project, missing: true }; } }
+      const src = local ? `/__local-tracks/audio/${local.localId.slice(6)}` : original?.r2_url || '';
+      const demo = local ? `/unreleased?track=${encodeURIComponent(local.localId)}&demo=1&returnTo=%2Fworksheet` : original ? `/music/${albumSlug(original.album)}?track=${original.id}&demo=1&returnTo=%2Fworksheet` : '';
+      return { id: track.id, title: track.title, aliases: track.aliases || [], status: track.status || '', nextAction: track.nextAction || '', notes: track.notes || '', locatorsDone: !!track.locatorsDone,
+        albums: Object.entries(library.albums).filter(([, album]) => album.trackIds.includes(track.id)).map(([name]) => name),
+        project, projectVerification: verificationFor(track, unchanged), qualityChecks: qualityFor(track), projectCandidates: track.projectCandidates || [], src, demo, local: !!local, version: local?.localTitle || local?.title || original?.title || 'No playable recording',
+        duration: local?.duration || original?.duration_seconds || 0 };
+    }));
+    return { revision: library.revision, tracks, albums: library.albums };
+  }
+  return { view, update };
+}

@@ -6,6 +6,10 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { loadEnv } from "vite";
 import { readyLocalAnalysis, localAnalysisMetadata } from "./local-track-cache.mjs";
+import { studioStore } from "./studio-versions.mjs";
+import { randomBytes } from "node:crypto";
+import { readLibrary } from "./studio-library.mjs";
+import { worksheetStore } from "./studio-worksheet.mjs";
 
 const probe = promisify(execFile);
 const extensions = new Map([[".mp3", "audio/mpeg"], [".m4a", "audio/mp4"], [".wav", "audio/wav"], [".flac", "audio/flac"], [".ogg", "audio/ogg"]]);
@@ -83,6 +87,9 @@ export async function indexLocalTracks(directory, inspectDuration) {
 }
 
 export function localTracks({ directory }) {
+  const studio = studioStore();
+  const worksheet = worksheetStore();
+  const studioToken = randomBytes(32).toString('hex');
   let index, indexedDirectory;
   const catalogue = async () => {
     // A server started before .env.local was configured must not retain an
@@ -90,7 +97,9 @@ export function localTracks({ directory }) {
     const currentDirectory = directory || process.env.LOCAL_TRACKS_DIR || loadEnv("development", process.cwd(), "LOCAL_TRACKS_DIR").LOCAL_TRACKS_DIR;
     let archiveRevision = 0;
     try { archiveRevision = (await stat(join(process.cwd(), ".mix-ingest/review/inventory.json"))).mtimeMs; } catch {}
-    const key = `${currentDirectory || ""}\0${archiveRevision}`;
+    let analysisRevision = 0;
+    try { analysisRevision = (await stat(join(process.cwd(), ".local-tracks/manifest.json"))).mtimeMs; } catch {}
+    const key = `${currentDirectory || ""}\0${archiveRevision}\0${analysisRevision}`;
     if (key !== indexedDirectory) { index = undefined; indexedDirectory = key; }
     return index ||= Promise.all([indexLocalTracks(currentDirectory), indexMixArchive()]).then(([original, archive]) => ({
       tracks: [...original.tracks, ...archive.tracks],
@@ -101,7 +110,11 @@ export function localTracks({ directory }) {
     name: "personal-site-local-tracks",
     hooks: {
       "astro:config:setup": ({ command, injectRoute }) => {
-        if (command === "dev") injectRoute({ pattern: "/unreleased", entrypoint: "./src/lab/local-tracks.astro" });
+        if (command === "dev") {
+          injectRoute({ pattern: "/unreleased", entrypoint: "./src/lab/local-tracks.astro" });
+          injectRoute({ pattern: "/studio", entrypoint: "./src/lab/studio.astro" });
+          injectRoute({ pattern: "/worksheet", entrypoint: "./src/lab/worksheet.astro" });
+        }
       },
       "astro:server:setup": ({ server }) => {
         server.middlewares.use(async (req, res, next) => {
@@ -114,6 +127,53 @@ export function localTracks({ directory }) {
           if (!url.pathname.startsWith("/__local-tracks/")) return next();
           if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress)) { res.statusCode = 403; return res.end(); }
           res.setHeader("Cache-Control", "no-store");
+          if (url.pathname === '/__local-tracks/studio-export' && req.method === 'GET') {
+            try {
+              res.setHeader('Content-Type', 'application/json');
+              res.setHeader('Content-Disposition', 'attachment; filename="studio-versions-resync.json"');
+              return res.end(JSON.stringify({ ...await studio.read(), library: await readLibrary() }, null, 2));
+            } catch { res.statusCode = 503; return res.end('Studio history unavailable.'); }
+          }
+          if (url.pathname === '/__local-tracks/studio' || url.pathname === '/__local-tracks/worksheet') {
+            try {
+              if (req.method === 'GET') {
+                if (url.searchParams.get('refresh') === '1') { index = undefined; indexedDirectory = undefined; }
+                res.setHeader('Content-Type', 'application/json');
+                return res.end(JSON.stringify({ ...(url.pathname.endsWith('/worksheet') ? await worksheet.view() : await studio.catalogue(await catalogue())), token: studioToken }));
+              }
+              if (req.method !== 'POST') { res.statusCode = 405; return res.end(); }
+              const origin = req.headers.origin;
+              if (!origin || new URL(origin).host !== req.headers.host || req.headers['x-studio-token'] !== studioToken || !req.headers['content-type']?.startsWith('application/json')) {
+                res.statusCode = 403; return res.end('Reload the studio page before saving.');
+              }
+              let body = '';
+              for await (const chunk of req) {
+                body += chunk;
+                if (Buffer.byteLength(body) > 16384) { res.statusCode = 413; return res.end(); }
+              }
+              const input = JSON.parse(body);
+              let result;
+              if (url.pathname.endsWith('/worksheet')) {
+                if (input.action === 'openProject') {
+                  const library = await readLibrary();
+                  const project = library.tracks.find(track => track.id === input.id)?.project;
+                  if (!project || !project.path.toLowerCase().endsWith('.als')) { res.statusCode = 404; return res.end('Associated Ableton set unavailable.'); }
+                  const path = await realpath(project.path);
+                  if (!path.toLowerCase().endsWith('.als') || !(await stat(path)).isFile()) { res.statusCode = 404; return res.end(); }
+                  await probe('open', [path]);
+                  result = { revision: library.revision };
+                } else result = await worksheet.update(input);
+              } else {
+                index = undefined; indexedDirectory = undefined;
+                result = await studio.update(input, await catalogue());
+              }
+              res.setHeader('Content-Type', 'application/json');
+              return res.end(JSON.stringify(result));
+            } catch (error) {
+              res.statusCode = error.status || 500;
+              return res.end(error.status ? error.message : 'Studio data could not be saved or loaded. Check the server log.');
+            }
+          }
           if (!["GET", "HEAD"].includes(req.method || "")) { res.statusCode = 405; return res.end(); }
           try {
             const { tracks, files } = await catalogue();
@@ -121,10 +181,13 @@ export function localTracks({ directory }) {
             try { entries = JSON.parse(await readFile(".local-tracks/manifest.json", "utf8")).entries || {}; } catch {}
             if (url.pathname === "/__local-tracks/catalogue") {
               res.setHeader("Content-Type", "application/json");
+              const library = await readLibrary();
+              const names = new Map(library.tracks.filter(track => track.selectedVersion).map(track => [track.selectedVersion.localId, track.title]));
+              for (const choice of Object.values((await studio.read()).selections)) names.set(choice.localId, library.tracks.find(track => track.id === `site:${choice.siteRenderId}`)?.title || choice.title);
               const enriched = await Promise.all(tracks.map(async (track) => {
                 const id = track.id.slice(6), file = files.get(id), entry = entries[id];
                 const source = await stat(file.path);
-                return { ...track, storyboardReady: false, ...(readyLocalAnalysis(entry, source) ? localAnalysisMetadata(id, entry) : {}) };
+                return { ...track, sourceTitle: track.title, title: names.get(track.id) || track.title, storyboardReady: false, ...(readyLocalAnalysis(entry, source) ? localAnalysisMetadata(id, entry) : {}) };
               }));
               return res.end(req.method === "HEAD" ? undefined : JSON.stringify(enriched));
             }

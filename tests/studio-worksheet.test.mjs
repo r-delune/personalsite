@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, writeFile, readFile, rename, rm, utimes } from 'node:fs/promises';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { promisify } from 'node:util';
+import { execFile } from 'node:child_process';
+import { gzipSync } from 'node:zlib';
+import { updateWorksheet, worksheetStore } from '../scripts/studio-worksheet.mjs';
+import { qualityFor, verificationFor, QUALITY_STEPS } from '../scripts/studio-quality.mjs';
+const run=promisify(execFile);
+
+test('worksheet notes and names stay attached to stable tune identities through independent reorders',()=>{
+ const lib={revision:3,tracks:[{id:'a',title:'Outhere',project:{name:'Outhere_DN2',path:'/x/Outhere_DN2.als'}},{id:'b',title:'Roundy'}],albums:{Vũ:{trackIds:['b','a']}},history:[]};
+ updateWorksheet(lib,{revision:3,action:'edit',id:'a',patch:{notes:'Add a locator at the break',projectName:'Outhere working 3',locatorsDone:false}});
+ updateWorksheet(lib,{revision:3,action:'move',id:'a',beforeId:'b',album:'Vũ'});
+ assert.deepEqual(lib.albums.Vũ.trackIds,['a','b']);assert.deepEqual(lib.tracks.map(t=>t.id),['a','b']);
+ updateWorksheet(lib,{revision:3,action:'move',id:'b',beforeId:'a'});
+ assert.deepEqual(lib.tracks.map(t=>t.id),['b','a']);assert.equal(lib.tracks[1].notes,'Add a locator at the break');
+ assert.equal(lib.tracks[1].project.path,'/x/Outhere_DN2.als');assert.deepEqual(lib.tracks[1].project.aliases,['Outhere_DN2']);
+ assert.throws(()=>updateWorksheet(lib,{revision:2,action:'edit',id:'a',patch:{notes:'stale'}}),/changed elsewhere/);
+ assert.throws(()=>updateWorksheet(lib,{revision:3,action:'edit',id:'a',patch:{path:'/arbitrary'}}),/Unsupported/);
+});
+
+test('project scan follows physical renames by identity and reads actual Ableton locators without modifying sets',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'studio-projects-'));
+ try{
+  const db=join(root,'test.db'),file=join(root,'Tune_dn.als'),list=join(root,'library.json');
+  await run('python3',['-c',"import sqlite3,sys;c=sqlite3.connect(sys.argv[1]);c.execute('create table song_projects(song_id integer,project_path text,is_primary integer,is_rejected integer)');c.commit()",db]);
+  const bytes=gzipSync('<Ableton><LiveSet><Locators><Locators><Locator><Time Value="32"/><Name Value="A"/></Locator></Locators></Locators></LiveSet></Ableton>');
+  await writeFile(file,bytes);await writeFile(list,JSON.stringify({tracks:[{id:'stable',title:'Tune',versions:[{relativePath:'Tune_dn.mp3',selected:true}],notes:'Keep groove'}]}));
+  const future=new Date(Date.now()+120000);
+  for(const [name,data] of [['Tune_dn2.als',gzipSync('<Ableton/>')],['Tune_dn3.als',bytes],['Other Song.als',gzipSync('<Different/>')]]){const path=join(root,name);await writeFile(path,data);await utimes(path,future,future);}
+  const scan=async()=>JSON.parse((await run('python3',['scripts/studio-projects.py','--library',list,'--database',db,'--projects-root',root])).stdout);
+  const first=await scan();assert.equal(first[0].project.path,file);assert.deepEqual(first[0].project.locators,[{name:'A',beats:32}]);
+  assert.equal(first[0].project.freshness.newerCandidates.length,1);
+  assert.equal(first[0].project.freshness.newerDatedIdenticalCopies.length,1);
+  assert.equal(first[0].project.freshness.otherNewerFilesNearby.length,1);
+  await writeFile(list,JSON.stringify({tracks:[{id:'stable',title:'Tune',project:first[0].project,versions:[],notes:'Keep groove'}]}));
+  const renamed=join(root,'Completely different name.als');await rename(file,renamed);
+  const second=await scan();assert.equal(second[0].project.identity,first[0].project.identity);assert.equal(second[0].project.path,renamed);assert.equal(second[0].project.name,'Completely different name');
+  assert(second[0].project.aliases.includes('Tune_dn'));assert.deepEqual(await readFile(renamed),bytes);
+  assert.equal(JSON.parse(await readFile(list)).tracks[0].notes,'Keep groove');
+ }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('quality gates are manual and working-set confirmation is tied to a fingerprint',()=>{
+ const track={id:'a',title:'Tune',project:{sha256:'a'.repeat(64)},locatorsDone:false};
+ const lib={revision:0,tracks:[track],albums:{},history:[]};
+ assert.equal(Object.values(qualityFor(track)).filter(Boolean).length,0);
+ updateWorksheet(lib,{revision:0,action:'edit',id:'a',expectedProjectSha256:track.project.sha256,patch:{qualityChecks:{groove:true,locators:true},projectVerified:true}});
+ assert(qualityFor(track).groove);assert(qualityFor(track).locators);assert.equal(QUALITY_STEPS.length,13);
+ assert(verificationFor(track).verified);assert(!verificationFor(track,false).verified);
+ track.project.sha256='b'.repeat(64);assert(!verificationFor(track).verified);
+ assert.throws(()=>updateWorksheet(lib,{revision:0,action:'edit',id:'a',patch:{qualityChecks:{invented:true}}}),/Invalid quality/);
+});
+
+test('confirmation refuses an actual set that changed after scanning',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'studio-confirm-'));
+ try{
+  await mkdir(join(root,'.local-tracks/studio'),{recursive:true});
+  const path=join(root,'set.als');await writeFile(path,'changed set');
+  await writeFile(join(root,'.local-tracks/studio/library.json'),JSON.stringify({revision:0,tracks:[{id:'a',project:{path,sha256:'a'.repeat(64)}}],albums:{},history:[]}));
+  await assert.rejects(worksheetStore(root).update({revision:0,action:'edit',id:'a',expectedProjectSha256:'a'.repeat(64),patch:{projectVerified:true}}),/changed since scanning/);
+  assert.equal(JSON.parse(await readFile(join(root,'.local-tracks/studio/library.json'))).revision,0);
+ }finally{await rm(root,{recursive:true,force:true});}
+});

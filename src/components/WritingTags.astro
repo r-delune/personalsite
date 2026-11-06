@@ -1,0 +1,28 @@
+---
+interface Props {
+  tags?: string[];
+}
+const { tags = [] } = Astro.props;
+---
+
+{tags.length > 0 && (
+  <ul data-stage-exclude class="writing-tags micro" aria-label="Topics">
+    {tags.map((tag) => <li>{tag}</li>)}
+  </ul>
+)}
+
+<style>
+  .writing-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+    list-style: none;
+    margin: 0.75rem 0 0;
+    padding: 0;
+  }
+  .writing-tags li {
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    padding: 0.25rem 0.6rem;
+  }
+</style>

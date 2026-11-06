@@ -7,6 +7,7 @@ import {
   $player,
   currentTrack,
   getMedia,
+  getInitialTrackId,
   seek,
   next,
 } from "../../lib/player";
@@ -21,7 +22,8 @@ import {
   $playMode,
   $hudAwake,
   bindPlayMode,
-  exitPlayMode,
+  enterPlayMode,
+  backToTrackList,
   featuredTrackId,
   playModeToggle,
 } from "../../lib/ui-mode";
@@ -214,8 +216,11 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
       });
   }, [state.phase]);
   const duration = state.duration || track?.duration || 0;
+  const build = track?.builds?.find(section => state.time >= section.start && state.time < section.end);
   const shown = preview ?? state.time;
-  const idleFeatured = !track ? getMedia(featuredTrackId() || "") : undefined;
+  const [initialId,setInitialId]=useState<string|undefined>(undefined);
+  useEffect(()=>setInitialId(getInitialTrackId()),[]);
+  const idleFeatured = !track ? getMedia(initialId ?? featuredTrackId() ?? "") : undefined;
 
   const hud = (
     <div
@@ -234,18 +239,19 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
         {track?.title ?? idleFeatured?.title ?? "rdeluna"}
         {chapter ? ` · ${chapter.artist} — ${chapter.title}` : track ? ` · ${track.artist}` : ""}
       </p>
-      <div class="mobile-focus-caption" aria-hidden="true">
+      <div class="mobile-focus-caption visual-track-caption" aria-hidden="true">
         <span>{track?.title ?? idleFeatured?.title ?? "rdeluna"}</span>
         <span>{chapter ? `${chapter.artist} — ${chapter.title}` : track?.artist ?? idleFeatured?.artist}</span>
       </div>
+      {build && <div class="visual-build-caption"><span>{build.label}</span><progress aria-label="Section build progress" max={1} value={(state.time-build.start)/(build.end-build.start)} /></div>}
       <ParticleTransport active={playMode} awake={hudAwake} playing={state.playing} tracks={track?.kind === "track"}
         toggle={playModeToggle} previous={() => next(-1)} next={() => next(1)} />
       <button
         class="play-hud-exit micro"
-        onClick={exitPlayMode}
-        aria-label="Exit focus mode"
+        onClick={backToTrackList}
+        aria-label="Back to track list"
       >
-        <CollapseIcon /> <span>Close</span>
+        <CollapseIcon /> <span>Back to list</span>
       </button>
       {track && (
         <div class="play-hud-time micro">
@@ -267,6 +273,7 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
   const dockItem = track ?? (home ? idleFeatured : undefined);
   return <>
     {hud}
+    {track && !playMode && <button class="visual-view-toggle" onClick={() => enterPlayMode()} title="Show visuals · F" aria-controls="focus-mode">Visuals ↗</button>}
     <ToastHost />
     {dockItem && <Dock item={dockItem} active={!!track} state={state} inert={playMode} />}
   </>;

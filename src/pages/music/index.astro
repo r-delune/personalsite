@@ -1,7 +1,8 @@
 ---
 import Shell from "../../layouts/Shell.astro";
 import ReleaseCard from "../../components/ReleaseCard.astro";
-import { releases } from "../../lib/catalogue";
+import { getReleases } from "../../lib/catalogue";
+const releases = await getReleases();
 ---
 
 <Shell title="Music — Brían Diolún" section="music">

@@ -1856,3 +1856,47 @@ html.sky-inscription-active .play-hud-caption { opacity: 0 !important; transitio
 .play-hud .progress-hud:focus-within { clip-path: none; pointer-events: auto; }
 /* Reduced-motion visitors retain one static caption, without the particle title. */
 html[data-ui="storyboard"] .story-caption.reduced-caption { visibility: visible; }
+
+/* Playback always has explicit, reachable view controls. */
+.visual-view-toggle {
+  position: fixed; right: max(20px, env(safe-area-inset-right));
+  bottom: calc(var(--player-h, 64px) + 20px); z-index: 46;
+  min-height: 44px; padding: 8px 14px; border: 1px solid #667487;
+  border-radius: 999px; color: #e2e8f0; background: #141b25e8;
+  font: 12px/1.2 system-ui, sans-serif; cursor: pointer;
+}
+.play-hud.is-on .play-hud-exit {
+  opacity: 1 !important; pointer-events: auto !important;
+  transform: none !important; animation: none !important;
+  cursor: pointer !important; min-height: 44px;
+}
+.play-hud .visual-track-caption {
+  display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px;
+  position: fixed; left: max(24px, env(safe-area-inset-left)); right: auto;
+  bottom: calc(28px + env(safe-area-inset-bottom));
+  width: min(34vw, 400px); max-width: calc(100vw - 48px);
+  text-align: left; pointer-events: none; opacity: 1;
+  transition: opacity .6s ease;
+}
+.play-hud .visual-track-caption > span {
+  display: block; min-width: 0; max-width: 100%;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  overflow-wrap: normal; word-break: normal;
+  font: 400 clamp(15px, 1.5vw, 20px)/1.3 "Geist Variable", system-ui, sans-serif;
+}
+.play-hud .visual-track-caption > span + span { font-size: 11px; color: #a9b3c2; }
+html.sky-inscription-active .visual-track-caption { opacity: 0; }
+@media(max-width:767px) {
+  .play-hud .visual-track-caption {
+    left: 24px; right: 24px; bottom: calc(176px + env(safe-area-inset-bottom));
+    width: auto; max-width: none; text-align: center;
+  }
+}
+.visual-build-caption { position:fixed; top:max(30px,env(safe-area-inset-top)); left:28px; display:grid; gap:7px; width:100px; color:#d5dde4; font:11px/1.3 system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; pointer-events:none; }
+.visual-build-caption progress { display:block; width:100%; height:3px; appearance:none; border:0; background:#ffffff24; }
+.visual-build-caption progress::-webkit-progress-bar { background:#ffffff24; }
+.visual-build-caption progress::-webkit-progress-value { background:#c6e1dd; }
+.visual-build-caption progress::-moz-progress-bar { background:#c6e1dd; }
+html[data-ui="storyboard"] .play-hud.is-on .play-hud-exit { cursor:pointer !important; }
+/* Keep the view switch clear of the dock and development capture control. */
+.visual-view-toggle { bottom:calc(var(--player-h, 64px) + 76px); }

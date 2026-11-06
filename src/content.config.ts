@@ -10,6 +10,7 @@ const posts = defineCollection({
     slug: z.string(),
     draft: z.boolean().default(false),
     sample: z.boolean().default(false),
+    tags: z.array(z.string()).default([]),
   }),
 });
 const projects = defineCollection({

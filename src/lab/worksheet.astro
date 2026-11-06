@@ -1,0 +1,186 @@
+---
+export const prerender = false;
+---
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><meta name="robots" content="noindex,nofollow" /><title>Production worksheet</title></head>
+<body>
+<main>
+  <header><h1>Production worksheet</h1><span class="private">PRIVATE · saved on this Mac</span><a href="/music/vu">Vũ listening page ↗</a></header>
+  <div class="toolbar">
+    <label>View <select id="album"><option value="">All tunes</option></select></label>
+    <label>Order <select id="order"><option value="session">Session priority</option><option value="album">Album sequence</option></select></label>
+    <label>Check <select id="check-filter"><option value="">All production checks</option></select></label>
+    <label>Show <select id="completion-filter"><option value="">All tunes</option><option value="pending">Needs doing</option><option value="done">Done</option></select></label>
+    <label class="search">Find <input id="find" type="search" placeholder="Tune, project, notes…" /></label>
+    <span id="count"></span><button id="reload">Reload saved list</button>
+  </div>
+  <details class="finish-guide">
+    <summary>Project confidence &amp; finishing guide</summary>
+    <div class="guide-body">
+      <section><h2>Prove the working revision</h2><ol>
+        <li>Check the selected path and any newer branches/backups. File dates and matching names alone do not prove the latest musical revision.</li>
+        <li>Open the set in Live and check the arrangement, samples and devices against the version you intend to finish.</li>
+        <li>Render a distinctive passage with known export settings and compare at matched listening level with the selected recording. Resolve differences before committing.</li>
+        <li>Confirm the working set in the tune editor. That check is tied to this file fingerprint; changed sets need review again.</li>
+      </ol><p>Scan covers current ROAM3 projects, accessible Roam links, sibling sets and selected-folder backups. Unmounted drives, unlinked locations, cloud copies and unsaved Live edits remain outside the evidence.</p>
+      <p><strong>Stop rule:</strong> identify one useful fix, time-box the pass, and park a rescue with a reason if progress stalls. Do not tick quality checks automatically from meters or filenames.</p></section>
+      <section><h2>Finish one song at a time</h2><div id="quality-guide"></div><p>For studio portability and export settings, see <a href="https://www.ableton.com/en/manual/managing-files-and-sets/" target="_blank" rel="noreferrer">Ableton’s file and export manual ↗</a>. Normalize changes peak gain; it does not establish matched perceived loudness.</p></section>
+    </div>
+  </details>
+  <div class="playback"><strong id="playing">Choose Play on any row</strong><audio id="audio" controls preload="none"></audio><span id="status" role="status" aria-live="polite">Loading…</span></div>
+  <p class="hint">Ticked = done · Unticked = needs doing. Checks save immediately. Use Check and Show to filter; “Done” with all checks means every check is complete. Play opens the visuals; Preview stays here. Drag ☰ or use ↑ ↓. Click a tune to edit notes.</p>
+  <div class="table-scroll"><table><thead><tr><th>Order</th><th>Tune / selected version</th><th>Listen</th><th>Likely project</th><th>Production checks</th><th>Next / notes</th></tr></thead><tbody id="rows"></tbody></table></div>
+</main>
+<dialog id="editor"><form method="dialog"><div class="editor-heading"><h2 id="edit-heading"></h2><button value="close">Close</button></div></form>
+  <label>Tune name <input id="edit-title" /></label>
+  <label>Working project name <input id="edit-project" /></label>
+  <p id="project-info"></p><a id="project-file">Associated .als file</a><div id="candidates"></div>
+  <details id="freshness-details"><summary id="freshness-summary">Working-set verification</summary><div id="freshness-evidence"></div></details>
+  <label class="check"><input type="checkbox" id="edit-project-verified" /> I opened/reviewed this set and confirmed the working revision for this pass</label>
+  <label>Status <input id="edit-status" /></label>
+  <label>Next action <input id="edit-next" /></label>
+  <label>Production notes <textarea id="edit-notes" rows="7" placeholder="What needs doing, timestamped listening notes, decisions…"></textarea></label>
+  <label class="check"><input type="checkbox" id="edit-locators" /> Locators reviewed and complete</label>
+  <details class="quality-editor" open><summary id="quality-summary">Production quality checks</summary><div id="quality-checks"></div></details>
+  <p class="hint">Names and notes save with this tune’s stable identity. A working project name is a worksheet label; it does not rename the Ableton set.</p>
+  <button id="save" class="primary">Save changes</button><p id="edit-feedback" role="status"></p>
+</dialog>
+<script>
+  import { QUALITY_STEPS } from '../../scripts/studio-quality.mjs';
+  type Project = { name: string; path: string; sha256:string; missing?: boolean; changedSinceScan?:boolean; confidence: string; review: boolean; locators: { name: string; beats: number }[] | null; aliases?: string[]; freshness?:{ checkedAt:string; scope:string; newerCandidates:{path:string;modifiedAt:string;isBackup:boolean;reason:string}[];otherNewerFilesNearby?:{path:string}[];newerDatedIdenticalCopies?:{path:string}[] } };
+  type Track = { id: string; title: string; status: string; notes: string; nextAction: string; albums: string[]; aliases: string[]; src: string; demo: string; version: string; project?: Project; projectVerification:{verified:boolean;confirmedAt:string|null};qualityChecks:Record<string,boolean>;projectCandidates: {path:string;reason:string}[]; locatorsDone: boolean };
+  type State = { revision:number; token:string; tracks:Track[]; albums:Record<string,{trackIds:string[]}> };
+  const $ = <T extends HTMLElement>(id:string) => document.getElementById(id) as T;
+  const album=$<HTMLSelectElement>('album'), order=$<HTMLSelectElement>('order'), find=$<HTMLInputElement>('find'), audio=$<HTMLAudioElement>('audio');
+  const rows=$<HTMLTableSectionElement>('rows'), status=$('status'), dialog=$<HTMLDialogElement>('editor');
+  const checkFilter=$<HTMLSelectElement>('check-filter'), completionFilter=$<HTMLSelectElement>('completion-filter');
+  for(const step of QUALITY_STEPS)checkFilter.add(new Option(step.label,step.id));
+  let state:State, busy=false, dragId='', editing='';
+  for(const step of QUALITY_STEPS){const p=document.createElement('p');const b=document.createElement('strong');b.textContent=step.label+': ';p.append(b,document.createTextNode(step.detail));$('quality-guide').append(p);}
+  const errorText=(e:unknown)=>e instanceof Error?e.message:String(e);
+  function visible() {
+    let result=state.tracks;
+    if(album.value) result=order.value==='album'?state.albums[album.value].trackIds.map(id=>state.tracks.find(track=>track.id===id)!).filter(Boolean):result.filter(track=>track.albums.includes(album.value));
+    if(completionFilter.value){
+      const steps=QUALITY_STEPS.filter(step=>!checkFilter.value||step.id===checkFilter.value);
+      result=result.filter(track=>{
+        const done=steps.every(step=>track.qualityChecks[step.id]);
+        return completionFilter.value==='done'?done:!done;
+      });
+    }
+    const term=find.value.toLowerCase().trim();
+    return term?result.filter(track=>[track.title,track.version,track.project?.name,track.project?.path,track.notes,track.nextAction,...track.aliases].join(' ').toLowerCase().includes(term)):result;
+  }
+  function button(label:string,fn:()=>void,disabled=false) { const b=document.createElement('button');b.textContent=label;b.type='button';b.disabled=disabled||busy;b.addEventListener('click',fn);return b; }
+  function small(text:string) {const el=document.createElement('small');el.textContent=text;return el;}
+  function updateQualitySummary(){
+    const done=[...document.querySelectorAll<HTMLInputElement>('[data-quality]')].filter(check=>check.checked).length+Number($<HTMLInputElement>('edit-locators').checked);
+    $('quality-summary').textContent=`Production checks · ${done}/${QUALITY_STEPS.length} complete`;
+  }
+  async function load() {
+    const previous=state?album.value:(sessionStorage.getItem('worksheet-album')??'Vũ');
+    const response=await fetch('/__local-tracks/worksheet');if(!response.ok)throw new Error(await response.text());
+    state=await response.json();
+    album.replaceChildren(new Option('All tunes',''),...Object.keys(state.albums).sort((a,b)=>a==='Vũ'?-1:b==='Vũ'?1:a.localeCompare(b)).map(name=>new Option(name,name)));
+    album.value=previous;if(!state.albums[album.value])album.value='';
+    render();status.textContent='Saved list loaded.';
+  }
+  async function mutate(action:string, input:Record<string,unknown>) {
+    if(busy)throw new Error('Wait for the current save.');busy=true;render();status.textContent='Saving…';
+    try {
+      const response=await fetch('/__local-tracks/worksheet',{method:'POST',headers:{'Content-Type':'application/json','X-Studio-Token':state.token},body:JSON.stringify({action,revision:state.revision,...input})});
+      if(!response.ok)throw new Error(await response.text());
+      await load();status.textContent=action==='openProject'?'Opened associated Ableton set.':'Saved.';
+    } catch(e){status.textContent=errorText(e);throw e;}
+    finally {busy=false;render();}
+  }
+  async function move(id:string,beforeId:string|null) {
+    await mutate('move',{id,beforeId,album:order.value==='album'?album.value:undefined});
+  }
+  function editor(track:Track) {
+    editing=track.id;$('edit-heading').textContent=track.title;
+    $<HTMLInputElement>('edit-title').value=track.title;$<HTMLInputElement>('edit-project').value=track.project?.name||'';
+    $<HTMLInputElement>('edit-project').disabled=!track.project;
+    $<HTMLInputElement>('edit-status').value=track.status;$<HTMLInputElement>('edit-next').value=track.nextAction;$<HTMLTextAreaElement>('edit-notes').value=track.notes;
+    $<HTMLInputElement>('edit-locators').checked=track.locatorsDone;
+    const verified=$<HTMLInputElement>('edit-project-verified');verified.checked=track.projectVerification.verified;verified.disabled=!track.project||!!track.project.missing||!!track.project.changedSinceScan;
+    const freshness=track.project?.freshness, newer=freshness?.newerCandidates||[];
+    $('freshness-summary').textContent=track.project?.changedSinceScan?'Set changed since scanning — review required':newer.length?`${newer.length} newer-dated alternatives — review required`:'No newer related file found in the last scan; still needs musical confirmation';
+    $<HTMLDetailsElement>('freshness-details').open=newer.length>0||!!track.project?.changedSinceScan;
+    const evidence=$('freshness-evidence');evidence.replaceChildren();
+    const scope=document.createElement('p');scope.textContent=freshness?`Checked ${new Date(freshness.checkedAt).toLocaleString()}. Scope: ${freshness.scope}`:'No freshness scan yet.';evidence.append(scope);
+    for(const item of newer){const p=document.createElement('p');p.className='alternative';p.textContent=`${item.isBackup?'Backup/recovery':'Branch'} · ${new Date(item.modifiedAt).toLocaleString()} · ${item.path} · ${item.reason}`;evidence.append(p);}
+    if(freshness?.otherNewerFilesNearby?.length){const p=document.createElement('p');p.textContent=`${freshness.otherNewerFilesNearby.length} newer-dated sets nearby are not assumed to be this tune: ${freshness.otherNewerFilesNearby.map(item=>item.path.split('/').at(-1)).join(', ')}`;evidence.append(p);}
+    if(freshness?.newerDatedIdenticalCopies?.length){const p=document.createElement('p');p.textContent=`${freshness.newerDatedIdenticalCopies.length} newer-dated copies have the same file fingerprint and are not counted as new revisions.`;evidence.append(p);}
+    const warning=document.createElement('p');warning.textContent='Newer dates are clues, not proof. We have not verified unmounted drives, cloud copies or unsaved Live edits. Ask Codex to refresh project links after changing sets.';evidence.append(warning);
+    const checks=$('quality-checks');checks.replaceChildren();
+    for(const step of QUALITY_STEPS.filter(step=>step.id!=='locators')){
+      const label=document.createElement('label');label.className='quality-check';const check=document.createElement('input');check.type='checkbox';check.dataset.quality=step.id;check.checked=track.qualityChecks[step.id];
+      check.addEventListener('change',updateQualitySummary);
+      const text=document.createElement('span');const strong=document.createElement('strong');strong.textContent=step.label;text.append(strong,small(step.detail));label.append(check,text);checks.append(label);
+    }
+    updateQualitySummary();
+    $('project-info').textContent=track.project?`${track.project.path}\n${track.project.confidence}${track.project.review?' · alternatives need review':''}\nPrevious names: ${track.project.aliases?.join(', ')||'none'}\nExisting locators: ${track.project.locators?.map(marker=>`${marker.name} @ ${marker.beats} beats`).join('; ')||'none / unavailable'}`:'No likely set found. Ask Codex to associate the project; your notes remain attached to this tune.';
+    const link=$<HTMLAnchorElement>('project-file');link.hidden=!track.project;link.href=track.project?'file://'+track.project.path:'';
+    const choices=$('candidates');choices.replaceChildren();
+    for(const project of track.projectCandidates.filter(p=>p.path!==track.project?.path)){const p=document.createElement('p');p.className='alternative';p.textContent=`Alternative: ${project.path} (${project.reason})`;choices.append(p);}
+    $('edit-feedback').textContent='';dialog.showModal();
+  }
+  function render() {
+    if(!state)return;
+    order.options[1].disabled=!album.value;if(!album.value)order.value='session';
+    rows.replaceChildren();const list=visible();$('count').textContent=`${list.length} / ${state.tracks.length} tunes`;
+    for(const [index,track] of list.entries()) {
+      const row=document.createElement('tr');row.draggable=!busy;row.dataset.id=track.id;
+      row.addEventListener('dragstart',e=>{dragId=track.id;e.dataTransfer?.setData('text/plain',track.id);});
+      row.addEventListener('dragover',e=>e.preventDefault());row.addEventListener('drop',e=>{e.preventDefault();if(dragId&&dragId!==track.id)void move(dragId,track.id).catch(()=>{});dragId='';});
+      const cells=Array.from({length:6},()=>document.createElement('td'));row.append(...cells);
+      cells[0].className='order-cell';cells[0].append(document.createTextNode(`☰ ${index+1} `),button('↑',()=>{void move(track.id,list[index-1].id).catch(()=>{});},index===0),button('↓',()=>{void move(track.id,list[index+2]?.id||null).catch(()=>{});},index===list.length-1));
+      cells[1].append(button(track.title,()=>editor(track)),small(track.version));
+      const play=button('Play ↗',()=>{audio.pause();if(track.demo)location.assign(track.demo);},!track.demo);cells[2].append(play);
+      const preview=button('Preview',()=>{audio.src=track.src;$('playing').textContent=track.title;void audio.play().catch(e=>{status.textContent=errorText(e);});},!track.src);preview.title='Audio only — stay in the worksheet';cells[2].append(preview);
+      if(track.project){cells[3].append(button(track.project.name,()=>{void mutate('openProject',{id:track.id}).catch(()=>{});},track.project.missing));
+        const newer=track.project.freshness?.newerCandidates.length||0;
+        cells[3].append(small(track.project.missing?'Missing — refresh project links':track.project.changedSinceScan?'Set changed — review required':`Match: ${track.project.confidence} · ${track.projectVerification.verified?'working set checked':'latest unverified'}${newer?` · ${newer} newer`:''}`));}
+      else cells[3].append(small('Unlinked — needs association'));
+      const checklist=document.createElement('div');checklist.className='row-checks';
+      for(const step of QUALITY_STEPS){
+        const label=document.createElement('label');label.className='row-check';label.title=step.detail;
+        if(step.id===checkFilter.value)label.classList.add('selected-check');
+        const check=document.createElement('input');check.type='checkbox';check.checked=track.qualityChecks[step.id];check.disabled=busy;check.setAttribute('aria-label',`${track.title}: ${step.label}`);
+        check.addEventListener('change',()=>{void mutate('edit',{id:track.id,patch:{qualityChecks:{[step.id]:check.checked}}}).catch(()=>{});});
+        const text=document.createElement('span');text.textContent=step.label;label.append(check,text);checklist.append(label);
+      }
+      cells[4].append(checklist);
+      const progress=button(`${Object.values(track.qualityChecks).filter(Boolean).length}/${QUALITY_STEPS.length} checks`,()=>editor(track));progress.className='quality-progress';
+      const note=button(track.notes||track.nextAction||'Add production notes…',()=>editor(track));note.className='note-preview';cells[5].append(progress,note);
+      rows.append(row);
+    }
+    if(!list.length){const row=rows.insertRow();const cell=row.insertCell();cell.colSpan=6;cell.className='empty-results';cell.textContent='No tunes match these filters.';}
+  }
+  $<HTMLButtonElement>('save').addEventListener('click',async()=>{
+    const track=state.tracks.find(t=>t.id===editing);if(!track)return;
+    const patch:Record<string,unknown>={title:$<HTMLInputElement>('edit-title').value,status:$<HTMLInputElement>('edit-status').value,nextAction:$<HTMLInputElement>('edit-next').value,notes:$<HTMLTextAreaElement>('edit-notes').value,locatorsDone:$<HTMLInputElement>('edit-locators').checked};
+    patch.qualityChecks=Object.fromEntries([...document.querySelectorAll<HTMLInputElement>('[data-quality]')].map(check=>[check.dataset.quality!,check.checked]));
+    const checked=$<HTMLInputElement>('edit-project-verified');
+    if(!checked.disabled&&checked.checked!==track.projectVerification.verified)patch.projectVerified=checked.checked;
+    if(track.project)patch.projectName=$<HTMLInputElement>('edit-project').value;
+    $<HTMLButtonElement>('save').disabled=true;
+    try{await mutate('edit',{id:editing,patch,expectedProjectSha256:track.project?.sha256});dialog.close();}catch(e){$('edit-feedback').textContent=errorText(e);}finally{$<HTMLButtonElement>('save').disabled=false;}
+  });
+  album.addEventListener('change',()=>{sessionStorage.setItem('worksheet-album',album.value);render();});order.addEventListener('change',render);find.addEventListener('input',render);
+  checkFilter.addEventListener('change',render);completionFilter.addEventListener('change',render);
+  $('edit-locators').addEventListener('change',updateQualitySummary);
+  $('reload').addEventListener('click',()=>{void load().catch(e=>{status.textContent=errorText(e);});});
+  window.addEventListener('pagehide',()=>audio.pause());
+  order.value='album';
+  void load().then(()=>{const id=new URLSearchParams(location.search).get('play');const track=state.tracks.find(t=>t.id===id);if(track?.src){audio.src=track.src;$('playing').textContent=track.title;void audio.play().catch(()=>{status.textContent='Press Play to start listening.';});}}).catch(e=>{status.textContent=errorText(e);});
+</script>
+<style is:global>
+  *{box-sizing:border-box}body{margin:0;background:#11151a;color:#dfe4eb;font:13px/1.35 system-ui,sans-serif}main{padding:14px 18px;max-width:1800px;margin:auto}header,.toolbar,.playback{display:flex;align-items:center;gap:14px;flex-wrap:wrap}h1{font-size:21px;margin:0}header{margin-bottom:12px}.private,.hint,small{color:#9ba8b7}.private{font-size:10px;letter-spacing:.08em}a{color:#a8caef}label{display:flex;gap:7px;align-items:center}.toolbar{position:sticky;top:0;background:#11151a;z-index:2;padding:8px 0}.search{flex:1}.search input{width:100%;max-width:420px}input,select,textarea,button{font:inherit;color:inherit;background:#202832;border:1px solid #43505f;border-radius:4px;padding:5px 7px}button,a{cursor:pointer}button:disabled{opacity:.4;cursor:default}button:hover:not(:disabled){border-color:#b3d4f7}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #9bcaff;outline-offset:2px}.playback{padding:7px 0;border-bottom:1px solid #34404d}audio{height:32px;width:300px}#status{margin-left:auto;color:#a7c2a1}.hint{margin:7px 0;font-size:11px}.table-scroll{overflow:auto;max-height:calc(100vh - 180px)}table{border-collapse:collapse;width:100%;table-layout:fixed;min-width:1350px}thead{position:sticky;top:0;z-index:1;background:#242e39}th{text-align:left;padding:7px 6px;font-size:11px;color:#aab6c4}th:nth-child(1){width:105px}th:nth-child(2){width:16%}th:nth-child(3){width:104px}th:nth-child(4){width:18%}th:nth-child(5){width:360px}td{padding:5px 6px;border-bottom:1px solid #29333f;vertical-align:top}td button{background:transparent;border-color:transparent;text-align:left;padding:2px}td button:hover{background:#26384a}.order-cell{white-space:nowrap;font-size:11px}.order-cell button{padding:2px 6px}td small{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}td:nth-child(2)>button,td:nth-child(4)>button{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}td a{margin-left:8px}tr:nth-child(even){background:#151c24}tr:hover{background:#1c2936}.note-preview{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px;width:100%;color:#bac7d7}dialog{width:min(720px,95vw);max-height:90vh;overflow:auto;border:1px solid #5d7085;border-radius:8px;background:#17212c;color:inherit;padding:18px}dialog::backdrop{background:#0009}dialog label:not(.check){display:grid;gap:5px;margin:12px 0}.editor-heading{display:flex;align-items:center;justify-content:space-between}.editor-heading h2{font-size:20px;margin:0}textarea{resize:vertical}#project-info,.alternative{font-size:11px;white-space:pre-wrap;overflow-wrap:anywhere}.alternative{color:#96a4b5}.primary{background:#31516f;margin-top:12px}.check{margin-top:12px}@media(max-width:650px){main{padding:10px}.toolbar{gap:8px}.playback{gap:6px}.table-scroll{max-height:calc(100vh - 240px)}audio{width:240px}#status{margin-left:0}}
+
+  .row-checks{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px}.row-check{display:flex;align-items:flex-start;gap:5px;font-size:10px;cursor:pointer;padding:2px;border-radius:3px}.row-check input{margin:0;flex-shrink:0;accent-color:#9bcaff;cursor:pointer}.row-check:has(input:checked){color:#a7c2a1}.row-check:has(input:disabled){cursor:wait}.selected-check{background:#26384a;outline:1px solid #597796}.empty-results{text-align:center;padding:24px;color:#9ba8b7}
+  .finish-guide{border:1px solid #334352;border-radius:4px;margin:5px 0;font-size:12px}.finish-guide>summary{padding:6px 8px;cursor:pointer;color:#a8caef}.guide-body{display:grid;grid-template-columns:1fr 1.5fr;gap:18px;padding:8px 12px;max-height:45vh;overflow:auto}.guide-body h2{font-size:14px;margin:3px 0}.guide-body p{margin:6px 0}.guide-body li{margin-bottom:5px}.guide-body ol{padding-left:18px}.quality-progress{color:#9bcaff;font-size:10px;margin-bottom:2px}.quality-editor{margin-top:12px;border-top:1px solid #43505f;padding-top:8px}#quality-checks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}dialog label.quality-check{display:flex;align-items:flex-start;gap:7px;margin:0!important}.quality-check input{flex-shrink:0;margin-top:3px}.quality-check strong{font-size:12px}.quality-check small{display:block;white-space:normal;font-size:11px;margin-top:3px}#freshness-details{margin-top:10px;color:#d5c08e}#freshness-evidence{font-size:11px;overflow-wrap:anywhere}#freshness-evidence p{margin:6px 0}.table-scroll{max-height:calc(100vh - 210px)}@media(max-width:650px){.guide-body,#quality-checks{grid-template-columns:1fr}.table-scroll{max-height:calc(100vh - 270px)}}
+</style>
+</body></html>

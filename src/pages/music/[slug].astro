@@ -1,12 +1,14 @@
 ---
 import Shell from "../../layouts/Shell.astro";
-import { releases, time } from "../../lib/catalogue";
-export const getStaticPaths = () =>
-  releases.map((release) => ({
+import { getReleases, time } from "../../lib/catalogue";
+export const getStaticPaths = async () =>
+  (await getReleases()).map((release) => ({
     params: { slug: release.slug },
     props: { release },
   }));
-const { release } = Astro.props;
+const release = import.meta.env.DEV
+  ? (await getReleases()).find(item => item.slug === Astro.params.slug) || Astro.props.release
+  : Astro.props.release;
 ---
 
 <Shell

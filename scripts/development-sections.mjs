@@ -7,6 +7,7 @@ export function developmentSections() {
     hooks: {
       "astro:config:setup": ({ command, injectRoute }) => {
         if (command !== "dev") return;
+        injectRoute({ pattern: "/projects", entrypoint: "./src/lab/projects/index.astro" });
         injectRoute({ pattern: "/writing", entrypoint: "./src/lab/writing/index.astro" });
         injectRoute({ pattern: "/writing/[slug]", entrypoint: "./src/lab/writing/[slug].astro" });
       },

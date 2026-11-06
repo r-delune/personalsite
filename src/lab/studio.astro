@@ -1,0 +1,127 @@
+---
+export const prerender = false;
+import Shell from '../layouts/Shell.astro';
+---
+<Shell title="Studio versions — Brían Diolún" section="local" noindex>
+  <div class="page-column inner-page" data-stage-exclude>
+    <a href="/unreleased" class="micro">← LOCAL RECORDINGS</a>
+    <h1 class="page-title">Studio versions</h1>
+    <p>Choose a tune and a new local recording. Your selection stays here for quick listening, with a history for later Roam Studio resync.</p>
+    <p class="micro">PRIVATE · DEV ONLY · PUBLIC RELEASES UNCHANGED</p>
+    <div class="studio-editor">
+      <label>Tune on the site <select id="studio-song" disabled><option>Loading tunes…</option></select></label>
+      <label>New recording <select id="studio-recording" disabled><option>Loading recordings…</option></select></label>
+      <div class="studio-actions">
+        <button id="studio-audition" class="text-control" disabled>Listen to recording</button>
+        <button id="studio-save" class="primary-action" disabled>Use this version</button>
+        <button id="studio-refresh" class="text-control">Refresh recordings</button>
+      </div>
+    </div>
+    <p id="studio-status" role="status" aria-live="polite">Loading studio…</p>
+    <h2>Saved versions</h2>
+    <p>Compare the published recording with your selected version. Restore published clears the selection and keeps its history.</p>
+    <div id="studio-selections"></div>
+    <button id="studio-export" class="text-control" disabled>Export resync record</button>
+  </div>
+</Shell>
+<script>
+  import { registerDevMedia, playTrack, type MediaItem } from '../lib/player';
+  type Choice = { id: string; title: string; localId: string; localTitle: string; available: boolean; upstreamPresent: boolean };
+  type Studio = { revision: number; token: string; songs: { id: number; title: string; albums: string[] }[]; local: (MediaItem & { group: string })[]; selections: Choice[] };
+  function initStudio() {
+    const song = document.querySelector<HTMLSelectElement>('#studio-song');
+    if (!song || song.dataset.ready) return;
+    song.dataset.ready = '1';
+    const recording = document.querySelector<HTMLSelectElement>('#studio-recording')!;
+    const status = document.querySelector<HTMLElement>('#studio-status')!;
+    const save = document.querySelector<HTMLButtonElement>('#studio-save')!;
+    const audition = document.querySelector<HTMLButtonElement>('#studio-audition')!;
+    const refresh = document.querySelector<HTMLButtonElement>('#studio-refresh')!;
+    const exportButton = document.querySelector<HTMLButtonElement>('#studio-export')!;
+    const list = document.querySelector<HTMLElement>('#studio-selections')!;
+    let state: Studio;
+    let busy = false;
+    function message(error: unknown) { status.textContent = error instanceof Error ? error.message : String(error); }
+    function controls() {
+      save.disabled = busy || !song!.value || !recording.value;
+      audition.disabled = busy || !recording.value;
+      refresh.disabled = busy;
+      song!.disabled = busy;
+      recording.disabled = busy;
+      exportButton.disabled = busy || !state;
+      list.querySelectorAll<HTMLButtonElement>('button').forEach(button => { button.disabled = busy || button.dataset.unavailable === 'true'; });
+    }
+    function button(label: string, action: () => void, unavailable = false) {
+      const el = document.createElement('button'); el.textContent = label; el.className = 'text-control';
+      el.dataset.unavailable = String(unavailable); el.disabled = unavailable;
+      el.addEventListener('click', action); return el;
+    }
+    async function load(rescan = false) {
+      const response = await fetch('/__local-tracks/studio' + (rescan ? '?refresh=1' : ''));
+      if (!response.ok) throw new Error(await response.text());
+      state = await response.json();
+      for (const track of state.local) registerDevMedia(track);
+      const priorSong = song!.value, priorRecording = recording.value;
+      song!.replaceChildren(new Option('Choose a tune…', ''), ...state.songs.map(item => new Option(`${item.title} — ${item.albums.join(', ')}`, String(item.id))));
+      recording.replaceChildren(new Option('Choose a recording…', ''), ...state.local.map(item => new Option(`${item.group} / ${item.title}`, item.id)));
+      if (state.songs.some(item => String(item.id) === priorSong)) song!.value = priorSong;
+      if (state.local.some(item => item.id === priorRecording)) recording.value = priorRecording;
+      list.replaceChildren();
+      if (!state.selections.length) { const p = document.createElement('p'); p.textContent = 'No versions selected yet.'; list.append(p); }
+      for (const item of state.selections) {
+        const row = document.createElement('article'); row.className = 'studio-version';
+        const title = document.createElement('h3'); title.textContent = item.title;
+        const detail = document.createElement('p'); detail.textContent = `${item.localTitle} · Pending Roam resync`;
+        if (!item.available) detail.textContent += ' · Recording changed or missing: select it again';
+        if (!item.upstreamPresent) detail.textContent += ' · Original site tune missing from catalogue';
+        row.append(title, detail,
+          button('Play published', () => { void playTrack(item.id); }, !item.upstreamPresent),
+          button('Play selected', () => { void playTrack(item.localId); }, !item.available),
+          button('Restore published', () => { void mutate('restore', item.id); }));
+        list.append(row);
+      }
+    }
+    async function mutate(action: string, id: string) {
+      if (busy) return;
+      busy = true; controls(); status.textContent = 'Saving version…';
+      try {
+        const response = await fetch('/__local-tracks/studio', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Studio-Token': state.token }, body: JSON.stringify({ action, id, localId: recording.value, revision: state.revision }) });
+        if (!response.ok) throw new Error(await response.text());
+        await load(); status.textContent = 'Saved on this Mac. Public releases and Roam Studio are unchanged.';
+      } catch (error) { message(error); }
+      finally { busy = false; controls(); }
+    }
+    song.addEventListener('change', controls); recording.addEventListener('change', controls);
+    save.addEventListener('click', () => { void mutate('select', song.value); });
+    audition.addEventListener('click', () => { if (recording.value) void playTrack(recording.value); });
+    refresh.addEventListener('click', async () => {
+      busy = true; controls(); status.textContent = 'Refreshing local recordings…';
+      try { await load(true); status.textContent = 'Recordings refreshed. Choose and save the new version.'; } catch (error) { message(error); }
+      finally { busy = false; controls(); }
+    });
+    exportButton.addEventListener('click', async () => {
+      try {
+        const response = await fetch('/__local-tracks/studio-export');
+        if (!response.ok) throw new Error(await response.text());
+        const url = URL.createObjectURL(await response.blob());
+        const link = document.createElement('a'); link.href = url; link.download = 'studio-versions-resync.json'; link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        status.textContent = 'Exported private version history. It contains local file paths; keep it private.';
+      } catch (error) { message(error); }
+    });
+    busy = true; controls();
+    void load().then(() => { status.textContent = 'Ready. Select a tune and recording to save a replacement.'; }).catch(message).finally(() => { busy = false; controls(); });
+  }
+  initStudio();
+  document.addEventListener('astro:page-load', initStudio);
+</script>
+<style>
+  .studio-editor { display: grid; gap: 1.2rem; margin-block: 2rem; }
+  label { display: grid; gap: .6rem; }
+  select { width: 100%; min-height: 44px; color: inherit; background: #17191e; border: 1px solid #666; padding: .7rem; font: inherit; }
+  .studio-actions { display: flex; flex-wrap: wrap; gap: 1rem; }
+  :global(.studio-version) { padding-block: 1rem; border-bottom: 1px solid #666; }
+  :global(.studio-version button) { margin-right: 1.5rem; min-height: 44px; }
+  button:disabled { opacity: .45; }
+  #studio-status { min-height: 3em; }
+</style>

@@ -53,6 +53,7 @@ export interface StageBridge {
   subscribe(event: StageEvent, cb: (s: StageSnapshot) => void): () => void;
 }
 export interface StageItemMeta {
+  storyboardUrl?:string|null;
   /** Confirmed authored labels for the inscription consumer; never detected suggestions. */
   inscriptionItem?: import("../components/stage/inscriptions.ts").InscriptionItem;
   itemKind: "track" | "mix";

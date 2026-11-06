@@ -4,7 +4,8 @@ import Stage from "../components/stage/Stage.astro";
 import Player from "../components/player/Player";
 import Icon from "../components/Icon.astro";
 import { realPosts, isPreview } from "../lib/content";
-import { mixes } from "../lib/catalogue";
+import { mixes, getReleases } from "../lib/catalogue";
+import publishedMedia from "../fixtures/playable-tracks.json";
 import { siteOrigin } from "../../scripts/site-config.mjs";
 import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
@@ -32,6 +33,7 @@ const descriptions: Record<string, string> = {
   mixes: "DJ mixes by Roam: explore the archive, browse tracklists, and listen with timestamped chapters.",
   work: "Software work and experience from Brían Diolún, with consultancy through rdelune.",
   writing: "Writing by Brían Diolún on music, software, and current projects.",
+  projects: "Things Brían Diolún is building and exploring across software, privacy and music.",
   about: "About Brían Diolún: musician, DJ as Roam, and software consultant at rdelune.",
 };
 const { title = "rdeluna by rdelune — Brían Diolún", section = "home", description = descriptions[section] || descriptions.home, image = "/social/default.png", noindex = false, article, redirectTo } = Astro.props;
@@ -61,6 +63,7 @@ const nav: { name: string; href: string; devOnly?: boolean }[] = [
   { name: "Mixes", href: "/mixes" },
   ...(import.meta.env.DEV ? [{ name: "Local", href: "/unreleased", devOnly: true }] : []),
   ...(import.meta.env.DEV ? [{ name: "Writing", href: "/writing", devOnly: true }] : []),
+  ...(import.meta.env.DEV ? [{ name: "Projects", href: "/projects", devOnly: true }] : []),
   { name: "About", href: "/about" },
   // Dev only: the background viewer at /sky (src/lab). Never in production.
   ...(import.meta.env.DEV ? [{ name: "Sky", href: "/sky", devOnly: true }] : []),
@@ -83,6 +86,19 @@ const pageMedia = mixes
     bpm: null,
     beatStartAtSec: null,
   }));
+if (import.meta.env.DEV) {
+  const albums = await getReleases();
+  const seen = new Set<string>();
+  for (const album of albums) for (const track of album.tracks) {
+    if (seen.has(track.id)) continue;
+    seen.add(track.id);
+    const analysis = publishedMedia.find(item => item.id === track.id);
+    pageMedia.push({ ...track, kind: "track", peaksUrl: track.peaksUrl || analysis?.peaksUrl || null, scoreUrl: track.scoreUrl || analysis?.scoreUrl || null,
+      tracklist: [], boundariesSec: track.boundariesSec || analysis?.boundariesSec || [], bpm: track.bpm ?? analysis?.bpm ?? null, beatStartAtSec: track.beatStartAtSec ?? analysis?.beatStartAtSec ?? null,
+      albums: albums.filter(a => a.tracks.some(t => t.id === track.id)).map(a => ({ href: `/music/${a.slug}`, artist: a.artist, artwork: a.artwork, trackIds: a.tracks.map(t => t.id) })),
+    } as any);
+  }
+}
 ---
 
 <!doctype html>
@@ -228,14 +244,25 @@ const pageMedia = mixes
     />
     <Player home={section === "home"} client:load transition:persist="player" transition:name="player" />
     <script>
-      import { bindPlayback } from "../lib/player";
+      import { bindPlayback, playTrack, getMedia, $player } from "../lib/player";
       import { bindAppNavigation } from "../lib/navigation";
       import { bindPWA } from "../lib/pwa";
-      import { bindPlayMode } from "../lib/ui-mode";
+      import { bindPlayMode, enterPlayMode } from "../lib/ui-mode";
       bindPlayback();
       bindPlayMode();
       bindAppNavigation();
       bindPWA();
+      function requestedDemo() {
+        if (!import.meta.env.DEV || location.pathname === '/unreleased') return;
+        const params = new URLSearchParams(location.search), id = params.get('track');
+        const marker = document.getElementById('media-catalogue');
+        if (marker && id && params.get('demo') === '1' && getMedia(id) && !marker.dataset.demoStarted) {
+          marker.dataset.demoStarted = '1';
+          void playTrack(id).then(() => { if ($player.get().id === id && $player.get().playing) enterPlayMode(); });
+        }
+      }
+      requestedDemo();
+      document.addEventListener('astro:page-load', requestedDemo);
     </script>
   </body>
 </html>

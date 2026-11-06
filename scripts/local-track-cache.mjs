@@ -7,5 +7,5 @@ export function readyLocalAnalysis(entry, source) {
 
 export function localAnalysisMetadata(id, entry) {
   const base = `/__local-tracks/data/${id}`;
-  return { storyboardReady: true, duration: entry.duration, scoreUrl: `${base}/score.json?v=${entry.key}`, peaksUrl: `${base}/peaks.json?v=${entry.key}`, boundariesSec: entry.boundaries || [], boundariesSource: "detected" };
+  return { storyboardReady: true, duration: entry.duration, storyboardUrl: `${base}/storyboard.json?v=${entry.key}`, scoreUrl: `${base}/score.json?v=${entry.key}`, peaksUrl: `${base}/peaks.json?v=${entry.key}`, boundariesSec: entry.boundaries || [], boundariesSource: "detected", builds: entry.builds || [] };
 }

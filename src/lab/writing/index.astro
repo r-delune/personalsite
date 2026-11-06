@@ -1,5 +1,6 @@
 ---
 import Shell from "../../layouts/Shell.astro";
+import WritingTags from "../../components/WritingTags.astro";
 import { visiblePosts, dateLabel } from "../../lib/content";
 const posts = await visiblePosts();
 ---
@@ -23,6 +24,7 @@ const posts = await visiblePosts();
               {post.data.sample && <span class="sample-tag micro">SAMPLE</span>}
             </a>
             <p>{post.data.description}</p>
+            <WritingTags tags={post.data.tags} />
           </div>
           <a
             href={`/writing/${post.data.slug}`}

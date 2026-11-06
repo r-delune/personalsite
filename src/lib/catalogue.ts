@@ -2,6 +2,7 @@ import type { Chapter } from "./tracklist.mjs";
 import feed from "../content/showcase.json";
 import mixData from "../fixtures/mixes.json";
 import { isPreview } from "./content";
+import type { MediaItem } from './player';
 export { time } from "./format";
 export const slugify = (s: string) =>
   s
@@ -10,7 +11,7 @@ export const slugify = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-export const releases = feed.albums
+const releaseList = (feed: typeof import("../content/showcase.json")) => feed.albums
   .filter((a) => a.active !== false)
   .sort((a, b) => (b.release_date || "").localeCompare(a.release_date || ""))
   .map((a) => ({
@@ -22,6 +23,7 @@ export const releases = feed.albums
     tracks: a.tracks
       .filter((t) => t.is_published === true && t.r2_url && t.format === "mp3")
       .map((t) => ({
+        ...((t as typeof t & {localAnalysis?:Partial<MediaItem>}).localAnalysis || {}),
         id: String(t.id),
         title: t.title,
         src: t.r2_url!,
@@ -32,6 +34,12 @@ export const releases = feed.albums
       })),
   }))
   .filter((a) => a.tracks.length);
+export const releases = releaseList(feed);
+export async function getReleases() {
+  if (!import.meta.env.DEV) return releases;
+  const { privateFeed } = await import("../../scripts/studio-library.mjs");
+  return releaseList(await privateFeed(feed));
+}
 export const tracks = releases.flatMap((a) => a.tracks).filter((track, index, all) =>
   all.findIndex((other) => other.id === track.id) === index,
 );

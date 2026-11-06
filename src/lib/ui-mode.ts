@@ -7,7 +7,7 @@ import {
   refreshExclusions,
   type UIMode,
 } from "./stage-bridge";
-import { $player, currentTrack, playTrack } from "./player";
+import { $player, currentTrack, toggle } from "./player";
 import initialTracks from "../fixtures/playable-tracks.json";
 import {
   SKY_EXCLUSIONS,
@@ -31,6 +31,7 @@ let lastInput = 0,
   lastExit = -Infinity,
   shot = 0;
 let restoreFocus: HTMLElement | null = null;
+let browseURL = '';
 export const featuredTrackId = () => initialTracks[0]?.id;
 function setMode(mode: UIMode) {
   $ui.set(mode);
@@ -67,11 +68,16 @@ export function wakeHud() {
 export function enterPlayMode() {
   if (
     $playMode.get() ||
-    document.querySelector("dialog[open]") ||
-    document.querySelector(FORM_FIELDS)
+    document.querySelector("dialog[open]")
   )
     return;
   const active = document.activeElement as HTMLElement | null;
+  const url = new URL(location.href);
+  const requested = url.searchParams.get('returnTo');
+  const requestedURL = requested ? new URL(requested, location.origin) : null;
+  url.searchParams.delete('demo'); url.searchParams.delete('returnTo');
+  browseURL = requested?.startsWith('/') && requestedURL?.origin === location.origin
+    ? requestedURL.pathname + requestedURL.search + requestedURL.hash : url.pathname === '/' ? (currentTrack()?.href || '/music') : url.pathname + url.search + url.hash;
   restoreFocus = active && active !== document.body ? active : null;
   active?.blur();
   $playMode.set(true);
@@ -108,9 +114,13 @@ export function togglePlayMode() {
   if ($playMode.get()) exitPlayMode();
   else enterPlayMode();
 }
+export function backToTrackList() {
+  const destination = browseURL || currentTrack()?.href || '/music';
+  exitPlayMode();
+  if (location.pathname + location.search + location.hash !== destination) void navigate(destination);
+}
 export function playModeToggle() {
-  const id = currentTrack()?.id ?? featuredTrackId();
-  if (id) void playTrack(id);
+  toggle();
 }
 function isSky(target: EventTarget | null) {
   if (!(target instanceof Element)) return false;
@@ -260,8 +270,12 @@ export function bindPlayMode() {
     syncMode();
     lastInput = performance.now();
   });
+  let wasPlaying = false;
   $player.subscribe((s) => {
+    const started = s.playing && !wasPlaying;
+    wasPlaying = s.playing;
     syncMode();
+    if (started && !document.hidden && !document.querySelector(FORM_FIELDS)) enterPlayMode();
     if($playMode.get()&&!s.playing&&!s.pending)wakeHud();
   });
   window.setInterval(() => document.documentElement.classList.toggle('home-asleep',

@@ -1,5 +1,6 @@
 ---
 import Shell from "../../layouts/Shell.astro";
+import WritingTags from "../../components/WritingTags.astro";
 import { render } from "astro:content";
 import { visiblePosts, dateLabel, readingMinutes } from "../../lib/content";
 export async function getStaticPaths() {
@@ -24,6 +25,7 @@ const { Content } = await render(post);
         {dateLabel(post.data.date)} · {readingMinutes(post.body)} MIN READ
         {post.data.sample && " · SAMPLE CONTENT"}
       </p>
+      <WritingTags tags={post.data.tags} />
     </header>
     <div data-stage-exclude class="prose route-body">
       <Content />

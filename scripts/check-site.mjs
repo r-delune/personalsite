@@ -17,7 +17,7 @@ for (const album of showcase.albums) {
   for (const track of album.tracks)
     assert(html.includes(`data-track-id="${track.id}"`), `${album.name}: missing published track ${track.id}`);
 }
-for (const path of ["unreleased", "unreleased.html", "writing", "writing.html", "sky", "sky.html", "rss.xml", "lab", "lab.html", "cues", "cues.html", "photo-review", "photo-review.html"]) {
+for (const path of ["worksheet", "worksheet.html", "studio", "studio.html", "projects", "projects.html", "unreleased", "unreleased.html", "writing", "writing.html", "sky", "sky.html", "rss.xml", "lab", "lab.html", "cues", "cues.html", "photo-review", "photo-review.html"]) {
   await assert.rejects(stat(join(root, path)), { code: "ENOENT" }, `${path}: development content must not be published`);
 }
 for (const path of pages) {
@@ -28,7 +28,7 @@ for (const path of pages) {
   assert(html.includes(`/poster/${posterGroup}.avif`), `${path}: incorrect first-paint poster`);
   const publicText = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "");
   assert(!/Framing:|\b(?:fps|GPU|DPR)\b/.test(publicText), `${path}: debug readout on public page`);
-  assert(!/href=["']\/(?:unreleased|sky|cues|writing|lab|photo-review|rss\.xml)(?:\/|["'?#])/.test(html), `${path}: development navigation on public page`);
+  assert(!/href=["']\/(?:worksheet|studio|projects|unreleased|sky|cues|writing|lab|photo-review|rss\.xml)(?:\/|["'?#])/.test(html), `${path}: development navigation on public page`);
   assert(!html.includes("/__local-tracks/") && !html.includes("local-track-catalogue"), `${path}: local tracks leaked into build`);
   assert(!html.includes("nav-dev-badge"), `${path}: development menu badge on public page`);
   const is404 = relative(root, path) === "404.html";
