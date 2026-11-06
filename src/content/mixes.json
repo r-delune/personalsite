@@ -48,7 +48,7 @@
     "streamSha256": "1a92a1fe5d55e93d7aea3295b55191b5e25e14bc2effc8e6313f8052ebe346a5",
     "streamBytes": 348262124,
     "ingestRecipe": "mix-ingest-1",
-    "published": false,
+    "published": true,
     "tracklistFile": "inputs/mixes/long-distance-runaround/tracklist.txt",
     "lufs": -10.9,
     "truePeak": -0.5,
