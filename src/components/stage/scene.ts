@@ -60,6 +60,7 @@ function makeUniforms(mobile: boolean) {
     uLook: { value: new Vector4(0,1,1,3) },
     uEmber: { value: new Vector4(0,0,.5,0) },
     uEmberColour: { value: new Vector3(.8,.45,.25) },
+    uEclipse: { value: new Vector2(0,0) },
     uLookRoles: {value:[new Vector3(),new Vector3(),new Vector3(),new Vector3()]},
     uOrganic: { value: new Vector2(0,0) },
     uSurfaceMood: { value: new Vector4(0, 0, 0, 0) },
@@ -143,6 +144,7 @@ uniform vec2 uViewport, uCenter;
 uniform vec4 uLook; // enabled, ring variant (1/2/3), light, rung
 uniform vec4 uEmber; // Plan H ember: amount, level, breath, warmth
 uniform vec3 uEmberColour; // warm role colour, prepared on the CPU
+uniform vec2 uEclipse; // Plan H eclipse: amount, bead
 uniform vec3 uLookRoles[4]; // deep, body, key, air; prepared in OKLab on item load
 uniform vec4 uExcl[${MAX_EXCLUSIONS}];
 uniform int uExclCount;
@@ -825,7 +827,7 @@ void main(){
     rip = exp(-da * da * 5.) * smoothstep(0., .5, uRipple.x)
       * (1. - smoothstep(uRipple.w * .55, uRipple.w, uRipple.x)) * uRipple.z;
   }
-  float glow = (shell + inner * .55) * mix(.12, 1., litSide) * uAtmoIntensity * (uRimGain + rip * .12 * uRippleLight);
+  float glow = (shell + inner * .55) * mix(mix(.12, 1., litSide), 1., uEclipse.x) * uAtmoIntensity * (uRimGain + rip * .12 * uRippleLight);
   float depth = clamp(out_ / (th * 2.5), 0., 1.) + inside * .35;
   float frontShade=mix(uColour,smoothstep(.01,.09,uColourFront-max(0.,r-1.)/2.4-.035*(.5+.5*sin(ang*37.))),uParticleMode);
   bool firstCool=uAccent.b-uAccent.r>uAccent2.b-uAccent2.r;
@@ -835,6 +837,19 @@ void main(){
   vec3 far = mix(uMoon * .55, mix(uAccent2,temperature,temperatureMix), frontShade);
   vec3 atmo = mix(near, far, depth) * glow * mix(1., .58, excl);
   if(uLook.x>.5){near=uLookRoles[2];far=uLookRoles[3];atmo=uLookRoles[3]*glow*(.55+.45*(1.-litSide))*mix(1.,.58,excl);}
+  if(uEclipse.x>.001){
+    // Backlit atmosphere: a thin bright ring all the way round, strongest toward the hidden
+    // sun, with a soft outer halo. The bead flares where the sun last touched the limb.
+    vec2 sunDir=normalize(uLightDir.xy+vec2(1e-4));
+    float toward=.5+.5*dot(dir,sunDir);
+    float ringLine=exp(-pow(out_/(th*.45),1.6))*smoothstep(1.-px,1.+px,r);
+    float halo=exp(-out_/(th*3.5))*smoothstep(1.-px,1.+px*2.,r);
+    vec3 ringCol=uLook.x>.5?mix(uLookRoles[3],uLookRoles[2],.35+.4*toward):mix(uAccent2,uAccent,toward);
+    atmo+=ringCol*uEclipse.x*(ringLine*(.35+.65*toward)*1.4+halo*.22)*uAtmoIntensity*mix(1.,.3,excl);
+    float da=acos(clamp(dot(dir,sunDir),-1.,1.));
+    float bead=exp(-da*da*55.)*exp(-pow(out_/(th*.35),2.))*smoothstep(1.-px*2.,1.+px,r);
+    atmo+=vec3(1.,.96,.9)*uEclipse.y*uEclipse.x*bead*2.2*mix(1.,.2,excl);
+  }
   // aurora: slow curtains hanging off the dark limb
   // Angular fields must meet at -pi/+pi. A fractional frequency creates a
   // visible horizontal cut on the left limb; blend complete harmonics instead.

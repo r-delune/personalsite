@@ -1,6 +1,7 @@
 import {LOOK_RINGS,prepareLookRoles,sampleLookRoles,lookFraming} from './look-pass.ts';
 import {arcAt,createArcFrame} from './arc-ladder.ts';
 import {prepareEmber,emberAt,emberColour,createEmberFrame,type EmberPlan} from './ember.ts';
+import {prepareEclipse,eclipseAt,createEclipseFrame,type EclipsePlan} from './eclipse.ts';
 import {companions,earthTones} from './surface-colour.ts';
 import {EarthLoadGate} from './surface-loading.ts';
 import { RhythmResponse } from './rhythm.ts';
@@ -162,6 +163,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const outgoing=createControlDraft(renderU),handoff=new PathHandoff();
   let lookEnabled=query.get('look')==='1';
   // Plan H technique 1 (review only): warm ember light inside the globe, ?look=1&ember=1.
+  const eclipseEnabled=query.get('eclipse')==='1',eclipseOverride=Number(query.get('eclipse-at'))||null,eclipseFrame=createEclipseFrame();let eclipsePlan:EclipsePlan=null;
   const emberEnabled=query.get('ember')==='1',emberPull=query.get('ember-hue')==='palette'?0:.75,emberFrame=createEmberFrame();let emberPlan:EmberPlan=null;
   const ringVariant=query.get('rings')==='b'?2:query.get('rings')==='c'?3:1;
   const lookTarget={x:0,y:0,radius:1},lookCamera={scale:1,x:0},lookBasePose={cx:0,cy:0,r:1,calm:1};
@@ -182,6 +184,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const score=candidate&&scoreMatchesDuration(candidate.duration,s.durationSec)?candidate:null;
     motionTimeline=s.durationSec?prepareMotionTimeline(s.durationSec,score?.data.energy??null,score?.rateHz??4,params,directorPlan,hitPlan,score?.data):null;
     emberPlan=prepareEmber(score?.data.energy,score?.rateHz??4,score?.data.low);
+    eclipsePlan=prepareEclipse({override:eclipseOverride,arcPeak:story?.arc?.peak??null,peakAt:story?.peakAt??null,level:emberPlan?.level??null,rateHz:emberPlan?.rateHz,duration:s.durationSec??0,bpm:story?.bpm??bridge.getItemMeta()?.bpm});
+    if(eclipseEnabled)host.dataset.eclipsePeak=eclipsePlan?eclipsePlan.peak.toFixed(2):'none';
     planVersion++;
   }
   let manualContinuity=false,manualNow=0,planVersion=0,journalDelta=0;
@@ -953,7 +957,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
     // and the side nearest the content stays dark.
     const la = lookEnabled?releaseAzimuth:Math.atan2(0.68, 0.5);
     if (!reduced()) lightZ = approach(lightZ, moonTarget, dt, 2);
-    const z=lookEnabled?releaseLight:lightZ,xy = Math.sqrt(1 - z * z);
+    eclipseAt(eclipseEnabled&&lookEnabled?eclipsePlan:null,snap.positionSec,reduced(),eclipseFrame);
+    u.uEclipse.value.set(eclipseFrame.amount,eclipseFrame.bead);
+    // Eclipse swings the key light behind the globe (z → -.93) along the same azimuth.
+    const z0=lookEnabled?releaseLight:lightZ,ez=eclipseFrame.amount*eclipseFrame.amount*(3-2*eclipseFrame.amount);
+    const z=z0+(-.93-z0)*ez,xy = Math.sqrt(Math.max(0,1 - z * z));
     u.uLightDir.value.set(Math.cos(la) * xy, Math.sin(la) * xy, z);
     // ~8 px of depth at the near layer, ~2 px on the planet
     parallax.x = approach(parallax.x, parallax.tx, dt, 0.9);
