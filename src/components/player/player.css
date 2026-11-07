@@ -1900,3 +1900,10 @@ html.sky-inscription-active .visual-track-caption { opacity: 0; }
 html[data-ui="storyboard"] .play-hud.is-on .play-hud-exit { cursor:pointer !important; }
 /* Keep the view switch clear of the dock and development capture control. */
 .visual-view-toggle { bottom:calc(var(--player-h, 64px) + 76px); }
+
+/* Plan G opt-in: same projected ring plane as the body shader. The SVG and
+   pointer transform share this affine projection; keyboard range unchanged. */
+:root[data-look="1"] .orbit { width:calc(var(--moon-r,30vh) * 2 * var(--orbit-scale,1.79)); transform:rotate(var(--orbit-tilt,-.38rad)) scaleY(var(--orbit-squash,.28)); }
+:root[data-look="1"] .orbit-track {stroke-width:.12;stroke:rgba(235,238,245,.09)}
+:root[data-look="1"] .orbit-fill {stroke-width:.13;stroke:rgba(240,236,250,.23)}
+:root[data-look="1"] .orbit-dot {filter:none}

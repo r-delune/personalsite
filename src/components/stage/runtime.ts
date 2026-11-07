@@ -1,3 +1,4 @@
+import {LOOK_RINGS,prepareLookRoles,sampleLookRoles,lookFraming} from './look-pass.ts';
 import {arcAt,createArcFrame} from './arc-ladder.ts';
 import {companions,earthTones} from './surface-colour.ts';
 import {EarthLoadGate} from './surface-loading.ts';
@@ -84,6 +85,7 @@ export interface StageStats {
   frames: number;
 }
 export interface StageController {
+  reviewLook(enabled:boolean):void;
   continuityReference(view:{width:number;height:number;cx:number;cy:number;radius:number}):number[];
   continuityVertex(source:string|null):void;
   continuityFrame(options:{dt:number;uniforms?:Record<string,number|number[]>;quality?:number;render?:boolean;readback?:boolean}):any;
@@ -157,15 +159,21 @@ async function start(options: StageOptions): Promise<StageController | null> {
   }
   const renderU=built.uniforms,controlsDraft=createControlDraft(renderU),u=controlsDraft.draft;
   const outgoing=createControlDraft(renderU),handoff=new PathHandoff();
+  let lookEnabled=query.get('look')==='1';
+  const ringVariant=query.get('rings')==='b'?2:query.get('rings')==='c'?3:1;
+  const lookTarget={x:0,y:0,radius:1},lookCamera={scale:1,x:0},lookBasePose={cx:0,cy:0,r:1,calm:1};
+  let rolePlan:ReturnType<typeof prepareLookRoles>|null=null,releaseLight=DEFAULT_LIGHT_Z,releaseAzimuth=.94,releaseSide=.5;
+  host.dataset.look=lookEnabled?'1':'0';
+  document.documentElement.dataset.look=lookEnabled?'1':'0';
   const arcFrame=createArcFrame(),ladderEnabled=query.get('ladder')!=='0';
   const composition:CompositionInput={arc:arcFrame,persistent:{authoredPalette:null,fixedCamera:false,cx:0,cy:0,radius:1},phases:{spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0},transients:{textCalm:0,hit:createHitFrame(),hitPresence:0,reduced:false,rippleStrength:0,rippleAngle:0,sparkleBase:params.sparkle,surfaceLight:0},director:createDirectorContribution()};
   const nativePhases={spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0};
   let motionTimeline:MotionTimeline|null=null;
-  let outgoingPlanVersion=0;
+  let outgoingPlanVersion=0, outgoingTime=0, renderedTime=0;
   const nativeFeatures={energy:0,low:0,mid:0,high:0,playing:1};
   let reconstruct=false;
   const presentationClock=()=>isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)&&bridge.getSnapshot().itemId?bridge.getSnapshot().positionSec*1000:performance.now();
-  function requestHandoff(){outgoing.capture();outgoingPlanVersion=planVersion;handoff.request();}
+  function requestHandoff(){outgoing.capture();outgoingTime=renderedTime;outgoingPlanVersion=planVersion;handoff.request();}
   function prepareMotion(){
     const s=bridge.getSnapshot(),candidate=bridge.getScoreWindow(0,s.durationSec??0);
     const score=candidate&&scoreMatchesDuration(candidate.duration,s.durationSec)?candidate:null;
@@ -173,14 +181,14 @@ async function start(options: StageOptions): Promise<StageController | null> {
     planVersion++;
   }
   let manualContinuity=false,manualNow=0,planVersion=0,journalDelta=0;
-  const winnerNames=['defaults/route','inferred analysis/layers','native plan/journey','reviewed section look','fixed preview','authored hit','inscription','renderer lifecycle','signature','surface world','outgoing plan handoff','interruption camera glide'];
+  const winnerNames=['defaults/route','inferred analysis/layers','native plan/journey','reviewed section look','fixed preview','authored hit','inscription','renderer lifecycle','signature','surface world','outgoing plan handoff','interruption camera glide','opt-in look framing'];
   function winnerCode(channel:string){
     if(handoff.holdOld&&channel!=='camera'&&channel!=='visibility'&&channel!=='material')return 10;
     if(handoff.active&&channel==='camera'&&!fixedCamera)return 11;
     switch(channel){
       case 'palette':return composition.persistent.authoredPalette?3:story?1:0;
       case 'displacement':return sectionLooks?3:directorEnabled&&directorPlan?1:0;
-      case 'camera':return fixedCamera?4:cameraMode?2:0;
+      case 'camera':return composition.persistent.lookCamera?12:fixedCamera?4:cameraMode?2:0;
       case 'light':return hitFrame.strike>0||hitFrame.settle>0?5:directorFrame.surface[0]>0?9:1;
       case 'background':return sectionLooks?3:0;
       case 'text':return inscriptions.active?6:0;
@@ -192,10 +200,12 @@ async function start(options: StageOptions): Promise<StageController | null> {
       default:return 0;
     }
   }
+  const debugReaders=import.meta.env.DEV?uniformReaders(built.composite.uniforms):null;
   const winnerReaders=Object.fromEntries(Object.keys(CONTROL_OWNERS).map(channel=>[`winner.${channel}`,()=>winnerCode(channel)]));
   const diagnostic=import.meta.env.DEV&&(query.get('debug')==='1'||location.pathname==='/sky');
   const journal=diagnostic?new JumpJournal({nativeTime:()=>bridge.getSnapshot().positionSec,frameDelta:()=>journalDelta,planVersion:()=>planVersion,
     renderedPlanVersion:()=>handoff.holdOld?outgoingPlanVersion:planVersion,handoffAlpha:()=>handoff.alpha,handoffHeldOld:()=>handoff.holdOld?1:0,
+    requestedSection:()=>sectionLookFrame.index,requestedBuild:()=>sectionLookFrame.build,renderedTime:()=>renderedTime,pausedHold:()=>env.hold?1:0,
     section:()=>directorFrame.section,quality:()=>built.drawQuality(),phase:()=>['idle','loading','playing','buffering','paused','ended','error'].indexOf(bridge.getSnapshot().phase),
     cue:()=>hitFrame.index,hitInhale:()=>hitFrame.inhale,hitStrike:()=>hitFrame.strike,hitSettle:()=>hitFrame.settle,signatureAge:()=>signatureFrame.age,
     ...winnerReaders,
@@ -333,6 +343,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
       }
     }
     sectionLooks=story?prepareSectionLooks(story,ladderEnabled):null;
+    rolePlan=story?prepareLookRoles(story,query.get('colour')==='alternate'):null;
+    const releaseSeed=hashString(bridge.getItemMeta()?.releaseKey??story?.title??id??'idle')/4294967295;
+    releaseSide=releaseSeed;
+    releaseAzimuth=.65+releaseSeed*1.85;
+    releaseLight=Math.cos((20+30*releaseSeed)*Math.PI/180);
     sectionLookColours=sectionLooks?.map(s=>({previous:s.previous.palette.map(c=>new Color(c)),current:s.look.palette.map(c=>new Color(c))}))??[];
     signaturePlan=story?prepareSignature(story,ladderEnabled):null;
     signatureBuild=!!story&&!!signaturePlan&&(journeyAt(story,signaturePlan.at-signaturePlan.lead)?.amount??1)>=.5;
@@ -373,7 +388,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       u.uComplementShare.value=story.paletteShares?.[0]??.5;
       const tones=earthTones(story.palette);u.uEarthOcean.value.set(tones[0]);u.uEarthLand.value.set(tones[1]);
     }
-    if (reduced()) updateCaption(bridge.getSnapshot(),performance.now());
+    if (reduced()) { updateCaption(bridge.getSnapshot(),performance.now()); renderNow(); }
     schedule();
   };
   const baseDpr = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2);
@@ -789,6 +804,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     markerScale=approach(markerScale,scaleTarget,dt,2);
     markerAngle=approach(markerAngle,structure?.angle ?? 0,dt,2);
     const cameraNow=storyMode&&snap.itemId?snap.positionSec*1000:now;
+    if(reconstruct&&storyMode&&phase==='paused'&&!reduced())snapPose(route);
     if(snapStoryPose && !reduced()) { if(reconstruct)snapPose(route);else glideTo(route,cameraNow); snapStoryPose=false; }
     if (route !== poseRoute) {
       // A pose change on a section hit starts moving on the beat (ease-out),
@@ -855,6 +871,23 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uJourney.value.set(amount ?? 0,peakBloom,amount===null?0:(1/3+2/3*amount)*c,journey?1:0);
     u.uSectionLook.value.set(sectionLook&&!reduced()?sectionLook.phase:0,!reduced()?(arcFrame.active?arcFrame.stream:sectionLook?.stream??0):0,sectionLook?.glow??0,sectionLook?1:0);
     u.uOrganic.value.set(sectionLook?.background??0,reduced()?0:snap.positionSec);
+    let lookRung=5;
+    if(arcFrame.active&&story){const i=sectionLook?.index??0,section=story.sections[i],previous=story.sections[Math.max(0,i-1)],age=Math.max(0,Math.min(1,(snap.positionSec-section.start)/3)),q=i?age*age*(3-2*age):1;lookRung=(previous.rung??1)*(1-q)+(section.rung??1)*q;}
+    u.uLook.value.set(lookEnabled?1:0,ringVariant,arcFrame.active?arcFrame.light:1,lookRung);
+    if(lookEnabled&&rolePlan){
+      const i=sectionLook?.index??0,blend=sectionLook?.blend??1;
+      sampleLookRoles(rolePlan,i,blend,u.uLookRoles.value,arcFrame.minor);
+    }
+    lookFraming(lookEnabled&&query.get('framing')!=='centre'?story:null,snap.positionSec,releaseSide,mobile,reduced(),lookCamera);
+    const authoredPose=!!story?.sections[sectionLookFrame.index]?.look||story?.arc?.source==='reviewed'||story?.arc?.source==='locators';
+    composition.persistent.preservePose=lookEnabled&&storyMode&&authoredPose;
+    composition.persistent.lookCamera=null;
+    if(lookEnabled&&storyMode&&!fixedCamera&&!authoredPose){
+      poseFor('storyboard-0',width/Math.max(1,height),lookBasePose);
+      lookTarget.radius=lookBasePose.r*lookCamera.scale;
+      lookTarget.x=lookBasePose.cx+lookCamera.x/.20*(width/Math.max(1,height))/3;lookTarget.y=lookBasePose.cy;
+      composition.persistent.lookCamera=lookTarget;
+    }
     u.uMarker.value.set(anticipation,Math.max(bloom,peakBloom),visualLayers,visualDrop);
     u.uInstruments.value.set(layer.bass,layer.drums,layer.pads,layer.lead);
     u.uLayerTexture.value.set(layer.air,layer.brightness,reduced()?0:layerMix*c,0);
@@ -905,10 +938,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uSeedPhase.value.set(seedPhase.x, seedPhase.y, seedPhase.z);
     // Sun upper right, slightly behind: a terminator crosses the visible limb
     // and the side nearest the content stays dark.
-    const la = Math.atan2(0.68, 0.5);
+    const la = lookEnabled?releaseAzimuth:Math.atan2(0.68, 0.5);
     if (!reduced()) lightZ = approach(lightZ, moonTarget, dt, 2);
-    const xy = Math.sqrt(1 - lightZ * lightZ);
-    u.uLightDir.value.set(Math.cos(la) * xy, Math.sin(la) * xy, lightZ);
+    const z=lookEnabled?releaseLight:lightZ,xy = Math.sqrt(1 - z * z);
+    u.uLightDir.value.set(Math.cos(la) * xy, Math.sin(la) * xy, z);
     // ~8 px of depth at the near layer, ~2 px on the planet
     parallax.x = approach(parallax.x, parallax.tx, dt, 0.9);
     parallax.y = approach(parallax.y, parallax.ty, dt, 0.9);
@@ -1057,10 +1090,13 @@ async function start(options: StageOptions): Promise<StageController | null> {
   function publishMoon() {
     const u=renderU;
     const w=u.uViewport.value.x,h=u.uViewport.value.y;
-    const x=(u.uCenter.value.x/u.uAspect.value+1)*w/2,y=(1-u.uCenter.value.y)*h/2,r=u.uRadius.value*h/2;
+    const x=((u.uCenter.value.x+u.uParallax.value.x*.25)/u.uAspect.value+1)*w/2,y=(1-u.uCenter.value.y-u.uParallax.value.y*.25)*h/2,r=u.uRadius.value*h/2;
     if(Math.abs(x-moonX)+Math.abs(y-moonY)+Math.abs(r-moonR)<.5)return;
     moonX=x;moonY=y;moonR=r;
     rootStyle.setProperty('--moon-x',`${x.toFixed(1)}px`);rootStyle.setProperty('--moon-y',`${y.toFixed(1)}px`);rootStyle.setProperty('--moon-r',`${r.toFixed(1)}px`);
+    rootStyle.setProperty('--orbit-scale',String(lookEnabled?LOOK_RINGS.playhead:1.18));
+    rootStyle.setProperty('--orbit-squash',String(lookEnabled?LOOK_RINGS.squash:1));
+    rootStyle.setProperty('--orbit-tilt',`${lookEnabled?-LOOK_RINGS.tilt:0}rad`);
   }
   function draw(dt=0) {
     built.setBloom(!mobile && !reduced());
@@ -1080,6 +1116,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }
     commitControls(dt);
     built.render(dt);
+    renderedTime=handoff.holdOld?outgoingTime:bridge.getSnapshot().positionSec;
     if(journal&&screenshots){
       journalDelta=dt;journal.record();
       const shot=screenshots[screenshotIndex];
@@ -1115,6 +1152,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
       host!.dataset.storyItem=storyItem??'';
       host!.dataset.cueCount=String(story?.markers?.length??0);
       host!.dataset.arcRung=arcFrame.active?String(arcFrame.rung):'off';
+      host!.dataset.renderedTime=renderedTime.toFixed(6);
+      host!.dataset.requestedTime=bridge.getSnapshot().positionSec.toFixed(6);
+      host!.dataset.sampledSection=String(sectionLookFrame.index);
+      host!.dataset.handoff=`${handoff.active?1:0},${handoff.holdOld?1:0},${handoff.alpha.toFixed(3)}`;
+      host!.dataset.pausedHold=String(env.hold);
       host!.dataset.sectionLook=u.uSectionLook.value.toArray().map(n=>n.toFixed(3)).join(',');
       host!.dataset.buildProgress=(sectionLooks?sectionLookFrame.build:-1).toFixed(3);
       host!.dataset.organic=u.uOrganic.value.toArray().map(n=>n.toFixed(3)).join(',');
@@ -1141,7 +1183,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
   }
 
   /** Still frame: idle state, current route pose, no coupling. */
+  let stillGeneration=0;
   function renderNow() {
+    const generation=++stillGeneration;
     if (destroyed || contextLost) return;
     if (frozen() && frames > 0) return;
     if (reduced()) {
@@ -1156,7 +1200,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
         // Reduced motion uses two stills: an exact zero-contribution sample,
         // then the reconstructed static state. No animation loop is started.
         handoff.request();handoff.step(.25);draw();
-        requestAnimationFrame(()=>{if(!destroyed&&!contextLost){handoff.step(.25);draw();options.onFrame?.(stats);}});
+        requestAnimationFrame(()=>{if(generation===stillGeneration&&!destroyed&&!contextLost){handoff.step(.25);draw();options.onFrame?.(stats);}});
         return;
       }
     }
@@ -1232,7 +1276,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
   // ---- bridge events
   const unsubscribe = [
-    bridge.subscribe("phase", () => {journal?.event(JUMP_EVENTS.phase);requestHandoff();schedule();}),
+    bridge.subscribe("phase", () => {journal?.event(JUMP_EVENTS.phase);requestHandoff();if(reduced())renderNow();schedule();}),
     bridge.subscribe("seek", (s) => {
       journal?.event(JUMP_EVENTS.seek);
       requestHandoff();
@@ -1250,7 +1294,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       seekBoost = 1.3;
       disturb = 0;
       lastPos = s.positionSec;
-      if (reduced() && !frozen()) updateCaption(s,performance.now());
+      if (reduced() && !frozen()) {updateCaption(s,performance.now());renderNow();}
       schedule();
     }),
     bridge.subscribe("itemchange", (s) => {
@@ -1273,9 +1317,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
       schedule();
     }),
     bridge.subscribe("ui", () => {
+      requestHandoff();reconstruct=true;
       if (isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)) void loadStory(bridge.getSnapshot().itemId,false,bridge.getSnapshot().ui==='storyboard');
       else { caption.classList.remove("is-visible"); captionKey=""; }
-      if (reduced()) updateCaption(bridge.getSnapshot(),performance.now());
+      if (reduced()) {reconstruct=true;updateCaption(bridge.getSnapshot(),performance.now());renderNow();}
       schedule();
     }),
     bridge.subscribe("route", (s) => {
@@ -1283,7 +1328,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if (frozen()) return;
       if (reduced()) { if (!isListeningSurface(s.ui,s.route)) snapPose(s.route); }
       else glideTo(s.route, presentationClock());
-      if (reduced() && !isListeningSurface(s.ui,s.route)) renderNow();
+      if (reduced()) {reconstruct=true;renderNow();}
       schedule();
     }),
     bridge.subscribe("motionprefs", (s) => {
@@ -1409,6 +1454,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
   schedule();
 
   return {
+    reviewLook(enabled){
+      if(!import.meta.env.DEV)throw Error('Development-only look comparison');
+      lookEnabled=enabled;host.dataset.look=document.documentElement.dataset.look=enabled?'1':'0';
+      moonX=-1;requestHandoff();reconstruct=true;schedule();
+    },
     continuityReference(view){
       if(!import.meta.env.DEV)throw Error('Development-only camera compensation');
       const width=renderU.uViewport.value.x,height=renderU.uViewport.value.y,aspect=renderU.uAspect.value,cx=renderU.uCenter.value.x,cy=renderU.uCenter.value.y,radius=renderU.uRadius.value,px=renderU.uParallax.value.x,py=renderU.uParallax.value.y;
@@ -1494,6 +1544,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     surfaceProbe(mode) {if(import.meta.env.DEV){probeMode=mode;if(mode!=='earth+inscription')inscriptions.cancel();if(mode?.startsWith('earth'))built.ensureEarth();schedule();}},
     soloSurface(kind,mask=2,literal=false) {if(!import.meta.env.DEV)return;const exit=startSurfaceExit();surfaceSoloKind=kind;surfaceMask=mask;literalEarth=literal;surfaceSoloAt=performance.now()+exit*1000;if(kind===3)built.ensureEarth();schedule();},
     inspect: import.meta.env.DEV ? () => {const u=renderU;return ({
+      look:{enabled:lookEnabled,rings:ringVariant,roles:rolePlan?.map(p=>({start:p.start,end:p.end,authored:p.authored,roles:p.roles})),lightDirection:renderU.uLightDir.value.toArray()},
+      uniforms:debugReaders?Object.fromEntries(Object.entries(debugReaders).map(([key,read])=>[key,read()])):null,
       camera:{fixed:fixedCamera,center:u.uCenter.value.toArray(),radius:u.uRadius.value},
       inscription:{age:u.uInscription.value.x,count:u.uInscription.value.w,rect:u.uInscriptionRect.value.toArray(),active:inscriptions.active},
       tempo: { ...tempo },

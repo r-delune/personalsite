@@ -10,6 +10,7 @@ import { time } from "../../lib/format";
  */
 export default function OrbitPlayhead(props: {
   id: string;
+  storyboardUrl?:string|null;
   value: number;
   max: number;
   onPreview: (t: number | null) => void;
@@ -22,12 +23,12 @@ export default function OrbitPlayhead(props: {
   useEffect(() => {
     let live = true;
     setHits([]);
-    fetch(`/data/storyboards/${id.replace(/[^a-zA-Z0-9_-]/g, "-")}.json`)
+    fetch(props.storyboardUrl || `/data/storyboards/${id.replace(/[^a-zA-Z0-9_-]/g, "-")}.json`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((s) => { if (live && Array.isArray(s?.hits)) setHits(s.hits); })
+      .then((s) => { if (live && s) setHits(s.hits?.length?s.hits:(s.sections??[]).slice(1).map((x:{start:number})=>[x.start,0,0,1,0,1])); })
       .catch(() => {});
     return () => { live = false; };
-  }, [id]);
+  }, [id,props.storyboardUrl]);
   const shown = drag ?? value;
   const f = max > 0 ? Math.max(0, Math.min(1, shown / max)) : 0;
   const R = 49;
@@ -37,10 +38,12 @@ export default function OrbitPlayhead(props: {
   };
   const [dx, dy] = at(shown);
   const fraction = (e: PointerEvent) => {
-    const r = box.current!.getBoundingClientRect();
-    const x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
-    // 0 at twelve o'clock, clockwise.
-    return ((Math.atan2(x, -y) / (Math.PI * 2)) + 1) % 1;
+    // The browser's complete affine transform includes SVG rotation, the
+    // projected ring plane, containing blocks, zoom and scrolling.
+    const matrix=box.current!.querySelector('svg')!.getScreenCTM();
+    if(!matrix)return 0;
+    const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
+    return ((Math.atan2(point.y,point.x)/(Math.PI*2))+1)%1;
   };
   const move = (e: PointerEvent) => {
     if (drag === null) return;

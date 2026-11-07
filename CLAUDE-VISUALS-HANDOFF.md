@@ -1,5 +1,7 @@
 # Music visuals — handoff for Claude
 
+> 7 November update: the opt-in Plan G look pass, review clips, measurements and remaining acceptance limits are in [CODEX-LOOK.md](CODEX-LOOK.md). The original look remains the default.
+
 Prepared for Brian, 6 November 2026. This describes the local working tree at that date, including uncommitted work. It is an overview and iteration brief, not a declaration that the visuals are finished.
 
 ## Start here

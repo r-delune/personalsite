@@ -21,7 +21,7 @@ try{
   let activeStory=track.story,late=false;
   await page.route('**/data/storyboards/mix-roam-mix-2026.json',async r=>{if(late)await new Promise(resolve=>setTimeout(resolve,500));await r.fulfill({json:activeStory});});
   await page.route('**/data/roam-mix-2026.*.score.json',r=>r.fulfill({json:track.score}));
-  await page.goto(`${labUrl}/lab?mock=0&quality=1&seed=26&inscriptions=1&debug=1`);await page.waitForFunction(()=>window.__lab?.controller?.continuityReference);
+  await page.goto(`${labUrl}/lab?look=${process.argv.includes('--look=1')?'1':'0'}&mock=0&quality=1&seed=26&inscriptions=1&debug=1`);await page.waitForFunction(()=>window.__lab?.controller?.continuityReference);
   await page.evaluate(duration=>{const l=window.__lab;l.state.duration=duration;l.state.playing=false;l.state.phase='playing';l.state.pos=80;l.writer.transport('playing',80,duration);l.writer.ui('storyboard');},track.score.duration);
   await page.evaluate(()=>window.__lab.controller.refreshMusicData());
   await page.evaluate(()=>{const l=window.__lab;for(let i=0;i<180;i++)l.controller.continuityFrame({dt:1/60,render:false,readback:false});});

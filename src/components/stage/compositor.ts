@@ -25,7 +25,7 @@ export type ControlChannel=keyof typeof CONTROL_OWNERS;
 export function uniformChannel(name:string):ControlChannel {
   if(/uRipple|uOnsets|uBeat/.test(name))return 'events';
   if(/uStorm/.test(name))return 'signature';
-  if(/Accent|Moon|Complement|ParticlePalette|EarthOcean|EarthLand|Colour/.test(name))return 'palette';
+  if(/LookRoles|Accent|Moon|Complement|ParticlePalette|EarthOcean|EarthLand|Colour/.test(name))return 'palette';
   if(/Inscription/.test(name))return 'text';
   if(/SectionLook|Texture|Gesture|Weather|Storm|Journey|Marker|Instruments|Onsets|Bands|Beat/.test(name))return 'displacement';
   if(/Center|Radius|Parallax|Aspect|Viewport|Dpr|Calm/.test(name))return 'camera';
@@ -37,7 +37,7 @@ export function uniformChannel(name:string):ControlChannel {
   return 'material';
 }
 
-export interface PersistentControls {authoredPalette:readonly {r:number;g:number;b:number}[]|null;fixedCamera:boolean;cx:number;cy:number;radius:number}
+export interface PersistentControls {authoredPalette:readonly {r:number;g:number;b:number}[]|null;fixedCamera:boolean;cx:number;cy:number;radius:number;lookCamera?:{x:number;y:number;radius:number}|null;preservePose?:boolean}
 export interface ContinuousPhases {spin:number;drift:number;twinkle:number;flow:number;pulse:number;life:number;orbit:number}
 export interface TransientControls {textCalm:number;hit:HitFrame;hitPresence:number;reduced:boolean;rippleStrength:number;rippleAngle:number;sparkleBase:number;surfaceLight:number}
 export interface CompositionInput {arc?:ArcFrame;persistent:PersistentControls;phases:ContinuousPhases;transients:TransientControls;director:DirectorContribution}
@@ -73,7 +73,8 @@ export function composeControls(draft:StageUniforms,out:StageUniforms,input:Comp
     }
   }
   if(p.authoredPalette){const a=p.authoredPalette[0],b=p.authoredPalette[1];out.uAccent.value.setRGB(a.r,a.g,a.b);out.uAccent2.value.setRGB(b.r,b.g,b.b);}
-  if(input.arc?.active){applyArcLight(out,input.arc);if(!e.reduced){out.uRadius.value*=input.arc.camera;out.uWeather.value.y=Math.max(out.uWeather.value.y,.8*input.arc.breakAmount);}}
+  if(input.arc?.active){applyArcLight(out,input.arc);if(!e.reduced){if(!p.preservePose)out.uRadius.value*=input.arc.camera;out.uWeather.value.y=Math.max(out.uWeather.value.y,.8*input.arc.breakAmount);}}
+  if(p.lookCamera&&!p.fixedCamera){out.uCenter.value.set(p.lookCamera.x,p.lookCamera.y);out.uRadius.value=p.lookCamera.radius*out.uRadius.value/Math.max(.001,draft.uRadius.value)/(input.arc?.active&&!e.reduced&&!p.preservePose?input.arc.camera:1);}
   if(p.fixedCamera){out.uCenter.value.set(p.cx,p.cy);out.uRadius.value=p.radius;}
   out.uSpin.value=t.spin;out.uDrift.value=t.drift;out.uTwinkle.value=t.twinkle;out.uFlow.value=t.flow;
   out.uPulse.value=t.pulse;out.uLifeTime.value=t.life;out.uOrbit.value=t.orbit;

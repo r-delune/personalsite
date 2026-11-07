@@ -57,6 +57,8 @@ function makeUniforms(mobile: boolean) {
     uRimGain: { value: 1 },
     uFaceGlow: { value: new Vector2(0, 0) },
     uSectionLook: { value: new Vector4(0,0,0,0) },
+    uLook: { value: new Vector4(0,1,1,3) },
+    uLookRoles: {value:[new Vector3(),new Vector3(),new Vector3(),new Vector3()]},
     uOrganic: { value: new Vector2(0,0) },
     uSurfaceMood: { value: new Vector4(0, 0, 0, 0) },
     uComplement: { value: linear('#7ca8bb') },
@@ -136,6 +138,8 @@ export type StageUniforms = ReturnType<typeof makeUniforms>;
 const COMMON = /* glsl */ `
 uniform float uAspect, uDpr, uRadius, uCalm, uMotion, uExclPad;
 uniform vec2 uViewport, uCenter;
+uniform vec4 uLook; // enabled, ring variant (1/2/3), light, rung
+uniform vec3 uLookRoles[4]; // deep, body, key, air; prepared in OKLab on item load
 uniform vec4 uExcl[${MAX_EXCLUSIONS}];
 uniform int uExclCount;
 vec2 toCss(vec2 p){
@@ -238,10 +242,10 @@ vec3 particleTone(float seed) {
 vec3 orbitMasks(vec2 p) {
   vec3 masks=vec3(0.);
   for(int i=0;i<3;i++) {
-    float fi=float(i),tilt=-.48+fi*.34;
+    float fi=float(i),tilt=uLook.x>.5?.38:-.48+fi*.34;
     vec2 o=mat2(cos(tilt),-sin(tilt),sin(tilt),cos(tilt))*p;
-    float radius=1.24+fi*.18+uMarker.z*.035+uJourney.x*1.4;
-    float distance_=abs(length(vec2(o.x,o.y/(.38+fi*.11)))-radius);
+    float radius=uLook.x>.5?1.32+fi*.15:1.24+fi*.18+uMarker.z*.035+uJourney.x*1.4;
+    float distance_=abs(length(vec2(o.x,o.y/(uLook.x>.5?.28:.38+fi*.11)))-radius);
     masks[i]=1.-smoothstep(.08,.2,distance_);
   }
   return masks;
@@ -325,7 +329,7 @@ void main(){
     }
     float limb = 1. - p.z;
     float lit = dot(p, uLightDir);
-    float day = smoothstep(-.14, .4, lit);
+    float day = uLook.x>.5?smoothstep(-.025,.085,lit):smoothstep(-.14, .4, lit);
     vec3 q = position * 2.1 + uSeedPhase;
     float low = .5 + .5 * sin(q.x * 1.9 + sin(q.y * 2.4 + q.z * 1.3)) * sin(q.y * 1.4 + sin(q.z * 2.2 + q.x * .8));
     // second octave: fine relief inside the broad maria
@@ -419,6 +423,16 @@ void main(){
     alpha *= mix(1., .58, excl);
     // long-tailed sizes: mostly fine grain, a few larger grains
     size = (.7 + aSeed.z * aSeed.z * 1.3 + limb * .6) * mix(.6,1.,uMobile);
+    if(uLook.x>.5){
+      // Stable seed brightness tiers; no path, membership or identity change.
+      float glints=step(.92,aSeed.y)*smoothstep(.55,.85,terr)*max(smoothstep(.02,.3,lit),1.-smoothstep(.02,.13,abs(lit)));
+      float sun=smoothstep(-.025,.08,lit);
+      col=uLookRoles[1]*(.18+.65*sun)+uLookRoles[2]*glints*(.6+1.8*glint)*uLook.z;
+      alpha*=.28+.45*sun+glints*2.8;
+      float thin=pow(limb,12.)*day;
+      alpha+=thin*uRimAlpha*.25;
+      size=mix(.65+aSeed.z*.45,1.6+aSeed.z*.6,glints)*mix(.7,1.,uMobile);
+    }
   } else if (kind < 3.5) {
     // ---- dust in three parallax depths, orbiting the moon
     bool writing=uInscription.x>=0. && aInscription>=0. && aInscription<uInscription.w;
@@ -698,6 +712,7 @@ void main(){
   vec3 n = vec3(d, sqrt(max(0.,1.-r*r)));
   float lam = max(dot(n,uLightDir),0.);
   vec3 body=uBg*.92;
+
   if(r<1.) {
     vec3 ground=n;
     ground.yz=mat2(cos(.38),-sin(.38),sin(.38),cos(.38))*ground.yz;
@@ -708,18 +723,39 @@ void main(){
     float det=dot(sx,rx);
     vec3 grad=(rx*dFdx(h)+ry*dFdy(h))/max(abs(det),1e-8)*sign(det);
     vec3 normal=normalize(n-.026*grad*smoothstep(0.,.24,n.z));
-    float day=smoothstep(-.12,.18,dot(n,uLightDir));
+    float day=uLook.x>.5?smoothstep(-.025,.06,dot(n,uLightDir)):smoothstep(-.12,.18,dot(n,uLightDir));
     float relief=max(0.,dot(normal,uLightDir))*day;
     float maria=smoothstep(.25,.7,h);
+    if(uLook.x>.5){
+      // Existing dFdx/dFdy are finite screen-pixel differences of terrainFbm.
+      // Reuse that height gradient rather than add three five-octave samples.
+      normal=normalize(n-.055*grad*smoothstep(0.,.24,n.z));
+      relief=max(0.,dot(normal,uLightDir))*day;
+      maria=clamp((maria-.5)*1.5+.5,0.,1.);
+    }
     if(uTexture.z>.001) {
       float level=h*(6.+12.*uTexture.z+6.*uGesture.w)+uFlow*.006*uWeather.w;
       float distance_=abs(fract(level)-.5)*2.;
       float line=1.-smoothstep(0.,max(.001,fwidth(level)*3.),distance_);
       body+=uMoon*line*.08*uTexture.z*day*relief*(1.-excl)*(1.-.8*uWeather.y);
     }
-    body+=uMoon*(.003+(.018+.055*maria)*relief)*mix(1.,.42,excl);
-    float face=smoothstep(0.,.65,n.z);
-    body+=mix(uAccent,uAccent2,h)*uSectionLook.z*.10*face*(.3+.7*maria)*(1.-excl);
+    if(uLook.x>.5){
+    float shape=maria;
+    float light=uLook.z*uLook.z*uLook.z;
+    body=uLookRoles[0]*.35+uLookRoles[1]*(.025+(.05+.18*shape)*relief*day)*light;
+    float ridge=pow(smoothstep(.53,.79,h),3.)*pow(relief,2.);
+    // The ladder's major-entry ramp opens specular headroom. Slow score
+    // energy still lights the diffuse body; a dense master cannot crush all
+    // peak highlights by multiplying that energy six times.
+    float shoulder=smoothstep(3.,5.,uLook.w);
+    body+=uLookRoles[2]*ridge*shoulder*shoulder*(.75+.25*uLook.z)*7.5;
+    body+=uLookRoles[2]*uSectionLook.z*.07*day*shape;
+      body*=mix(1.,.42,excl);
+    }else{
+      body+=uMoon*(.003+(.018+.055*maria)*relief)*mix(1.,.42,excl);
+      float face=smoothstep(0.,.65,n.z);
+      body+=mix(uAccent,uAccent2,h)*uSectionLook.z*.10*face*(.3+.7*maria)*(1.-excl);
+    }
     // Amber light on the near face, textured by the terrain already sampled
     // above. No extra noise, geometry, bloom pass or audio analysis.
     if(uSurfaceMood.x>.001) {
@@ -746,7 +782,7 @@ void main(){
   float tp = uPulse * 6.2831853;
   float lw = sin(ang * 5. - tp + sin(ang * 2. + uFlow * .07) * 1.2) * .65
     + sin(ang * 9. + tp * .5 - uFlow * .05) * .35;
-  float th = uAtmoThick * (1. + .22 * lw * uWave * uMotion * mix(1., .4, excl));
+  float th = uAtmoThick * (uLook.x>.5?(.6+.13*uLook.w):1.) * (1. + .22 * lw * uWave * uMotion * mix(1., .4, excl));
   float out_ = max(r - 1., 0.);
   float sharp = 1. + uEdge * 1.5;
   float shell = exp(-pow(out_ / th, sharp)) * smoothstep(1. - px, 1. + px, r);
@@ -767,33 +803,58 @@ void main(){
   vec3 near = mix(uMoon * .9, mix(uAccent,temperature,temperatureMix), frontShade);
   vec3 far = mix(uMoon * .55, mix(uAccent2,temperature,temperatureMix), frontShade);
   vec3 atmo = mix(near, far, depth) * glow * mix(1., .58, excl);
+  if(uLook.x>.5){near=uLookRoles[2];far=uLookRoles[3];atmo=uLookRoles[3]*glow*(.55+.45*(1.-litSide))*mix(1.,.58,excl);}
   // aurora: slow curtains hanging off the dark limb
   // Angular fields must meet at -pi/+pi. A fractional frequency creates a
   // visible horizontal cut on the left limb; blend complete harmonics instead.
+  float cur;
+  if(uLook.x>.5){
+    // A noise field on the unit circle is seam-free with no 13-lobe comb.
+    // Quasiperiodic angular field on a unit circle: irregular, seam-free,
+    // and no extra eight-corner 3D noise evaluations per fragment.
+    float slow=uFlow*.025;
+    float field=.5+.24*sin(dot(dir,vec2(2.17,3.31))+slow)
+      +.19*sin(dot(dir,vec2(4.73,-2.81))+.6*sin(dot(dir,vec2(3.1,2.3))-slow*.7));
+    cur=smoothstep(.2,.85,field);
+  }else{
   float bands=13.+uMarker.z;
   float harmonic=floor(bands);
   float curtainPhase=sin(ang*4.-uFlow*.09)*2.2+uFlow*.11;
   float curtainA=pow(.5+.5*sin(ang*harmonic+curtainPhase),4.);
   float curtainB=pow(.5+.5*sin(ang*(harmonic+1.)+curtainPhase),4.);
-  float cur=mix(curtainA,curtainB,smoothstep(0.,1.,fract(bands)));
+  cur=mix(curtainA,curtainB,smoothstep(0.,1.,fract(bands)));
+  }
   float band = exp(-pow(out_ / (th * 2.2 * mix(1.,.65+.35*max(uInstruments.z,uTexture.w),max(uLayerTexture.z,step(.001,uTexture.w)))), 1.2)) * smoothstep(1. - px, 1. + px * 2., r);
   float aur = cur * band * (1. - litSide) * uAtmoIntensity * .55 * uWave * mix(1., .3, excl) * mix(.5, 1., uMotion);
   vec3 aurCol = mix(uMoon * .6, mix(uAccent2, uAccent, .5 + .5 * sin(ang * 3. + uFlow * .05)), frontShade);
-  atmo += aurCol * aur;
+  atmo += (uLook.x>.5?uLookRoles[3]:aurCol) * aur * (uLook.x>.5?.45:1.);
   // Three analytic, antialiased tilted orbits in the existing body pass.
   // Back arcs are occluded by the solid moon; no extra geometry or draw call.
   for(int i=0; i<3; i++) {
     float fi = float(i);
-    float tilt = -.48 + fi * .34;
+    float tilt = uLook.x>.5?.38:-.48 + fi * .34;
     vec2 o = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * d;
-    float squash = .38 + fi * .11;
-    float radius = 1.24 + fi * .18 + uMarker.z * .035 + uJourney.x * 1.4;
+    float squash = uLook.x>.5?.28:.38 + fi * .11;
+    float radius = uLook.x>.5?1.32+fi*.15:1.24 + fi * .18 + uMarker.z * .035 + uJourney.x * 1.4;
     float bandEnergy = i==0 ? uBands.x : (i==1 ? uBands.y : uBands.z);
     float distance_ = abs(length(vec2(o.x, o.y / squash)) - radius);
     float width_ = px * (.32 + .38 * bandEnergy);
     float line_ = 1. - smoothstep(width_, width_ + px * 1.2, distance_);
     float visible = o.y < 0. ? 1. : (1. - inside);
-    atmo += mix(near, far, fi * .5) * (1. + .4*uJourney.z) * line_ * visible * uBands.w * (.018 + .045 * bandEnergy) * mix(1., .15, excl);
+    if(uLook.x>.5){
+      // Positive projected y is the near half of a 3D tilted circle.
+      float front=step(0.,o.y),over=inside*front;
+      float width=px*1.8;
+      line_=1.-smoothstep(width,width+px*1.8,distance_);
+      vec2 unit=normalize(vec2(o.x,o.y/squash)+vec2(1e-6));
+      float a=unit.y,b=unit.x;
+      float sin3=3.*a-4.*a*a*a,sin5=16.*a*a*a*a*a-20.*a*a*a+5.*a;
+      float texture=.45+.55*smoothstep(.2,.8,.5+.22*sin3+.22*sin5+fi*.03*b);
+      float weight=1.-fi*.25;
+      float gate=uLook.y<1.5?1.:uLook.y<2.5?(i==1?1.:0.):smoothstep(2.,3.,uLook.w);
+      float depth=front*(1.-inside*.65)+(1.-front)*(1.-inside)*.38;
+      atmo+=uLookRoles[2]*line_*depth*texture*weight*gate*(.6+.4*uJourney.x)*uBands.w*(.055+.025*bandEnergy)*mix(1.,.15,excl);
+    }else atmo += mix(near, far, fi * .5) * (1. + .4*uJourney.z) * line_ * visible * uBands.w * (.018 + .045 * bandEnergy) * mix(1., .15, excl);
   }
   float pulseArc = pow(.5 + .5 * cos(ang - uBeat.x * 6.2831853), 8.);
   atmo += near * (shell + inner * .35) * litSide * uAtmoIntensity * uBeat.z
@@ -811,7 +872,15 @@ void main(){
     float grain=fract(sin(dot(floor(css*.7),vec2(12.9898,78.233)))*43758.5453);
     vec3 organic=mix(uAccent,uAccent2,field)*(.07+.24*field)*(.85+.15*grain);
     organic*=mix(1.,.35,excl);
-    col=mix(col,organic*uDim,uOrganic.x);opacity=mix(inside,1.,uOrganic.x);
+    if(uLook.x>.5){
+      // Authored field amount retained, but it lives behind the opaque subject.
+      organic=uLookRoles[0]*(.35+.65*field)*(.04+.16*uOrganic.x);
+      col+=organic*(1.-inside)*uDim;opacity=mix(inside,1.,uOrganic.x);
+    }else{col=mix(col,organic*uDim,uOrganic.x);opacity=mix(inside,1.,uOrganic.x);}
+  }
+  if(uLook.x>.5&&uOrganic.x<=.001){
+    float field=.5+.25*sin(ndc.x*1.3+sin(ndc.y*1.7+uOrganic.y*.025))+.25*cos(ndc.y*.9-ndc.x*.7-uOrganic.y*.01);
+    col+=uLookRoles[0]*(.01+.015*uLook.w)*field*(1.-inside);opacity=1.;
   }
   gl_FragColor = vec4(col, opacity);
 }

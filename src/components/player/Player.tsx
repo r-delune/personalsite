@@ -233,7 +233,7 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
       inert={!playMode}
     >
       {track && (
-        <OrbitPlayhead id={track.id} value={shown} max={duration} onPreview={setPreview} onCommit={seek} />
+        <OrbitPlayhead id={track.id} storyboardUrl={track.storyboardUrl} value={shown} max={duration} onPreview={setPreview} onCommit={seek} />
       )}
       <p class="focus-track-announcement sr-only" aria-live="polite">
         {track?.title ?? idleFeatured?.title ?? "rdeluna"}

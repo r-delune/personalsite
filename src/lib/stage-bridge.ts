@@ -53,6 +53,8 @@ export interface StageBridge {
   subscribe(event: StageEvent, cb: (s: StageSnapshot) => void): () => void;
 }
 export interface StageItemMeta {
+  /** Shared release identity for deterministic render-only key lighting. */
+  releaseKey?:string;
   storyboardUrl?:string|null;
   /** Confirmed authored labels for the inscription consumer; never detected suggestions. */
   inscriptionItem?: import("../components/stage/inscriptions.ts").InscriptionItem;

@@ -47,3 +47,6 @@ playwright-report/
 /artifacts/continuity/*/*
 !/artifacts/continuity/*/summary.json
 !/artifacts/continuity/viewport-regression/*.png
+
+# Local look-review frames, clips with private audio, and GPU evidence.
+/artifacts/look/

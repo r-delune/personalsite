@@ -1,0 +1,1134 @@
+{
+  "version": 2,
+  "label": "look-matrix",
+  "method": "RGBA32F debug target; unchanged production vertex shader; point-centre fragment opacity before body occlusion/postprocessing",
+  "limitations": [
+    "Fixed-camera runs; far-dust opacity is before opaque body occlusion, so flags require attribution.",
+    "Synthetic lab transport samples real trial storyboards, not an audible-device alignment test.",
+    "No claim of exhaustive seed coverage."
+  ],
+  "detector": {
+    "acceleration": 12,
+    "hitAcceleration": 830.9071874999998,
+    "alphaFloor": 0.004
+  },
+  "tracks": [
+    {
+      "slug": "synthetic",
+      "storyHash": "a6a8a187896f6b6c27d9cdd79c9d15296ad3f489e618a7a508dcdb944f400c25",
+      "matchingAnalysis": false,
+      "scenarios": [
+        {
+          "name": "held-0-30",
+          "file": "synthetic-held-0-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.2-30",
+          "file": "synthetic-held-0.2-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.4-30",
+          "file": "synthetic-held-0.4-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.65-30",
+          "file": "synthetic-held-0.65-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.85-30",
+          "file": "synthetic-held-0.85-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-1-30",
+          "file": "synthetic-held-1-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "sweep-reversal-30",
+          "file": "synthetic-sweep-reversal-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-24-30",
+          "file": "synthetic-boundary-24-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-48-30",
+          "file": "synthetic-boundary-48-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-72-30",
+          "file": "synthetic-boundary-72-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-96-30",
+          "file": "synthetic-boundary-96-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-120-30",
+          "file": "synthetic-boundary-120-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-144-30",
+          "file": "synthetic-boundary-144-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-168-30",
+          "file": "synthetic-boundary-168-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "stalls-30",
+          "file": "synthetic-stalls-30.json.gz",
+          "frames": 120,
+          "jumps": 0,
+          "stalls": 2
+        },
+        {
+          "name": "pause-buffer-quality-30",
+          "file": "synthetic-pause-buffer-quality-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "repeated-seeks-30",
+          "file": "synthetic-repeated-seeks-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "inscription-30",
+          "file": "synthetic-inscription-30.json.gz",
+          "frames": 270,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "exclusion-30",
+          "file": "synthetic-exclusion-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "ring-30",
+          "file": "synthetic-ring-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-storm-30",
+          "file": "synthetic-signature-storm-30.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-rain-30",
+          "file": "synthetic-signature-rain-30.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-river-30",
+          "file": "synthetic-signature-river-30.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0-60",
+          "file": "synthetic-held-0-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.2-60",
+          "file": "synthetic-held-0.2-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.4-60",
+          "file": "synthetic-held-0.4-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.65-60",
+          "file": "synthetic-held-0.65-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.85-60",
+          "file": "synthetic-held-0.85-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-1-60",
+          "file": "synthetic-held-1-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "sweep-reversal-60",
+          "file": "synthetic-sweep-reversal-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-24-60",
+          "file": "synthetic-boundary-24-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-48-60",
+          "file": "synthetic-boundary-48-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-72-60",
+          "file": "synthetic-boundary-72-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-96-60",
+          "file": "synthetic-boundary-96-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-120-60",
+          "file": "synthetic-boundary-120-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-144-60",
+          "file": "synthetic-boundary-144-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-168-60",
+          "file": "synthetic-boundary-168-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "stalls-60",
+          "file": "synthetic-stalls-60.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 2
+        },
+        {
+          "name": "pause-buffer-quality-60",
+          "file": "synthetic-pause-buffer-quality-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "repeated-seeks-60",
+          "file": "synthetic-repeated-seeks-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "inscription-60",
+          "file": "synthetic-inscription-60.json.gz",
+          "frames": 540,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "exclusion-60",
+          "file": "synthetic-exclusion-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "ring-60",
+          "file": "synthetic-ring-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-storm-60",
+          "file": "synthetic-signature-storm-60.json.gz",
+          "frames": 720,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-rain-60",
+          "file": "synthetic-signature-rain-60.json.gz",
+          "frames": 720,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-river-60",
+          "file": "synthetic-signature-river-60.json.gz",
+          "frames": 720,
+          "jumps": 0,
+          "stalls": 0
+        }
+      ],
+      "sections": []
+    },
+    {
+      "slug": "electrocratloe10_cm26",
+      "storyHash": "3da67867c927c6f585d2719f091a31c5570c86d2f9b12bd970ce3d771f466a30",
+      "matchingAnalysis": true,
+      "scenarios": [
+        {
+          "name": "held-0-30",
+          "file": "electrocratloe10_cm26-held-0-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.2-30",
+          "file": "electrocratloe10_cm26-held-0.2-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.4-30",
+          "file": "electrocratloe10_cm26-held-0.4-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.65-30",
+          "file": "electrocratloe10_cm26-held-0.65-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.85-30",
+          "file": "electrocratloe10_cm26-held-0.85-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-1-30",
+          "file": "electrocratloe10_cm26-held-1-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "sweep-reversal-30",
+          "file": "electrocratloe10_cm26-sweep-reversal-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-16.551724137931036-30",
+          "file": "electrocratloe10_cm26-boundary-16.551724137931036-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-46.3448275862069-30",
+          "file": "electrocratloe10_cm26-boundary-46.3448275862069-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-72.82758620689656-30",
+          "file": "electrocratloe10_cm26-boundary-72.82758620689656-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-86.06896551724138-30",
+          "file": "electrocratloe10_cm26-boundary-86.06896551724138-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-129.10344827586206-30",
+          "file": "electrocratloe10_cm26-boundary-129.10344827586206-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-168.82758620689654-30",
+          "file": "electrocratloe10_cm26-boundary-168.82758620689654-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "stalls-30",
+          "file": "electrocratloe10_cm26-stalls-30.json.gz",
+          "frames": 120,
+          "jumps": 0,
+          "stalls": 2
+        },
+        {
+          "name": "pause-buffer-quality-30",
+          "file": "electrocratloe10_cm26-pause-buffer-quality-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "repeated-seeks-30",
+          "file": "electrocratloe10_cm26-repeated-seeks-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "inscription-30",
+          "file": "electrocratloe10_cm26-inscription-30.json.gz",
+          "frames": 270,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "exclusion-30",
+          "file": "electrocratloe10_cm26-exclusion-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "ring-30",
+          "file": "electrocratloe10_cm26-ring-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "peak-30",
+          "file": "electrocratloe10_cm26-peak-30.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-storm-30",
+          "file": "electrocratloe10_cm26-signature-storm-30.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-rain-30",
+          "file": "electrocratloe10_cm26-signature-rain-30.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-river-30",
+          "file": "electrocratloe10_cm26-signature-river-30.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0-60",
+          "file": "electrocratloe10_cm26-held-0-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.2-60",
+          "file": "electrocratloe10_cm26-held-0.2-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.4-60",
+          "file": "electrocratloe10_cm26-held-0.4-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.65-60",
+          "file": "electrocratloe10_cm26-held-0.65-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.85-60",
+          "file": "electrocratloe10_cm26-held-0.85-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-1-60",
+          "file": "electrocratloe10_cm26-held-1-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "sweep-reversal-60",
+          "file": "electrocratloe10_cm26-sweep-reversal-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-16.551724137931036-60",
+          "file": "electrocratloe10_cm26-boundary-16.551724137931036-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-46.3448275862069-60",
+          "file": "electrocratloe10_cm26-boundary-46.3448275862069-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-72.82758620689656-60",
+          "file": "electrocratloe10_cm26-boundary-72.82758620689656-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-86.06896551724138-60",
+          "file": "electrocratloe10_cm26-boundary-86.06896551724138-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-129.10344827586206-60",
+          "file": "electrocratloe10_cm26-boundary-129.10344827586206-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-168.82758620689654-60",
+          "file": "electrocratloe10_cm26-boundary-168.82758620689654-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "stalls-60",
+          "file": "electrocratloe10_cm26-stalls-60.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 2
+        },
+        {
+          "name": "pause-buffer-quality-60",
+          "file": "electrocratloe10_cm26-pause-buffer-quality-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "repeated-seeks-60",
+          "file": "electrocratloe10_cm26-repeated-seeks-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "inscription-60",
+          "file": "electrocratloe10_cm26-inscription-60.json.gz",
+          "frames": 540,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "exclusion-60",
+          "file": "electrocratloe10_cm26-exclusion-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "ring-60",
+          "file": "electrocratloe10_cm26-ring-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "peak-60",
+          "file": "electrocratloe10_cm26-peak-60.json.gz",
+          "frames": 720,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-storm-60",
+          "file": "electrocratloe10_cm26-signature-storm-60.json.gz",
+          "frames": 720,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-rain-60",
+          "file": "electrocratloe10_cm26-signature-rain-60.json.gz",
+          "frames": 720,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-river-60",
+          "file": "electrocratloe10_cm26-signature-river-60.json.gz",
+          "frames": 720,
+          "jumps": 0,
+          "stalls": 0
+        }
+      ],
+      "sections": []
+    },
+    {
+      "slug": "monica3",
+      "storyHash": "e9cd42fcdffe9df72afa4629c2f722a77da10f634e12e4730f9117bcde09fd31",
+      "matchingAnalysis": true,
+      "scenarios": [
+        {
+          "name": "held-0-30",
+          "file": "monica3-held-0-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.2-30",
+          "file": "monica3-held-0.2-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.4-30",
+          "file": "monica3-held-0.4-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.65-30",
+          "file": "monica3-held-0.65-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.85-30",
+          "file": "monica3-held-0.85-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-1-30",
+          "file": "monica3-held-1-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "sweep-reversal-30",
+          "file": "monica3-sweep-reversal-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-6.620689655172414-30",
+          "file": "monica3-boundary-6.620689655172414-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-26.482758620689655-30",
+          "file": "monica3-boundary-26.482758620689655-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-52.354592175066315-30",
+          "file": "monica3-boundary-52.354592175066315-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-65.79310344827586-30",
+          "file": "monica3-boundary-65.79310344827586-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-79.44827586206897-30",
+          "file": "monica3-boundary-79.44827586206897-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-132.41379310344828-30",
+          "file": "monica3-boundary-132.41379310344828-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-145.6551724137931-30",
+          "file": "monica3-boundary-145.6551724137931-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-158.89655172413794-30",
+          "file": "monica3-boundary-158.89655172413794-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-165.51724137931035-30",
+          "file": "monica3-boundary-165.51724137931035-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-184.85298968273105-30",
+          "file": "monica3-boundary-184.85298968273105-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-198.6206896551724-30",
+          "file": "monica3-boundary-198.6206896551724-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-244.9655172413793-30",
+          "file": "monica3-boundary-244.9655172413793-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-277.28014345568226-30",
+          "file": "monica3-boundary-277.28014345568226-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-317.7931034482759-30",
+          "file": "monica3-boundary-317.7931034482759-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-369.96979862809604-30",
+          "file": "monica3-boundary-369.96979862809604-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "stalls-30",
+          "file": "monica3-stalls-30.json.gz",
+          "frames": 120,
+          "jumps": 0,
+          "stalls": 2
+        },
+        {
+          "name": "pause-buffer-quality-30",
+          "file": "monica3-pause-buffer-quality-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "repeated-seeks-30",
+          "file": "monica3-repeated-seeks-30.json.gz",
+          "frames": 180,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "inscription-30",
+          "file": "monica3-inscription-30.json.gz",
+          "frames": 270,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "exclusion-30",
+          "file": "monica3-exclusion-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "ring-30",
+          "file": "monica3-ring-30.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "peak-30",
+          "file": "monica3-peak-30.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-storm-30",
+          "file": "monica3-signature-storm-30.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-rain-30",
+          "file": "monica3-signature-rain-30.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-river-30",
+          "file": "monica3-signature-river-30.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0-60",
+          "file": "monica3-held-0-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.2-60",
+          "file": "monica3-held-0.2-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.4-60",
+          "file": "monica3-held-0.4-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.65-60",
+          "file": "monica3-held-0.65-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-0.85-60",
+          "file": "monica3-held-0.85-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "held-1-60",
+          "file": "monica3-held-1-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "sweep-reversal-60",
+          "file": "monica3-sweep-reversal-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-6.620689655172414-60",
+          "file": "monica3-boundary-6.620689655172414-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-26.482758620689655-60",
+          "file": "monica3-boundary-26.482758620689655-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-52.354592175066315-60",
+          "file": "monica3-boundary-52.354592175066315-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-65.79310344827586-60",
+          "file": "monica3-boundary-65.79310344827586-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-79.44827586206897-60",
+          "file": "monica3-boundary-79.44827586206897-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-132.41379310344828-60",
+          "file": "monica3-boundary-132.41379310344828-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-145.6551724137931-60",
+          "file": "monica3-boundary-145.6551724137931-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-158.89655172413794-60",
+          "file": "monica3-boundary-158.89655172413794-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-165.51724137931035-60",
+          "file": "monica3-boundary-165.51724137931035-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-184.85298968273105-60",
+          "file": "monica3-boundary-184.85298968273105-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-198.6206896551724-60",
+          "file": "monica3-boundary-198.6206896551724-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-244.9655172413793-60",
+          "file": "monica3-boundary-244.9655172413793-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-277.28014345568226-60",
+          "file": "monica3-boundary-277.28014345568226-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-317.7931034482759-60",
+          "file": "monica3-boundary-317.7931034482759-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "boundary-369.96979862809604-60",
+          "file": "monica3-boundary-369.96979862809604-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "stalls-60",
+          "file": "monica3-stalls-60.json.gz",
+          "frames": 240,
+          "jumps": 0,
+          "stalls": 2
+        },
+        {
+          "name": "pause-buffer-quality-60",
+          "file": "monica3-pause-buffer-quality-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "repeated-seeks-60",
+          "file": "monica3-repeated-seeks-60.json.gz",
+          "frames": 360,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "inscription-60",
+          "file": "monica3-inscription-60.json.gz",
+          "frames": 540,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "exclusion-60",
+          "file": "monica3-exclusion-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "ring-60",
+          "file": "monica3-ring-60.json.gz",
+          "frames": 480,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "peak-60",
+          "file": "monica3-peak-60.json.gz",
+          "frames": 720,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-storm-60",
+          "file": "monica3-signature-storm-60.json.gz",
+          "frames": 720,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-rain-60",
+          "file": "monica3-signature-rain-60.json.gz",
+          "frames": 720,
+          "jumps": 0,
+          "stalls": 0
+        },
+        {
+          "name": "signature-river-60",
+          "file": "monica3-signature-river-60.json.gz",
+          "frames": 720,
+          "jumps": 0,
+          "stalls": 0
+        }
+      ],
+      "sections": []
+    }
+  ],
+  "errors": []
+}
