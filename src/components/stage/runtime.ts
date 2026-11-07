@@ -1,5 +1,6 @@
 import {LOOK_RINGS,prepareLookRoles,sampleLookRoles,lookFraming} from './look-pass.ts';
 import {arcAt,createArcFrame} from './arc-ladder.ts';
+import {prepareEmber,emberAt,emberColour,createEmberFrame,type EmberPlan} from './ember.ts';
 import {companions,earthTones} from './surface-colour.ts';
 import {EarthLoadGate} from './surface-loading.ts';
 import { RhythmResponse } from './rhythm.ts';
@@ -160,6 +161,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const renderU=built.uniforms,controlsDraft=createControlDraft(renderU),u=controlsDraft.draft;
   const outgoing=createControlDraft(renderU),handoff=new PathHandoff();
   let lookEnabled=query.get('look')==='1';
+  // Plan H technique 1 (review only): warm ember light inside the globe, ?look=1&ember=1.
+  const emberEnabled=query.get('ember')==='1',emberPull=query.get('ember-hue')==='palette'?0:.75,emberFrame=createEmberFrame();let emberPlan:EmberPlan=null;
   const ringVariant=query.get('rings')==='b'?2:query.get('rings')==='c'?3:1;
   const lookTarget={x:0,y:0,radius:1},lookCamera={scale:1,x:0},lookBasePose={cx:0,cy:0,r:1,calm:1};
   let rolePlan:ReturnType<typeof prepareLookRoles>|null=null,releaseLight=DEFAULT_LIGHT_Z,releaseAzimuth=.94,releaseSide=.5;
@@ -178,6 +181,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const s=bridge.getSnapshot(),candidate=bridge.getScoreWindow(0,s.durationSec??0);
     const score=candidate&&scoreMatchesDuration(candidate.duration,s.durationSec)?candidate:null;
     motionTimeline=s.durationSec?prepareMotionTimeline(s.durationSec,score?.data.energy??null,score?.rateHz??4,params,directorPlan,hitPlan,score?.data):null;
+    emberPlan=prepareEmber(score?.data.energy,score?.rateHz??4,score?.data.low);
     planVersion++;
   }
   let manualContinuity=false,manualNow=0,planVersion=0,journalDelta=0;
@@ -874,6 +878,15 @@ async function start(options: StageOptions): Promise<StageController | null> {
     let lookRung=5;
     if(arcFrame.active&&story){const i=sectionLook?.index??0,section=story.sections[i],previous=story.sections[Math.max(0,i-1)],age=Math.max(0,Math.min(1,(snap.positionSec-section.start)/3)),q=i?age*age*(3-2*age):1;lookRung=(previous.rung??1)*(1-q)+(section.rung??1)*q;}
     u.uLook.value.set(lookEnabled?1:0,ringVariant,arcFrame.active?arcFrame.light:1,lookRung);
+    {
+      // Ember strength opens with the rung (authored tracks without an arc sit at rung 5) and
+      // is quieter on browse pages. Native time only, so seeks and pauses reconstruct it.
+      const eg=beatGrid(story?.bpm ?? bridge.getItemMeta()?.bpm, story?.beatStartAtSec ?? bridge.getItemMeta()?.beatStartAtSec, snap.positionSec);
+      const rungOpen=Math.max(0,Math.min(1,(lookRung-1)/4)),listening=isListeningSurface(snap.ui,snap.route)?1:.4;
+      emberAt(emberEnabled&&lookEnabled?emberPlan:null,snap.positionSec,eg.bar,eg.barIndex,(.45+.55*rungOpen)*listening,reduced(),emberFrame);
+      u.uEmber.value.set(emberFrame.amount,emberFrame.level,emberFrame.breath,emberFrame.warmth);
+      if(emberFrame.amount>0)emberColour(u.uLookRoles.value[2],emberPull,emberFrame.warmth,u.uEmberColour.value);
+    }
     if(lookEnabled&&rolePlan){
       const i=sectionLook?.index??0,blend=sectionLook?.blend??1;
       sampleLookRoles(rolePlan,i,blend,u.uLookRoles.value,arcFrame.minor);

@@ -53,7 +53,7 @@ export function tempoBreath(tempo: ReturnType<typeof tempoProfile>, position: nu
 export function beatGrid(bpm: number | null | undefined, start: number | null | undefined, position: number) {
   const tempo = Number.isFinite(bpm) && bpm! > 0 ? bpm! : tempoProfile(null).felt;
   const beats = (Math.max(0, position) - (Number.isFinite(start) ? start! : 0)) * tempo / 60;
-  return { bar: ((beats / 4 % 1) + 1) % 1, beat: ((beats % 1) + 1) % 1 };
+  return { bar: ((beats / 4 % 1) + 1) % 1, beat: ((beats % 1) + 1) % 1, barIndex: Math.max(0, Math.floor(beats / 4)) };
 }
 
 /** Fast play / pause feedback; orbit entrance remains a slower glide. Seeks suppress the

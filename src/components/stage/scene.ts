@@ -58,6 +58,8 @@ function makeUniforms(mobile: boolean) {
     uFaceGlow: { value: new Vector2(0, 0) },
     uSectionLook: { value: new Vector4(0,0,0,0) },
     uLook: { value: new Vector4(0,1,1,3) },
+    uEmber: { value: new Vector4(0,0,.5,0) },
+    uEmberColour: { value: new Vector3(.8,.45,.25) },
     uLookRoles: {value:[new Vector3(),new Vector3(),new Vector3(),new Vector3()]},
     uOrganic: { value: new Vector2(0,0) },
     uSurfaceMood: { value: new Vector4(0, 0, 0, 0) },
@@ -139,6 +141,8 @@ const COMMON = /* glsl */ `
 uniform float uAspect, uDpr, uRadius, uCalm, uMotion, uExclPad;
 uniform vec2 uViewport, uCenter;
 uniform vec4 uLook; // enabled, ring variant (1/2/3), light, rung
+uniform vec4 uEmber; // Plan H ember: amount, level, breath, warmth
+uniform vec3 uEmberColour; // warm role colour, prepared on the CPU
 uniform vec3 uLookRoles[4]; // deep, body, key, air; prepared in OKLab on item load
 uniform vec4 uExcl[${MAX_EXCLUSIONS}];
 uniform int uExclCount;
@@ -428,6 +432,16 @@ void main(){
       float glints=step(.92,aSeed.y)*smoothstep(.55,.85,terr)*max(smoothstep(.02,.3,lit),1.-smoothstep(.02,.13,abs(lit)));
       float sun=smoothstep(-.025,.08,lit);
       col=uLookRoles[1]*(.18+.65*sun)+uLookRoles[2]*glints*(.6+1.8*glint)*uLook.z;
+      if(uEmber.x>.001){
+        // Grains in the warm wrap and night pools catch the ember; same paths, light only.
+        vec3 ember=uEmberColour*1.6;
+        float wrapW=.05+.10*uEmber.y;
+        float wrap=smoothstep(-wrapW-.06,-.01,lit)*(1.-smoothstep(-.01,.10,lit));
+        float pool=(1.-smoothstep(-.06,.05,lit))*(1.-smoothstep(.35,.7,terr));
+        float e=uEmber.x*uEmber.y*(.65+.7*uEmber.z)*(wrap*.5+pool*.25)*step(.55,aSeed.x)*mix(1.,.3,excl);
+        col+=ember*e*.9;
+        alpha+=e*.45;
+      }
       alpha*=.28+.45*sun+glints*2.8;
       float thin=pow(limb,12.)*day;
       alpha+=thin*uRimAlpha*.25;
@@ -750,6 +764,23 @@ void main(){
     float shoulder=smoothstep(3.,5.,uLook.w);
     body+=uLookRoles[2]*ridge*shoulder*shoulder*(.75+.25*uLook.z)*7.5;
     body+=uLookRoles[2]*uSectionLook.z*.07*day*shape;
+    if(uEmber.x>.001){
+      // Ember: warm light from beneath the crust. It wraps past the terminator like light
+      // through skin, pools in the low ground on the night side, and blushes the limb.
+      // Colour stays in the key (warmest) role; warmth lowers lightness and lifts chroma.
+      vec3 ember=uEmberColour;
+      float ndl=dot(n,uLightDir),swell=uEmber.y*(.65+.7*uEmber.z);
+      // A narrow terminator wrap that widens a little with the music, broken up by the
+      // terrain so it reads as light glowing through thin crust rather than a flat band.
+      float wrapW=.05+.10*uEmber.y;
+      float wrap=smoothstep(-wrapW-.06,-.01,ndl)*(1.-smoothstep(-.01,.10,ndl));
+      float crust=1.-smoothstep(.30,.68,h);
+      float night=1.-smoothstep(-.08,.04,ndl);
+      // Pools: deep low ground on the night side, fading toward the far limb.
+      float pools=night*pow(crust,2.5)*smoothstep(.05,.45,n.z)*(.6+.4*sin(h*23.+uSeedPhase.x));
+      float blush=pow(1.-n.z,3.)*(1.-day);
+      body+=ember*uEmber.x*swell*(wrap*(.12+.20*crust)+pools*.16+blush*.05);
+    }
       body*=mix(1.,.42,excl);
     }else{
       body+=uMoon*(.003+(.018+.055*maria)*relief)*mix(1.,.42,excl);
