@@ -62,7 +62,7 @@ const nav: { name: string; href: string; devOnly?: boolean }[] = [
   { name: "Music", href: "/music" },
   { name: "Mixes", href: "/mixes" },
   ...(import.meta.env.DEV ? [{ name: "Local", href: "/unreleased", devOnly: true }] : []),
-  ...(import.meta.env.DEV ? [{ name: "Writing", href: "/writing", devOnly: true }] : []),
+  ...(import.meta.env.DEV ? [{ name: "Writing", href: "/writing?edit=1", devOnly: true }] : []),
   ...(import.meta.env.DEV ? [{ name: "Projects", href: "/projects", devOnly: true }] : []),
   { name: "About", href: "/about" },
   // Dev only: the background viewer at /sky (src/lab). Never in production.
@@ -135,6 +135,7 @@ if (import.meta.env.DEV) {
     {published.length > 0 && <link rel="alternate" type="application/rss+xml" title="Brían Diolún — Writing" href="/rss.xml" />}
     <title>{title}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {import.meta.env.DEV && <script is:inline type="module" src="/src/lib/dev-cache-reset.ts?writing-v2"></script>}
     <ClientRouter fallback="swap" />
   </head>
   <body data-section={section} data-preview={isPreview ? "true" : undefined}>
@@ -252,6 +253,7 @@ if (import.meta.env.DEV) {
       bindPlayMode();
       bindAppNavigation();
       bindPWA();
+
       function requestedDemo() {
         if (!import.meta.env.DEV || location.pathname === '/unreleased') return;
         const params = new URLSearchParams(location.search), id = params.get('track');

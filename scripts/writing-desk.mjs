@@ -180,7 +180,20 @@ export function writingDesk() {
         let renderer;
         server.middlewares.use(async (req, res, next) => {
           const url = new URL(req.url || "/", "http://localhost");
-          if (!url.pathname.startsWith("/__writing/")) return next();
+          if (!url.pathname.startsWith("/__writing/")) {
+            // Local authoring must always see current HTML, even after a PWA preview.
+            if (
+              url.pathname === "/writing" ||
+              url.pathname.startsWith("/writing/")
+            )
+              res.setHeader("Cache-Control", "no-store");
+            if (
+              url.pathname === "/writing" &&
+              url.searchParams.get("edit") === "1"
+            )
+              res.setHeader("Clear-Site-Data", '"cache"');
+            return next();
+          }
           res.setHeader("Cache-Control", "no-store");
           res.setHeader("X-Content-Type-Options", "nosniff");
           res.setHeader("Content-Type", "application/json");

@@ -14,7 +14,7 @@ page.on("pageerror", (error) => errors.push(error.message));
 await mkdir(".cache/writing-desk", { recursive: true });
 try {
   await page.goto(`${base}/writing`);
-  await page.getByRole("link", { name: "WRITE SOMETHING" }).click();
+  await page.getByRole("link", { name: "New piece" }).click();
   await page
     .getByRole("textbox", { name: "Title", exact: true })
     .fill("A quiet place to begin");
@@ -43,7 +43,7 @@ try {
     "A little emphasis.",
   );
   await page.getByRole("button", { name: "Keep writing" }).click();
-  await page.getByRole("button", { name: "Focus", exact: true }).click();
+
   await page.waitForFunction(() =>
     document.documentElement.classList.contains("writing-focus"),
   );
@@ -63,7 +63,7 @@ try {
   await page.waitForFunction(
     () => document.querySelector(".desk-body")?.value === "A second thought.",
   );
-  await page.getByText("Details & recovery", { exact: true }).click();
+  await page.getByText("More options", { exact: true }).click();
   await page
     .getByRole("button", { name: "Previous versions", exact: true })
     .click();
@@ -79,7 +79,9 @@ try {
   ).json();
   assert.match(latest.text, /A first thought/);
   await page.goto(`${base}/writing`);
-  await page.getByRole("link", { name: /^A quiet place to begin/ }).click();
+  await page
+    .getByRole("link", { name: /^Edit A quiet place to begin/ })
+    .click();
   await page.waitForFunction(
     () => document.querySelector(".desk-body")?.value === "A second thought.",
   );
@@ -95,7 +97,7 @@ try {
       "Recovered after a failed save.",
   );
   await page.unroute("**/__writing/save");
-  await page.getByRole("button", { name: "Save now", exact: true }).click();
+  await body.press("ControlOrMeta+s");
   await page
     .getByRole("status")
     .filter({ hasText: "Saved on your Mac" })

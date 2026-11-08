@@ -107,15 +107,17 @@ See [VISUAL-SYSTEM-SPEC.md](VISUAL-SYSTEM-SPEC.md) for the visual-system archite
 
 ## Writing desk
 
-In local development, open `/writing` and choose **Write something**, or **Edit**
-beside a piece. The desk saves about a second after you stop typing. **Saved on
+In local development, open `/writing` and choose **New piece**, or click a piece
+to continue writing. The desk saves about a second after you stop typing. **Saved on
 your Mac** confirms the article file has been written. New pieces start as drafts;
 they appear in your local Writing list. Writing remains excluded from public builds.
 
 The formatting buttons add simple Markdown marks. **Preview** renders the text;
-**Focus** hides the surrounding navigation and scene (Escape leaves focus mode).
-Description, date, tags and draft status live under **Details & recovery**.
-Cmd/Ctrl+S and **Save now** save immediately.
+The editor opens with the surrounding navigation and scene hidden.
+**Show surroundings** or Escape reveals them again.
+Description, date, tags and draft status live under **More options**.
+**Done for now** saves and returns to your pieces in one click.
+Cmd/Ctrl+S saves immediately; **Save now** is also available under More options.
 
 Articles stay in `src/content/posts/`. Previous file contents are kept locally in
 ignored `.writing-desk/history/`; download them through **Previous versions**.

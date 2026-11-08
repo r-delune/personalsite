@@ -16,7 +16,7 @@ const { Content } = await render(post);
 
 <Shell title={`${post.data.title} — Brían Diolún`} section="writing" description={post.data.description} article={{ headline: post.data.title, datePublished: post.data.date.toISOString() }}>
   <article class="page-column inner-page post-page">
-    <a href="/writing" class="back-link micro">
+    <a href="/writing?edit=1" class="back-link micro">
       ← WRITING
     </a>
     <a href={`/writing/desk?id=${encodeURIComponent(post.filePath?.split("/").pop() || `${post.id}.md`)}`} class="back-link micro" data-stage-exclude>EDIT THIS PIECE →</a>

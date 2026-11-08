@@ -54,7 +54,8 @@ export default function WritingDesk() {
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState("Opening your desk…");
   const [error, setError] = useState("");
-  const [focus, setFocus] = useState(false);
+  const [focus, setFocus] = useState(true);
+  const [leaving, setLeaving] = useState(false);
   const [preview, setPreview] = useState(false);
   const [html, setHtml] = useState("");
   const [versions, setVersions] = useState<{ name: string; date: string }[]>(
@@ -64,6 +65,7 @@ export default function WritingDesk() {
   const current = useRef(post);
   const dirty = useRef(false);
   const saving = useRef(false);
+  const pendingSave = useRef<Promise<boolean> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const editor = useRef<HTMLTextAreaElement>(null);
   const alive = useRef(true);
@@ -76,8 +78,17 @@ export default function WritingDesk() {
       recoveryAvailable.current = false;
     }
   }
-  async function save() {
-    if (saving.current || !dirty.current) return;
+  function save(): Promise<boolean> {
+    if (pendingSave.current) return pendingSave.current;
+    if (!dirty.current) return Promise.resolve(true);
+    const task = persist();
+    pendingSave.current = task;
+    void task.finally(() => {
+      pendingSave.current = null;
+    });
+    return task;
+  }
+  async function persist(): Promise<boolean> {
     saving.current = true;
     const snapshot = current.current;
     setStatus("Saving…");
@@ -113,9 +124,11 @@ export default function WritingDesk() {
       }
       setError("");
       setStatus(unchanged ? "Saved on your Mac" : "Unsaved changes");
+      return true;
     } catch (e) {
       setError((e as Error).message);
       setStatus("Not saved — your text is still here");
+      return false;
     } finally {
       saving.current = false;
       if (dirty.current && !alive.current) remember(current.current);
@@ -124,6 +137,18 @@ export default function WritingDesk() {
         timer.current = setTimeout(save, 500);
       }
     }
+  }
+  async function finishWriting(href = "/writing?edit=1") {
+    setLeaving(true);
+    clearTimeout(timer.current);
+    // Finish any in-flight save, then save typing that arrived during it.
+    while (dirty.current || saving.current) {
+      if (!(await save())) {
+        setLeaving(false);
+        return;
+      }
+    }
+    location.assign(href);
   }
   function update(changes: Partial<Post>) {
     const next = { ...current.current, ...changes };
@@ -246,11 +271,10 @@ export default function WritingDesk() {
         (!dirty.current && !saving.current)
       )
         return;
-      // Keep drafts in place while a save finishes; a second click leaves normally.
+      // Save and follow the original link in one click.
       event.preventDefault();
       event.stopPropagation();
-      setStatus("Saving before you leave — click the link again once saved");
-      void save();
+      void finishWriting((link as HTMLAnchorElement).href);
     };
     const retry = setInterval(() => {
       if (dirty.current && !saving.current) void save();
@@ -274,21 +298,25 @@ export default function WritingDesk() {
   const wordCount = post.body.trim() ? post.body.trim().split(/\s+/).length : 0;
   const previewDocument = `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src https: data:;"><style>body{color:#e7e4df;background:#151719;font:19px/1.85 Georgia,serif;margin:0;padding:24px 8px;overflow-wrap:anywhere}h1,h2,h3{line-height:1.3}h1{font-size:38px}a{color:#bed3b5}blockquote{border-left:2px solid #87987e;margin-left:0;padding-left:24px;color:#b9b9b3}pre{overflow:auto;font-size:14px}img{max-width:100%}</style></head><body><h1>${escape(post.title || "Untitled")}</h1>${html}</body></html>`;
   return (
-    <section class="writing-desk" aria-label="Writing desk">
+    <section class="writing-desk" aria-label="Writing desk" data-stage-exclude>
       <header class="desk-top">
-        <a href="/writing" data-astro-reload>
-          ← Writing
+        <a href="/writing?edit=1" data-astro-reload>
+          ← Your pieces
         </a>
-        <span class="desk-eyebrow">YOUR WRITING DESK · LOCAL</span>
+        <span class="desk-eyebrow">JUST YOU AND THE PAGE</span>
         <button
           type="button"
           onClick={() => setFocus(!focus)}
           aria-pressed={focus}
         >
-          {focus ? "Leave focus" : "Focus"}
+          {focus ? "Show surroundings" : "Hide distractions"}
         </button>
       </header>
       <div class="desk-sheet">
+        <p class="desk-guidance">
+          Give it a title if you like, then write below. Everything saves
+          automatically.
+        </p>
         <div class="desk-meta">
           <span class="desk-state" role="status" aria-live="polite">
             {status}
@@ -377,8 +405,9 @@ export default function WritingDesk() {
           <>
             <input
               class="desk-title"
+              readOnly={leaving}
               aria-label="Title"
-              placeholder="Untitled, for now"
+              placeholder="Title"
               value={post.title}
               disabled={!ready}
               onInput={(e) => update({ title: e.currentTarget.value })}
@@ -391,6 +420,7 @@ export default function WritingDesk() {
               value={post.body}
               disabled={!ready}
               spellcheck
+              readOnly={leaving}
               onInput={(e) => update({ body: e.currentTarget.value })}
               onKeyDown={(e) => {
                 if (
@@ -408,13 +438,17 @@ export default function WritingDesk() {
           </>
         )}
         <footer class="desk-bottom">
-          <span>Yours to take slowly.</span>
-          <button type="button" disabled={!ready} onClick={() => void save()}>
-            Save now
+          <span>Saved here, just for you.</span>
+          <button
+            type="button"
+            disabled={!ready || leaving}
+            onClick={() => void finishWriting()}
+          >
+            {leaving ? "Saving…" : "Done for now"}
           </button>
         </footer>
         <details class="desk-details">
-          <summary>Details & recovery</summary>
+          <summary>More options</summary>
           <div class="desk-fields">
             <label>
               Description
@@ -470,6 +504,9 @@ export default function WritingDesk() {
             </p>
           )}
           <div class="desk-recovery">
+            <button type="button" disabled={!ready} onClick={() => void save()}>
+              Save now
+            </button>
             <button type="button" onClick={() => download()}>
               Download a copy
             </button>

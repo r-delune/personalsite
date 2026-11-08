@@ -300,3 +300,31 @@ html.writing-focus .writing-desk {
 body:has(.writing-desk) .skip-link:not(:focus) {
   visibility: hidden;
 }
+.desk-guidance {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #a4aa9e;
+  margin: 0 0 20px;
+  max-width: 560px;
+}
+.desk-bottom > button {
+  background: #c4d3b8;
+  color: #172019;
+  border-color: #c4d3b8;
+  padding: 10px 18px;
+  font-weight: 500;
+}
+.desk-bottom > button:hover {
+  background: #d6e3cb;
+}
+html.writing-focus .desk-eyebrow {
+  visibility: visible;
+}
+@media (max-width: 600px) {
+  .desk-guidance {
+    font-size: 12px;
+  }
+  .desk-top button {
+    font-size: 12px;
+  }
+}
