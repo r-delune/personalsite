@@ -1,14 +1,16 @@
 ---
 import Shell from "../../layouts/Shell.astro";
 import WritingTags from "../../components/WritingTags.astro";
-import { visiblePosts, dateLabel } from "../../lib/content";
-const posts = await visiblePosts();
+import { dateLabel } from "../../lib/content";
+import { getCollection } from "astro:content";
+const posts = (await getCollection("posts")).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 ---
 
 <Shell title="Writing — Brían Diolún" section="writing">
   <div class="page-column inner-page">
     <header class="page-header">
       <h1 data-stage-exclude class="page-title">Writing</h1>
+      <a href="/writing/desk" class="back-link micro" data-stage-exclude>WRITE SOMETHING →</a>
       <p data-stage-exclude class="micro route-body">
         {posts.filter((p) => !p.data.sample).length} POSTS
         {posts.some((p) => p.data.sample) && " · SAMPLE TEMPLATE"}
@@ -19,16 +21,18 @@ const posts = await visiblePosts();
         <article class="writing-row" data-row>
           <span class="micro">{dateLabel(post.data.date)}</span>
           <div>
-            <a href={`/writing/${post.data.slug}`}>
-              {post.data.title}
+            <a href={post.data.draft ? `/writing/desk?id=${encodeURIComponent(post.filePath?.split("/").pop() || `${post.id}.md`)}` : `/writing/${post.data.slug}`}>
+              {post.data.title || "Untitled"}
+              {post.data.draft && <span class="sample-tag micro">DRAFT</span>}
               {post.data.sample && <span class="sample-tag micro">SAMPLE</span>}
             </a>
             <p>{post.data.description}</p>
             <WritingTags tags={post.data.tags} />
+            <a class="micro" href={`/writing/desk?id=${encodeURIComponent(post.filePath?.split("/").pop() || `${post.id}.md`)}`}>EDIT</a>
           </div>
           <a
-            href={`/writing/${post.data.slug}`}
-            aria-label={`Open ${post.data.title}`}
+            href={post.data.draft ? `/writing/desk?id=${encodeURIComponent(post.filePath?.split("/").pop() || `${post.id}.md`)}` : `/writing/${post.data.slug}`}
+            aria-label={`Open ${post.data.title || "Untitled"}`}
           >
             →
           </a>

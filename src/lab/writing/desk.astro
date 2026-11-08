@@ -1,0 +1,16 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import WritingDesk from '../../components/writing/WritingDesk';
+---
+<Shell title="Your writing desk — Brían Diolún" section="writing" noindex>
+  <WritingDesk client:only="preact" />
+</Shell>
+<script>
+  // Astro's content watcher requests a full reload after each file save. Keep
+  // this editing session intact; the reading routes still reload normally.
+  if (import.meta.hot) {
+    import.meta.hot.on('vite:beforeFullReload', (payload) => {
+      if (location.pathname === '/writing/desk') payload.path = '/__writing-desk-manual-refresh.html';
+    });
+  }
+</script>

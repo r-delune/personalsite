@@ -50,3 +50,6 @@ playwright-report/
 
 # Local look-review frames, clips with private audio, and GPU evidence.
 /artifacts/look/
+
+# Local writing recovery copies.
+/.writing-desk/

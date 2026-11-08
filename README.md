@@ -105,6 +105,33 @@ See [LAUNCH.md](LAUNCH.md) for the production domain, security headers, preview 
 
 See [VISUAL-SYSTEM-SPEC.md](VISUAL-SYSTEM-SPEC.md) for the visual-system architecture, authored trial tracks, extension contract, default-playthrough requirements and Claude review handoff. It documents the unresolved particle-continuity defect; the current trials are not a finished catalogue-wide authoring pipeline.
 
+## Writing desk
+
+In local development, open `/writing` and choose **Write something**, or **Edit**
+beside a piece. The desk saves about a second after you stop typing. **Saved on
+your Mac** confirms the article file has been written. New pieces start as drafts;
+they appear in your local Writing list. Writing remains excluded from public builds.
+
+The formatting buttons add simple Markdown marks. **Preview** renders the text;
+**Focus** hides the surrounding navigation and scene (Escape leaves focus mode).
+Description, date, tags and draft status live under **Details & recovery**.
+Cmd/Ctrl+S and **Save now** save immediately.
+
+Articles stay in `src/content/posts/`. Previous file contents are kept locally in
+ignored `.writing-desk/history/`; download them through **Previous versions**.
+Browser storage also keeps unfinished edits to recover after a failed save or
+reload. Conflicting edits made elsewhere are blocked: download your current text,
+then reload and compare. The editor and its API accept local Mac access only;
+the existing phone gateway and Tailscale access are not editing environments.
+Existing MDX files can be edited as source; their component code is preserved,
+but the desk preview renders Markdown only. Refresh manually after changing
+editor code; article saves deliberately do not reload the active writing desk.
+
+Run `node --test tests/writing-desk.test.mjs` for storage and recovery checks.
+With a local dev server running, `WRITING_URL=http://127.0.0.1:4357 node
+scripts/verify-writing-desk.mjs` exercises the browser flow using Chrome and
+removes its temporary drafts afterward. Screenshots go to `.cache/writing-desk/`.
+
 ## Commands
 
 - `pnpm catalogue:sync` — fetch the full published Roam Studio catalogue, verify published audio and refresh optimized artwork. Builds use the checked-in `src/content/showcase.json` snapshot.

@@ -7,6 +7,7 @@ import mdx from '@astrojs/mdx';
 import { localMixPlugin } from './scripts/local-mix-plugin.mjs';
 import { photoReview } from './src/lab/photo-integration.mjs';
 import { stageLab } from './src/lab/integration.mjs';
+import { writingDesk } from './scripts/writing-desk.mjs';
 import { developmentSections } from './scripts/development-sections.mjs';
 import { localTracks } from './scripts/local-tracks.mjs';
 
@@ -39,7 +40,7 @@ export default defineConfig({
   output: "static",
   // Cloudflare serves the matching rules in public/_redirects.
   build: { format: "file", redirects: false },
-  integrations: [preact(), mdx(), stageLab(), photoReview(), developmentSections(), localTracks({ directory: process.env.LOCAL_TRACKS_DIR || env.LOCAL_TRACKS_DIR }), launchAssets({ preview })],
+  integrations: [preact(), mdx(), stageLab(), photoReview(), developmentSections(), writingDesk(), localTracks({ directory: process.env.LOCAL_TRACKS_DIR || env.LOCAL_TRACKS_DIR }), launchAssets({ preview })],
   markdown: { shikiConfig: { theme: 'github-dark' } },
   vite: {
     plugins: [localMixPlugin()],

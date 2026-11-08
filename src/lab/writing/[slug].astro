@@ -19,6 +19,7 @@ const { Content } = await render(post);
     <a href="/writing" class="back-link micro">
       ← WRITING
     </a>
+    <a href={`/writing/desk?id=${encodeURIComponent(post.filePath?.split("/").pop() || `${post.id}.md`)}`} class="back-link micro" data-stage-exclude>EDIT THIS PIECE →</a>
     <header class="page-header">
       <h1 data-stage-exclude class="page-title">{post.data.title}</h1>
       <p data-stage-exclude class="micro route-body">
