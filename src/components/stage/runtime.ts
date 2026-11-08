@@ -1,6 +1,7 @@
 import {LOOK_RINGS,prepareLookRoles,sampleLookRoles,lookFraming} from './look-pass.ts';
 import {arcAt,createArcFrame} from './arc-ladder.ts';
 import {prepareEmber,emberAt,emberColour,createEmberFrame,type EmberPlan} from './ember.ts';
+import {prepareFlow,flowAt,type FlowPlan} from './flow.ts';
 import {prepareEclipse,eclipseAt,createEclipseFrame,type EclipsePlan} from './eclipse.ts';
 import {companions,earthTones} from './surface-colour.ts';
 import {EarthLoadGate} from './surface-loading.ts';
@@ -153,7 +154,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     renderer.outputColorSpace = three.SRGBColorSpace;
     renderer.toneMapping = three.ACESFilmicToneMapping;
     renderer.autoClear = false;
-    built = buildScene(renderer, { mobile, seed: DEFAULT_SEED });
+    built = buildScene(renderer, { mobile, seed: DEFAULT_SEED, flow: query.get('flow')==='1' });
   } catch (error) {
     host.dataset.renderer = "poster";
     console.warn("Ambient scene using static fallback.", error);
@@ -165,6 +166,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   // Plan H technique 1 (review only): warm ember light inside the globe, ?look=1&ember=1.
   const eclipseEnabled=query.get('eclipse')==='1',eclipseOverride=Number(query.get('eclipse-at'))||null,eclipseFrame=createEclipseFrame();let eclipsePlan:EclipsePlan=null;
   const emberEnabled=query.get('ember')==='1',emberPull=query.get('ember-hue')==='palette'?0:.75,emberFrame=createEmberFrame();let emberPlan:EmberPlan=null;
+  const flowEnabled=query.get('flow')==='1',flowFrame={clock:0,rate:0};let flowPlan:FlowPlan|null=null;
   const ringVariant=query.get('rings')==='b'?2:query.get('rings')==='c'?3:1;
   const lookTarget={x:0,y:0,radius:1},lookCamera={scale:1,x:0},lookBasePose={cx:0,cy:0,r:1,calm:1};
   let rolePlan:ReturnType<typeof prepareLookRoles>|null=null,releaseLight=DEFAULT_LIGHT_Z,releaseAzimuth=.94,releaseSide=.5;
@@ -184,8 +186,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const score=candidate&&scoreMatchesDuration(candidate.duration,s.durationSec)?candidate:null;
     motionTimeline=s.durationSec?prepareMotionTimeline(s.durationSec,score?.data.energy??null,score?.rateHz??4,params,directorPlan,hitPlan,score?.data):null;
     emberPlan=prepareEmber(score?.data.energy,score?.rateHz??4,score?.data.low);
+    flowPlan=flowEnabled?prepareFlow(emberPlan,s.durationSec??0,ladderEnabled?story:null):null;
     eclipsePlan=prepareEclipse({override:eclipseOverride,arcPeak:story?.arc?.peak??null,peakAt:story?.peakAt??null,level:emberPlan?.level??null,rateHz:emberPlan?.rateHz,duration:s.durationSec??0,bpm:story?.bpm??bridge.getItemMeta()?.bpm});
-    if(eclipseEnabled)host.dataset.eclipsePeak=eclipsePlan?eclipsePlan.peak.toFixed(2):'none';
+    if(eclipseEnabled)host!.dataset.eclipsePeak=eclipsePlan?eclipsePlan.peak.toFixed(2):'none';
     planVersion++;
   }
   let manualContinuity=false,manualNow=0,planVersion=0,journalDelta=0;
@@ -849,6 +852,12 @@ async function start(options: StageOptions): Promise<StageController | null> {
       flow=nativePhases.flow;pulse=nativePhases.pulse;life=nativePhases.life;
       orbit=(snap.durationSec?snap.positionSec/snap.durationSec:0)*params.ringTurnsPerItem*Math.PI*2;
     }
+    if(flowEnabled&&lookEnabled){
+      flowAt(flowPlan,snap.positionSec,!isListeningSurface(snap.ui,snap.route),reduced(),flowFrame);
+      flow=flowFrame.clock;spin=flow*params.spinSpeed;drift=flow*params.driftSpeed;twinkle=flow*1.1;
+      orbit=(snap.durationSec?flow/snap.durationSec:0)*params.ringTurnsPerItem*Math.PI*2;
+      if(reduced()){pulse=0;life=0;}
+    }
 
     // ---- uniforms
     let framing=pose;
@@ -882,6 +891,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
     let lookRung=5;
     if(arcFrame.active&&story){const i=sectionLook?.index??0,section=story.sections[i],previous=story.sections[Math.max(0,i-1)],age=Math.max(0,Math.min(1,(snap.positionSec-section.start)/3)),q=i?age*age*(3-2*age):1;lookRung=(previous.rung??1)*(1-q)+(section.rung??1)*q;}
     u.uLook.value.set(lookEnabled?1:0,ringVariant,arcFrame.active?arcFrame.light:1,lookRung);
+    u.uFlowEnabled.value=flowEnabled&&lookEnabled?1:0;
+    u.uFlowRate.value=flowEnabled&&lookEnabled?flowFrame.rate:0;
+    u.uFlowOctaves.value=mobile||governor.quality<.5?3:5;
     {
       // Ember strength opens with the rung (authored tracks without an arc sit at rung 5) and
       // is quieter on browse pages. Native time only, so seeks and pauses reconstruct it.

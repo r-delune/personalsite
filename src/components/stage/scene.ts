@@ -6,7 +6,7 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
-  Color, DataTexture, RGBAFormat,
+  Color, DataTexture, Data3DTexture, RGBAFormat, RGFormat,
   CustomBlending,
   HalfFloatType,
   FloatType, RGBFormat,
@@ -30,12 +30,16 @@ import {
 import { QualityFade, CullThreshold, ColourFront, EXCLUSION_FADE_STEP, COLOUR_HISTORY, CULL_BAND, LIFE_PHASE, LIFE_PERIOD } from "./coupling.ts";
 import { MAX_EXCLUSIONS, PALETTE } from "./params.ts";
 import { createMotionReadback } from './motion-readback.ts';
+import { FLOW_GLSL, flowVolume } from './flow.ts';
 
 const linear = (hex: string) => new Color(hex); // three converts sRGB hex → linear
 
 
-function makeUniforms(mobile: boolean) {
+function makeUniforms(mobile: boolean, flow = false) {
   const earthReady = { value: 0 };
+  const size=flow?64:1,noise=new Data3DTexture(flow?flowVolume(size):new Uint8Array(2),size,size,size);
+  noise.format=RGFormat;noise.type=UnsignedByteType;noise.minFilter=noise.magFilter=LinearFilter;
+  noise.wrapS=noise.wrapT=noise.wrapR=RepeatWrapping;noise.unpackAlignment=1;noise.needsUpdate=true;
   return {
     uInscriptionTargets: { value: new DataTexture(new Float32Array(4),1,1,RGBAFormat,FloatType) },
     uInscription: { value: new Vector4(-1,2.2,3,0) },
@@ -118,6 +122,10 @@ function makeUniforms(mobile: boolean) {
     uBands: { value: new Vector4(0, 0, 0, 0) },
     /** Ambient texture clock (s, integrated; slows behind text and in calm poses). */
     uFlow: { value: 0 },
+    uFlowEnabled: { value: 0 },
+    uFlowRate: { value: 0 },
+    uFlowOctaves: { value: mobile ? 3 : 5 },
+    uFlowNoise: { value: noise },
     /** Rhythm phase in cycles: rest period at idle, tempo breath while playing. */
     uPulse: { value: 0 },
     /** Ambient texture amplitude (1 at rest; CAPS.texture above that). */
@@ -139,6 +147,7 @@ function makeUniforms(mobile: boolean) {
 export type StageUniforms = ReturnType<typeof makeUniforms>;
 
 const COMMON = /* glsl */ `
+${FLOW_GLSL}
 uniform float uAspect, uDpr, uRadius, uCalm, uMotion, uExclPad;
 uniform vec2 uViewport, uCenter;
 uniform vec4 uLook; // enabled, ring variant (1/2/3), light, rung
@@ -316,7 +325,9 @@ void main(){
   float glow = 0.; // share of light in a wide halo
   if (kind < .5) {
     // ---- surface: a lit body, dense at the limb and thinning inwards
-    vec3 p = position;
+    vec3 materialPosition = position;
+    if(uFlowEnabled>.5)materialPosition=flowRotate(position,uFlow*flowBand(position.y));
+    vec3 p = materialPosition;
     float ca = cos(uSpin), sa = sin(uSpin);
     p = vec3(ca * p.x + sa * p.z, p.y, -sa * p.x + ca * p.z);
     float ct = cos(.38), st = sin(.38);
@@ -336,15 +347,15 @@ void main(){
     float limb = 1. - p.z;
     float lit = dot(p, uLightDir);
     float day = uLook.x>.5?smoothstep(-.025,.085,lit):smoothstep(-.14, .4, lit);
-    vec3 q = position * 2.1 + uSeedPhase;
+    vec3 q = materialPosition * 2.1 + uSeedPhase;
     float low = .5 + .5 * sin(q.x * 1.9 + sin(q.y * 2.4 + q.z * 1.3)) * sin(q.y * 1.4 + sin(q.z * 2.2 + q.x * .8));
     // second octave: fine relief inside the broad maria
-    vec3 q2 = position * 6.7 + uSeedPhase.zxy;
+    vec3 q2 = materialPosition * 6.7 + uSeedPhase.zxy;
     float hi = .5 + .5 * sin(q2.x + sin(q2.y * 1.7 + q2.z * .6)) * sin(q2.y * 1.3 + sin(q2.z * 1.9 + q2.x));
     float terr = clamp(low * .72 + hi * .42 - .08, 0., 1.);
     float earth=uSurfaceMood.y*uEarthReady;
     vec2 geography=vec2(0.);
-    if(earth>.001)geography=earthGeography(position);
+    if(earth>.001)geography=earthGeography(materialPosition);
     float land=geography.r;
     float keep = mix(.34, 1., pow(limb, .55));
     // Reveal existing grains across the near face rather than allocate more.
@@ -434,6 +445,12 @@ void main(){
       float glints=step(.92,aSeed.y)*smoothstep(.55,.85,terr)*max(smoothstep(.02,.3,lit),1.-smoothstep(.02,.13,abs(lit)));
       float sun=smoothstep(-.025,.08,lit);
       col=uLookRoles[1]*(.18+.65*sun)+uLookRoles[2]*glints*(.6+1.8*glint)*uLook.z;
+      if(uFlowEnabled>.5){
+        float weather=flowCloud(materialPosition,uFlow);
+        float open=clamp((uLook.w-1.)/4.,0.,1.);
+        float tops=smoothstep(.44-.08*open,.67-.08*open,weather);
+        col=mix(col,uLookRoles[0]*.4+uLookRoles[3]*(.16+.32*sun),tops*(.25+.35*open)*mix(1.,.2,excl));
+      }
       if(uEmber.x>.001){
         // Grains in the warm wrap and night pools catch the ember; same paths, light only.
         vec3 ember=uEmberColour*1.6;
@@ -478,6 +495,13 @@ void main(){
     if(movement>.001)windCalm=1.-exclusion(toCss(uCenter*k+local*uRadius))*smoothstep(.001,.003,movement);
     float wind=mix(1.,.6+.8*uTexture.x,uWeather.w); // neutral path exactly preserved at zero
     local += (flowA.xy*.045+flowB.xy*(.025+.025*uTexture.y))*uMotion*wind*(1.-.85*uWeather.y);
+    if(uFlowEnabled>.5){
+      // Two curl octaves; a stable half cohort on phones. Bounded displacement
+      // never reassigns a grain, and the debris ring below keeps its own band.
+      float cohort=uMobile>.5?step(.5,aSeed.x):1.;
+      float reach=uFlowRate>0.?mix(.4,1.,clamp((uLook.w-1.)/4.,0.,1.)):.4;
+      local+=(flowA.xy*.065+flowB.xy*.035)*reach*cohort;
+    }
     float pressure=exp(-pow((rad-1.-uWeather.z*2.4)/.18,2.))*uGesture.y;
     vec2 radial=normalize(local+vec2(.0001));
     local+=windCalm*(radial*(.16*pressure+.20*uWeather.x-.15*uGesture.w)
@@ -534,6 +558,7 @@ void main(){
     col *= mix(1., .72, excl);
     if (kind < 1.5) {
       size = .6 + aSeed.z * aSeed.z * .6; // far: fine, crisp
+      if(uFlowEnabled>.5)alpha*=.87+.13*sin(uFlow*.18+aSeed.x*31.);
     } else if (kind < 2.5) {
       size = .8 + aSeed.z * aSeed.z * 1.;
       soft = .3;
@@ -757,7 +782,9 @@ void main(){
     }
     if(uLook.x>.5){
     float shape=maria;
-    float light=uLook.z*uLook.z*uLook.z;
+    // The diffuse subject stays readable at the opening rung. The arc already
+    // scales exposure and grain opacity; cubing it here crushed quiet sections.
+    float light=(.45+.55*clamp(uLook.z,0.,1.))*mix(4.,1.,smoothstep(1.,3.,uLook.w));
     body=uLookRoles[0]*.35+uLookRoles[1]*(.025+(.05+.18*shape)*relief*day)*light;
     float ridge=pow(smoothstep(.53,.79,h),3.)*pow(relief,2.);
     // The ladder's major-entry ramp opens specular headroom. Slow score
@@ -766,6 +793,17 @@ void main(){
     float shoulder=smoothstep(3.,5.,uLook.w);
     body+=uLookRoles[2]*ridge*shoulder*shoulder*(.75+.25*uLook.z)*7.5;
     body+=uLookRoles[2]*uSectionLook.z*.07*day*shape;
+    float weather=0.;
+    if(uFlowEnabled>.5){
+      weather=flowCloud(ground,uFlow);
+      float open=clamp((uLook.w-1.)/4.,0.,1.);
+      float tops=smoothstep(.44-.08*open,.67-.08*open,weather);
+      float eddies=1.-smoothstep(.29,.48,weather);
+      // Retain lit relief and authored roles; moving weather adds no blackout.
+      vec3 cloudLight=uLookRoles[3]*(.035+.15*relief)*day;
+      body=mix(body,body*.78+cloudLight,tops*(.3+.45*open)*(1.-excl));
+      body+=uLookRoles[0]*eddies*.05*(1.-excl);
+    }
     if(uEmber.x>.001){
       // Ember: warm light from beneath the crust. It wraps past the terminator like light
       // through skin, pools in the low ground on the night side, and blushes the limb.
@@ -781,7 +819,7 @@ void main(){
       // Pools: deep low ground on the night side, fading toward the far limb.
       float pools=night*pow(crust,2.5)*smoothstep(.05,.45,n.z)*(.6+.4*sin(h*23.+uSeedPhase.x));
       float blush=pow(1.-n.z,3.)*(1.-day);
-      body+=ember*uEmber.x*swell*(wrap*(.12+.20*crust)+pools*.16+blush*.05);
+      body+=ember*uEmber.x*swell*(wrap*(.12+.20*crust)+pools*.16+blush*.05)*(1.+uFlowEnabled*weather*.35);
     }
       body*=mix(1.,.42,excl);
     }else{
@@ -1005,7 +1043,7 @@ export interface BuiltScene {
 
 export function buildScene(
   renderer: WebGLRenderer,
-  opts: { mobile: boolean; seed: number },
+  opts: { mobile: boolean; seed: number; flow?: boolean },
 ): BuiltScene {
   const { mobile } = opts;
   let s = opts.seed >>> 0 || 19;
@@ -1013,7 +1051,7 @@ export function buildScene(
     s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
     return s / 4294967296;
   };
-  const uniforms = makeUniforms(mobile);
+  const uniforms = makeUniforms(mobile,opts.flow);
   let earthRequested=false,earthGeneration=0;const earthCallbacks:(()=>void)[]=[];
   function releaseEarth(){earthCallbacks.length=0;earthGeneration++;earthRequested=false;uniforms.uEarthReady.value=0;uniforms.uEarthMap.value.dispose();}
   function ensureEarth(onReady?:()=>void){
@@ -1281,6 +1319,7 @@ export function buildScene(
       motionProbe?.dispose();
       referenceProbe?.dispose();
       uniforms.uInscriptionTargets.value.dispose();
+      uniforms.uFlowNoise.value.dispose();
       releaseEarth();
       mainGeometry.dispose();
       farGeometry.dispose();

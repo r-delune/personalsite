@@ -11,14 +11,14 @@ const groups = [...new Set<string>(tracks.map((track: { group: string }) => trac
 const ready = tracks.filter((track: { storyboardReady: boolean }) => track.storyboardReady).length;
 ---
 <Shell title="Unreleased tracks — Brían Diolún" section="local" noindex>
-  <div class="page-column inner-page">
+  <div class="page-column inner-page" data-audio-preview>
     <header class="page-header">
       <h1 class="page-title" data-stage-exclude>Unreleased tracks</h1>
       <p class="micro route-body" data-stage-exclude>{tracks.length} TRACKS · DEV ONLY</p>
       <p>Listen to local drafts, grouped by folder. These tracks stay on this computer.</p>
       <p><a href="/studio">Studio versions →</a> — choose replacement recordings and save them for later Roam resync.</p>
       <p><a href="/worksheet">← Production worksheet</a></p>
-      <p>{ready} automatic storyboards ready. Choose <strong>Demo</strong> to listen with visuals; press <kbd>Esc</kbd> to return.</p>
+      <p>Select a track to listen here. Choose <strong>Visuals</strong> to open its visual demo; press <kbd>Esc</kbd> to return. {ready} automatic storyboards ready.</p>
       {!tracks.length && <p>Set LOCAL_TRACKS_DIR in .env.local and restart the dev server to load your tracks.</p>}
     </header>
     {groups.map(group => <section id={group} data-stage-exclude>
@@ -31,7 +31,7 @@ const ready = tracks.filter((track: { storyboardReady: boolean }) => track.story
           <span class="micro">{time(track.duration)}</span>
           <span data-play-glyph>▶</span>
           </button>
-          <button class="text-control local-demo" data-local-demo-id={track.id} disabled={!track.storyboardReady} aria-label={`Demo ${track.title}`} title={track.storyboardReady ? "Play with music-driven visuals" : "Storyboard analysis pending"}>{track.storyboardReady ? "Demo ↗" : "Pending"}</button>
+          <button class="text-control local-demo" data-local-demo-id={track.id} disabled={!track.storyboardReady} aria-label={`Visual demo for ${track.title}`} title={track.storyboardReady ? "Play with music-driven visuals" : "Storyboard analysis pending"}>{track.storyboardReady ? "Visuals ↗" : "Pending"}</button>
         </div>)}
       </div>
     </section>)}

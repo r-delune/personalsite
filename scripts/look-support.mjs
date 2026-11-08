@@ -18,7 +18,7 @@ export function reviewTimes(ref){
  const windows=[{name:'intro',at:Math.min(2,ref.duration/10)},{name:'major',at:(s.sections[1]?.start??0)+1},{name:'minor',at:s.arc?.minors[0]??ref.duration*.4},{name:'peak',at:(s.peakAt??s.arc?.peak??ref.duration*.7)+2},...(s.sections.some(x=>x.break)?[{name:'break',at:s.sections.find(x=>x.break).start+2}]:[]),{name:'outro',at:ref.duration-3}];
  return windows.map(w=>({...w,at:Math.max(0,Math.min(ref.duration-.01,w.at))}));
 }
-export async function openReference(browser,ref,{width=1280,height=720,dpr=1,look=0,rings='a',composition='default',colour='default',fixed=false,reduced=false}={}){
+export async function openReference(browser,ref,{width=1280,height=720,dpr=1,look=0,flow=0,ember=0,rings='a',composition='default',colour='default',fixed=false,reduced=false}={}){
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:dpr,reducedMotion:reduced?'reduce':'no-preference'}),page=await context.newPage(),errors=[];
  page.setDefaultTimeout(60000);
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/THREE|shader|GL_INVALID/.test(m.text()))errors.push(m.text());});
@@ -27,9 +27,9 @@ export async function openReference(browser,ref,{width=1280,height=720,dpr=1,loo
  let override=null;
  await page.route('**/data/storyboards/mix-roam-mix-2026.json',r=>r.fulfill({json:override??ref.story}));
  await page.route('**'+mix.score,r=>r.fulfill({json:ref.score}));
- await page.goto(`${labUrl}/lab?mock=0&quality=1&seed=26&inscriptions=0&debug=1&look=${look}&rings=${rings}&framing=${composition}&colour=${colour}${fixed?'&camera=fixed':''}`,{waitUntil:'domcontentloaded'});
+ await page.goto(`${labUrl}/lab?mock=0&quality=1&seed=26&inscriptions=0&debug=1&look=${look}&flow=${flow}&ember=${ember}&rings=${rings}&framing=${composition}&colour=${colour}${fixed?'&camera=fixed':''}`,{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>window.__lab?.controller?.continuityFrame);
- await page.evaluate(({d,id,releaseKey,scoreUrl,bpm})=>{const l=window.__lab;l.state.duration=d;l.state.playing=false;l.state.phase='playing';l.writer.item(id,'track',d,{itemKind:'track',itemId:id,durationSec:d,peaksUrl:null,scoreUrl,storyboardUrl:'/data/storyboards/mix-roam-mix-2026.json',releaseKey,boundariesSec:[],bpm,beatStartAtSec:0});l.writer.transport('playing',0,d);l.writer.ui('storyboard');},{d:ref.duration,id:ref.id,releaseKey:ref.artwork??ref.story.title,scoreUrl:mix.score,bpm:ref.story.bpm});
+ await page.evaluate(({d,id,releaseKey,scoreUrl,bpm,reduced})=>{const l=window.__lab;l.state.duration=d;l.state.playing=false;l.state.phase='playing';l.writer.item(id,'track',d,{itemKind:'track',itemId:id,durationSec:d,peaksUrl:null,scoreUrl,storyboardUrl:'/data/storyboards/mix-roam-mix-2026.json',releaseKey,boundariesSec:[],bpm,beatStartAtSec:0});l.writer.transport('playing',0,d);l.writer.ui('storyboard');l.writer.motion(reduced,false);},{d:ref.duration,id:ref.id,releaseKey:ref.artwork??ref.story.title,scoreUrl:mix.score,bpm:ref.story.bpm,reduced});
  await page.evaluate(()=>window.__lab.controller.refreshMusicData());
  await page.waitForFunction(t=>window.__lab.controller.directorInfo().plan?.story.title===t,ref.story.title);
  await page.evaluate(async()=>{window.__lookHUD=await import('/src/lab/look-review.ts');});

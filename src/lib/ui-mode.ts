@@ -275,7 +275,7 @@ export function bindPlayMode() {
     const started = s.playing && !wasPlaying;
     wasPlaying = s.playing;
     syncMode();
-    if (started && !document.hidden && !document.querySelector(FORM_FIELDS)) enterPlayMode();
+    if (started && !document.hidden && !document.querySelector(`${FORM_FIELDS},[data-audio-preview]`)) enterPlayMode();
     if($playMode.get()&&!s.playing&&!s.pending)wakeHud();
   });
   window.setInterval(() => document.documentElement.classList.toggle('home-asleep',

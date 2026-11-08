@@ -65,7 +65,7 @@ test('mask orientation agrees for body and points at Atlantic, Africa and Austra
  const {createRequire}=await import('node:module');const {readFileSync}=await import('node:fs');const require=createRequire(import.meta.url),sharp=createRequire(require.resolve('astro/package.json'))('sharp');
  const {data,info}=await sharp('public/textures/earth-land.png').raw().toBuffer({resolveWithObject:true});
  const source=readFileSync('src/components/stage/scene.ts','utf8');
- assert.match(source,/earthGeography\(position\)/);assert.match(source,/earthGeography\(ground\)/);assert.equal((source.match(/vec2 earthUV\(/g)||[]).length,1);
+ assert.match(source,/earthGeography\(materialPosition\)/);assert.match(source,/earthGeography\(ground\)/);assert.equal((source.match(/vec2 earthUV\(/g)||[]).length,1);
  const uv=(p:number[])=>{const u=.75-Math.atan2(p[2],p[0])/(2*Math.PI);return [u-Math.floor(u),Math.asin(Math.max(-1,Math.min(1,p[1])))/Math.PI+.5];};
  const sample=(p:number[])=>{const [u,v]=uv(p),x=Math.floor(u*info.width)%info.width,y=Math.min(info.height-1,Math.floor((1-v)*info.height));return data[(y*info.width+x)*info.channels]>127;};
  for(const [lon,lat,land] of [[-30,0,false],[20,0,true],[134,-25,true]] as const){
