@@ -1,16 +1,46 @@
 ---
-import Shell from '../../layouts/Shell.astro';
-import WritingDesk from '../../components/writing/WritingDesk';
+import Shell from "../../layouts/Shell.astro";
+import WritingDesk from "../../components/writing/WritingDesk";
+import { getReleases, mixes } from "../../lib/catalogue";
+const releases = await getReleases();
+const music = [
+  ...releases.flatMap((release) =>
+    release.tracks.map((track) => ({
+      id: track.id,
+      title: track.title,
+      artist: track.artist,
+      album: release.title,
+      artwork: track.artwork,
+      href: track.href,
+      duration: track.duration,
+      kind: "track" as const,
+    })),
+  ),
+  ...mixes
+    .filter((mix) => !!mix.src)
+    .map((mix) => ({
+      id: mix.id,
+      title: mix.title,
+      artist: mix.artist,
+      album: "Mixes",
+      artwork: mix.artwork,
+      href: mix.href,
+      duration: mix.duration,
+      kind: "mix" as const,
+    })),
+];
 ---
+
 <Shell title="Your writing desk — Brían Diolún" section="writing" noindex>
-  <WritingDesk client:only="preact" />
+  <WritingDesk music={music} client:only="preact" />
 </Shell>
 <script>
   // Astro's content watcher requests a full reload after each file save. Keep
   // this editing session intact; the reading routes still reload normally.
   if (import.meta.hot) {
-    import.meta.hot.on('vite:beforeFullReload', (payload) => {
-      if (location.pathname === '/writing/desk') payload.path = '/__writing-desk-manual-refresh.html';
+    import.meta.hot.on("vite:beforeFullReload", (payload) => {
+      if (location.pathname === "/writing/desk")
+        payload.path = "/__writing-desk-manual-refresh.html";
     });
   }
 </script>

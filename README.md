@@ -113,8 +113,11 @@ your Mac** confirms the article file has been written. New pieces start as draft
 they appear in your local Writing list. Writing remains excluded from public builds.
 
 The formatting buttons add simple Markdown marks. **Preview** renders the text;
-The editor opens with the surrounding navigation and scene hidden.
-**Show surroundings** or Escape reveals them again.
+The animated scene stays visible around a dark writing surface. The editor opens
+with navigation hidden; **Show navigation** or Escape brings it back.
+**Music** opens a compact browser for tracks and playable mixes, with search and
+album filtering. Selecting a recording closes the drawer and returns focus to
+your words. Playback, next-track and volume controls share the existing player.
 Description, date, tags and draft status live under **More options**.
 **Done for now** saves and returns to your pieces in one click.
 Cmd/Ctrl+S saves immediately; **Save now** is also available under More options.

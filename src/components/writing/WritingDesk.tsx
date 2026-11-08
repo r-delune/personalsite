@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import "./writing-desk.css";
+import MusicExplorer, { type WritingMusic } from "./MusicExplorer";
 
 type Post = {
   creationKey?: string;
@@ -49,7 +50,11 @@ const escape = (s: string) =>
       ]!,
   );
 
-export default function WritingDesk() {
+export default function WritingDesk({
+  music = [],
+}: {
+  music?: WritingMusic[];
+}) {
   const [post, setPost] = useState<Post>(blank);
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState("Opening your desk…");
@@ -304,13 +309,19 @@ export default function WritingDesk() {
           ← Your pieces
         </a>
         <span class="desk-eyebrow">JUST YOU AND THE PAGE</span>
-        <button
-          type="button"
-          onClick={() => setFocus(!focus)}
-          aria-pressed={focus}
-        >
-          {focus ? "Show surroundings" : "Hide distractions"}
-        </button>
+        <div class="desk-tools">
+          <MusicExplorer
+            items={music}
+            onChoose={() => editor.current?.focus({ preventScroll: true })}
+          />
+          <button
+            type="button"
+            onClick={() => setFocus(!focus)}
+            aria-pressed={focus}
+          >
+            {focus ? "Show navigation" : "Hide navigation"}
+          </button>
+        </div>
       </header>
       <div class="desk-sheet">
         <p class="desk-guidance">
