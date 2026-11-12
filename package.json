@@ -5,7 +5,8 @@
   "scripts": {
     "local:analyze": "node scripts/analyze-local-tracks.mjs",
     "catalogue:sync": "node scripts/sync-showcase.mjs",
-    "dev": "node scripts/astro.mjs dev --host 127.0.0.1 --port 4357",
+    "dev": "node scripts/dev.mjs",
+    "dev:once": "node scripts/astro.mjs dev --host 127.0.0.1 --port 4357",
     "predev:phone": "node scripts/prepare-fixture.mjs",
     "dev:phone": "node scripts/phone-access.mjs",
     "check": "node scripts/astro.mjs check",

@@ -1,13 +1,24 @@
 ---
+// Rendered on each request: it reads your saved files and checks whether the
+// request comes from this Mac, so drafts are never shown through the phone link.
+export const prerender = false;
 import Shell from "../../layouts/Shell.astro";
 import { writingStore } from "../../../scripts/writing-desk.mjs";
 // Read saved files directly so returning from a first save never shows an old list
 // while Astro's content watcher is still catching up.
-const posts = writingStore()
+const allPosts = writingStore()
   .list()
   .filter((post) => !post.sample);
-const deskLink = (post: (typeof posts)[number]) =>
+const deskLink = (post: (typeof allPosts)[number]) =>
   `/writing/desk?id=${encodeURIComponent(post.id)}`;
+const stateLabel = (post: (typeof allPosts)[number]) =>
+  post.published ? "PUBLISHED" : startingPoint(post.body) ? "STARTING POINT" : "DRAFT";
+// Draft text shows only on this Mac, never through the phone link or Tailscale.
+const onThisMac =
+  /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(Astro.request.headers.get("host") || "") &&
+  !Astro.request.headers.has("x-phone-gateway");
+// Away from the Mac, drafts are not listed at all: no titles, addresses or text.
+const posts = onThisMac ? allPosts : allPosts.filter((post) => post.published);
 const startingPoint = (body = "") =>
   /placeholder|poem to come/i.test(body) && body.trim().length < 200;
 ---
@@ -19,13 +30,13 @@ const startingPoint = (body = "") =>
       <h1 class="page-title">Writing</h1>
       <p class="writing-intro">Pick up a thought, or begin a new one.</p>
       <div class="writing-start">
-        <a class="new-piece" href="/writing/desk" data-astro-reload>
+        <a class="new-piece" href="/writing/desk">
           <span aria-hidden="true">＋</span> New piece
         </a>
         <p>
           Your writing saves as you go.
           <br />
-          Everything here stays on your Mac.
+          Drafts stay private on your Mac. Publish puts a piece on me.rdelune.dev.
         </p>
       </div>
     </header>
@@ -41,15 +52,16 @@ const startingPoint = (body = "") =>
               <a
                 class="piece-open"
                 href={deskLink(post)}
-                data-astro-reload
                 aria-label={`Edit ${post.title || "Untitled"}`}
               >
-                <span class="piece-state">
-                  {startingPoint(post.body) ? "STARTING POINT" : "IN PROGRESS"}
+                <span class:list={["piece-state", { "is-ready": post.published }]}>
+                  {stateLabel(post)}
                 </span>
-                <h3>{post.title || "Untitled"}</h3>
+                <h3>{onThisMac || post.published ? post.title || "Untitled" : "Private draft"}</h3>
                 <p>
-                  {startingPoint(post.body)
+                  {!onThisMac && !post.published
+                    ? "Private draft — open on your Mac to read."
+                    : startingPoint(post.body)
                     ? "An idea waiting for your words."
                     : (post.body || "")
                         .replace(/[#*_>`\[\]]/g, "")
@@ -70,7 +82,7 @@ const startingPoint = (body = "") =>
         <div class="writing-empty">
           <h3>Your first piece starts here.</h3>
           <p>A sentence, a memory, a few lines. It doesn’t need a title yet.</p>
-          <a href="/writing/desk" data-astro-reload>
+          <a href="/writing/desk">
             Start writing →
           </a>
         </div>
@@ -176,6 +188,9 @@ const startingPoint = (body = "") =>
     color: #9fae94;
     font-size: 9px;
     letter-spacing: 0.12em;
+  }
+  .piece-state.is-ready {
+    color: #d6e3cb;
   }
   .piece-open h3 {
     font:

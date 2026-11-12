@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "albumOrder": [],
+  "albums": {
+    "Vũ": {
+      "trackOrder": [
+        9708621938833,
+        10053039580376,
+        9131846360666,
+        188666104,
+        188666117,
+        9057823377515,
+        9745318614212
+      ],
+      "added": [
+        {
+          "id": 9057823377515,
+          "local": {
+            "localId": "0d768ab86beab027c7d705f2",
+            "title": "reflecto5_dn",
+            "duration": 215.82365,
+            "src": null
+          }
+        },
+        {
+          "id": 9131846360666,
+          "local": {
+            "localId": "1eb2a7ce5ace998a11cea425",
+            "title": "week3tokyo_dn3",
+            "duration": 440.319975,
+            "src": null
+          }
+        },
+        {
+          "id": 9708621938833,
+          "local": {
+            "localId": "a4fd28b0914db253c13a242a",
+            "title": "Outhere_DN2x_SAFECM261",
+            "duration": 56.0065,
+            "src": null
+          }
+        },
+        {
+          "id": 9745318614212,
+          "local": {
+            "localId": "ad887384c4dcf566676d2247",
+            "title": "AMBO_X1s21",
+            "duration": 1013.342,
+            "src": null
+          }
+        },
+        {
+          "id": 10053039580376,
+          "local": {
+            "localId": "f52e0cd4d8d316348df123ea",
+            "title": "kohnut charm (kohlanta) - end_dn",
+            "duration": 582.295475,
+            "src": null
+          }
+        }
+      ]
+    }
+  }
+}

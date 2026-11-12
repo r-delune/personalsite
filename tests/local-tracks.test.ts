@@ -22,7 +22,9 @@ test("local library indexes nested audio with opaque URLs and ignores sidecars, 
     assert.match(track.src, /^\/__local-tracks\/audio\/[a-f0-9]{24}$/);
     assert(!JSON.stringify(result.tracks).includes(root));
     assert.equal((await indexLocalTracks(root, async () => 90)).tracks[0].id, track.id);
-    await assert.rejects(indexLocalTracks(root, async () => 0), /duration/);
+    // Unreadable files are skipped rather than hiding the whole library.
+    assert.equal((await indexLocalTracks(root, async () => 0)).tracks.length, 0);
+    assert.equal((await indexLocalTracks(root, async () => { throw new Error("ffprobe failed"); })).tracks.length, 0);
   } finally { await rm(root, { recursive: true, force: true }); }
 });
 

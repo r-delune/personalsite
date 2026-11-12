@@ -1,5 +1,7 @@
 import type { Chapter } from "./tracklist.mjs";
 import feed from "../content/showcase.json";
+import edits from "../../inputs/catalogue-edits.json";
+import { applyCatalogueEdits } from "../../scripts/catalogue-apply.mjs";
 import mixData from "../fixtures/mixes.json";
 import { isPreview } from "./content";
 import type { MediaItem } from './player';
@@ -11,9 +13,17 @@ export const slugify = (s: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
-const releaseList = (feed: typeof import("../content/showcase.json")) => feed.albums
+// Album order, running orders, removed tracks and archived albums chosen on
+// /albums (inputs/catalogue-edits.json) apply on top of Roam Studio's feed.
+type Edits = Parameters<typeof applyCatalogueEdits>[1];
+const releaseList = (source: typeof import("../content/showcase.json"), current: Edits = edits as Edits) => {
+  const edited = applyCatalogueEdits(source, current, { dev: import.meta.env.DEV });
+  const position = new Map<string, number>(edited.albumOrder.map((name: string, index: number) => [name, index] as [string, number]));
+  return (edited.albums as typeof source.albums)
   .filter((a) => a.active !== false)
-  .sort((a, b) => (b.release_date || "").localeCompare(a.release_date || ""))
+  .sort((a, b) => edited.customOrder
+    ? (position.get(a.name) ?? 1e6) - (position.get(b.name) ?? 1e6)
+    : (b.release_date || "").localeCompare(a.release_date || ""))
   .map((a) => ({
     slug: slugify(a.name),
     title: a.name,
@@ -34,11 +44,15 @@ const releaseList = (feed: typeof import("../content/showcase.json")) => feed.al
       })),
   }))
   .filter((a) => a.tracks.length);
+};
 export const releases = releaseList(feed);
 export async function getReleases() {
   if (!import.meta.env.DEV) return releases;
   const { privateFeed } = await import("../../scripts/studio-library.mjs");
-  return releaseList(await privateFeed(feed));
+  // Album edits as last published, read fresh, so Music changes only when you
+  // press Publish on /albums (drafts there stay off this page).
+  const { readLiveEdits } = await import("../../scripts/catalogue-edits.mjs");
+  return releaseList(await privateFeed(feed), readLiveEdits() as Edits);
 }
 export const tracks = releases.flatMap((a) => a.tracks).filter((track, index, all) =>
   all.findIndex((other) => other.id === track.id) === index,

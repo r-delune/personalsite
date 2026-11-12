@@ -2,9 +2,10 @@
 import Shell from "../../layouts/Shell.astro";
 import WritingTags from "../../components/WritingTags.astro";
 import { render } from "astro:content";
-import { visiblePosts, dateLabel, readingMinutes } from "../../lib/content";
+import { visiblePosts, realPosts, dateLabel, readingMinutes } from "../../lib/content";
 export async function getStaticPaths() {
-  const posts = await visiblePosts();
+  // Development shows the template sample; the live site only finished pieces.
+  const posts = import.meta.env.DEV ? await visiblePosts() : await realPosts();
   return posts.map((post, index) => ({
     params: { slug: post.data.slug },
     props: { post, previous: posts[index + 1], next: posts[index - 1] },
@@ -16,10 +17,12 @@ const { Content } = await render(post);
 
 <Shell title={`${post.data.title} — Brían Diolún`} section="writing" description={post.data.description} article={{ headline: post.data.title, datePublished: post.data.date.toISOString() }}>
   <article class="page-column inner-page post-page">
-    <a href="/writing?edit=1" class="back-link micro">
+    <a href={import.meta.env.DEV ? "/writing?edit=1" : "/writing"} class="back-link micro">
       ← WRITING
     </a>
-    <a href={`/writing/desk?id=${encodeURIComponent(post.filePath?.split("/").pop() || `${post.id}.md`)}`} class="back-link micro" data-stage-exclude>EDIT THIS PIECE →</a>
+    {import.meta.env.DEV && (
+      <a href={`/writing/desk?id=${encodeURIComponent(post.filePath?.split("/").pop() || `${post.id}.md`)}`} class="back-link micro" data-stage-exclude>EDIT THIS PIECE →</a>
+    )}
     <header class="page-header">
       <h1 data-stage-exclude class="page-title">{post.data.title}</h1>
       <p data-stage-exclude class="micro route-body">

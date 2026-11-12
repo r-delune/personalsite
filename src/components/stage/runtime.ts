@@ -3,6 +3,7 @@ import {arcAt,createArcFrame} from './arc-ladder.ts';
 import {prepareEmber,emberAt,emberColour,createEmberFrame,type EmberPlan} from './ember.ts';
 import {prepareFlow,flowAt,type FlowPlan} from './flow.ts';
 import {prepareEclipse,eclipseAt,createEclipseFrame,type EclipsePlan} from './eclipse.ts';
+import {prepareFlares,flaresAt,tripAt,type FlarePlan,type FlareStory} from './flares.ts';
 import {companions,earthTones} from './surface-colour.ts';
 import {EarthLoadGate} from './surface-loading.ts';
 import { RhythmResponse } from './rhythm.ts';
@@ -167,6 +168,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const eclipseEnabled=query.get('eclipse')==='1',eclipseOverride=Number(query.get('eclipse-at'))||null,eclipseFrame=createEclipseFrame();let eclipsePlan:EclipsePlan=null;
   const emberEnabled=query.get('ember')==='1',emberPull=query.get('ember-hue')==='palette'?0:.75,emberFrame=createEmberFrame();let emberPlan:EmberPlan=null;
   const flowEnabled=query.get('flow')==='1',flowFrame={clock:0,rate:0};let flowPlan:FlowPlan|null=null;
+  // Plan H technique 3 (review only): ?look=1&flares=1, with &trip-max=<0..1> or &trip=<0..1>.
+  const flaresEnabled=query.get('flares')==='1',flareTripMax=query.has('trip-max')?Number(query.get('trip-max')):null,flareTrip=query.has('trip')?Number(query.get('trip')):null;
+  let flarePlan:FlarePlan=null;const flareA=new Float32Array(48),flareB=new Float32Array(48);
   const ringVariant=query.get('rings')==='b'?2:query.get('rings')==='c'?3:1;
   const lookTarget={x:0,y:0,radius:1},lookCamera={scale:1,x:0},lookBasePose={cx:0,cy:0,r:1,calm:1};
   let rolePlan:ReturnType<typeof prepareLookRoles>|null=null,releaseLight=DEFAULT_LIGHT_Z,releaseAzimuth=.94,releaseSide=.5;
@@ -187,6 +191,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     motionTimeline=s.durationSec?prepareMotionTimeline(s.durationSec,score?.data.energy??null,score?.rateHz??4,params,directorPlan,hitPlan,score?.data):null;
     emberPlan=prepareEmber(score?.data.energy,score?.rateHz??4,score?.data.low);
     flowPlan=flowEnabled?prepareFlow(emberPlan,s.durationSec??0,ladderEnabled?story:null):null;
+    flarePlan=flaresEnabled?prepareFlares(story as FlareStory,s.durationSec??0,{level:emberPlan?.level??null,rateHz:emberPlan?.rateHz,tripMax:flareTripMax,tripOverride:flareTrip,bpm:story?.bpm??bridge.getItemMeta()?.bpm,beatStart:story?.beatStartAtSec??bridge.getItemMeta()?.beatStartAtSec}):null;
+    if(flaresEnabled)host!.dataset.flareLaunches=String(flarePlan?.launches??0);
     eclipsePlan=prepareEclipse({override:eclipseOverride,arcPeak:story?.arc?.peak??null,peakAt:story?.peakAt??null,level:emberPlan?.level??null,rateHz:emberPlan?.rateHz,duration:s.durationSec??0,bpm:story?.bpm??bridge.getItemMeta()?.bpm});
     if(eclipseEnabled)host!.dataset.eclipsePeak=eclipsePlan?eclipsePlan.peak.toFixed(2):'none';
     planVersion++;
@@ -902,6 +908,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
       emberAt(emberEnabled&&lookEnabled?emberPlan:null,snap.positionSec,eg.bar,eg.barIndex,(.45+.55*rungOpen)*listening,reduced(),emberFrame);
       u.uEmber.value.set(emberFrame.amount,emberFrame.level,emberFrame.breath,emberFrame.warmth);
       if(emberFrame.amount>0)emberColour(u.uLookRoles.value[2],emberPull,emberFrame.warmth,u.uEmberColour.value);
+      // Flares: burst slots and trip are pure functions of native time; reduced motion keeps the hot spots only.
+      const flaring=flaresEnabled&&lookEnabled&&!!flarePlan;
+      flaresAt(flaring?flarePlan:null,snap.positionSec,flareA,flareB);
+      for(let i=0;i<12;i++){u.uFlareA.value[i].fromArray(flareA,i*4);u.uFlareB.value[i].fromArray(flareB,i*4);}
+      u.uFlare.value.set(flaring&&!reduced()?1:0,flaring?tripAt(flarePlan,snap.positionSec):0,listening,flaring?1:0);
     }
     if(lookEnabled&&rolePlan){
       const i=sectionLook?.index??0,blend=sectionLook?.blend??1;
@@ -1038,6 +1049,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const signatureAmount=reduced()?0:signatureFrame.amount*directorPresence*(inscriptionActive&&inscriptions.assembling?.35:1);
     u.uStorm.value.set(signatureAmount,signatureFrame.spread,signatureFrame.direction,signatureFrame.age);
     if(reduced())u.uStorm.value.x=0;
+    // Flares is the peak signature when on: the same dust cohort can't also be the storm.
+    if(flaresEnabled&&lookEnabled&&flarePlan)u.uStorm.value.x=0;
     u.uStormTempo.value=story?.bpm&&story.bpm>0?story.bpm:120;
 
     // Filter the complete continuous output, including transitions between

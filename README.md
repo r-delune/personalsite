@@ -109,20 +109,42 @@ See [VISUAL-SYSTEM-SPEC.md](VISUAL-SYSTEM-SPEC.md) for the visual-system archite
 
 In local development, open `/writing` and choose **New piece**, or click a piece
 to continue writing. The desk saves about a second after you stop typing. **Saved on
-your Mac** confirms the article file has been written. New pieces start as drafts;
-they appear in your local Writing list. Writing remains excluded from public builds.
+your Mac** confirms the file has been written. New pieces start as private drafts
+and appear in your local Writing list.
 
-The formatting buttons add simple Markdown marks. **Preview** renders the text;
-The animated scene stays visible around a dark writing surface. The editor opens
+The formatting buttons add simple Markdown marks. The animated scene stays visible around a dark writing surface. The editor opens
 with navigation hidden; **Show navigation** or Escape brings it back.
 **Music** opens a compact browser for tracks and playable mixes, with search and
 album filtering. Selecting a recording closes the drawer and returns focus to
 your words. Playback, next-track and volume controls share the existing player.
-Description, date, tags and draft status live under **More options**.
-**Done for now** saves and returns to your pieces in one click.
-Cmd/Ctrl+S saves immediately; **Save now** is also available under More options.
+Description, date, tags and the web address live under **More options**.
+The web address follows the title while a piece is a draft; edit it to choose
+your own. Removing a draft moves it to ignored `.writing-desk/removed/`.
 
-Articles stay in `src/content/posts/`. Previous file contents are kept locally in
+### Drafts stay private
+
+Drafts are saved in the ignored `.writing-desk/drafts/` folder, never in
+`src/content/posts/`, so they cannot be committed to the public repository or
+built into the site. The phone link and Tailscale cannot open the desk, its API
+or previews, and the Writing list hides draft titles and text there.
+
+### Publishing
+
+**Publish** moves a piece into `src/content/posts/` (named after its web
+address) and puts it on me.rdelune.dev in one step. It needs a title and no
+placeholder text; an empty description becomes the first sentence. The bar
+under the editor then shows **Published**, or **changes not live yet** after
+you edit it, with **Update live site**. **Unpublish** moves the piece back to
+private drafts and updates the site. **Preview on the site** opens the saved
+piece in the real article page before anyone else can see it.
+
+Publishing builds the site from your **last commit**, never from uncommitted
+work, plus published writing and album edits, then uploads it with your Mac's
+Wrangler login (`npx wrangler@4.81.0 login` once). The desk shows each step and
+says how many uncommitted changes were left out. Logs are kept in
+`.cache/site-publish/`. The same button drives `/albums`.
+
+Published articles are in `src/content/posts/`. Previous file contents are kept locally in
 ignored `.writing-desk/history/`; download them through **Previous versions**.
 Browser storage also keeps unfinished edits to recover after a failed save or
 reload. Conflicting edits made elsewhere are blocked: download your current text,
@@ -136,6 +158,51 @@ Run `node --test tests/writing-desk.test.mjs` for storage and recovery checks.
 With a local dev server running, `WRITING_URL=http://127.0.0.1:4357 node
 scripts/verify-writing-desk.mjs` exercises the browser flow using Chrome and
 removes its temporary drafts afterward. Screenshots go to `.cache/writing-desk/`.
+
+## Albums
+
+In local development, `/albums` lists every album on Music. Drag albums or use
+the arrows to set their order (or **Order newest first**), open **Tracks** to
+reorder a running order, play a track, take it off the album (**Put back**
+restores it), or archive and restore an album. Every change saves immediately,
+can be undone, and is marked **not live yet** until you press **Publish to
+me.rdelune.dev**.
+
+The **Track pool** beside the albums lists tracks taken off albums and the
+recordings in your local tracks folder (`LOCAL_TRACKS_DIR`). Choose an album
+and **Add** a track to it; **Remove** on an album sends a track back to the
+pool. Local recordings play from your Mac straight away and are marked
+**uploads on publish**: Publish converts them to MP3 if needed, uploads them to
+`audio.rdelune.dev/site-tracks/` with your Wrangler login, checks they are
+reachable, then builds the site. They never appear on the live site before
+they are uploaded. The choices live in `inputs/catalogue-edits.json` (album names
+and public track ids only) and apply on top of Roam Studio's snapshot, so tracks
+added later in Roam Studio keep appearing at the end. Production builds check
+that archived albums and removed tracks are gone.
+
+**Ableton** on a track opens the set you used most recently for that tune
+(by macOS's last-opened date, or last save), looking at the set linked on
+`/worksheet`, its suggested matches and the other `.als` files in the same
+project folder (backups excluded). The message that appears offers the other
+versions, newest first.
+
+## Local studio as an app
+
+In development the site offers a separate manifest, "rdeluna studio (local)",
+so Chrome can install `http://127.0.0.1:4357` as its own app window (install
+icon in the address bar, or ⋮ → Cast, save and share → Install). It opens on
+`/albums`, has shortcuts to Writing, Local recordings and the Worksheet, and
+uses no service worker, so it always shows your current code. The dev server
+must be running for the app to load.
+
+## Dev server
+
+`pnpm dev` runs the dev server under a small supervisor (`scripts/dev.mjs`).
+When code that runs inside the server changes (`astro.config.mjs`,
+`scripts/*.mjs`, `.env.local`), it restarts the server by itself; open pages
+reconnect and reload. Page and component changes never need a restart:
+`scripts/dev-watch.mjs` checks `src/` and `inputs/` every second and passes on
+any change the file watcher missed. `pnpm dev:once` runs the plain server.
 
 ## Commands
 

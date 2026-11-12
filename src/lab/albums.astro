@@ -1,0 +1,855 @@
+---
+// Development only: arrange the albums on /music, then publish in one click.
+export const prerender = false;
+import Shell from "../layouts/Shell.astro";
+---
+
+<Shell title="Albums — Brían Diolún" section="music" noindex>
+  <div class="page-column inner-page albums-page" data-stage-exclude>
+    <p class="micro">PRIVATE · ON THIS MAC ONLY</p>
+    <h1 class="page-title">Albums</h1>
+    <p class="albums-intro">
+      Open an album to reorder, add or remove tracks. Everything saves as you go. Music, here and on the live site, changes only when you publish.
+    </p>
+    <div class="albums-bar">
+      <span id="albums-summary" role="status" aria-live="polite">Loading albums…</span>
+      <div class="albums-bar-actions">
+        <button type="button" id="albums-undo" class="albums-quiet" disabled>Undo</button>
+        <button type="button" id="albums-publish" class="albums-primary" disabled>Publish</button>
+      </div>
+    </div>
+    <div id="albums-job" class="albums-note" role="status" aria-live="polite" hidden></div>
+    <p id="albums-error" class="albums-note is-warning" role="alert" hidden></p>
+    <ol id="albums-list" class="albums-list" aria-label="Albums, in the order they appear on Music"></ol>
+    <p class="albums-foot">
+      <button type="button" id="albums-by-year" class="albums-quiet" disabled>Put albums back in date order</button>
+    </p>
+    <div id="albums-toast" class="albums-toast" role="status" aria-live="polite" hidden></div>
+    <dialog id="albums-versions" class="albums-versions" aria-labelledby="versions-title">
+      <h2 id="versions-title">Ableton sets</h2>
+      <p class="versions-intro">Newest first, by when you last opened or saved each one.</p>
+      <ol id="versions-list"></ol>
+      <form method="dialog"><button class="albums-quiet">Close</button></form>
+    </dialog>
+  </div>
+</Shell>
+
+<script>
+  import { playTrack, registerDevMedia, $player } from "../lib/player";
+  type Newer = { localId: string; title: string; saved: number };
+  type Track = { id: number; localId?: string; title: string; duration: number; hidden: boolean; added: boolean; local: boolean; pending: boolean; missing?: boolean; src: string; project: boolean; favourite: boolean; newer?: Newer | null };
+  type PoolTrack = { id?: number; localId?: string; title: string; duration: number; src: string; from?: string; group?: string; project?: boolean; favourite?: boolean };
+  type Project = { path: string; name: string; folder: string; opened: number | null; saved: number; linked: boolean };
+  type Album = { name: string; year: string; artwork: string; href: string; archived: boolean; changed: boolean; tracks: Track[] };
+  type Job = { state: string; step?: string; error?: string; reason?: string; commit?: string; subject?: string; uncommitted?: number };
+  type State = {
+    revision: string; customOrder: boolean; orderChanged: boolean; canUndo: boolean; pendingUploads: number;
+    albums: Album[]; pool?: { removed: PoolTrack[]; local: PoolTrack[]; localError: string }; publish: Job;
+  };
+
+  function initAlbums() {
+    const found = document.querySelector<HTMLOListElement>("#albums-list");
+    if (!found || found.dataset.ready) return;
+    found.dataset.ready = "1";
+    const list: HTMLOListElement = found;
+    const $ = <T extends HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
+    const summary = $("#albums-summary"), errorBox = $("#albums-error"), jobBox = $("#albums-job"), toast = $("#albums-toast");
+    const undo = $<HTMLButtonElement>("#albums-undo"), byYear = $<HTMLButtonElement>("#albums-by-year"), publish = $<HTMLButtonElement>("#albums-publish");
+    let state: State | null = null;
+    let open = "";            // the album being edited
+    let picking = false;      // its "Add tracks" picker is open
+    let query = "";
+    let polling = false;
+    let toastTimer: ReturnType<typeof setTimeout> | undefined;
+
+    const time = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+    function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...children: (Node | string | false | null | undefined)[]) {
+      const node = document.createElement(tag);
+      for (const [key, value] of Object.entries(props)) {
+        if (key === "class") node.className = String(value);
+        else if (key.startsWith("data-") || key.startsWith("aria-")) node.setAttribute(key, String(value));
+        else (node as unknown as Record<string, unknown>)[key] = value;
+      }
+      node.append(...children.filter((child): child is Node | string => !!child));
+      return node;
+    }
+    const button = (label: string | Node, onClick: (event: MouseEvent) => void, props: Record<string, unknown> = {}) => {
+      const node = el("button", { type: "button", class: "albums-quiet", ...props }, label);
+      node.addEventListener("click", (event) => { event.stopPropagation(); onClick(event); });
+      return node;
+    };
+    // Give the player this album's current running order, so a track plays on
+    // through the rest of the album (and next/previous follow your order).
+    function queueAlbum(album: Album) {
+      const href = `/albums#${encodeURIComponent(album.name)}`;
+      const tracks = album.tracks.filter((track) => !track.hidden);
+      const ids = tracks.map((track) => `albums:${album.name}:${track.id}`);
+      const membership = [{ href, artwork: album.artwork, artist: "Roam", trackIds: ids }];
+      tracks.forEach((track, index) =>
+        registerDevMedia({ id: ids[index], kind: "track", title: track.title, artist: "Roam", src: track.src, duration: track.duration, artwork: album.artwork, href, albums: membership } as Parameters<typeof registerDevMedia>[0]));
+      return { href, ids };
+    }
+    function playFromAlbum(album: Album, track: Track) {
+      const { href } = queueAlbum(album);
+      void playTrack(`albums:${album.name}:${track.id}`, 0, href);
+    }
+    function play(key: string, title: string, src: string, duration: number) {
+      registerDevMedia({ id: key, kind: "track", title, artist: "Roam", src, duration, artwork: "/poster/listen.avif", href: "/albums" } as Parameters<typeof registerDevMedia>[0]);
+      void playTrack(key);
+    }
+    const versionsDialog = $<HTMLDialogElement>("#albums-versions"), versionsList = $("#versions-list");
+    const ago = (time: number) => {
+      const minutes = Math.round((Date.now() - time) / 60000);
+      if (minutes < 60) return minutes <= 1 ? "just now" : `${minutes} min ago`;
+      const hours = Math.round(minutes / 60);
+      if (hours < 24) return `${hours} h ago`;
+      const days = Math.round(hours / 24);
+      return days < 60 ? `${days} days ago` : new Date(time).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    };
+    const when = (project: Project) => project.opened && project.opened >= project.saved ? `opened ${ago(project.opened)}` : `saved ${ago(project.saved)}`;
+    async function openInAbleton(ref: { id?: number; localId?: string }, title: string, path?: string) {
+      try {
+        const result = await call("/__albums/open", { ...ref, path }) as unknown as { opened: Project; projects: Project[] };
+        versionsDialog.close();
+        notify(`Opening “${result.opened.name}” in Ableton (${when(result.opened)}).`,
+          result.projects.length > 1 ? { label: `Other versions (${result.projects.length - 1})`, run: () => showVersions(ref, title, result.projects) } : undefined);
+      } catch (e) {
+        showError((e as Error).message);
+      }
+    }
+    function showVersions(ref: { id?: number; localId?: string }, title: string, projects: Project[]) {
+      $("#versions-title").textContent = `Ableton sets for ${title}`;
+      versionsList.replaceChildren(...projects.map((project) => el("li", {},
+        el("span", { class: "track-title" }, project.name, el("span", { class: "picker-meta" }, `${project.folder} · ${when(project)}${project.linked ? " · linked on the worksheet" : ""}`)),
+        button("Open", () => void openInAbleton(ref, title, project.path), { class: "albums-add-one" }),
+      )));
+      versionsDialog.showModal();
+    }
+    // Small line icons, drawn here so they match the page's thin type.
+    const icon = (paths: string) => {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 16 16");
+      svg.setAttribute("aria-hidden", "true");
+      svg.innerHTML = paths;
+      return svg;
+    };
+    // Clips on a timeline: "open the session".
+    const SESSION = '<path d="M2.5 4.5h7M5.5 8h8M2.5 11.5h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/>';
+    const HEART = '<path d="M8 13.4S2.3 9.9 2.3 6.1A2.9 2.9 0 0 1 8 4.9a2.9 2.9 0 0 1 5.7 1.2C13.7 9.9 8 13.4 8 13.4Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>';
+    const abletonButton = (ref: { id?: number; localId?: string }, title: string) =>
+      button(icon(SESSION), () => void openInAbleton(ref, title), { class: "albums-icon", title: `Open the Ableton set (most recently used) for ${title}`, "aria-label": `Open ${title} in Ableton` });
+    const heartButton = (ref: { id?: number; localId?: string }, title: string, on: boolean) =>
+      button(icon(HEART), () => void setFavourite(ref, !on), { class: `albums-icon albums-heart${on ? " is-on" : ""}`, title: on ? "Favourite: suggested first when you add tracks" : "Mark as a favourite to suggest it for albums", "aria-label": on ? `Unfavourite ${title}` : `Favourite ${title}`, "aria-pressed": String(on) });
+    async function setFavourite(ref: { id?: number; localId?: string }, on: boolean) {
+      if (!state) return;
+      try {
+        showError();
+        render({ ...(await call("/__albums/favourite", { ...ref, on })), publish: state.publish });
+      } catch (e) {
+        showError((e as Error).message);
+      }
+    }
+    function showError(message = "") {
+      errorBox.hidden = !message;
+      errorBox.textContent = message;
+    }
+    function notify(message: string, action?: { label: string; run: () => void }) {
+      clearTimeout(toastTimer);
+      toast.replaceChildren(el("span", {}, message), action ? button(action.label, () => { toast.hidden = true; action.run(); }, { class: "albums-link" }) : "");
+      toast.hidden = false;
+      toastTimer = setTimeout(() => (toast.hidden = true), 6000);
+    }
+    async function call(path: string, body?: unknown) {
+      const response = await fetch(path, body === undefined ? { cache: "no-store" } : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      const value = await response.json();
+      if (!response.ok) throw new Error(value.error || "That didn't work.");
+      return value as State;
+    }
+    async function change(body: Record<string, unknown>) {
+      if (!state) return null;
+      try {
+        showError();
+        const next = await call("/__albums/change", { ...body, revision: state.revision });
+        render({ ...next, publish: state.publish });
+        return next;
+      } catch (e) {
+        showError((e as Error).message);
+        await load();
+        return null;
+      }
+    }
+    async function doUndo() {
+      if (!state) return;
+      try {
+        showError();
+        render({ ...(await call("/__albums/undo", { revision: state.revision })), publish: state.publish });
+      } catch (e) {
+        showError((e as Error).message);
+      }
+    }
+    async function load() {
+      try {
+        render(await call("/__albums"));
+      } catch (e) {
+        summary.textContent = "Could not load albums.";
+        showError((e as Error).message);
+      }
+    }
+    async function watch() {
+      if (polling) return;
+      polling = true;
+      try {
+        for (;;) {
+          const next = await call("/__albums");
+          render(next);
+          if (next.publish.state !== "running") return;
+          await new Promise((resolve) => setTimeout(resolve, 2000));
+        }
+      } catch (e) {
+        showError((e as Error).message);
+      } finally {
+        polling = false;
+      }
+    }
+    const move = <T,>(items: T[], from: number, to: number) => {
+      const next = [...items];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return next;
+    };
+    // Drag a row by its handle. The handle also moves the row with ↑/↓ keys.
+    function sortable(container: HTMLElement, onMove: (from: number, to: number) => void) {
+      let from = -1;
+      container.addEventListener("dragstart", (event) => {
+        const item = (event.target as HTMLElement).closest<HTMLElement>("[data-index]");
+        if (!item || item.parentElement !== container) return;
+        event.stopPropagation();
+        from = Number(item.dataset.index);
+        item.classList.add("is-dragging");
+        event.dataTransfer?.setData("text/plain", String(from));
+      });
+      container.addEventListener("dragover", (event) => {
+        if (from < 0) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const item = (event.target as HTMLElement).closest<HTMLElement>("[data-index]");
+        container.querySelectorAll(".is-target").forEach((node) => node.classList.remove("is-target"));
+        if (item && item.parentElement === container) item.classList.add("is-target");
+      });
+      container.addEventListener("drop", (event) => {
+        const item = (event.target as HTMLElement).closest<HTMLElement>("[data-index]");
+        if (from < 0 || !item || item.parentElement !== container) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const to = Number(item.dataset.index);
+        if (to !== from) onMove(from, to);
+        from = -1;
+      });
+      container.addEventListener("dragend", () => {
+        from = -1;
+        container.querySelectorAll(".is-dragging, .is-target").forEach((node) => node.classList.remove("is-dragging", "is-target"));
+      });
+    }
+    const handle = (label: string, index: number, count: number, onMove: (to: number) => void) => {
+      const node = el("button", { type: "button", class: "albums-grip", title: `${label}: drag, or use the arrow keys`, "aria-label": `Move ${label}` }, "⠿");
+      node.addEventListener("keydown", (event) => {
+        const to = event.key === "ArrowUp" ? index - 1 : event.key === "ArrowDown" ? index + 1 : -1;
+        if (to < 0 || to >= count) return;
+        event.preventDefault();
+        onMove(to);
+      });
+      node.addEventListener("click", (event) => event.stopPropagation());
+      return node;
+    };
+    function renderJob(job: Job) {
+      const mine = job.reason === "Update albums";
+      jobBox.hidden = job.state === "idle" || (!mine && job.state !== "running");
+      jobBox.className = `albums-note is-${job.state}`;
+      const detail = job.commit ? ` Site code from your last commit (${job.commit}).${job.uncommitted ? ` ${job.uncommitted} uncommitted changes left out.` : ""}` : "";
+      jobBox.replaceChildren(
+        job.state === "running" ? `Publishing… ${job.step}. This takes a few minutes; you can keep working.${detail}`
+          : job.state === "done" ? `Live on me.rdelune.dev. ` : job.state === "failed" ? `Not published: ${job.error}` : "",
+        job.state === "done" ? el("a", { href: "https://me.rdelune.dev/music", target: "_blank", rel: "noopener" }, "Open Music ↗") : "",
+      );
+    }
+    function render(next: State) {
+      state = next;
+      const running = next.publish.state === "running";
+      if (!next.pool) {
+        showError("The dev server is still running the previous version of this page. Restart it (Ctrl+C, then pnpm dev) and reload.");
+      }
+      const changes = next.albums.filter((album) => album.changed).length + (next.orderChanged ? 1 : 0);
+      summary.textContent = changes
+        ? `${changes} ${changes === 1 ? "album has" : "albums have"} changes that aren't live yet.${next.pendingUploads ? ` ${next.pendingUploads} new ${next.pendingUploads === 1 ? "recording" : "recordings"} will upload when you publish.` : ""}`
+        : "Everything matches the live site.";
+      undo.disabled = !next.canUndo || running;
+      byYear.disabled = !next.customOrder || running;
+      publish.disabled = running || !changes;
+      publish.textContent = running ? "Publishing…" : "Publish";
+      renderJob(next.publish);
+      const names = next.albums.map((album) => album.name);
+      list.replaceChildren(...next.albums.map((album, index) => renderAlbum(album, index, names, running)));
+      if (picking) document.querySelector<HTMLInputElement>(".albums-picker input")?.focus({ preventScroll: true });
+      markPlaying();
+    }
+    function markPlaying() {
+      const { id, playing } = $player.get();
+      list.querySelectorAll<HTMLElement>("[data-play-key]").forEach((row) => row.classList.toggle("is-playing", row.dataset.playKey === id && playing));
+    }
+    $player.subscribe(markPlaying);
+    function renderAlbum(album: Album, index: number, names: string[], running: boolean) {
+      const isOpen = open === album.name;
+      const visible = album.tracks.filter((track) => !track.hidden);
+      const item = el("li", { class: `album${album.archived ? " is-archived" : ""}${isOpen ? " is-open" : ""}`, draggable: !isOpen, "data-index": index });
+      const status = [album.year, `${visible.length} ${visible.length === 1 ? "track" : "tracks"}`].join(" · ");
+      const head = el("div", { class: "album-head" },
+        handle(album.name, index, names.length, (to) => void change({ action: "order-albums", names: move(names, index, to) })),
+        el("img", { src: album.artwork, alt: "", width: 48, height: 48, loading: "lazy" }),
+        el("div", { class: "album-title" },
+          el("strong", {}, album.name),
+          el("span", { class: "micro" }, status),
+        ),
+        album.archived ? el("span", { class: "album-tag" }, "Archived") : "",
+        album.changed ? el("span", { class: "album-tag is-changed" }, "Not live yet") : "",
+        el("span", { class: "album-chevron", "aria-hidden": "true" }, isOpen ? "–" : "+"),
+      );
+      const toggle = () => { open = isOpen ? "" : album.name; picking = false; query = ""; render(state!); };
+      head.setAttribute("role", "button");
+      head.tabIndex = 0;
+      head.setAttribute("aria-expanded", String(isOpen));
+      head.addEventListener("click", toggle);
+      head.addEventListener("keydown", (event) => { if ((event.key === "Enter" || event.key === " ") && event.target === head) { event.preventDefault(); toggle(); } });
+      item.append(head);
+      if (!isOpen) return item;
+
+      const ids = visible.map((track) => track.id);
+      queueAlbum(album);
+      const tracks = el("ol", { class: "album-tracks" });
+      visible.forEach((track, position) => {
+        const row = el("li", { class: "album-track", draggable: true, "data-index": position, "data-play-key": `albums:${album.name}:${track.id}` },
+          handle(track.title, position, ids.length, (to) => void change({ action: "order-tracks", album: album.name, ids: move(ids, position, to) })),
+          el("span", { class: "track-number micro" }, String(position + 1).padStart(2, "0")),
+          el("span", { class: "track-title" }, track.title,
+            track.missing ? el("span", { class: "track-tag is-warning" }, "File not found in your local folder") :
+            track.local ? el("span", { class: "track-tag" }, track.pending ? "New · uploads when you publish" : "From your folder") : "",
+            track.newer ? el("span", { class: "track-newer" }, `Newer version: ${track.newer.title} (saved ${ago(track.newer.saved)}) `,
+              button("Use it", async () => {
+                if (await change({ action: "replace-local", album: album.name, id: track.id, localId: track.newer!.localId }))
+                  notify(`Now using “${track.newer!.title}”.`, { label: "Undo", run: () => void doUndo() });
+              }, { class: "albums-link", disabled: running })) : ""),
+          el("span", { class: "micro track-time" }, time(track.duration)),
+          heartButton(track.local ? { localId: track.localId } : { id: track.id }, track.title, track.favourite),
+          track.project ? abletonButton(track.local ? { localId: track.localId } : { id: track.id }, track.title) : "",
+          button("▶", () => playFromAlbum(album, track), { class: "albums-icon", title: `Play ${album.name} from ${track.title}`, "aria-label": `Play ${track.title}` }),
+          button("✕", async () => {
+            if (await change({ action: "remove-track", album: album.name, id: track.id }))
+              notify(`Removed “${track.title}”. You can add it again from Add tracks.`, { label: "Undo", run: () => void doUndo() });
+          }, { class: "albums-icon", title: `Remove ${track.title} from ${album.name}`, "aria-label": `Remove ${track.title}`, disabled: running || ids.length === 1 }),
+        );
+        tracks.append(row);
+      });
+      sortable(tracks, (from, to) => void change({ action: "order-tracks", album: album.name, ids: move(ids, from, to) }));
+      item.append(tracks);
+
+      if (picking) item.append(renderPicker(album, running));
+      else item.append(el("div", { class: "album-add" },
+        button("+ Add tracks", () => { picking = true; query = ""; render(state!); }, { class: "albums-add", disabled: running || !state?.pool })));
+
+      item.append(el("div", { class: "album-actions" },
+        el("a", { href: album.href, class: "albums-link" }, "Preview on Music"),
+        album.changed ? button("Undo changes to this album", () => void change({ action: "reset", album: album.name }), { class: "albums-link", disabled: running }) : "",
+        album.archived
+          ? button("Restore album", () => void change({ action: "restore", album: album.name }), { class: "albums-link", disabled: running })
+          : button("Archive album", () => void change({ action: "archive", album: album.name }), { class: "albums-link", title: "Hide this album from the site. You can restore it.", disabled: running }),
+      ));
+      return item;
+    }
+    // Everything you could add to this album, right where you are working.
+    function renderPicker(album: Album, running: boolean) {
+      const pool = state!.pool!;
+      const match = (track: PoolTrack) => !query || [track.title, track.from, track.group].some((value) => value?.toLowerCase().includes(query));
+      const formerly: PoolTrack[] = album.tracks.filter((track) => track.hidden).map((track) => ({ id: track.id, title: track.title, duration: track.duration, src: track.src, from: album.name, favourite: track.favourite, project: track.project }));
+      const formerlyIds = new Set(formerly.map((track) => track.id));
+      const removed = pool.removed.filter((track) => !formerlyIds.has(track.id!));
+      const option = (track: PoolTrack, meta: string, add: () => Promise<unknown>, key: string) => {
+        const row = el("li", { class: "picker-track" },
+          button("▶", () => play(key, track.title, track.src, track.duration), { class: "albums-icon", title: `Play ${track.title}`, "aria-label": `Play ${track.title}` }),
+          el("span", { class: "track-title" }, track.title, meta ? el("span", { class: "picker-meta" }, meta) : ""),
+          el("span", { class: "micro track-time" }, time(track.duration)),
+          heartButton(track.localId ? { localId: track.localId } : { id: track.id }, track.title, !!track.favourite),
+          track.project ? abletonButton(track.localId ? { localId: track.localId } : { id: track.id }, track.title) : "",
+          button("Add", async () => { await add(); }, { class: "albums-add-one", disabled: running, "aria-label": `Add ${track.title} to ${album.name}` }),
+        );
+        return row;
+      };
+      const group = (title: string, tracks: PoolTrack[], meta: (track: PoolTrack) => string, add: (track: PoolTrack) => () => Promise<unknown>, key: (track: PoolTrack) => string, empty: string) => {
+        const shown = tracks.filter(match);
+        if (query && !shown.length) return "";
+        return el("section", { class: "picker-group" },
+          el("h3", { class: "micro" }, `${title} · ${tracks.length}`),
+          shown.length
+            ? el("ul", {}, ...shown.slice(0, 200).map((track) => option(track, meta(track), add(track), key(track))))
+            : el("p", { class: "picker-empty" }, tracks.length ? "No matches." : empty),
+          shown.length > 200 ? el("p", { class: "picker-empty" }, `Showing 200 of ${shown.length}. Type to narrow it down.`) : "",
+        );
+      };
+      const search = el("input", { type: "search", placeholder: "Search tracks and recordings", value: query, "aria-label": "Search tracks to add" }) as HTMLInputElement;
+      const results = el("div", { class: "picker-results" });
+      const addOne = (track: PoolTrack) => () => track.localId
+        ? change({ action: "add-local", album: album.name, localId: track.localId })
+        : change({ action: "add-track", album: album.name, id: track.id });
+      const keyOf = (track: PoolTrack) => track.localId ? `local:${track.localId}` : `pool:${track.id}`;
+      // Favourites come first as suggestions, wherever they live.
+      const suggested = [...formerly.filter((track) => album.tracks.find((t) => t.id === track.id)?.favourite), ...removed, ...pool.local].filter((track) => track.favourite || album.tracks.find((t) => t.id === track.id && t.favourite));
+      const notSuggested = (track: PoolTrack) => !suggested.includes(track);
+      const fill = () => {
+        results.replaceChildren(
+        suggested.length ? group("Suggested: your favourites", suggested, (track) => track.localId ? track.group || "" : track.from === album.name ? "previously on this album" : `was on ${track.from}`, addOne, keyOf, "") : "",
+        formerly.filter(notSuggested).length ? group("Previously on this album", formerly.filter(notSuggested), () => "", addOne, keyOf, "") : "",
+        group("Not on any album", removed.filter(notSuggested), (track) => `was on ${track.from}`, addOne, keyOf, "Tracks you remove from albums show up here."),
+        pool.localError
+          ? el("p", { class: "picker-empty" }, pool.localError)
+          : group("From your local folder", pool.local.filter(notSuggested), (track) => track.group || "", addOne, keyOf, "No recordings found in your local folder."),
+        );
+        if (!results.children.length) results.append(el("p", { class: "picker-empty" }, `Nothing matches “${query}”.`));
+      };
+      search.addEventListener("input", () => { query = search.value.trim().toLowerCase(); fill(); });
+      search.addEventListener("keydown", (event) => { if (event.key === "Escape") { picking = false; render(state!); } });
+      fill();
+      return el("div", { class: "albums-picker" },
+        el("div", { class: "picker-top" },
+          search,
+          button("Done", () => { picking = false; render(state!); }, { class: "albums-quiet" }),
+        ),
+        results,
+      );
+    }
+    sortable(list, (from, to) => {
+      if (!state) return;
+      void change({ action: "order-albums", names: move(state.albums.map((album) => album.name), from, to) });
+    });
+    undo.addEventListener("click", () => void doUndo());
+    byYear.addEventListener("click", () => void change({ action: "order-by-year" }));
+    publish.addEventListener("click", async () => {
+      try {
+        showError();
+        render(await call("/__albums/publish", {}));
+        void watch();
+      } catch (e) {
+        showError((e as Error).message);
+      }
+    });
+    void watch();
+  }
+  initAlbums();
+  document.addEventListener("astro:page-load", initAlbums);
+</script>
+
+<style is:global>
+  .albums-page {
+    --line: #ffffff17;
+    --panel: #0f131acc;
+    --muted: #ffffff8c;
+    --accent: #c4d3b8;
+  }
+  .albums-page .albums-intro {
+    max-width: 60ch;
+    line-height: 1.7;
+    color: var(--muted);
+  }
+  .albums-page .albums-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 28px 0 12px;
+    padding: 12px 0;
+    background: linear-gradient(#05070bf0 70%, #05070b00);
+  }
+  .albums-page .albums-bar-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .albums-page button {
+    font: inherit;
+    cursor: pointer;
+  }
+  .albums-page button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .albums-page .albums-primary {
+    background: var(--accent);
+    color: #151b14;
+    border: 0;
+    border-radius: 999px;
+    padding: 9px 20px;
+    font-weight: 500;
+  }
+  .albums-page .albums-quiet {
+    background: transparent;
+    color: inherit;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+  .albums-page .albums-quiet:hover:not(:disabled) {
+    border-color: #ffffff55;
+  }
+  .albums-page .albums-link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--muted);
+    font-size: 13px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .albums-page .albums-link:hover {
+    color: inherit;
+  }
+  .albums-page .albums-note {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0 0 12px;
+  }
+  .albums-page .albums-note.is-warning,
+  .albums-page .albums-note.is-failed {
+    border-color: #cbb78590;
+    color: #e7d9b0;
+  }
+  .albums-page .albums-note a {
+    color: inherit;
+  }
+  .albums-page .albums-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .albums-page .album {
+    background: var(--panel);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .albums-page .album.is-open {
+    border-color: #ffffff30;
+  }
+  .albums-page .album.is-archived .album-head {
+    opacity: 0.5;
+  }
+  .albums-page .is-dragging {
+    opacity: 0.4;
+  }
+  .albums-page .is-target {
+    box-shadow: 0 -2px 0 var(--accent);
+  }
+  .albums-page .album-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 16px 10px 8px;
+    cursor: pointer;
+    border-radius: 12px;
+  }
+  .albums-page .album-head:hover {
+    background: #ffffff08;
+  }
+  .albums-page .album-head:focus-visible {
+    outline: 1px solid var(--accent);
+  }
+  .albums-page .album-head img {
+    border-radius: 4px;
+    object-fit: cover;
+    flex: none;
+  }
+  .albums-page .album-title {
+    display: grid;
+    gap: 3px;
+    flex: 1;
+    min-width: 0;
+  }
+  .albums-page .album-tag {
+    font-size: 11px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px 9px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .albums-page .album-tag.is-changed {
+    border-color: #d8c99f70;
+    color: #e7d9b0;
+  }
+  .albums-page .album-chevron {
+    width: 20px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 18px;
+  }
+  .albums-page .albums-grip {
+    background: none;
+    border: 0;
+    color: #ffffff45;
+    cursor: grab;
+    padding: 6px;
+    font-size: 14px;
+    line-height: 1;
+    border-radius: 6px;
+  }
+  .albums-page .albums-grip:hover,
+  .albums-page .albums-grip:focus-visible {
+    color: inherit;
+    background: #ffffff10;
+  }
+  .albums-page .album-tracks,
+  .albums-page .albums-picker ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 16px 0 8px;
+  }
+  .albums-page .album-track,
+  .albums-page .picker-track {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 0;
+    border-top: 1px solid #ffffff0d;
+    font-size: 14px;
+  }
+  .albums-page .album-track.is-playing .track-title,
+  .albums-page .album-track.is-playing .track-number {
+    color: var(--accent);
+  }
+  .albums-page .track-number {
+    width: 22px;
+    color: var(--muted);
+  }
+  .albums-page .track-title {
+    flex: 1;
+    min-width: 0;
+  }
+  .albums-page .track-tag,
+  .albums-page .picker-meta {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .albums-page .track-tag {
+    color: #e7d9b0;
+  }
+  .albums-page .track-tag.is-warning {
+    color: #e3a98f;
+  }
+  .albums-page .track-newer {
+    display: block;
+    font-size: 11px;
+    color: var(--accent);
+    margin-top: 3px;
+  }
+  .albums-page .track-newer .albums-link {
+    font-size: 11px;
+    color: var(--accent);
+  }
+  .albums-page .albums-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+  }
+  .albums-page .albums-icon svg {
+    width: 15px;
+    height: 15px;
+  }
+  .albums-page .albums-heart svg {
+    fill: none;
+  }
+  .albums-page .albums-heart.is-on {
+    color: #e8a3a3;
+  }
+  .albums-page .albums-heart.is-on svg {
+    fill: currentColor;
+  }
+  .albums-page .album-track .albums-heart:not(.is-on) {
+    opacity: 0;
+  }
+  .albums-page .album-track:hover .albums-heart,
+  .albums-page .album-track:focus-within .albums-heart {
+    opacity: 1;
+  }
+  .albums-page .track-time {
+    color: var(--muted);
+  }
+  .albums-page .albums-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: none;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .albums-page .albums-icon:hover:not(:disabled) {
+    border-color: var(--line);
+    color: inherit;
+  }
+  .albums-page .album-add {
+    padding: 8px 16px 4px 44px;
+  }
+  .albums-page .albums-add {
+    background: none;
+    border: 1px dashed #ffffff30;
+    color: inherit;
+    border-radius: 8px;
+    padding: 9px 14px;
+    width: 100%;
+    text-align: left;
+    font-size: 14px;
+  }
+  .albums-page .albums-add:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .albums-page .albums-picker {
+    margin: 10px 16px 0 44px;
+    border: 1px solid #ffffff26;
+    border-radius: 10px;
+    background: #0a0d12;
+  }
+  .albums-page .picker-top {
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .albums-page .picker-top input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    color: inherit;
+    border: 0;
+    font: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+  .albums-page .picker-results {
+    max-height: 420px;
+    overflow: auto;
+    padding-bottom: 6px;
+  }
+  .albums-page .picker-group h3 {
+    margin: 12px 16px 4px 10px;
+    color: var(--muted);
+  }
+  .albums-page .picker-group ul {
+    padding: 0 10px;
+  }
+  .albums-page .picker-empty {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 4px 10px 8px;
+  }
+  .albums-page .albums-add-one {
+    background: none;
+    border: 1px solid #a6b99a70;
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+  }
+  .albums-page .albums-add-one:hover:not(:disabled) {
+    background: #c4d3b81a;
+  }
+  .albums-page .album-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 12px 16px 14px 44px;
+  }
+  .albums-page .albums-foot {
+    margin-top: 16px;
+  }
+  .albums-page .albums-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 84px;
+    transform: translateX(-50%);
+    z-index: 20;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: #1b2028;
+    border: 1px solid #ffffff26;
+    border-radius: 999px;
+    padding: 10px 18px;
+    font-size: 13px;
+    box-shadow: 0 10px 30px #0008;
+  }
+  .albums-page .albums-ableton {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+  .albums-page .albums-ableton:hover {
+    border-color: var(--line);
+    color: inherit;
+  }
+  .albums-page .albums-versions {
+    width: min(560px, calc(100vw - 32px));
+    background: #11151c;
+    color: #e7e4df;
+    border: 1px solid #ffffff26;
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .albums-page .albums-versions::backdrop {
+    background: #000a;
+  }
+  .albums-page .albums-versions h2 {
+    font-size: 17px;
+    margin: 0 0 4px;
+  }
+  .albums-page .versions-intro {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  .albums-page .albums-versions ol {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 16px;
+    max-height: 50vh;
+    overflow: auto;
+  }
+  .albums-page .albums-versions li {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 8px 0;
+    border-top: 1px solid #ffffff10;
+    font-size: 14px;
+  }
+  .albums-page .albums-toast .albums-link {
+    color: var(--accent);
+  }
+</style>
+<style is:global>
+  .albums-page .albums-toast[hidden] {
+    display: none;
+  }
+</style>

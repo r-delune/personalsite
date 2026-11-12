@@ -1,0 +1,54 @@
+---
+// Development only: a saved piece (draft or published) shown in the real
+// article layout, with the scene behind it, before it goes live.
+export const prerender = false;
+import Shell from "../../layouts/Shell.astro";
+import WritingTags from "../../components/WritingTags.astro";
+import { createSatteriMarkdownProcessor } from "@astrojs/markdown-satteri";
+import { writingStore, summarise } from "../../../scripts/writing-desk.mjs";
+import { dateLabel, readingMinutes } from "../../lib/content";
+const local =
+  /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(Astro.request.headers.get("host") || "") &&
+  !Astro.request.headers.has("x-phone-gateway");
+if (!local) return new Response("Previews are only available on your Mac.", { status: 403 });
+let post;
+try {
+  post = writingStore().get(Astro.url.searchParams.get("id") || "");
+} catch {
+  return new Response("This piece could not be found.", { status: 404 });
+}
+const html = (await (await createSatteriMarkdownProcessor({ syntaxHighlight: false })).render(post.body)).code;
+const date = new Date(`${post.date || new Date().toISOString().slice(0, 10)}T00:00:00Z`);
+const description = post.description || summarise(post.body);
+const deskLink = `/writing/desk?id=${encodeURIComponent(post.id)}`;
+---
+
+<Shell title={`${post.title || "Untitled"} — Brían Diolún`} section="writing" description={description} noindex>
+  <article class="page-column inner-page post-page">
+    <p class="preview-banner micro" data-stage-exclude>
+      {post.published ? "PREVIEW OF A PUBLISHED PIECE" : "PRIVATE PREVIEW · NOT ON THE LIVE SITE"}
+      · <a href={deskLink}>BACK TO WRITING →</a>
+    </p>
+    <header class="page-header">
+      <h1 data-stage-exclude class="page-title">{post.title || "Untitled"}</h1>
+      <p data-stage-exclude class="micro route-body">
+        {dateLabel(date)} · {readingMinutes(post.body)} MIN READ
+      </p>
+      <WritingTags tags={post.tags} />
+    </header>
+    <div data-stage-exclude class="prose route-body" set:html={html} />
+  </article>
+</Shell>
+
+<style>
+  .preview-banner {
+    border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    border-radius: 999px;
+    padding: 0.4rem 0.9rem;
+    width: fit-content;
+    margin-bottom: 1.5rem;
+  }
+  .preview-banner a {
+    color: inherit;
+  }
+</style>

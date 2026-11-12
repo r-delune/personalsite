@@ -64,6 +64,8 @@ const nav: { name: string; href: string; devOnly?: boolean }[] = [
   ...(import.meta.env.DEV ? [{ name: "Local", href: "/unreleased", devOnly: true }] : []),
   ...(import.meta.env.DEV ? [{ name: "Writing", href: "/writing?edit=1", devOnly: true }] : []),
   ...(import.meta.env.DEV ? [{ name: "Projects", href: "/projects", devOnly: true }] : []),
+  ...(import.meta.env.DEV ? [{ name: "Albums", href: "/albums", devOnly: true }] : []),
+  ...(!import.meta.env.DEV && published.length ? [{ name: "Writing", href: "/writing" }] : []),
   { name: "About", href: "/about" },
   // Dev only: the background viewer at /sky (src/lab). Never in production.
   ...(import.meta.env.DEV ? [{ name: "Sky", href: "/sky", devOnly: true }] : []),
@@ -111,6 +113,10 @@ if (import.meta.env.DEV) {
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="theme-color" content="#0b0c0e" />
+    {import.meta.env.DEV && !enablePWA && <>
+      {/* Install the local studio as its own app window (no offline cache, so it is always current). */}
+      <link rel="manifest" href="/__dev/manifest.webmanifest" />
+    </>}
     {enablePWA && <>
       <meta name="pwa-enabled" content="true" />
       <link rel="manifest" href="/manifest.webmanifest" />

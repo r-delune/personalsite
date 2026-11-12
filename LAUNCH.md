@@ -8,10 +8,13 @@ with `node scripts/generate-social.mjs`.
 The separate Cloudflare Pages project is `rdelune-personalsite`. Publish the checked
 `dist` artifact using Wrangler Direct Upload; Cloudflare does not rebuild it.
 Production uses `pnpm build`. Ordinary previews use `pnpm build:preview`.
-Sky and Writing are development-only sections. Both are marked **DEV ONLY** in
-the local desktop and mobile menus. Static builds (including previews) exclude
-their routes, Writing posts and RSS; publication checks enforce that exclusion.
-Their source remains in `src/lab` for future restoration. Hiding a menu item alone
+Sky is a development-only section, marked **DEV ONLY** in the local menus.
+Writing is published per piece: only files in `src/content/posts/` (put there by
+**Publish** in the local writing desk) reach the site, Writing menu and
+`/rss.xml`; drafts live in ignored `.writing-desk/drafts/`, and with no
+published piece the build excludes every writing route. The desk, previews,
+`/albums` and their APIs are development-only; publication checks enforce this.
+Hiding a menu item alone
 is not sufficient to restore or pause publication.
 Production builds reject `PREVIEW=1`. Configure `PUBLIC_MIX_MEDIA_BASE` with an
 HTTPS media origin for published mixes; local preview media stays local.
@@ -108,7 +111,10 @@ target. Add production environment protection/reviewers to match your release
 process. OAuth credentials from the local Wrangler login are never copied into
 GitHub or this repository.
 
-The first release can use the existing local Wrangler login. Staging deployment:
+The **Publish** buttons in the local writing desk and `/albums` run this
+production deploy from your Mac: they build the last commit plus published
+writing and album edits, with the same environment as the workflow, then upload
+with `--branch main`. The first release can use the existing local Wrangler login. Staging deployment:
 `wrangler pages deploy dist --project-name rdelune-personalsite --branch pwa-staging`.
 After staging passes, build production again and deploy with `--branch main`.
 Check actual responses, install metadata, offline browsing, worker updates,

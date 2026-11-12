@@ -75,8 +75,17 @@ export async function indexLocalTracks(directory, inspectDuration) {
       const path = paths[cursor++];
       const name = relative(root, path);
       const id = createHash("sha256").update(name).digest("hex").slice(0, 24);
-      const duration = await readDuration(path, id);
-      if (!(duration > 0)) throw new Error(`Cannot read local track duration: ${name}`);
+      // One unreadable or half-copied file must not hide the whole library.
+      let duration;
+      try {
+        duration = await readDuration(path, id);
+      } catch (error) {
+        duration = NaN;
+      }
+      if (!(duration > 0)) {
+        console.warn(`Local track library: skipped ${name} (could not read its length; is the file complete?)`);
+        continue;
+      }
       const group = relative(root, join(path, "..")).split(sep).join("/") || "Tracks";
       tracks.push({ id: `local:${id}`, kind: "track", title: name.split(sep).at(-1).replace(/\.[^.]+$/, ""), artist: "Roam", group, src: `/__local-tracks/audio/${id}`, duration, artwork: "/poster/listen.avif", href: `/unreleased#${encodeURIComponent(group)}` });
       files.set(id, { path, root, type: extensions.get(extname(path).toLowerCase()) });

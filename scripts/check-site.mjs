@@ -4,12 +4,29 @@ import { join, relative } from "node:path";
 import { htmlFiles } from "./launch-assets.mjs";
 import { siteOrigin } from "./site-config.mjs";
 import { projectShowcase, albumSlug } from "./showcase.mjs";
+import { applyCatalogueEdits } from "./catalogue-apply.mjs";
+import { writingStore, readinessProblem, unfinished } from "./writing-desk.mjs";
 
 const preview = process.argv.includes("--preview");
 const root = "dist";
 const pages = await htmlFiles(root);
 assert(pages.length, "Build emitted no HTML pages");
-const showcase = projectShowcase(JSON.parse(await readFile("src/content/showcase.json", "utf8")));
+const feed = projectShowcase(JSON.parse(await readFile("src/content/showcase.json", "utf8")));
+const catalogueEdits = JSON.parse(await readFile("inputs/catalogue-edits.json", "utf8"));
+const showcase = applyCatalogueEdits(feed, catalogueEdits);
+// Albums archived and tracks removed on /albums must be gone from the live site.
+for (const album of feed.albums) {
+  const kept = showcase.albums.find((item) => item.name === album.name);
+  const slug = albumSlug(album.name);
+  if (!kept) {
+    await assert.rejects(stat(join(root, `music/${slug}.html`)), { code: "ENOENT" }, `${album.name}: archived album is still published`);
+    continue;
+  }
+  const html = await readFile(join(root, `music/${slug}.html`), "utf8");
+  for (const track of album.tracks)
+    if (!kept.tracks.some((item) => item.id === track.id))
+      assert(!html.includes(`data-track-id="${track.id}"`), `${album.name}: removed track ${track.id} is still listed`);
+}
 for (const album of showcase.albums) {
   const slug = albumSlug(album.name);
   const html = await readFile(join(root, `music/${slug}.html`), "utf8");
@@ -17,7 +34,17 @@ for (const album of showcase.albums) {
   for (const track of album.tracks)
     assert(html.includes(`data-track-id="${track.id}"`), `${album.name}: missing published track ${track.id}`);
 }
-for (const path of ["worksheet", "worksheet.html", "studio", "studio.html", "projects", "projects.html", "unreleased", "unreleased.html", "writing", "writing.html", "sky", "sky.html", "rss.xml", "lab", "lab.html", "cues", "cues.html", "photo-review", "photo-review.html"]) {
+// Writing is published only from src/content/posts; drafts stay in .writing-desk.
+const livePosts = writingStore().list().filter((post) => post.published && !post.sample && !unfinished(post.body) && !unfinished(post.description));
+for (const post of livePosts) {
+  const problem = readinessProblem(post);
+  assert(!problem, `Writing "${post.title || post.id}": ${problem}`);
+  const html = await readFile(join(root, `writing/${post.slug}.html`), "utf8").catch(() => readFile(join(root, `writing/${post.slug}/index.html`), "utf8"));
+  assert(!html.includes("/writing/desk") && !html.includes("__writing"), `${post.slug}: writing desk link on public page`);
+}
+const writingPaths = livePosts.length ? [] : ["writing", "writing.html", "rss.xml"];
+for (const path of ["writing/desk", "writing/desk.html"]) await assert.rejects(stat(join(root, path)), { code: "ENOENT" }, `${path}: the writing desk must not be published`);
+for (const path of ["worksheet", "worksheet.html", "studio", "studio.html", "projects", "projects.html", "unreleased", "unreleased.html", ...writingPaths, "sky", "sky.html", "lab", "lab.html", "cues", "cues.html", "photo-review", "photo-review.html", "albums", "albums.html"]) {
   await assert.rejects(stat(join(root, path)), { code: "ENOENT" }, `${path}: development content must not be published`);
 }
 for (const path of pages) {
@@ -28,7 +55,9 @@ for (const path of pages) {
   assert(html.includes(`/poster/${posterGroup}.avif`), `${path}: incorrect first-paint poster`);
   const publicText = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "");
   assert(!/Framing:|\b(?:fps|GPU|DPR)\b/.test(publicText), `${path}: debug readout on public page`);
-  assert(!/href=["']\/(?:worksheet|studio|projects|unreleased|sky|cues|writing|lab|photo-review|rss\.xml)(?:\/|["'?#])/.test(html), `${path}: development navigation on public page`);
+  assert(!/href=["']\/(?:worksheet|studio|projects|unreleased|sky|cues|lab|photo-review|albums)(?:\/|["'?#])/.test(html), `${path}: development navigation on public page`);
+  if (!livePosts.length) assert(!/href=["']\/(?:writing|rss\.xml)(?:\/|["'?#])/.test(html), `${path}: writing link while writing is unpublished`);
+  assert(!/href=["']\/writing\/desk|__writing/.test(html), `${path}: writing desk link on public page`);
   assert(!html.includes("/__local-tracks/") && !html.includes("local-track-catalogue"), `${path}: local tracks leaked into build`);
   assert(!html.includes("nav-dev-badge"), `${path}: development menu badge on public page`);
   const is404 = relative(root, path) === "404.html";

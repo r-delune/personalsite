@@ -321,3 +321,84 @@ html.writing-focus .desk-eyebrow {
     font-size: 12px;
   }
 }
+/* Publication state: a quiet pill with one action beside it. */
+.desk-publish {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.desk-pill {
+  border: 1px solid #ffffff2a;
+  border-radius: 999px;
+  padding: 4px 10px;
+  letter-spacing: 0.04em;
+}
+.desk-pill.is-ready {
+  border-color: #a6b99a;
+  color: #c4d3b8;
+}
+.writing-desk .desk-link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: #c4d3b8;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  font: inherit;
+}
+.desk-notice {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #d8c99f;
+  margin: 20px 0 0;
+}
+.desk-address {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: #8f9389;
+}
+.desk-recovery {
+  flex-wrap: wrap;
+  align-items: center;
+}
+.desk-remove {
+  color: #d8c99f;
+}
+.writing-desk .desk-link-button:hover {
+  background: none;
+  color: #e3eed9;
+}
+.writing-desk .desk-primary {
+  background: #c4d3b8;
+  color: #172019;
+  border-color: #c4d3b8;
+  font-weight: 500;
+}
+.writing-desk .desk-primary:hover {
+  background: #d6e3cb;
+}
+.desk-job {
+  margin-top: 20px;
+  padding: 12px 14px;
+  border: 1px solid #ffffff1f;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.desk-job.is-done {
+  border-color: #a6b99a80;
+}
+.desk-job.is-failed {
+  border-color: #cbb78590;
+}
+.desk-job a {
+  color: #c4d3b8;
+}
+.desk-job-detail {
+  display: block;
+  color: #8f9389;
+  font-size: 12px;
+}

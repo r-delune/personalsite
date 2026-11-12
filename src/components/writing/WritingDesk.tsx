@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import "./writing-desk.css";
 import MusicExplorer, { type WritingMusic } from "./MusicExplorer";
+import { navigate } from "astro:transitions/client";
 
 type Post = {
   creationKey?: string;
@@ -14,7 +15,34 @@ type Post = {
   draft: boolean;
   slug?: string;
   sample?: boolean;
+  published?: boolean;
 };
+type PublishJob = {
+  state: "idle" | "running" | "done" | "failed";
+  step?: string;
+  error?: string;
+  reason?: string;
+  urls?: string[];
+  commit?: string;
+  subject?: string;
+  uncommitted?: number;
+};
+type LiveState = "draft" | "not-live" | "live" | "changed" | "removing";
+const SITE = "https://me.rdelune.dev";
+const slugify = (title = "") =>
+  title
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80)
+    .replace(/-+$/, "");
+// Follow the title until the address has been chosen by hand.
+const followsTitle = (post: Post) =>
+  !post.published &&
+  (!post.slug || post.slug.startsWith("draft-") || post.slug === slugify(post.title));
 const blank = (): Post => ({
   creationKey: crypto.randomUUID(),
   title: "",
@@ -61,12 +89,14 @@ export default function WritingDesk({
   const [error, setError] = useState("");
   const [focus, setFocus] = useState(true);
   const [leaving, setLeaving] = useState(false);
-  const [preview, setPreview] = useState(false);
-  const [html, setHtml] = useState("");
   const [versions, setVersions] = useState<{ name: string; date: string }[]>(
     [],
   );
   const [showHistory, setShowHistory] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [job, setJob] = useState<PublishJob>({ state: "idle" });
+  const [liveState, setLiveState] = useState<LiveState>("draft");
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const current = useRef(post);
   const dirty = useRef(false);
   const saving = useRef(false);
@@ -100,7 +130,7 @@ export default function WritingDesk({
     try {
       const saved: Post = await api("save", snapshot);
       const sameContent = (
-        ["title", "description", "body", "date", "tags", "draft"] as const
+        ["title", "description", "body", "date", "tags", "slug"] as const
       ).every(
         (key) => JSON.stringify(saved[key]) === JSON.stringify(snapshot[key]),
       );
@@ -111,7 +141,9 @@ export default function WritingDesk({
             ...current.current,
             id: saved.id,
             revision: saved.revision,
-            slug: saved.slug,
+            draft: saved.draft,
+            published: saved.published,
+            slug: current.current.slug === snapshot.slug ? saved.slug : current.current.slug,
           };
       current.current = next;
       setPost(next);
@@ -129,6 +161,7 @@ export default function WritingDesk({
       }
       setError("");
       setStatus(unchanged ? "Saved on your Mac" : "Unsaved changes");
+      if (saved.published) void refreshLive();
       return true;
     } catch (e) {
       setError((e as Error).message);
@@ -153,10 +186,14 @@ export default function WritingDesk({
         return;
       }
     }
-    location.assign(href);
+    // Move within the site without reloading, so music and visuals carry on.
+    void navigate(href);
   }
   function update(changes: Partial<Post>) {
-    const next = { ...current.current, ...changes };
+    const previous = current.current;
+    const next = { ...previous, ...changes };
+    if (changes.title !== undefined && followsTitle(previous))
+      next.slug = slugify(changes.title) || previous.slug;
     current.current = next;
     setPost(next);
     dirty.current = true;
@@ -193,16 +230,70 @@ export default function WritingDesk({
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  async function togglePreview() {
-    if (preview) {
-      setPreview(false);
+  async function removePiece() {
+    if (!current.current.id) return;
+    clearTimeout(timer.current);
+    try {
+      await save();
+      await api("remove", {
+        id: current.current.id,
+        revision: current.current.revision,
+      });
+      dirty.current = false;
+      try {
+        localStorage.removeItem(cacheKey(current.current.id));
+      } catch {}
+      void navigate("/writing?edit=1");
+    } catch (e) {
+      setConfirmRemove(false);
+      setError((e as Error).message);
+    }
+  }
+  async function openPreview() {
+    // The preview page reads the saved file, so save first.
+    if (!(await save()) || !current.current.id) {
+      if (!current.current.id) setNotice("Write a few words first; the preview opens once the piece is saved.");
       return;
     }
+    window.open(`/writing/preview?id=${encodeURIComponent(current.current.id)}`, "writing-preview");
+  }
+  async function refreshLive() {
     try {
-      setHtml((await api("preview", { body: current.current.body })).html);
-      setPreview(true);
+      const value: { publish: PublishJob; pieces: Record<string, LiveState> } = await api("live");
+      setJob(value.publish);
+      if (current.current.id) setLiveState(value.pieces[current.current.id] || "draft");
+      return value.publish;
+    } catch {
+      return null;
+    }
+  }
+  async function watchPublish() {
+    for (;;) {
+      const state = await refreshLive();
+      if (!state || state.state !== "running" || !alive.current) return;
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+    }
+  }
+  async function publishAction(action: "publish" | "unpublish" | "update-live") {
+    setNotice("");
+    clearTimeout(timer.current);
+    if (!(await save()) || !current.current.id) return;
+    try {
+      const value: { post: Post; publish: PublishJob } = await api(action, {
+        id: current.current.id,
+        revision: current.current.revision,
+      });
+      if (value.post) {
+        current.current = value.post;
+        setPost(value.post);
+        remember(value.post);
+        if (value.post.id !== new URLSearchParams(location.search).get("id"))
+          history.replaceState(null, "", `/writing/desk?id=${encodeURIComponent(value.post.id!)}`);
+      }
+      setJob(value.publish);
+      void watchPublish();
     } catch (e) {
-      setError((e as Error).message);
+      setNotice((e as Error).message);
     }
   }
   useEffect(() => {
@@ -239,6 +330,7 @@ export default function WritingDesk({
               ? "Saved on your Mac"
               : "A little space to begin",
         );
+        if (id) void watchPublish();
         if (recovered && local!.revision !== server.revision)
           setError(
             "The file changed since this recovered draft. Download your copy before reloading to compare.",
@@ -269,18 +361,37 @@ export default function WritingDesk({
       }
     };
     const leave = (event: MouseEvent) => {
-      const link = (event.target as Element).closest("a[href]");
+      const link = (event.target as Element).closest<HTMLAnchorElement>("a[href]");
       if (
         !link ||
         link.hasAttribute("download") ||
+        link.target ||
+        // In-site links keep the music playing; beforeSwap saves first.
+        new URL(link.href).origin === location.origin ||
         (!dirty.current && !saving.current)
       )
         return;
-      // Save and follow the original link in one click.
+      // Leaving the site in this tab: save, then go.
       event.preventDefault();
       event.stopPropagation();
-      void finishWriting((link as HTMLAnchorElement).href);
+      void (async () => {
+        while (dirty.current || saving.current) if (!(await save())) return;
+        location.assign(link.href);
+      })();
     };
+    // Back/forward and other in-site navigation: finish saving before the swap.
+    const beforeSwap = (event: Event) => {
+      const preparation = event as Event & { loader: () => Promise<void> };
+      if (!dirty.current && !saving.current) return;
+      const load = preparation.loader;
+      preparation.loader = async () => {
+        clearTimeout(timer.current);
+        while (dirty.current || saving.current) if (!(await save())) break;
+        remember(current.current);
+        await load();
+      };
+    };
+    document.addEventListener("astro:before-preparation", beforeSwap);
     const retry = setInterval(() => {
       if (dirty.current && !saving.current) void save();
     }, 15000);
@@ -294,6 +405,7 @@ export default function WritingDesk({
       window.removeEventListener("beforeunload", unload);
       document.removeEventListener("keydown", keydown, true);
       document.removeEventListener("click", leave, true);
+      document.removeEventListener("astro:before-preparation", beforeSwap);
       document.documentElement.classList.remove("writing-focus");
     };
   }, []);
@@ -301,11 +413,12 @@ export default function WritingDesk({
     document.documentElement.classList.toggle("writing-focus", focus);
   }, [focus]);
   const wordCount = post.body.trim() ? post.body.trim().split(/\s+/).length : 0;
-  const previewDocument = `<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src https: data:;"><style>body{color:#e7e4df;background:#151719;font:19px/1.85 Georgia,serif;margin:0;padding:24px 8px;overflow-wrap:anywhere}h1,h2,h3{line-height:1.3}h1{font-size:38px}a{color:#bed3b5}blockquote{border-left:2px solid #87987e;margin-left:0;padding-left:24px;color:#b9b9b3}pre{overflow:auto;font-size:14px}img{max-width:100%}</style></head><body><h1>${escape(post.title || "Untitled")}</h1>${html}</body></html>`;
+  const running = job.state === "running";
+  const liveUrl = post.slug ? `${SITE}/writing/${post.slug}` : SITE;
   return (
     <section class="writing-desk" aria-label="Writing desk" data-stage-exclude>
       <header class="desk-top">
-        <a href="/writing?edit=1" data-astro-reload>
+        <a href="/writing?edit=1">
           ← Your pieces
         </a>
         <span class="desk-eyebrow">JUST YOU AND THE PAGE</span>
@@ -357,7 +470,7 @@ export default function WritingDesk({
           <div class="desk-format" role="toolbar" aria-label="Text formatting">
             <button
               type="button"
-              disabled={!ready || preview}
+              disabled={!ready}
               title="Bold"
               onClick={() => format("**", "**")}
             >
@@ -365,7 +478,7 @@ export default function WritingDesk({
             </button>
             <button
               type="button"
-              disabled={!ready || preview}
+              disabled={!ready}
               title="Italic"
               onClick={() => format("*", "*")}
             >
@@ -373,7 +486,7 @@ export default function WritingDesk({
             </button>
             <button
               type="button"
-              disabled={!ready || preview}
+              disabled={!ready}
               title="Heading"
               onClick={() => format("\n## ")}
             >
@@ -381,7 +494,7 @@ export default function WritingDesk({
             </button>
             <button
               type="button"
-              disabled={!ready || preview}
+              disabled={!ready}
               title="Quote"
               onClick={() => format("\n> ")}
             >
@@ -389,7 +502,7 @@ export default function WritingDesk({
             </button>
             <button
               type="button"
-              disabled={!ready || preview}
+              disabled={!ready}
               title="Link"
               onClick={() => format("[", "](https://)")}
             >
@@ -399,21 +512,13 @@ export default function WritingDesk({
           <button
             type="button"
             disabled={!ready}
-            aria-pressed={preview}
-            onClick={() => void togglePreview()}
+            title="Opens the piece in the site's own article page, in a new tab"
+            onClick={() => void openPreview()}
           >
-            {preview ? "Keep writing" : "Preview"}
+            Preview on the site
           </button>
         </div>
-        {preview ? (
-          <iframe
-            class="desk-preview"
-            title="Article preview"
-            sandbox=""
-            srcDoc={previewDocument}
-          />
-        ) : (
-          <>
+        <>
             <input
               class="desk-title"
               readOnly={leaving}
@@ -446,10 +551,92 @@ export default function WritingDesk({
                 }
               }}
             />
-          </>
+        </>
+        {notice && (
+          <p class="desk-notice" role="status">
+            {notice}
+          </p>
+        )}
+        {(running || job.state === "failed" || (job.state === "done" && !!post.title && !!job.reason?.endsWith(post.title))) && (
+          <div class={`desk-job is-${job.state}`} role="status" aria-live="polite">
+            {running && (
+              <>
+                <strong>Publishing…</strong> {job.step}. This usually takes a
+                few minutes; you can keep writing.
+              </>
+            )}
+            {job.state === "done" && (
+              <>
+                <strong>Done.</strong>{" "}
+                {post.published ? (
+                  <a href={liveUrl} target="_blank" rel="noopener">
+                    Open it on me.rdelune.dev ↗
+                  </a>
+                ) : (
+                  "It is no longer on the live site."
+                )}
+              </>
+            )}
+            {job.state === "failed" && (
+              <>
+                <strong>Not published.</strong> {job.error}{" "}
+                <button type="button" class="desk-link-button" onClick={() => void publishAction("update-live")}>
+                  Try again
+                </button>
+              </>
+            )}
+            {job.commit && (
+              <span class="desk-job-detail">
+                Site code from your last commit ({job.commit}
+                {job.subject ? ` · ${job.subject}` : ""}).
+                {job.uncommitted ? ` ${job.uncommitted} uncommitted changes are not included.` : ""}
+              </span>
+            )}
+          </div>
         )}
         <footer class="desk-bottom">
-          <span>Saved here, just for you.</span>
+          <div class="desk-publish">
+            <span class={`desk-pill${post.published ? " is-ready" : ""}`}>
+              {!post.published
+                ? "Private draft"
+                : liveState === "changed"
+                  ? "Published · changes not live yet"
+                  : liveState === "not-live"
+                    ? "Published · not live yet"
+                    : "Published"}
+            </span>
+            {!post.published ? (
+              <button
+                type="button"
+                class="desk-primary"
+                disabled={!ready || leaving || running}
+                onClick={() => void publishAction("publish")}
+              >
+                Publish
+              </button>
+            ) : (
+              <>
+                {(liveState === "changed" || liveState === "not-live") && (
+                  <button
+                    type="button"
+                    class="desk-primary"
+                    disabled={!ready || leaving || running}
+                    onClick={() => void publishAction("update-live")}
+                  >
+                    Update live site
+                  </button>
+                )}
+                <button
+                  type="button"
+                  class="desk-link-button"
+                  disabled={!ready || leaving || running}
+                  onClick={() => void publishAction("unpublish")}
+                >
+                  Unpublish
+                </button>
+              </>
+            )}
+          </div>
           <button
             type="button"
             disabled={!ready || leaving}
@@ -464,6 +651,7 @@ export default function WritingDesk({
             <label>
               Description
               <textarea
+                placeholder="Optional. If empty, the first sentence is used."
                 value={post.description}
                 disabled={!ready}
                 onInput={(e) => update({ description: e.currentTarget.value })}
@@ -493,20 +681,28 @@ export default function WritingDesk({
                 }
               />
             </label>
-            <label class="desk-check">
-              <input
-                type="checkbox"
-                checked={post.draft}
-                disabled={!ready}
-                onChange={(e) => update({ draft: e.currentTarget.checked })}
-              />
-              Keep as a draft
+            <label>
+              Web address
+              <span class="desk-address">
+                <span aria-hidden="true">/writing/</span>
+                <input
+                  value={post.slug?.startsWith("draft-") ? "" : post.slug || ""}
+                  placeholder="follows-the-title"
+                  disabled={!ready}
+                  spellcheck={false}
+                  onChange={(e) => {
+                    const slug = slugify(e.currentTarget.value);
+                    if (slug) update({ slug });
+                  }}
+                />
+              </span>
             </label>
           </div>
           <p>
-            Saved to your article files on this Mac. Writing is not currently
-            published on the live site. Formatting uses simple text marks;
-            Preview shows the result.
+            Drafts are kept privately on this Mac, outside the public code
+            repository, and never appear on the site. Publish moves a piece into
+            the site and puts it live. It needs a title and no placeholder text;
+            if the description is empty, the first sentence is used.
           </p>
           {post.id?.endsWith(".mdx") && (
             <p>
@@ -537,7 +733,29 @@ export default function WritingDesk({
             >
               Previous versions
             </button>
+            {post.id && !post.published &&
+              (confirmRemove ? (
+                <span class="desk-remove">
+                  Remove “{post.title || "Untitled"}”?{" "}
+                  <button type="button" onClick={() => void removePiece()}>
+                    Yes, remove it
+                  </button>{" "}
+                  <button type="button" onClick={() => setConfirmRemove(false)}>
+                    Keep it
+                  </button>
+                </span>
+              ) : (
+                <button type="button" onClick={() => setConfirmRemove(true)}>
+                  Remove this piece
+                </button>
+              ))}
           </div>
+          {confirmRemove && (
+            <p>
+              A copy is kept in .writing-desk/removed on your Mac, so it can be
+              restored by moving it back to src/content/posts.
+            </p>
+          )}
           {showHistory && (
             <div class="desk-history">
               {versions.length ? (

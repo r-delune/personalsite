@@ -1,0 +1,62 @@
+---
+// The live /writing list. Injected into production builds only when
+// src/content/writing-settings.json is { "public": true }; development keeps
+// the authoring list at /writing.
+import Shell from "../../layouts/Shell.astro";
+import WritingTags from "../../components/WritingTags.astro";
+import { realPosts, dateLabel } from "../../lib/content";
+const posts = await realPosts();
+---
+
+<Shell title="Writing — Brían Diolún" section="writing">
+  <div class="page-column inner-page">
+    <header class="page-header">
+      <h1 data-stage-exclude class="page-title">Writing</h1>
+    </header>
+    <ol class="writing-list" data-stage-exclude>
+      {posts.map((post) => (
+        <li>
+          <a href={`/writing/${post.data.slug}`}>
+            <time class="micro" datetime={post.data.date.toISOString().slice(0, 10)}>
+              {dateLabel(post.data.date)}
+            </time>
+            <span class="writing-list-title">{post.data.title}</span>
+            <span class="writing-list-description route-body">{post.data.description}</span>
+          </a>
+          <WritingTags tags={post.data.tags} />
+        </li>
+      ))}
+    </ol>
+  </div>
+</Shell>
+
+<style>
+  .writing-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 62ch;
+  }
+  .writing-list li {
+    padding: 1.4rem 0;
+    border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  }
+  .writing-list a {
+    display: grid;
+    gap: 0.35rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .writing-list-title {
+    font-size: 1.25rem;
+  }
+  .writing-list a:hover .writing-list-title,
+  .writing-list a:focus-visible .writing-list-title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .writing-list-description {
+    opacity: 0.8;
+    line-height: 1.6;
+  }
+</style>

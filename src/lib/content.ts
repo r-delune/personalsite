@@ -9,12 +9,17 @@ export async function visiblePosts() {
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
 export async function realPosts() {
-  // Writing is paused for publication, including feeds, until explicitly restored.
-  if (!import.meta.env.DEV) return [];
+  // Only published pieces live in src/content/posts; drafts are kept in the
+  // ignored .writing-desk/drafts folder and never reach any build.
   return (await getCollection("posts"))
-    .filter((p) => !p.data.draft && !p.data.sample)
+    .filter((p) => !p.data.draft && !p.data.sample && !startingPoint(p))
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
+// Seeded ideas ("Placeholder — article to come") never count as published.
+const unfinished = (text = "") =>
+  /\bplaceholder\b|\bto come\b|TODO\(copy\)/i.test(text);
+const startingPoint = (p: { body?: string; data: { description: string } }) =>
+  unfinished(p.body) || unfinished(p.data.description);
 export async function workContent() {
   const cv = await getEntry("cv", "main");
   if (!cv) throw new Error("CV content is missing");

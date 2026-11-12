@@ -28,11 +28,14 @@ export function createPhoneGateway({ host, port = 4356, upstreamPort = 4357, tok
     }
     const cookie = req.headers.cookie?.split(';').map(value => value.trim()).find(value => value.startsWith('phone_access='))?.slice('phone_access='.length);
     if (!matches(cookie)) { res.writeHead(403); return res.end('Open the private phone link printed on your Mac.'); }
+    // Private writing (drafts, the desk and its API) and publishing stay on the Mac.
+    if (/^\/(?:__writing|__site|__albums|albums|writing\/(?:desk|preview))(?:\/|$)/.test(url.pathname)) { res.writeHead(403); return res.end('Writing and publishing are only available on your Mac.'); }
     const headers = { ...req.headers, host: `127.0.0.1:${upstreamPort}` };
     delete headers.cookie;
     delete headers.authorization;
     delete headers.forwarded;
     for (const name of Object.keys(headers)) if (name.startsWith('x-forwarded-')) delete headers[name];
+    headers['x-phone-gateway'] = '1';
     const upstream = request({ hostname: '127.0.0.1', port: upstreamPort, method: req.method, path: url.pathname + url.search, headers }, response => {
       const responseHeaders = { ...response.headers, 'cache-control': 'no-store', 'referrer-policy': 'no-referrer' };
       delete responseHeaders['set-cookie'];

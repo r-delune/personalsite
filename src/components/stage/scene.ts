@@ -65,6 +65,9 @@ function makeUniforms(mobile: boolean, flow = false) {
     uEmber: { value: new Vector4(0,0,.5,0) },
     uEmberColour: { value: new Vector3(.8,.45,.25) },
     uEclipse: { value: new Vector2(0,0) },
+    uFlare: { value: new Vector4(0,0,1,0) },
+    uFlareA: { value: Array.from({length:12},()=>new Vector4(-99,1,0,0)) },
+    uFlareB: { value: Array.from({length:12},()=>new Vector4(0,0,0,0)) },
     uLookRoles: {value:[new Vector3(),new Vector3(),new Vector3(),new Vector3()]},
     uOrganic: { value: new Vector2(0,0) },
     uSurfaceMood: { value: new Vector4(0, 0, 0, 0) },
@@ -154,6 +157,9 @@ uniform vec4 uLook; // enabled, ring variant (1/2/3), light, rung
 uniform vec4 uEmber; // Plan H ember: amount, level, breath, warmth
 uniform vec3 uEmberColour; // warm role colour, prepared on the CPU
 uniform vec2 uEclipse; // Plan H eclipse: amount, bead
+uniform vec4 uFlare; // Plan H flares: grains on, trip, strength, hot spots on
+uniform vec4 uFlareA[12]; // per burst slot: age (-99 idle), life, limb angle, energy
+uniform vec4 uFlareB[12]; // per burst slot: eject, branch depth, heavy, seed
 uniform vec3 uLookRoles[4]; // deep, body, key, air; prepared in OKLab on item load
 uniform vec4 uExcl[${MAX_EXCLUSIONS}];
 uniform int uExclCount;
@@ -574,7 +580,60 @@ void main(){
     // body; mid grains use the same soft disc mask as the debris ring.
     float signatureSeed=fract(aSeed.x*37.17+aSeed.y*19.3);
     float cohort=kind<1.5?step(signatureSeed,.45):kind<2.5?step(signatureSeed,.18):uMobile*step(signatureSeed,.18);
-    if(cohort>.5 && !glyphOwned) {
+    bool flaring=false;
+    if(cohort>.5 && !glyphOwned && uFlare.x>.5 && kind>1.5 && kind<2.5) {
+      // Plan H Flares (stop 1): prominences open into branching ejections. A grain belongs to
+      // one of twelve burst slots by seed. It fades out on its dust path in the pre-roll,
+      // switches to the burst path at exactly zero light, and comes back the same way.
+      int slot=int(floor(fract(aSeed.x*91.7+aSeed.z*13.3)*12.));
+      vec4 fa=uFlareA[slot],fb=uFlareB[slot];
+      float age=fa.x,life=fa.y;
+      if(age>-.35&&age<life+.5){
+        if(age<0.)coverage*=1.-smoothstep(-.35,-.05,age);
+        else if(age>life)coverage*=smoothstep(life+.05,life+.5,age);
+        else{
+          flaring=true;
+          float phi=fa.z,energy=fa.w,ej=fb.x,depth=fb.y,heavy=fb.z,fs=fb.w;
+          float u=fract(aSeed.y*17.31+aSeed.x*5.7),s=fract(aSeed.z*29.1+aSeed.y*3.3)-.5;
+          vec2 n=vec2(cos(phi),sin(phi)),tg=vec2(-n.y,n.x);
+          // Prominence: grains stream round a loop between two feet; it rises, hangs, falls back.
+          float w=.07+.06*fract(fs*7.1);
+          float h=(.12+.33*energy)*smoothstep(0.,.9,age)*(1.-.8*smoothstep(life*.55,life,age));
+          float th=3.14159265*fract(u+age*(.12+.1*fract(fs*3.7)));
+          vec2 loop=n*(1.+h*sin(th)*(1.+.3*s))+tg*(w*cos(th)+s*.025);
+          float loopA=.35+.65*sin(th);
+          // Ejection: a stream that forks like lightning (depth 1 -> 2) and slows with drag.
+          float delay=u*life*.45,tau=max(0.,age-delay);
+          float reach=mix(.7+1.3*energy,1.1+1.9*energy,heavy),drag=mix(1.7,.8,heavy);
+          float d=reach*(1.-exp(-drag*tau));
+          float ang=phi+(fract(fs*5.3)-.5)*.5+s*mix(.05,.2,heavy);
+          vec2 jet=n;float rem=d,seg=reach*.32,lvl=0.;
+          for(int i=0;i<4;i++){
+            float stepLen=i<3?min(rem,seg):rem;
+            jet+=vec2(cos(ang),sin(ang))*stepLen;rem-=stepLen;
+            if(rem<=0.)break;
+            float fi=float(i),open=clamp(depth-fi,0.,1.);
+            float bit=step(.5,fract(aSeed.x*(7.77+3.1*fi)+aSeed.y*(2.3+fi)));
+            ang+=(bit*2.-1.)*(.44+.17*fract(fs*(11.+fi)))*open;
+            lvl+=open;seg*=.65;
+          }
+          // Branches writhe in Flow's current rather than sitting as a fixed tree.
+          jet+=curlField(vec3(jet*1.7,uFlow*.05+fs*9.)).xy*.06*d;
+          float jetA=smoothstep(0.,.08,tau)*(1.-smoothstep(.55,1.,d/reach))*pow(.75,lvl);
+          vec2 fl=mix(loop,jet,ej);
+          float env=smoothstep(0.,.35,age)*(1.-smoothstep(life-1.,life,age));
+          pos=uCenter+fl*uRadius+uParallax*.25;
+          float calm=1.-exclusion(toCss(pos));
+          coverage*=env*smoothstep(.985,1.03,length(fl))*mix(.2,1.,calm);
+          float tip=clamp((length(fl)-1.)/max(.15,mix(h,reach*.8,ej)),0.,1.);
+          vec3 base=(uEmber.x>.001?uEmberColour*1.4:uLookRoles[2]*1.3)+.12;
+          col=mix(base,uLookRoles[3]*1.2,smoothstep(.1,.9,tip));
+          alpha=uDustAlpha*(1.8+1.4*energy)*mix(loopA,jetA,ej)*uFlare.z;
+          size=(1.+.8*energy)*mix(1.25,.85,tip)*mix(.7,1.,uMobile)*mix(1.,mix(.8,1.3,heavy),ej);
+          soft=.2*uDpr;glow=.18;
+        }
+      }
+    } else if(cohort>.5 && !glyphOwned) {
       float rain=step(uStorm.z,-.5);
       float blend=smoothstep(0.,.6,uStorm.x);
       // The climax ramp can change amount at 2.4/s. A .48-wide handoff
@@ -608,7 +667,7 @@ void main(){
       col=mix(col,mix(uMoon*.85,cool,.25),blend*.35);
       }
     }
-    if(aSeed.z<.58&&!glyphOwned) {
+    if(aSeed.z<.58&&!glyphOwned&&!flaring) {
       // Membership changes light, never mixes two trajectories. A zero-light
       // interval surrounds the selector and both ends of the wrapped path.
       float threshold=.04+.92*aSeed.z/.58;
@@ -887,6 +946,20 @@ void main(){
     float da=acos(clamp(dot(dir,sunDir),-1.,1.));
     float bead=exp(-da*da*55.)*exp(-pow(out_/(th*.35),2.))*smoothstep(1.-px*2.,1.+px,r);
     atmo+=vec3(1.,.96,.9)*uEclipse.y*uEclipse.x*bead*2.2*mix(1.,.2,excl);
+  }
+  if(uFlare.w>.5){
+    // Flares: a hot spot on the limb at each active foot, in the bursts' base colour.
+    vec3 flareBase=uEmber.x>.001?uEmberColour*1.4:uLookRoles[2]*1.3;
+    float hot=0.;
+    for(int i=0;i<12;i++){
+      vec4 fa=uFlareA[i];
+      if(fa.x<0.||fa.x>fa.y)continue;
+      float env=smoothstep(0.,.35,fa.x)*(1.-smoothstep(fa.y-1.,fa.y,fa.x));
+      float da=abs(mod(ang-fa.z+3.14159265,6.2831853)-3.14159265);
+      hot+=exp(-da*da*(180.-60.*uFlareB[i].x))*env*(.5+.8*fa.w);
+    }
+    float flareBand=exp(-out_/(th*1.3))*smoothstep(1.-px*2.,1.+px,r);
+    atmo+=flareBase*hot*flareBand*.9*uFlare.z*uAtmoIntensity*mix(1.,.3,excl);
   }
   // aurora: slow curtains hanging off the dark limb
   // Angular fields must meet at -pi/+pi. A fractional frequency creates a
