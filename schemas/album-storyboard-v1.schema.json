@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Private album storyboard",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "slug", "runningOrder", "tracks", "album"],
+  "properties": {
+    "version": { "const": 1 },
+    "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "runningOrder": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/tuneId" } },
+    "tracks": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/tuneId" },
+      "additionalProperties": { "$ref": "#/$defs/track" }
+    },
+    "album": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["motif", "ruleOverrides"],
+      "properties": {
+        "motif": { "const": "rain" },
+        "ruleOverrides": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "tuneId": { "type": "string", "pattern": "^(?:(?:site|roam):[0-9]+|draft:[a-f0-9]{12})$" },
+    "track": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "arc", "peak", "sig", "cap", "handover", "note", "status"],
+      "properties": {
+        "role": { "type": "string", "minLength": 1 },
+        "arc": { "enum": ["rise-fall", "slow-build", "two-peak", "plateau", "fade"] },
+        "peak": { "enum": ["full", "soft", "none"] },
+        "sig": { "enum": ["storm", "rain", "river", "corona", "none"] },
+        "cap": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "handover": { "type": "string" },
+        "note": { "type": "string" },
+        "status": { "enum": ["draft", "looks-right", "redo"] }
+      }
+    }
+  }
+}

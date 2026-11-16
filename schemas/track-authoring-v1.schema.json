@@ -198,6 +198,10 @@
     },
     "structure": {
       "$ref": "#/$defs/structure"
+    },
+    "shotCards": {
+      "type": "array",
+      "items": { "$ref": "shot-card-v1.schema.json" }
     }
   },
   "$defs": {

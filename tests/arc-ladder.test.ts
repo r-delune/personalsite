@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parseLocator,parseLocators,validateStructure} from '../scripts/locators.mjs';
+import {arcWarnings} from '../scripts/arc-ladder.mjs';
 import {makeStoryboard} from '../scripts/build-storyboards.mjs';
 import {arcAt,createArcFrame} from '../src/components/stage/arc-ladder.ts';
 import {validStoryboard} from '../src/components/stage/storyboard.ts';
@@ -89,4 +90,25 @@ test('explicit signature overrides survive the quiet-track automatic choice',()=
 });
 test('minor cooldown validation tolerates decimal floating-point representation',()=>{
   const s=makeStoryboard(item,null,palette);s.arc.minors=[.1,4.1];assert.ok(validStoryboard(s));
+});
+
+
+test('album peak strengths respect the cap and the precedence of locator arcs and reviewed cues',()=>{
+  const local = {...item,structure:{...structure,majors:structure.majors.map(major=>major.t===30?{...major,intensity:4}:major)}};
+  const albumTrack = {arc:'fade',cap:2,sig:'storm'};
+  for(const [peak,rung,signature,strength] of [['full',5,'river',1],['soft',4,'river',.5],['none',2,'none',1]] as const){
+    const settings = {...albumTrack,peak};
+    const board = makeStoryboard(local,null,palette,{albumTrack:settings});
+    assert.ok(validStoryboard(board));
+    assert.equal(board.arc.shape,'rise-fall');
+    assert.equal(board.sections[3].rung,rung);
+    assert.equal(board.sections[4].rung,2);
+    assert.equal(board.sections[1].rung,4);
+    assert.equal(board.signature,signature);
+    assert.equal(prepareSignature(board)?.strength,strength);
+    assert.ok(arcWarnings(board,settings).some(warning=>warning.includes('exceeds')));
+  }
+  const board = makeStoryboard(local,null,palette,{albumTrack:{...albumTrack,peak:'none'},cues:{version:1,signature:'rain',markers:[{at:50,kind:'peak',strength:1,source:'edited'}]}});
+  assert.equal(board.signature,'rain');
+  assert.equal(board.sections[1].rung,5);
 });

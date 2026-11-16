@@ -29,9 +29,9 @@ function curves(score,duration) {
   for(const series of out)while(series.length<count)series.push(series.at(-1)??'8');
   return {energy:out[0].join(''),temperature:out[1].join('')};
 }
-export function applyArcLadder(story,score,structure,source='inferred') {
+export function applyArcLadder(story,score,structure,source='inferred', albumTrack = null) {
   const sections=story.sections,duration=sections.at(-1).end,peak=structure?.peak??story.peakAt??duration*.7;
-  const peakIndex=Math.max(0,sections.findIndex(s=>peak>=s.start&&peak<s.end)),shape=structure?.arc??'rise-fall';
+  const peakIndex=Math.max(0,sections.findIndex(s=>peak>=s.start&&peak<s.end)),shape=structure?.arc??albumTrack?.arc??'rise-fall';
   sections.forEach((s,i)=>{const major=structure?.majors.find(m=>Math.abs(m.t-s.start)<.001);s.rung=major?.break?1:major?.intensity??rungFor(shape,i,peakIndex,sections.length);if(major?.break)s.break=true;if(i===peakIndex){s.rung=5;delete s.break;}});
   // With enough unforced sections reserve a quiet opening and a middle rung.
   if(sections.length>=3&&new Set(sections.map(s=>s.rung)).size<3){
@@ -40,13 +40,26 @@ export function applyArcLadder(story,score,structure,source='inferred') {
   const beat=story.bpm?60/story.bpm:0,origin=story.beatStartAtSec??0,minors=[];
   for(const m of structure?.minors??[]){const t=beat?Math.max(0,origin+Math.round((m.t-origin)/beat)*beat):m.t;
     if(t>=duration||sections.some(s=>Math.abs(s.start-m.t)<2||Math.abs(s.start-t)<2)||t-(minors.at(-1)??-Infinity)<4)continue;minors.push(Math.round(t*1000)/1000);}
+  if (albumTrack) {
+    sections.forEach((section, i) => {
+      const major = structure?.majors.find(marker => Math.abs(marker.t - section.start) < .001);
+      if (i === peakIndex) {
+        section.rung = albumTrack.peak === 'full' ? 5 : albumTrack.peak === 'soft' ? 4 : Math.min(section.rung, albumTrack.cap);
+      } else if (major?.intensity === undefined) section.rung = Math.min(section.rung, albumTrack.cap);
+    });
+    story.signature = albumTrack.peak === 'none' ? 'none' : structure?.sig ?? albumTrack.sig;
+    story.signatureStrength = albumTrack.peak === 'soft' ? .5 : 1;
+  }
   story.peakAt=peak;
-  if(structure?.sig!=null)story.signature=structure.sig;
-  story.arc={source,shape,peak,minors,...(structure?.sig!=null?{signatureOverride:true}:{}),...(structure?.peak==null?{peakInferred:true}:{}),...curves(score,duration)};
+  if(!albumTrack&&structure?.sig!=null)story.signature=structure.sig;
+  story.arc={source,shape,peak,minors,...(structure?.sig!=null||albumTrack?{signatureOverride:true}:{}),...(structure?.peak==null?{peakInferred:true}:{}),...curves(score,duration)};
   return story;
 }
-export function arcWarnings(story) {
+/** @param {any} story @param {{cap: number}|null} [albumTrack] */
+export function arcWarnings(story, albumTrack = null) {
   const a=story.arc,w=[];if(!a)return ['No ladder'];
+  if(albumTrack && story.sections.some(section => (section.start > a.peak || section.end <= a.peak) && section.rung > albumTrack.cap))
+    w.push('Authored section intensity exceeds the album track cap');
   if(a.peakInferred||a.source==='inferred')w.push('No authored PEAK; inferred from score');
   if(a.peak<story.sections.at(-1).end*.2)w.push('Peak in first 20%');
   if(new Set(story.sections.map(s=>s.rung)).size===1)w.push('All sections same rung');

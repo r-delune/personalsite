@@ -4,8 +4,21 @@ import { join } from 'node:path';
 import { readyLocalAnalysis, localAnalysisMetadata } from './local-track-cache.mjs';
 
 export const normalize = name => name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
+export function renderName(name) {
+  let stem = name.replace(/\.(?:mp3|wav|m4a|flac|ogg)$/i, '').replace(/\([^)]*\)|\[[^\]]*\]/g, '').trim();
+  const tags = [];
+  // Older renders use dn_3 as well as dn3, and DN2x combines two tags.
+  const suffix = /[_\s-]+(safebutnotgreat|notgreat|recovered|safecm\d+|safe|mycm|cm\d*|dns|dn(?:[_\s-]*\d+)?x?|x|cons)$/i;
+  for (let match; (match = suffix.exec(stem)); stem = stem.slice(0, match.index).trim()) {
+    const tag = match[1].toLowerCase().replace(/[_\s-]/g, '');
+    if (tag === 'safebutnotgreat') tags.unshift('safe', 'notgreat');
+    else if (/^dn\d*x$/.test(tag)) tags.unshift(tag.slice(0, -1), 'x');
+    else tags.unshift(tag);
+  }
+  return { stem, tags: [...new Set(tags)] };
+}
 export function family(name) {
-  return normalize(name.replace(/\.[a-z0-9]+$/i, '').replace(/\([^)]*\)|\[[^\]]*\]/g, '').replace(/[_\s-]+dn.*$/i, '').replace(/[_\s-]+cons$/i, '').trim());
+  return normalize(renderName(name).stem);
 }
 export function matchSongs(filename, songs) {
   const key = family(filename);
@@ -130,4 +143,23 @@ export async function privateFeed(feed, root = process.cwd()) {
     if (tracks.length) albums.push({ ...album, tracks });
   }
   return { ...feed, albums };
+}
+
+export function draftAlbumReport(library, feed) {
+  const tunes = new Map(library.tracks.map(track => [track.id, track]));
+  return feed.albums.filter(album => library.albums[album.name]?.draft).map(album => {
+    const ids = library.albums[album.name].trackIds;
+    const published = album.tracks.map(track => ({ id: `site:${track.id}`, title: track.title }));
+    const selections = ids.map(id => [id, tunes.get(id)?.selectedVersion]);
+    return {
+      album: album.name,
+      draft: ids.map(id => ({ id, title: tunes.get(id)?.title || id })),
+      published,
+      added: ids.filter(id => !published.some(track => track.id === id)),
+      removed: published.filter(track => !ids.includes(track.id)),
+      duration: selections.reduce((seconds, [, version]) => seconds + (version?.duration || 0), 0),
+      warnings: selections.flatMap(([id, version]) => !version || version.missing ? [{ id, reason: 'Missing selected recording' }] :
+        version.clip ? [{ id, reason: 'Selected recording is a clip' }] : []),
+    };
+  });
 }

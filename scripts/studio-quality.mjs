@@ -1,19 +1,43 @@
+export const SONG_STAGES = ['Sketch', 'Shaped', 'Nearly there', 'Done'];
+export const VISUAL_STAGES = ['None', 'Default visuals', 'Locators in', 'Looks right'];
+export function worksheetVisual(track) {
+  const cards = track.shotCards || [];
+  if (cards.length && cards.every(card => card.status === 'looks-right')) return 'Looks right';
+  if (cards.length && cards.every(card => card.source === 'locators' && card.anchor?.locator)) return 'Locators in';
+  return track.visualStage || 'None';
+}
+
 // Manual production gates: no musical quality is inferred from file metadata.
+// pass: 'headphones' (first pass), 'speakers' (studio pass), 'finish'. hidden steps keep stored values but are not shown or counted.
 export const QUALITY_STEPS = [
-  { id: 'health', label: 'Project opens cleanly', detail: 'Resolve missing samples/plugins, confirm important devices sound right, and make a recoverable backup. Collect external files needed for the studio session.' },
-  { id: 'groove', label: 'Drums, rhythm and groove', detail: 'Check kick/bass timing, swing, velocity, fills and transitions in context. Keep intentional feel; do not quantize everything by default.' },
-  { id: 'arrangement', label: 'A/B arrangement', detail: 'Give sections clear roles and useful contrast. Preserve promising alternates before cuts; listen for repetition and weak transitions.' },
-  { id: 'balance', label: 'Balance and focus', detail: 'At a quiet listening level, identify the focal sound. Check masking, harshness and whether any part distracts from the musical idea.' },
-  { id: 'lowEnd', label: 'Low end and mono', detail: 'Check kick/bass space and phase, excessive sub energy, and important parts disappearing in mono. Use speakers and headphones sensibly.' },
-  { id: 'edits', label: 'Clean edits and automation', detail: 'Check clicks, abrupt fades, unwanted noise, automation jumps, transitions, and the start/end including reverb or delay tails.' },
-  { id: 'dynamics', label: 'Peaks and dynamics', detail: 'Check for unwanted clipping, distortion or pumping, including the loudest section. Preserve punch; inspect true peak at final delivery.' },
-  { id: 'translation', label: 'Playback translation', detail: 'Listen on headphones and another familiar system, and at low volume. Note problems that repeat rather than chasing every playback difference.' },
-  { id: 'levelMatch', label: 'Matched listening levels', detail: 'Turn the louder reference/version down for A/B. Equal peaks do not mean equal loudness. Compare short-term/integrated loudness and album transitions; agree delivery targets later.' },
-  { id: 'locators', label: 'Ableton locators', detail: 'Label the actual Intro/A/B/transitions/End as useful. Check them against this set; automatically detected website sections are not arrangement locators.' },
-  { id: 'freshListen', label: 'Fresh full-length listen', detail: 'Take a break, listen start to finish without editing, then record only specific remaining defects. Keep the next pass focused.' },
-  { id: 'safeExport', label: 'Verified export and _SAFE', detail: 'Check the rendered audio itself: correct version/range/tails, no unintended normalization or clipping, appropriate delivery format. Keep a dated _SAFE set/export and backup.' },
-  { id: 'releasePrep', label: 'Release details', detail: 'Confirm title, credits and any relevant sample permissions, intended album membership and order. Keep a lossless master and a listening copy.' },
+  { id: 'health', pass: 'headphones', label: 'Project opens cleanly', detail: 'No missing files or plugins. In Live: File → Manage Files → Locate missing files, then File → Collect All and Save (with a new set name) so everything lives in the project folder.' },
+  { id: 'locators', pass: 'headphones', label: 'Locators in', detail: 'Section locators added with the == / ~ / PEAK convention. These drive the visuals on the site.' },
+  { id: 'arrangement', pass: 'headphones', label: 'Arrangement satisfactory', detail: 'The song goes somewhere: each section earns its length and nothing repeats so long you would skip it.' },
+  { id: 'timing', pass: 'headphones', label: 'Timing issues fixed', detail: 'Kick and bass land together, no flams between layered drums, warped samples sit on the grid (check Warp markers), nothing drifts unless you meant it.' },
+  { id: 'groove', pass: 'headphones', label: 'Drums, rhythm and groove', detail: 'It makes you move. Try one groove from the Groove Pool on hats/perc at 30–60%, vary velocities, nudge ghost notes. Do not quantize everything.' },
+  { id: 'edits', pass: 'headphones', label: 'Random noises removed', detail: 'Clicks at clip edges (select clips → Create Fades, or 1–5 ms fades), stray notes, pops, reverb/delay tails cut off abruptly, noise at the start or end.' },
+  { id: 'freshListen', pass: 'headphones', label: 'Fresh full-length listen', detail: 'After a break, listen start to end without touching anything. Write one note.' },
+  { id: 'balance', pass: 'speakers', label: 'Main sound is clear', detail: 'Turn the volume very low. Can you still hear the hook/lead and the kick? If something else is louder than the hook, pull that fader down 1–2 dB rather than pushing the hook up.' },
+  { id: 'lowEnd', pass: 'speakers', label: 'Low end solid in mono', detail: 'Utility on Master, Width 0% for a moment: kick and bass should stay solid. Spectrum on Master: one clear owner below ~60 Hz. Utility Bass Mono at ~120 Hz on Master is a safe default.' },
+  { id: 'dynamics', pass: 'speakers', label: 'Loud parts hit, nothing clips', detail: 'Limiter last on Master, Ceiling −1 dB. If its gain reduction sits above ~3 dB most of the time the mix is squashed: turn the loudest element (usually kick or bass) down instead of limiting harder. Drops should feel bigger than breakdowns.' },
+  { id: 'levelMatch', pass: 'speakers', label: 'Compared with a reference at equal loudness', detail: 'Put a track you love on an audio track, set Audio To → Ext. Out so it skips your Master chain, add Utility and lower its gain until it sounds as loud as yours (a free LUFS meter such as Youlean makes this exact). Then switch between them. Louder always sounds better, so match first, then judge.' },
+  { id: 'translation', pass: 'speakers', label: 'Checked on phone and earbuds', detail: 'Play the render on a phone speaker, cheap earbuds and a laptop. Is the bass still felt (if not, add some saturation to it)? Is the lead still clear? Write one note.' },
+  { id: 'safeExport', pass: 'speakers', label: 'Rendered and listened back', detail: 'Rendered from bar 1 with the same name as the set into TRACKS I WILL RELEASE, and heard start to end.' },
+  { id: 'gigReady', pass: 'finish', label: "I'd play this in a club or in front of people", detail: 'The real finish line. Tick it when you would happily play it out.' },
+  { id: 'releasePrep', pass: 'finish', hidden: true, label: 'Release details', detail: 'Not used.' },
 ];
+export const SHOWN_STEPS = QUALITY_STEPS.filter(step => !step.hidden);
+export const PASSES = [
+  { id: 'headphones', label: 'Headphones pass' },
+  { id: 'speakers', label: 'Speakers pass' },
+  { id: 'all', label: 'All checks' },
+];
+export function stepsForPass(pass) {
+  return SHOWN_STEPS.filter(step => pass === 'all' || step.pass === pass || step.pass === 'finish');
+}
+export function doneCount(track, steps = SHOWN_STEPS) {
+  return steps.filter(step => track.qualityChecks?.[step.id]).length;
+}
 export function qualityFor(track) {
   return Object.fromEntries(QUALITY_STEPS.map(step => [step.id, step.id === 'locators' ? !!track.locatorsDone : !!track.qualityChecks?.[step.id]]));
 }

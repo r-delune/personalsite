@@ -51,7 +51,8 @@ const ready = tracks.filter((track: { storyboardReady: boolean }) => track.story
       const tracks = JSON.parse(data.textContent || '[]') as MediaItem[];
       if (tracks.some(track => track.id === id)) {
         data.dataset.demoStarted = '1';
-        void playTrack(id).then(() => { if ($player.get().id === id && $player.get().playing) enterPlayMode(); });
+        const time = Number(params.get('t'));
+        void playTrack(id, params.has('t') && Number.isFinite(time) ? Math.max(0, time) : undefined).then(() => { if ($player.get().id === id && $player.get().playing) enterPlayMode(); });
       }
     }
   }

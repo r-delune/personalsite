@@ -1,9 +1,10 @@
-import { stat, readFile } from 'node:fs/promises';
-import { readLibrary, saveLibrary, editAlbum } from './studio-library.mjs';
+import { basename } from 'node:path';
+import { stat, readFile, realpath } from 'node:fs/promises';
+import { readLibrary, saveLibrary, editAlbum, renderName } from './studio-library.mjs';
 import { studioStore, StudioError } from './studio-versions.mjs';
 import { albumSlug } from './showcase.mjs';
 import { createHash } from 'node:crypto';
-import { QUALITY_STEPS, qualityFor, verificationFor } from './studio-quality.mjs';
+import { QUALITY_STEPS, qualityFor, verificationFor, SONG_STAGES, VISUAL_STAGES, worksheetVisual } from './studio-quality.mjs';
 
 export function updateWorksheet(library, input) {
   if (input.revision !== library.revision) throw new StudioError('This worksheet changed elsewhere. Reload before saving.', 409);
@@ -22,7 +23,7 @@ export function updateWorksheet(library, input) {
       library.history.push({ at: new Date().toISOString(), action: 'session:move', id: input.id, beforeId: input.beforeId || null });
     }
   } else if (input.action === 'edit') {
-    const allowed = new Set(['notes', 'nextAction', 'title', 'status', 'locatorsDone', 'projectName', 'qualityChecks', 'projectVerified']);
+    const allowed = new Set(['notes', 'nextAction', 'title', 'status', 'locatorsDone', 'projectName', 'qualityChecks', 'projectVerified', 'skipped', 'parkedAt', 'visualNotes', 'songStage', 'visualStage', 'skipReason', 'gigStageAsked']);
     if (!input.patch || Object.keys(input.patch).some(key => !allowed.has(key))) throw new StudioError('Unsupported worksheet field.');
     const previous = {};
     for (const [key, value] of Object.entries(input.patch)) {
@@ -30,7 +31,9 @@ export function updateWorksheet(library, input) {
         if (!value || typeof value !== 'object' || Array.isArray(value) || Object.entries(value).some(([id, checked]) => !QUALITY_STEPS.some(step => step.id === id) || typeof checked !== 'boolean')) throw new StudioError('Invalid quality checklist.');
         continue;
       }
-      if (['locatorsDone', 'projectVerified'].includes(key) ? typeof value !== 'boolean' : typeof value !== 'string' || value.length > 8000) throw new StudioError('Invalid field value.');
+      if (['locatorsDone', 'projectVerified', 'skipped', 'gigStageAsked'].includes(key) ? typeof value !== 'boolean' : typeof value !== 'string' || value.length > 8000) throw new StudioError('Invalid field value.');
+      if (key === 'songStage' && !SONG_STAGES.includes(value)) throw new StudioError('Invalid song stage.');
+      if (key === 'visualStage' && !VISUAL_STAGES.slice(0, 2).includes(value)) throw new StudioError('Invalid manual visual stage.');
       if (['title', 'projectName'].includes(key) && !value.trim()) throw new StudioError('Names cannot be blank.');
     }
     if ('projectName' in input.patch && !track.project) throw new StudioError('No project association yet.');
@@ -49,6 +52,13 @@ export function updateWorksheet(library, input) {
         track.project.customName = true;
       } else track[key] = value;
     }
+    if ('skipped' in input.patch) {
+      if (track.skipped) track.skippedAt ||= new Date().toISOString();
+      else {
+        delete track.skippedAt;
+        delete track.skipReason;
+      }
+    }
     library.history.push({ at: new Date().toISOString(), action: 'worksheet:edit', id: track.id, previous, next: input.patch });
   } else throw new StudioError('Unknown worksheet action.');
 }
@@ -57,15 +67,42 @@ export function worksheetStore(root = process.cwd()) {
   async function update(input) {
     const operation = writes.then(async () => {
       const library = await readLibrary(root);
-      if (input.patch?.projectVerified) {
-        const project = library.tracks.find(track => track.id === input.id)?.project;
-        if (!project) throw new StudioError('No project to confirm.');
-        const before = await stat(project.path);
-        const sha = createHash('sha256').update(await readFile(project.path)).digest('hex');
-        const after = await stat(project.path);
-        if (sha !== project.sha256 || before.size !== after.size || before.mtimeMs !== after.mtimeMs) throw new StudioError('The Ableton set changed since scanning. Refresh project links before confirming.', 409);
+      if (input.action === 'acceptProject') {
+        if (input.revision !== library.revision) throw new StudioError('The worksheet changed. Reload and review the proposal again.', 409);
+        const track = library.tracks.find(track => track.id === input.id);
+        const proposal = track?.projectProposal;
+        if (!proposal || proposal.path !== input.path) throw new StudioError('This proposal is no longer available.', 409);
+        const path = await realpath(proposal.path).catch(() => null);
+        if (path !== proposal.path || !path.toLowerCase().endsWith('.als')) throw new StudioError('The proposed Ableton set is unavailable.', 404);
+        const before = await stat(path);
+        if (!before.isFile()) throw new StudioError('The proposed Ableton set is unavailable.', 404);
+        const sha256 = createHash('sha256').update(await readFile(path)).digest('hex');
+        const after = await stat(path);
+        if (sha256 !== proposal.sha256 || before.ino !== after.ino || before.dev !== after.dev || before.size !== after.size || before.mtimeMs !== after.mtimeMs) {
+          throw new StudioError('The proposed set changed. Refresh the proposal before linking it.', 409);
+        }
+        const previous = track.project;
+        const name = basename(path, '.als');
+        track.project = {
+          path, name, identity: `${after.dev}:${after.ino}`, bytes: after.size, mtimeMs: after.mtimeMs,
+          sha256, confidence: 'User accepted proposal', reason: proposal.reason, locators: null, review: false,
+          aliases: [...new Set([...(previous?.aliases || []), ...(previous ? [previous.name] : []), name])],
+        };
+        track.projectVerification = null;
+        track.projectCandidates = [];
+        delete track.projectProposal;
+        library.history.push({ at: new Date().toISOString(), action: 'project:acceptProposal', id: track.id, previous: previous || null, next: track.project });
+      } else {
+        if (input.patch?.projectVerified) {
+          const project = library.tracks.find(track => track.id === input.id)?.project;
+          if (!project) throw new StudioError('No project to confirm.');
+          const before = await stat(project.path);
+          const sha = createHash('sha256').update(await readFile(project.path)).digest('hex');
+          const after = await stat(project.path);
+          if (sha !== project.sha256 || before.size !== after.size || before.mtimeMs !== after.mtimeMs) throw new StudioError('The Ableton set changed since scanning. Refresh project links before confirming.', 409);
+        }
+        updateWorksheet(library, input);
       }
-      updateWorksheet(library, input);
       await saveLibrary(library, root);
       return { revision: library.revision };
     });
@@ -91,12 +128,21 @@ export function worksheetStore(root = process.cwd()) {
         unchanged = info.size === project.bytes && Math.abs(info.mtimeMs - project.mtimeMs) < .01;
         project = { ...project, changedSinceScan: !unchanged };
       } catch { project = { ...project, missing: true }; } }
+      const selectedEntry = track.versions?.find(version => version.localId === selected?.localId);
+      const newestRenderAt = Math.max(0, ...(track.versions || []).filter(version => !version.missing).map(version => version.mtimeMs || 0));
+      const lastVersionChange = library.history.findLast(entry => entry.id === track.id && entry.action === 'version:auto');
       const src = local ? `/__local-tracks/audio/${local.localId.slice(6)}` : original?.r2_url || '';
       const demo = local ? `/unreleased?track=${encodeURIComponent(local.localId)}&demo=1&returnTo=%2Fworksheet` : original ? `/music/${albumSlug(original.album)}?track=${original.id}&demo=1&returnTo=%2Fworksheet` : '';
-      return { id: track.id, title: track.title, aliases: track.aliases || [], status: track.status || '', nextAction: track.nextAction || '', notes: track.notes || '', locatorsDone: !!track.locatorsDone,
+      return { id: track.id, title: track.title, aliases: track.aliases || [], status: track.status || '', nextAction: track.nextAction || '', notes: track.notes || '', locatorsDone: !!track.locatorsDone, skipped: !!track.skipped, parkedAt: track.parkedAt || '', visualNotes: track.visualNotes || '',
+        songStage: track.songStage || 'Sketch', visualStage: worksheetVisual(track), manualVisualStage: track.visualStage || 'None',
+        skipReason: track.skipReason || '', skippedAt: track.skippedAt || '', gigStageAsked: !!track.gigStageAsked,
         albums: Object.entries(library.albums).filter(([, album]) => album.trackIds.includes(track.id)).map(([name]) => name),
-        project, projectVerification: verificationFor(track, unchanged), qualityChecks: qualityFor(track), projectCandidates: track.projectCandidates || [], src, demo, local: !!local, version: local?.localTitle || local?.title || original?.title || 'No playable recording',
-        duration: local?.duration || original?.duration_seconds || 0 };
+        project, projectProposal: track.projectProposal, projectVerification: verificationFor(track, unchanged), qualityChecks: qualityFor(track), projectCandidates: track.projectCandidates || [], src, demo, local: !!local, version: local?.localTitle || local?.title || original?.title || 'No playable recording',
+        duration: local?.duration || original?.duration_seconds || 0,
+        versionTags: selectedEntry?.tags || (selected ? renderName(selected.localTitle || selected.title || '').tags : []),
+        versionClip: !!selectedEntry?.clip, versionMissing: !!selected && !local,
+        newestRenderAt, newRenderAt: lastVersionChange?.at || '',
+        setSavedAfterRender: !!project && !project.missing && newestRenderAt > 0 && project.mtimeMs > newestRenderAt };
     }));
     return { revision: library.revision, tracks, albums: library.albums };
   }

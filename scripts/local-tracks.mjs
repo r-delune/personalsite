@@ -123,6 +123,7 @@ export function localTracks({ directory }) {
           injectRoute({ pattern: "/unreleased", entrypoint: "./src/lab/local-tracks.astro" });
           injectRoute({ pattern: "/studio", entrypoint: "./src/lab/studio.astro" });
           injectRoute({ pattern: "/worksheet", entrypoint: "./src/lab/worksheet.astro" });
+          injectRoute({ pattern: "/lab/storyboard", entrypoint: "./src/lab/storyboard.astro" });
         }
       },
       "astro:server:setup": ({ server }) => {
@@ -133,6 +134,10 @@ export function localTracks({ directory }) {
           delete req.headers["x-local-server-port"];
           if (address && typeof address === "object") req.headers["x-local-server-port"] = String(address.port);
           const url = new URL(req.url || "/", "http://localhost");
+          if (/^\/lab\/storyboard(?:\/|$)/.test(url.pathname) && (process.env.PHONE_DEV_SERVER === "1" || req.headers["x-phone-gateway"] || !["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress))) {
+            res.statusCode = 403;
+            return res.end();
+          }
           if (!url.pathname.startsWith("/__local-tracks/")) return next();
           if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress)) { res.statusCode = 403; return res.end(); }
           res.setHeader("Cache-Control", "no-store");
@@ -165,11 +170,17 @@ export function localTracks({ directory }) {
               if (url.pathname.endsWith('/worksheet')) {
                 if (input.action === 'openProject') {
                   const library = await readLibrary();
-                  const project = library.tracks.find(track => track.id === input.id)?.project;
-                  if (!project || !project.path.toLowerCase().endsWith('.als')) { res.statusCode = 404; return res.end('Associated Ableton set unavailable.'); }
-                  const path = await realpath(project.path);
-                  if (!path.toLowerCase().endsWith('.als') || !(await stat(path)).isFile()) { res.statusCode = 404; return res.end(); }
-                  await probe('open', [path]);
+                  const track = library.tracks.find(track => track.id === input.id);
+                  const project = track?.project;
+                  const alternatives = [track?.projectProposal, ...(project?.freshness?.newerCandidates || [])];
+                  const candidate = input.path === undefined ? project : alternatives.find(item => item?.path && item.path === input.path);
+                  const path = candidate?.path && await realpath(candidate.path).catch(() => null);
+                  if (!path || !path.toLowerCase().endsWith('.als') || !(await stat(path).catch(() => null))?.isFile()) {
+                    res.statusCode = 404;
+                    return res.end('This Ableton set is unavailable. Check that its folder or drive is accessible.');
+                  }
+                  try { await probe('open', [path]); }
+                  catch { res.statusCode = 500; return res.end('macOS could not open this set. Check that Ableton Live is installed and associated with .als files.'); }
                   result = { revision: library.revision };
                 } else result = await worksheet.update(input);
               } else {

@@ -49,7 +49,7 @@ test('quality gates are manual and working-set confirmation is tied to a fingerp
  const lib={revision:0,tracks:[track],albums:{},history:[]};
  assert.equal(Object.values(qualityFor(track)).filter(Boolean).length,0);
  updateWorksheet(lib,{revision:0,action:'edit',id:'a',expectedProjectSha256:track.project.sha256,patch:{qualityChecks:{groove:true,locators:true},projectVerified:true}});
- assert(qualityFor(track).groove);assert(qualityFor(track).locators);assert.equal(QUALITY_STEPS.length,13);
+ assert(qualityFor(track).groove);assert(qualityFor(track).locators);assert.equal(QUALITY_STEPS.length,15);
  assert(verificationFor(track).verified);assert(!verificationFor(track,false).verified);
  track.project.sha256='b'.repeat(64);assert(!verificationFor(track).verified);
  assert.throws(()=>updateWorksheet(lib,{revision:0,action:'edit',id:'a',patch:{qualityChecks:{invented:true}}}),/Invalid quality/);
@@ -64,4 +64,39 @@ test('confirmation refuses an actual set that changed after scanning',async()=>{
   await assert.rejects(worksheetStore(root).update({revision:0,action:'edit',id:'a',expectedProjectSha256:'a'.repeat(64),patch:{projectVerified:true}}),/changed since scanning/);
   assert.equal(JSON.parse(await readFile(join(root,'.local-tracks/studio/library.json'))).revision,0);
  }finally{await rm(root,{recursive:true,force:true});}
+});
+
+test('skip is a reversible flag, new checks are accepted, hidden checks are not counted',async()=>{
+ const { stepsForPass, doneCount, SHOWN_STEPS } = await import('../scripts/studio-quality.mjs');
+ const track={id:'a',title:'Sa Pa',qualityChecks:{releasePrep:true}};
+ const lib={revision:0,tracks:[track],albums:{},history:[]};
+ updateWorksheet(lib,{revision:0,action:'edit',id:'a',patch:{skipped:true}});assert.equal(track.skipped,true);
+ updateWorksheet(lib,{revision:0,action:'edit',id:'a',patch:{skipped:false}});assert.equal(track.skipped,false);
+ assert.throws(()=>updateWorksheet(lib,{revision:0,action:'edit',id:'a',patch:{skipped:'yes'}}),/Invalid field/);
+ updateWorksheet(lib,{revision:0,action:'edit',id:'a',patch:{qualityChecks:{timing:true,gigReady:true}}});
+ const q=qualityFor(track);assert(q.timing&&q.gigReady);
+ assert.equal(doneCount({qualityChecks:q}),2);assert(!SHOWN_STEPS.some(s=>s.id==='releasePrep'));
+ assert(stepsForPass('headphones').every(s=>s.pass!=='speakers'));assert(stepsForPass('speakers').some(s=>s.id==='gigReady'));
+});
+
+test('done for now stores a pass timestamp',()=>{
+ const track={id:'a',title:'Eve'};const lib={revision:0,tracks:[track],albums:{},history:[]};
+ updateWorksheet(lib,{revision:0,action:'edit',id:'a',patch:{parkedAt:'2026-11-14T07:00:00.000Z'}});
+ assert.equal(track.parkedAt,'2026-11-14T07:00:00.000Z');
+});
+
+test('worksheet keeps stage, skip reason and the one-time finish response on the tune', () => {
+  const track = { id: 'draft:test' };
+  const library = { tracks: [track], revision: 0, history: [] };
+  const edit = patch => updateWorksheet(library, { action: 'edit', id: track.id, patch, revision: 0 });
+  edit({ songStage: 'Shaped', visualStage: 'Default visuals', skipped: true, skipReason: 'Revisit arrangement', gigStageAsked: true });
+  assert.equal(track.songStage, 'Shaped');
+  assert.equal(track.visualStage, 'Default visuals');
+  assert.equal(track.skipReason, 'Revisit arrangement');
+  assert.ok(Number.isFinite(Date.parse(track.skippedAt)));
+  assert.equal(track.gigStageAsked, true);
+  assert.throws(() => edit({ visualStage: 'Looks right' }), /Invalid manual visual stage/);
+  edit({ skipped: false });
+  assert.equal(track.skipReason, undefined);
+  assert.equal(track.skippedAt, undefined);
 });

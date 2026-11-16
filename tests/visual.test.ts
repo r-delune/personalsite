@@ -182,8 +182,8 @@ test("approved playing caps, finite entrance/release, seek suppression and tempo
   p.step(.1, "playing"); assert.ok(p.pulse < .02);
   p.step(1.5, "paused"); assert.equal(p.pulse, 0); assert.equal(p.orbits, 0);
   assert.deepEqual(beatGrid(null, null, 1), beatGrid(120, 0, 1));
-  assert.deepEqual(beatGrid(120, .25, .25), {bar:0,beat:0});
-  assert.deepEqual(beatGrid(120, .25, 2.25), {bar:0,beat:0});
+  assert.deepEqual(beatGrid(120, .25, .25), {bar:0,beat:0,barIndex:0});
+  assert.deepEqual(beatGrid(120, .25, 2.25), {bar:0,beat:0,barIndex:1});
 });
 
 

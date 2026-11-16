@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "slug": "synthetic",
+  "runningOrder": ["site:1", "draft:abcdef123456"],
+  "tracks": {
+    "site:1": {
+      "role": "Opener",
+      "arc": "slow-build",
+      "peak": "soft",
+      "sig": "rain",
+      "cap": 3,
+      "handover": "Fade on the closing chord",
+      "note": "",
+      "status": "draft"
+    },
+    "draft:abcdef123456": {
+      "role": "Closer",
+      "arc": "fade",
+      "peak": "none",
+      "sig": "none",
+      "cap": 2,
+      "handover": "",
+      "note": "",
+      "status": "looks-right"
+    }
+  },
+  "album": { "motif": "rain", "ruleOverrides": {} }
+}

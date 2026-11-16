@@ -119,7 +119,7 @@ function scoreMean(score, start, end) {
  * @param {any} item
  * @param {any} score
  * @param {string[]} palette
- * @param {{cues?: object|null, layers?: object|null, authoring?: any, signature?:any, refinedHits?:any, surfaceLog?:any, surfaceSummary?:any, surfaceWorlds?:any, evidenceLog?:any}} [options]
+ * @param {{cues?: object|null, layers?: object|null, authoring?: any, albumTrack?: any, signature?:any, refinedHits?:any, surfaceLog?:any, surfaceSummary?:any, surfaceWorlds?:any, evidenceLog?:any}} [options]
  */
 export function makeStoryboard(item, score, palette, options = {}) {
   const {cues = null, layers = null}=options;
@@ -192,7 +192,7 @@ export function makeStoryboard(item, score, palette, options = {}) {
   options.surfaceSummary?.(surfaceReport);
   // Reviewed authoring composes before the additive ladder; it owns its sections.
   const authored=options.authoring&&!cues?compileAuthoring(options.authoring,result,score):result;
-  applyArcLadder(authored,scored,locatorStructure,cues?'reviewed':locatorStructure?'locators':'inferred');
+  applyArcLadder(authored,scored,locatorStructure,cues?'reviewed':locatorStructure?'locators':'inferred',cues?null:options.albumTrack);
   if(cues?.signature!==undefined)authored.arc.signatureOverride=true;
   if(cues?.markers.some(m=>m.kind==='peak'))delete authored.arc.peakInferred;
   if(authored!==result) {

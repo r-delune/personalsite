@@ -1,0 +1,66 @@
+---
+export const prerender = false;
+import Shell from "../layouts/Shell.astro";
+import { readLibrary } from "../../scripts/studio-library.mjs";
+import { shotAuthoringInput } from "../../scripts/shot-cards.mjs";
+import { parseLocator } from "../../scripts/locators.mjs";
+
+type Tune = { id: string; title: string };
+const library: { tracks: Tune[]; albums: Record<string, { trackIds: string[] }> } = await readLibrary();
+const album = Astro.url.searchParams.get("album") || "vu";
+if (album !== "vu") Astro.response.status = 404;
+Astro.response.headers.set("Cache-Control", "no-store");
+const byId = new Map(library.tracks.map(track => [track.id, track]));
+const tracks = album === "vu" ? (library.albums["Vũ"]?.trackIds || []).flatMap(id => {
+  const tune = byId.get(id);
+  return tune ? [{ ...tune, ...shotAuthoringInput(tune) }] : [];
+}) : [];
+const duration = tracks.reduce((total, track) => total + (track.selectedVersion?.duration || 0), 0);
+const time = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds) % 60).padStart(2, "0")}`;
+const boardHref = "/lab/storyboard?album=vu";
+---
+
+<Shell title="Vũ storyboard" section="music" noindex>
+  <div class="page-column inner-page storyboard-board" data-stage-exclude>
+    <h1 class="page-title">{album === "vu" ? "Vũ storyboard" : "Album unavailable"}</h1>
+    <a href="/worksheet">Production worksheet</a>
+    {tracks.length > 0 && <>
+      <nav aria-label="Album timeline">
+        <p>{tracks.length} tracks · {time(duration)}</p>
+        <ol class="lane">
+          {tracks.map(track => <li style={`--length:${Math.max(1, track.selectedVersion?.duration || 0)}`}><a href={`#${track.id}`}>{track.title}</a></li>)}
+        </ol>
+      </nav>
+      {tracks.map(track => <section class="track-strip" id={track.id}>
+        <h2>{track.title}</h2>
+        <p>{track.selectedVersion?.title ?? "No selected recording"} {track.selectedVersion && `· ${time(track.selectedVersion.duration)}`}</p>
+        <p>{track.project?.locators?.filter((marker: {name: string}) => parseLocator(marker).item.kind === "major").length || 0} convention majors</p>
+        {track.visualNotes && <p class="notes">{track.visualNotes}</p>}
+        {track.cards.length > 0 ? <ol class="cards">
+          {track.cards.map((card: {anchor: {locator?: string; fallbackT: number}; status: string; note: string; pose?: number}) => {
+            const version = track.selectedVersion;
+            const start = card.anchor.fallbackT;
+            const link = version && !version.missing ? `/unreleased?${new URLSearchParams({track:version.localId,demo:"1",t:String(start),returnTo:`${boardHref}#${track.id}`})}` : null;
+            return <li>
+              <strong>{card.anchor.locator || "Inferred section"}</strong>
+              <p>{time(start)} · {card.status}{card.pose !== undefined && ` · pose ${card.pose}`}</p>
+              {card.note && <p>{card.note}</p>}
+              {link && <a href={link}>Play section</a>}
+            </li>;
+          })}
+        </ol> : <p class="waiting">Draft cards pending</p>}
+      </section>)}
+    </>}
+  </div>
+</Shell>
+
+<style>
+  nav, .track-strip { margin-block: 2rem; }
+  .lane, .cards { display: flex; gap: .5rem; overflow-x: auto; list-style: none; padding: 0 0 .5rem; }
+  .lane li { flex: var(--length) 0 6rem; min-width: max-content; padding: .5rem; border-bottom: 1px solid currentColor; }
+  .track-strip { scroll-margin-top: 5rem; border-top: 1px solid #ffffff26; padding-top: 1rem; }
+  .track-strip h2, .track-strip p { margin: .5rem 0; }
+  .cards li { min-width: 10rem; border: 1px solid #ffffff26; border-radius: .5rem; padding: .75rem; }
+  .notes { white-space: pre-wrap; }
+  .waiting { color: #dec894; }
+</style>

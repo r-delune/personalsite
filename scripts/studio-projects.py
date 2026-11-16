@@ -3,11 +3,23 @@ import argparse, gzip, hashlib, json, os, re, sqlite3, sys
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+def locators(path):
+    try:
+        with open(path, 'rb') as handle: compressed = handle.read(2) == b'\x1f\x8b'
+        with (gzip.open(path, 'rb') if compressed else open(path, 'rb')) as handle:
+            xml = ET.parse(handle).getroot()
+        return [{'name': element.find('Name').get('Value', ''), 'beats': float(element.find('Time').get('Value'))}
+                for element in xml.findall('.//Locators/Locators/Locator') if element.find('Name') is not None and element.find('Time') is not None]
+    except Exception: return None
 parser = argparse.ArgumentParser()
 parser.add_argument('--library', type=Path, default=Path.cwd() / '.local-tracks/studio/library.json')
 parser.add_argument('--database', type=Path, default=Path.home() / '.roam-studio/samples.db')
 parser.add_argument('--projects-root', type=Path, default=Path.home() / 'Desktop/ROAM3/PROJECTS2026')
+parser.add_argument('--locators', type=Path)
 args = parser.parse_args()
+if args.locators:
+    print(json.dumps(locators(args.locators)))
+    sys.exit(0)
 library = json.loads(args.library.read_text())
 connection = sqlite3.connect(args.database.as_uri() + '?mode=ro&immutable=1', uri=True)
 linked = {}
@@ -28,14 +40,6 @@ for path in current:
 def norm(value): return re.sub('[^a-z0-9]', '', value.lower())
 def base(value):
     return norm(re.sub(r'[_\s-]+dn.*$', '', re.sub(r'\([^)]*\)|\[[^]]*\]', '', value), flags=re.I))
-def locators(path):
-    try:
-        with open(path, 'rb') as handle: compressed = handle.read(2) == b'\x1f\x8b'
-        with (gzip.open(path, 'rb') if compressed else open(path, 'rb')) as handle:
-            xml = ET.parse(handle).getroot()
-        return [{'name': element.find('Name').get('Value', ''), 'beats': float(element.find('Time').get('Value'))}
-                for element in xml.findall('.//Locators/Locators/Locator') if element.find('Name') is not None and element.find('Time') is not None]
-    except Exception: return None
 result = []
 for track in library['tracks']:
     old = track.get('project') or {}

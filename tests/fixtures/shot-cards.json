@@ -1,0 +1,21 @@
+[
+  {
+    "anchor": { "locator": "theme returns", "fallbackT": 580 },
+    "rung": 4,
+    "signature": true,
+    "rain": "auto",
+    "note": "",
+    "status": "looks-right",
+    "source": "locators",
+    "updatedAt": "2026-11-16T00:00:00Z"
+  },
+  {
+    "anchor": { "fallbackT": 250 },
+    "signature": false,
+    "rain": "off",
+    "note": "",
+    "status": "draft",
+    "source": "inferred",
+    "updatedAt": "2026-11-16T00:00:00Z"
+  }
+]

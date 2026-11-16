@@ -2,6 +2,11 @@
 // Development only: arrange the albums on /music, then publish in one click.
 export const prerender = false;
 import Shell from "../layouts/Shell.astro";
+import { readLibrary } from "../../scripts/studio-library.mjs";
+type DraftTrack = { id: string; title: string; selectedVersion?: { duration: number; missing?: boolean; clip?: boolean } };
+const library: { albums: Record<string, {trackIds: string[]}>; tracks: DraftTrack[] } = await readLibrary();
+const vuDraft = library.albums["Vũ"]?.trackIds.map(id => library.tracks.find(track => track.id === id)).filter(Boolean) ?? [];
+const draftDuration = Math.round(vuDraft.reduce((seconds, track) => seconds + (track?.selectedVersion?.duration || 0), 0));
 ---
 
 <Shell title="Albums — Brían Diolún" section="music" noindex>
@@ -11,6 +16,11 @@ import Shell from "../layouts/Shell.astro";
     <p class="albums-intro">
       Open an album to reorder, add or remove tracks. Everything saves as you go. Music, here and on the live site, changes only when you publish.
     </p>
+    {vuDraft.length > 0 && <details class="albums-note">
+      <summary>Vũ studio draft · {vuDraft.length} tracks · {Math.floor(draftDuration / 60)}:{String(draftDuration % 60).padStart(2, "0")}</summary>
+      <ol>{vuDraft.map(track => <li>{track?.title}{track?.selectedVersion?.missing && " · file missing"}{track?.selectedVersion?.clip && " · clip"}</li>)}</ol>
+      <a href="/worksheet">Open worksheet</a> · <a href="/lab/storyboard?album=vu">Open storyboard</a>
+    </details>}
     <div class="albums-bar">
       <span id="albums-summary" role="status" aria-live="polite">Loading albums…</span>
       <div class="albums-bar-actions">

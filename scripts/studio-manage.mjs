@@ -1,17 +1,18 @@
 import { readFile, writeFile, stat, mkdir, realpath } from 'node:fs/promises';
-import { basename } from 'node:path';
+import { basename, extname } from 'node:path';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { loadEnv } from 'vite';
 import { indexLocalTracks } from './local-tracks.mjs';
 import { studioStore } from './studio-versions.mjs';
-import { readLibrary, saveLibrary, matchSongs, family, editAlbum, importList } from './studio-library.mjs';
+import { readLibrary, saveLibrary, matchSongs, family, renderName, draftAlbumReport, editAlbum, importList } from './studio-library.mjs';
 const run = promisify(execFile);
 const root = process.cwd();
 const args = process.argv.slice(2);
 const command = args.shift();
 const apply = args.includes('--apply');
+const heldRenders = new Set(args.filter(arg => arg.startsWith('--hold=')).map(arg => arg.slice(7)));
 const feed = JSON.parse(await readFile('src/content/showcase.json', 'utf8'));
 const library = await readLibrary();
 const resolveTrack = text => {
@@ -36,14 +37,25 @@ if (command === 'refresh') {
       published.set(track.id, item);
     }
   }
-  const report = { scannedAt: new Date().toISOString(), recordings: index.tracks.length, matched: [], ambiguous: [], unmatched: [], selected: [], unchanged: [] };
+  const report = { scannedAt: new Date().toISOString(), recordings: index.tracks.length, matched: [], ambiguous: [], unmatched: [], selected: [], unchanged: [], versions: [], missing: [] };
   const discovered = new Set();
+  const knownById = new Map(library.tracks.flatMap(track => track.versions.map(version => [version.localId, track])));
+  const byStem = new Map([...index.files.values()].map(file => [file.path.toLowerCase(), file.path]));
+  const relativeRoot = file => file.path.slice(file.root.length + 1);
+  const matchingNames = library.tracks.map(track => ({
+    track,
+    families: new Set(track.versions.map(version => family(version.title || version.relativePath))),
+  }));
   for (const local of index.tracks) {
     const source = index.files.get(local.id.slice(6)); const info = await stat(source.path);
-    const relativePath = source.path.slice(source.root.length + 1);
+    const relativePath = relativeRoot(source);
+    const extension = extname(source.path);
+    const stem = source.path.slice(0, -extension.length);
+    if (extension.toLowerCase() === '.wav' && byStem.has(stem.toLowerCase() + '.mp3')) continue;
+    const masterPath = extension.toLowerCase() === '.mp3' ? byStem.get(stem.toLowerCase() + '.wav') : undefined;
     const matches = matchSongs(local.title, songs);
     // User explicitly identified AMBO_X1s21 as Sa Pa. Do not merge sapavmmbus with it.
-    const saPa = local.title === 'AMBO_X1s21';
+    const saPa = family(local.title) === family('AMBO_X1s21');
     const candidates = matches.flatMap(song => song.renderIds.filter(id => published.has(id)).map(id => ({ item: published.get(id), song })));
     const unique = [...new Map(candidates.map(candidate => [candidate.item.id, candidate])).values()];
     let item, reason;
@@ -53,8 +65,13 @@ if (command === 'refresh') {
       if (!item) throw new Error(`Missing recorded association ${association.id}`);
       reason = association.reason;
     }
+    else if (knownById.has(local.id)) { item = knownById.get(local.id); reason = 'Existing version identity'; }
     else if (unique.length === 1) { item = unique[0].item; reason = 'Unique Roam song/render alias association'; }
     else if (unique.length > 1) { report.ambiguous.push({ relativePath, candidates: unique.map(x => ({ id: x.item.id, title: x.item.title })) }); }
+    else if (matchingNames.filter(({ families }) => families.has(family(local.title))).length === 1) {
+      item = matchingNames.find(({ families }) => families.has(family(local.title))).track;
+      reason = 'Unique existing studio render family';
+    }
     else if (matches.length === 1 && !saPa) {
       const id = `roam:${matches[0].id}`;
       item = library.tracks.find(track => track.id === id);
@@ -73,7 +90,7 @@ if (command === 'refresh') {
       reason = saPa ? 'User rename: AMBO_X1s21 → Sa Pa' : 'Local family only; upstream association unconfirmed';
     }
     if (saPa) { item.aliases = [...new Set([...(item.aliases || []), 'AMBO_X1s21', 'Ambo'])]; }
-    const version = { localId: local.id, title: local.title, relativePath, sourcePath: source.path, bytes: info.size, mtimeMs: info.mtimeMs, duration: local.duration, reason, missing: false };
+    const version = { localId: local.id, title: local.title, relativePath, sourcePath: source.path, bytes: info.size, mtimeMs: info.mtimeMs, duration: local.duration, tags: renderName(local.title).tags, ...(masterPath ? { masterPath } : {}), reason, missing: false };
     const old = item.versions.find(version => version.localId === local.id);
     if (old) Object.assign(old, version); else item.versions.push(version);
     discovered.add(local.id);
@@ -82,37 +99,60 @@ if (command === 'refresh') {
   const store = studioStore();
   for (const item of library.tracks) {
     for (const version of item.versions) version.missing = !discovered.has(version.localId);
-    const eligible = item.versions.filter(version => !version.missing && !version.relativePath.startsWith('BIN/'));
-    // Prefer explicit higher version numbers, then latest mtime, never BIN over release candidates.
-    const rank = version => {
-      const name = version.title;
-      const numbers = [...name.matchAll(/(?:_dn_?|_cm)(\d+)/gi)].map(match => Number(match[1]));
-      return numbers.reduce((n, value) => n * 100 + value, 0);
-    };
-    eligible.sort((a, b) => rank(b) - rank(a) || b.mtimeMs - a.mtimeMs || a.relativePath.localeCompare(b.relativePath));
-    const chosen = eligible.find(version => version.localId === item.preferredVersionLocalId) || eligible[0]; if (!chosen) continue;
-    if (eligible[1] && rank(chosen) === rank(eligible[1]) && chosen.mtimeMs === eligible[1].mtimeMs && chosen.bytes !== eligible[1].bytes) {
-      report.ambiguous.push({ id: item.id, title: item.title, reason: 'Equally ranked different recordings', paths: eligible.slice(0, 2).map(v => v.relativePath) }); continue;
+    const previous = item.selectedVersion;
+    const current = item.versions.find(version => version.localId === previous?.localId && !version.missing);
+    let relinked;
+    if (previous && !current && previous.sha256) {
+      for (const version of item.versions.filter(version => !version.missing && version.bytes === previous.bytes && Math.abs(version.duration - previous.duration) < .05)) {
+        const hash = createHash('sha256').update(await readFile(version.sourcePath)).digest('hex');
+        if (hash === previous.sha256) {
+          relinked = version;
+          break;
+        }
+      }
+    }
+    for (const version of item.versions) {
+      // Keep existing clips flagged when a later edit changes the baseline length.
+      version.clip = Boolean(version !== current && version !== relinked && (version.clip || version.duration < 90 || version.duration < (previous?.duration ?? 0) * .4));
+    }
+    const eligible = item.versions.filter(version => !version.missing && !heldRenders.has(version.relativePath) && !/^BIN\//i.test(version.relativePath) && !version.clip && !version.tags?.includes('notgreat'));
+    eligible.sort((a, b) => b.mtimeMs - a.mtimeMs || a.relativePath.localeCompare(b.relativePath));
+    const newer = eligible.find(version => !previous || version.mtimeMs > previous.mtimeMs);
+    const chosen = relinked ?? (previous && !current ? undefined : newer ?? current);
+    const reason = relinked ? 'relinked by fingerprint' : chosen === newer ? 'Newest eligible render' : 'Existing selected version';
+    for (const version of item.versions.filter(version => !version.missing)) {
+      report.versions.push({ id: item.id, title: item.title, relativePath: version.relativePath, tags: version.tags,
+        duration: version.duration, reason: version === chosen ? reason : heldRenders.has(version.relativePath) ? 'Held for review' : version.clip ? 'Clip' : version.tags?.includes('notgreat') ? 'Tagged notgreat' : /^BIN\//i.test(version.relativePath) ? 'BIN recording' : 'Alternative version' });
+    }
+    if (!chosen) {
+      if (previous) {
+        report.missing.push({ id: item.id, title: item.title, relativePath: previous.relativePath });
+        previous.missing = true;
+      }
+      continue;
     }
     const sha256 = createHash('sha256').update(await readFile(chosen.sourcePath)).digest('hex');
+    if (!previous || previous.sha256 !== sha256 || previous.localId !== chosen.localId) {
+      report.selected.push({ id: item.id, title: item.title, relativePath: chosen.relativePath, reason });
+    }
     const selection = { ...chosen, sha256, localTitle: chosen.title, selectedAt: new Date().toISOString(), pendingResync: true };
     if (item.id.startsWith('site:')) {
       const id = item.id.slice(5), state = await store.read(), previous = state.selections[id];
       if (previous?.sha256 === sha256 && previous.sourcePath === chosen.sourcePath && previous.mtimeMs === chosen.mtimeMs) report.unchanged.push(item.title);
       else {
-        report.selected.push({ id: item.id, title: item.title, relativePath: chosen.relativePath, reason: chosen.reason });
         if (apply) await store.update({ action: 'select', id, localId: chosen.localId, revision: state.revision }, index);
       }
     }
     // Preserve previous local audio identity in the library history as files are replaced.
-    if (apply && item.selectedVersion?.sha256 !== sha256) library.history.push({ at: new Date().toISOString(), action: 'version:auto', id: item.id, previous: item.selectedVersion || null, next: selection });
+    if (apply && (previous?.sha256 !== sha256 || previous?.localId !== chosen.localId)) library.history.push({ at: new Date().toISOString(), action: 'version:auto', id: item.id, previous: item.selectedVersion || null, next: selection });
     if (apply) item.selectedVersion = selection;
     for (const version of item.versions) version.selected = version.localId === (apply ? chosen.localId : item.selectedVersion?.localId);
   }
   if (apply) await saveLibrary(library);
+  report.albums = draftAlbumReport(library, feed);
   await mkdir('.local-tracks/studio', { recursive: true });
   await writeFile('.local-tracks/studio/match-report.json', JSON.stringify(report, null, 2) + '\n');
-  console.log(JSON.stringify({ apply, recordings: report.recordings, publishedVersions: report.selected, unchanged: report.unchanged.length, ambiguous: report.ambiguous, masterTunes: library.tracks.length }, null, 2));
+  console.log(JSON.stringify({ apply, recordings: report.recordings, publishedVersions: report.selected, unchanged: report.unchanged.length, ambiguous: report.ambiguous, masterTunes: library.tracks.length, albums: report.albums }, null, 2));
 } else if (command === 'projects') {
   const { stdout } = await run('python3', ['scripts/studio-projects.py'], { maxBuffer: 16 * 1024 * 1024 });
   for (const item of JSON.parse(stdout)) {
@@ -132,8 +172,11 @@ if (command === 'refresh') {
   const track = resolveTrack(id), actual = await realpath(path), info = await stat(actual);
   if (!info.isFile() || !actual.toLowerCase().endsWith('.als')) throw new Error('Choose an existing Ableton .als set');
   const previous = track.project;
+  const { stdout } = await run('python3', ['scripts/studio-projects.py', '--locators', actual]);
+  const locators = JSON.parse(stdout);
+  const reason = args[2] || 'Project path supplied through chat';
   track.project = { path: actual, name: basename(actual, '.als'), identity: `${info.dev}:${info.ino}`, bytes: info.size, mtimeMs: info.mtimeMs,
-    sha256: createHash('sha256').update(await readFile(actual)).digest('hex'), confidence: 'User association', reason: 'Project path supplied through chat', locators: null, review: false,
+    sha256: createHash('sha256').update(await readFile(actual)).digest('hex'), confidence: 'User association', reason, locators, review: false,
     aliases: [...new Set([...(previous?.aliases || []), ...(previous ? [previous.name] : []), basename(actual, '.als')])] };
   library.history.push({ at: new Date().toISOString(), action: 'project:set', id: track.id, previous: previous || null, next: track.project });
   await saveLibrary(library);
