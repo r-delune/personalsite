@@ -394,17 +394,30 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
       }
       const hash = createHash("sha256").update(readFileSync(mp3)).digest("hex").slice(0, 16);
       const key = `site-tracks/${hash}.mp3`;
-      await run("npx", ["--yes", "wrangler@4.81.0", "r2", "object", "put", `roam-tracks/${key}`, "--file", mp3,
-        "--content-type", "audio/mpeg", "--cache-control", "public, max-age=31536000, immutable", "--remote"]);
       const src = `https://audio.rdelune.dev/${key}`;
-      const check = await fetch(src, { method: "HEAD" });
-      if (!check.ok) throw new Error(`"${added.local.title}" uploaded, but ${src} is not reachable yet (${check.status}).`);
+      const reachable = async () => { try { return (await fetch(src, { method: "HEAD" })).ok; } catch { return false; } };
+      // Same bytes, same key: a file uploaded by an earlier, interrupted publish is reused.
+      if (!(await reachable())) {
+        for (let attempt = 1; ; attempt++) {
+          try {
+            await run("npx", ["--yes", "wrangler@4.81.0", "r2", "object", "put", `roam-tracks/${key}`, "--file", mp3,
+              "--content-type", "audio/mpeg", "--cache-control", "public, max-age=31536000, immutable", "--remote"]);
+            break;
+          } catch (error) {
+            if (attempt >= 3) throw error;
+            step(`Upload of "${added.local.title}" failed; retrying (${attempt + 1} of 3)`);
+            await new Promise((resolve) => setTimeout(resolve, 5000 * attempt));
+          }
+        }
+        if (!(await reachable())) throw new Error(`"${added.local.title}" uploaded, but ${src} is not reachable yet.`);
+      }
       done.set(added.local.localId, src);
+      // Record each upload straight away, so an interrupted publish resumes where it stopped.
+      const edits = readEdits(root);
+      for (const value of Object.values(edits.albums))
+        for (const entry of value.added || []) if (entry.local?.localId === added.local.localId) entry.local.src = src;
+      write(edits);
     }
-    const edits = readEdits(root);
-    for (const value of Object.values(edits.albums))
-      for (const added of value.added || []) if (added.local && done.has(added.local.localId)) added.local.src = done.get(added.local.localId);
-    write(edits);
   }
   // Snapshot taken when a publish starts; written as "live" if it succeeds.
   const liveSnapshot = () => {

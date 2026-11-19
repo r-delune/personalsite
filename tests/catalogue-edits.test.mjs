@@ -92,6 +92,31 @@ test("publishing uploads added local recordings first", async (t) => {
   state = await editor.change({ revision: state.revision, action: "add-local", album: "Old", localId });
   const calls = [];
   const realFetch = globalThis.fetch;
+  let uploaded = false;
+  globalThis.fetch = async () => ({ ok: uploaded, status: uploaded ? 200 : 404 });
+  t.after(() => { globalThis.fetch = realFetch; });
+  let failures = 1;
+  await editor.uploadPending({
+    step: () => {},
+    run: async (command, args) => {
+      calls.push(command);
+      if (command === "ffmpeg") writeFileSync(args.at(-1), "mp3 bytes");
+      if (command === "npx" && failures-- > 0) throw new Error("fetch failed");
+      if (command === "npx") uploaded = true;
+    },
+  });
+  assert.deepEqual(calls, ["ffmpeg", "npx", "npx"], "a dropped upload is retried");
+  const edits = JSON.parse(readFileSync(join(root, "inputs/catalogue-edits.json"), "utf8"));
+  const src = edits.albums.Old.added[0].local.src;
+  assert.match(src, /^https:\/\/audio\.rdelune\.dev\/site-tracks\/[a-f0-9]{16}\.mp3$/);
+  assert.equal(applyCatalogueEdits(feed, edits).albums.find((a) => a.name === "Old").tracks.at(-1).r2_url, src);
+});
+test("an interrupted publish reuses recordings already on R2", async (t) => {
+  const { root, editor } = fixture(t, { localIndex });
+  let state = await editor.state();
+  state = await editor.change({ revision: state.revision, action: "add-local", album: "Old", localId });
+  const calls = [];
+  const realFetch = globalThis.fetch;
   globalThis.fetch = async () => ({ ok: true, status: 200 });
   t.after(() => { globalThis.fetch = realFetch; });
   await editor.uploadPending({
@@ -101,11 +126,9 @@ test("publishing uploads added local recordings first", async (t) => {
       if (command === "ffmpeg") writeFileSync(args.at(-1), "mp3 bytes");
     },
   });
-  assert.deepEqual(calls, ["ffmpeg", "npx"]);
+  assert.deepEqual(calls, ["ffmpeg"], "no second upload of the same bytes");
   const edits = JSON.parse(readFileSync(join(root, "inputs/catalogue-edits.json"), "utf8"));
-  const src = edits.albums.Old.added[0].local.src;
-  assert.match(src, /^https:\/\/audio\.rdelune\.dev\/site-tracks\/[a-f0-9]{16}\.mp3$/);
-  assert.equal(applyCatalogueEdits(feed, edits).albums.find((a) => a.name === "Old").tracks.at(-1).r2_url, src);
+  assert.match(edits.albums.Old.added[0].local.src, /^https:\/\/audio\.rdelune\.dev\/site-tracks\/[a-f0-9]{16}\.mp3$/);
 });
 test("tunes open their most recently used Ableton set", async (t) => {
   const { root, editor } = fixture(t, { localIndex });
