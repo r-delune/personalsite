@@ -63,9 +63,9 @@ const nav: { name: string; href: string; devOnly?: boolean }[] = [
   { name: "Mixes", href: "/mixes" },
   ...(import.meta.env.DEV ? [{ name: "Local", href: "/unreleased", devOnly: true }] : []),
   ...(import.meta.env.DEV ? [{ name: "Writing", href: "/writing?edit=1", devOnly: true }] : []),
-  ...(import.meta.env.DEV ? [{ name: "Projects", href: "/projects", devOnly: true }] : []),
   ...(import.meta.env.DEV ? [{ name: "Albums", href: "/albums", devOnly: true }] : []),
   ...(!import.meta.env.DEV && published.length ? [{ name: "Writing", href: "/writing" }] : []),
+  { name: "Projects", href: "/projects" },
   { name: "About", href: "/about" },
   // Dev only: the background viewer at /sky (src/lab). Never in production.
   ...(import.meta.env.DEV ? [{ name: "Sky", href: "/sky", devOnly: true }] : []),

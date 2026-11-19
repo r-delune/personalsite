@@ -44,7 +44,7 @@ for (const post of livePosts) {
 }
 const writingPaths = livePosts.length ? [] : ["writing", "writing.html", "rss.xml"];
 for (const path of ["writing/desk", "writing/desk.html"]) await assert.rejects(stat(join(root, path)), { code: "ENOENT" }, `${path}: the writing desk must not be published`);
-for (const path of ["worksheet", "worksheet.html", "studio", "studio.html", "projects", "projects.html", "unreleased", "unreleased.html", ...writingPaths, "sky", "sky.html", "lab", "lab.html", "cues", "cues.html", "photo-review", "photo-review.html", "albums", "albums.html"]) {
+for (const path of ["worksheet", "worksheet.html", "studio", "studio.html", "unreleased", "unreleased.html", ...writingPaths, "sky", "sky.html", "lab", "lab.html", "cues", "cues.html", "photo-review", "photo-review.html", "albums", "albums.html"]) {
   await assert.rejects(stat(join(root, path)), { code: "ENOENT" }, `${path}: development content must not be published`);
 }
 for (const path of pages) {
@@ -55,7 +55,7 @@ for (const path of pages) {
   assert(html.includes(`/poster/${posterGroup}.avif`), `${path}: incorrect first-paint poster`);
   const publicText = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "").replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "");
   assert(!/Framing:|\b(?:fps|GPU|DPR)\b/.test(publicText), `${path}: debug readout on public page`);
-  assert(!/href=["']\/(?:worksheet|studio|projects|unreleased|sky|cues|lab|photo-review|albums)(?:\/|["'?#])/.test(html), `${path}: development navigation on public page`);
+  assert(!/href=["']\/(?:worksheet|studio|unreleased|sky|cues|lab|photo-review|albums)(?:\/|["'?#])/.test(html), `${path}: development navigation on public page`);
   if (!livePosts.length) assert(!/href=["']\/(?:writing|rss\.xml)(?:\/|["'?#])/.test(html), `${path}: writing link while writing is unpublished`);
   assert(!/href=["']\/writing\/desk|__writing/.test(html), `${path}: writing desk link on public page`);
   assert(!html.includes("/__local-tracks/") && !html.includes("local-track-catalogue"), `${path}: local tracks leaked into build`);

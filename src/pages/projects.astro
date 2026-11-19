@@ -1,0 +1,161 @@
+---
+import Shell from "../layouts/Shell.astro";
+import roamStudio from "../lab/projects/roam-manager.png";
+const external = { target: "_blank", rel: "noreferrer" };
+
+// Trail races from my ITRA profile, newest first. Place is among men.
+const itra = "https://itra.run/RunnerSpace/dillon.brian.4195938";
+const races = [
+  { date: "Sep 2026", race: "Vietnam Mountain Marathon · Ultra 100 km", where: "Vietnam", km: 102, gain: 5384, time: "26:06:13", place: 87 },
+  { date: "Sep 2025", race: "Pirin Ultra · 68 km", where: "Bulgaria", km: 68, gain: 4378, time: "12:00:46", place: 9 },
+  { date: "Sep 2024", race: "Pirin Ultra · 66 km", where: "Bulgaria", km: 66, gain: 4400, time: "13:34:35", place: 36 },
+  { date: "Mar 2024", race: "Kachong Trail · 50 km", where: "Thailand", km: 51, gain: 950, time: "7:31:40", place: 12 },
+  { date: "Sep 2023", race: "Pirin Ultra · 66 km", where: "Bulgaria", km: 68, gain: 4070, time: "15:04:08", place: 45 },
+  { date: "Jul 2021", race: "Gaelforce Mountain Run · 22 km", where: "Ireland", km: 21, gain: 1615, time: "5:08:00", place: 94 },
+];
+const climbed = races.reduce((sum, r) => sum + r.gain, 0);
+const best = Math.min(...races.map((r) => r.place));
+const ordinal = (n: number) => `${n}${["th", "st", "nd", "rd"][(n % 100 >= 11 && n % 100 <= 13) || n % 10 > 3 ? 0 : n % 10]}`;
+---
+
+<Shell title="Projects — Brían Diolún" section="projects" description="What Brían Diolún is building now: health-data tooling, a music library app, an audiovisual site and a personal AI agent, plus the platforms he built before.">
+  <div class="page-column inner-page reading-page projects-page">
+    <header data-stage-exclude class="projects-intro">
+      <h1 class="page-title">Projects</h1>
+      <p class="lede">What I’m building now, and a few things I’ve built before.</p>
+    </header>
+
+    <section data-stage-exclude class="project-group" aria-labelledby="now-title">
+      <h2 id="now-title" class="micro group-title">Now</h2>
+
+      <article id="fhir-preflight" class="project" aria-labelledby="fhir-title">
+        <p class="project-kind micro">Health data · AI governance <span class="status">In progress</span></p>
+        <h3 id="fhir-title">FHIR Preflight</h3>
+        <p class="deck">Checking health data before integration, with AI explanations that are governed.</p>
+        <p>A working demo that checks FHIR health-data messages against a defined profile using the official HL7 validator, then explains each problem in plain English with a hosted open-source AI model. The validator alone decides pass or fail. The AI only explains, and a person reviews every explanation before it goes into the report.</p>
+        <p>The engineering is half of it. The other half is the governance record. The project is built under an IEC 62304-inspired lifecycle, with requirements, risk management, decision records, a list of third-party components, traceability from each requirement to its tests, and a build journal that records what went wrong as well as what worked. It also includes an EU AI Act applicability assessment and an MDR intended-purpose analysis. All of it can be browsed inside the app.</p>
+        <p>The code was written with an AI coding agent, working under the same rules: stop at every checkpoint, record every decision, and never claim approval it doesn’t have. Synthetic data only. No compliance is claimed.</p>
+        <p class="stack micro">Python · FastAPI · HL7 FHIR validator · vLLM · Qwen3 · Modal · Docker</p>
+      </article>
+
+      <article id="roam-studio" class="project" aria-labelledby="roam-title">
+        <p class="project-kind micro">Desktop app <span class="status">macOS beta</span></p>
+        <h3 id="roam-title">Roam Studio</h3>
+        <p class="deck">Making sense of years of unfinished music.</p>
+        <p>I built Roam Studio to organise my own music library: scattered projects, missing samples, and renders whose names stopped meaning anything a long time ago. It brings projects and audio together into songs, tracks progress with statuses, tags and notes, and helps shape albums with a DAW-style sequencing timeline. Everything stays on your machine.</p>
+        <figure>
+          <a href={roamStudio.src} {...external} aria-label="View full Roam Studio screenshot">
+            <img src={roamStudio.src} width={roamStudio.width} height={roamStudio.height} alt="Roam Studio showing unassigned audio, organised songs and albums side by side" loading="lazy" />
+          </a>
+        </figure>
+        <a class="project-link" href="https://rdelune.dev/products/roam-studio/" {...external}>Explore Roam Studio ↗</a>
+      </article>
+
+      <article id="this-site" class="project" aria-labelledby="site-title">
+        <p class="project-kind micro">Audiovisual website <span class="status">Ongoing</span></p>
+        <h3 id="site-title">This site</h3>
+        <p class="deck">A home for my music, and an experiment of its own.</p>
+        <p>My releases and DJ mixes in one listening space. The visuals follow each track’s structure, building through its sections and turning at the moments I mark in the arrangement, so every song gets its own arc. Built with Astro, three.js and the Web Audio API.</p>
+        <a class="project-link" href="/music">Listen →</a>
+      </article>
+
+      <article id="personal-brain" class="project" aria-labelledby="brain-title">
+        <p class="project-kind micro">AI agent · Hermes <span class="status">In progress</span></p>
+        <h3 id="brain-title">A personal brain</h3>
+        <p class="deck">An agent that helps me navigate my life.</p>
+        <p>A Hermes-based agent that keeps track of what I’m working on and helps me plan what’s next. Once a day it also updates the visuals on this site, so the sky you see changes over time.</p>
+      </article>
+
+      <article id="rdelune" class="project" aria-labelledby="rdelune-title">
+        <p class="project-kind micro">Independent practice <span class="status">Since 2026</span></p>
+        <h3 id="rdelune-title">rdelune</h3>
+        <p class="deck">Engineering, privacy and AI governance for founders and product teams.</p>
+        <p>After years building research and health-tech platforms, I started rdelune to work directly with teams on architecture, privacy and EU AI Act readiness, before a launch, a customer security review or a raise.</p>
+        <a class="project-link" href="https://rdelune.dev" {...external}>Visit rdelune ↗</a>
+      </article>
+
+      <article id="running" class="project" aria-labelledby="running-title">
+        <p class="project-kind micro">Trail running <span class="status">Next: 100 miles, 2027</span></p>
+        <h3 id="running-title">Road to 160 km</h3>
+        <p class="deck">Mountain ultras, working towards my first 100-mile race.</p>
+        <dl class="running-stats">
+          <div><dt class="micro">Races</dt><dd>{races.length}</dd></div>
+          <div><dt class="micro">Longest</dt><dd>{Math.max(...races.map((r) => r.km))} km</dd></div>
+          <div><dt class="micro">Climbed</dt><dd>{climbed.toLocaleString("en-IE")} m</dd></div>
+          <div><dt class="micro">Best place</dt><dd>{ordinal(best)}</dd></div>
+        </dl>
+        <ol class="running-races">
+          {races.map((r) => (
+            <li>
+              <span class="micro">{r.date}</span>
+              <span class="running-race">{r.race}<span class="running-where">{r.where} · {r.km} km · {r.gain.toLocaleString("en-IE")} m+</span></span>
+              <span class="micro running-time">{r.time}</span>
+              <span class="micro running-place" title="Place among men">{ordinal(r.place)}</span>
+            </li>
+          ))}
+        </ol>
+        <a class="project-link" href={itra} {...external}>ITRA runner profile ↗</a>
+      </article>
+    </section>
+
+    <section data-stage-exclude class="project-group" aria-labelledby="before-title">
+      <h2 id="before-title" class="micro group-title">Before</h2>
+      <p class="group-intro">Two platforms I took from research to real use as founding engineer and technical lead at University College Cork.</p>
+
+      <a class="project project-past" href="https://rdelune.dev/portfolio/myuse/" {...external}>
+        <p class="project-kind micro">Digital health · 2019 – 2026</p>
+        <h3>MyUSE <span aria-hidden="true">↗</span></h3>
+        <p>A privacy-first harm-reduction service for university students, built from research outlines to more than 10,000 registered users. Selected for ESHEILD, a Department of Health-funded programme bringing it to six Irish higher-education institutions.</p>
+      </a>
+      <a class="project project-past" href="https://rdelune.dev/portfolio/commpal/" {...external}>
+        <p class="project-kind micro">Clinical AI · 2022 – 2026</p>
+        <h3>CommPAL <span aria-hidden="true">↗</span></h3>
+        <p>AI decision support for palliative-care triage and nurse caseload planning, now the Kare Nua spin-out. I designed the architecture across the clinical app, the hospital data platform, model integration and infrastructure, built with medical-device standards in mind.</p>
+      </a>
+      <a class="project-link cv-link" href="/about#work">Work & CV →</a>
+    </section>
+  </div>
+</Shell>
+
+<style>
+  .projects-page { max-width: 820px; }
+  .projects-intro { margin-bottom: 40px; }
+  .lede { max-width: 540px; font-size: 18px; line-height: 1.7; color: #bbc4d0; margin-top: 16px; }
+  .project-group { margin-bottom: 56px; }
+  .group-title { margin: 0 0 8px; color: var(--fg-dim); letter-spacing: .12em; font-size: 10px; font-weight: inherit; text-transform: uppercase; }
+  .group-intro { max-width: 620px; color: #aab5c4; font-size: 14px; line-height: 1.75; margin: 0 0 8px; }
+  .project { display: block; border-top: 1px solid var(--line); padding: 28px 0 32px; scroll-margin-top: 100px; }
+  .project-kind { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; color: #9eacbb; letter-spacing: .06em; font-size: 10px; }
+  .status { color: #b1c4dc; }
+  .status::before { content: "·"; margin-right: 14px; color: var(--fg-dim); }
+  .project h3 { margin: 0; font-size: 22px; font-weight: 450; letter-spacing: -.025em; color: #dfe5ee; }
+  .deck { margin: 6px 0 14px; color: #c5cdd8; font-size: 15px; line-height: 1.6; }
+  .project p:not(.project-kind):not(.deck):not(.stack) { max-width: 640px; color: #aab5c4; font-size: 14px; line-height: 1.85; margin: 0 0 12px; }
+  .stack { color: var(--fg-dim); letter-spacing: .02em; margin: 16px 0 0; }
+  figure { margin: 20px 0 16px; }
+  figure a { display: block; border: 1px solid #ffffff24; border-radius: 5px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; }
+  .project-link { display: inline-block; color: #b1c4dc; font-size: 13px; margin-top: 8px; }
+  .project-link:hover, .project-past:hover h3 { color: var(--accent); }
+  .project-past h3 { display: flex; justify-content: space-between; font-size: 18px; }
+  .project-past { padding: 22px 0 24px; }
+  .cv-link { margin-top: 12px; }
+
+  .running-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 20px 0 8px; max-width: 640px; }
+  .running-stats div { border-top: 1px solid #ffffff26; padding-top: 10px; }
+  .running-stats dt { color: var(--fg-dim); }
+  .running-stats dd { margin: 4px 0 0; font-size: 20px; letter-spacing: -0.02em; color: var(--fg); font-variant-numeric: tabular-nums; }
+  .running-races { list-style: none; margin: 16px 0 8px; padding: 0; max-width: 640px; }
+  .running-races li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto 44px; gap: 14px; align-items: baseline; padding: 10px 0; border-top: 1px solid #ffffff12; font-size: 14px; color: #c9d0d9; }
+  .running-where { display: block; color: var(--fg-dim); font-size: 12px; }
+  .running-time, .running-place { color: var(--fg-muted); font-variant-numeric: tabular-nums; text-align: right; }
+
+  @media (min-width: 768px) {
+    .projects-page { margin-left: clamp(240px, 24vw, 340px); }
+  }
+  @media (max-width: 640px) {
+    .running-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .running-races li { grid-template-columns: 56px minmax(0, 1fr) auto; }
+    .running-time { display: none; }
+  }
+</style>
