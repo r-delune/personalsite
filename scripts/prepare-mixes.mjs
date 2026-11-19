@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { resolveMixMood } from "../src/components/stage/moods.ts";
-import { parseTracklist, validateTracklist } from "../src/lib/tracklist.mjs";
+import { parseTracklist, tracklistRows, validateTracklist } from "../src/lib/tracklist.mjs";
 // Build-time ingest projection: only named, validated chapters reach HTML/client JSON.
 export function prepareMixes(
   root = process.cwd(),
@@ -14,13 +14,15 @@ export function prepareMixes(
   ).map((mix) => {
     const { tracklistFile, tracklist = [], ...rest } = mix;
     let suggestedCues = [];
+    let trackNames = [];
     let chapters = validateTracklist(tracklist, mix.duration);
     if (tracklistFile) {
-      const result = parseTracklist(
-        tracklists.get(tracklistFile) ??
-          readFileSync(join(root, tracklistFile), "utf8"),
-        mix.duration,
-      );
+      const text = tracklists.get(tracklistFile) ?? readFileSync(join(root, tracklistFile), "utf8");
+      // Named tracks in order, for pages without confirmed chapters. Times only when confirmed.
+      trackNames = tracklistRows(text)
+        .filter((row) => row.named)
+        .map((row) => ({ artist: row.artist.trim(), title: row.title.trim(), ...(row.confirmed && row.at !== null ? { at: row.at } : {}) }));
+      const result = parseTracklist(text, mix.duration);
       chapters = result.chapters;
       suggestedCues = result.suggestions;
       if (result.droppedLines.length)
@@ -32,6 +34,7 @@ export function prepareMixes(
       ...rest,
       mood: resolveMixMood(mix),
       tracklist: chapters,
+      trackNames,
       ...(suggestedCues.length ? { suggestedCues } : {}),
     };
   });

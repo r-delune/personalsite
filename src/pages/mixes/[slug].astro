@@ -5,6 +5,7 @@ import { mixes, time } from "../../lib/catalogue";
 export const getStaticPaths = () =>
   mixes.map((mix) => ({ params: { slug: mix.slug }, props: { mix } }));
 const { mix } = Astro.props;
+const names = ((mix as { trackNames?: { artist: string; title: string; at?: number }[] }).trackNames ?? []);
 ---
 
 <Shell
@@ -64,5 +65,32 @@ const { mix } = Astro.props;
         Listen on Mixcloud ↗
       </a>
     )}
+    {(!mix.src || !mix.tracklist.length) && names.length > 0 && (
+      <section class="mix-tracknames route-body" aria-labelledby="tracknames-heading">
+        <h2 id="tracknames-heading" class="micro">Tracklist</h2>
+        <ol>
+          {names.map((track) => (
+            <li>
+              {track.at !== undefined && <span class="micro track-time">{time(track.at)}</span>}
+              <span class="track-artist">{track.artist}</span> – <span class="track-title">{track.title}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+    )}
+    {mix.src && mix.mixcloudUrl && (
+      <a href={mix.mixcloudUrl} class="quiet-link micro" target="_blank" rel="noreferrer">
+        Also on Mixcloud ↗
+      </a>
+    )}
   </div>
 </Shell>
+
+<style>
+  .mix-tracknames { margin-top: 2rem; max-width: 40rem; }
+  .mix-tracknames h2 { color: var(--fg-muted); margin: 0 0 0.75rem; font-weight: inherit; }
+  .mix-tracknames ol { margin: 0; padding-left: 2.2em; display: grid; gap: 0.4rem; color: var(--fg); }
+  .mix-tracknames li::marker { color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+  .track-time { color: var(--fg-dim); margin-right: 0.6em; font-variant-numeric: tabular-nums; }
+  .track-artist { color: var(--fg-muted); }
+</style>

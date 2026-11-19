@@ -17,7 +17,259 @@
     "sourceSha256": "f843b1b3515ff0efef191045945e8217b02975ab1aa4c235c37408539d3dc53d",
     "sourceBytes": 168574431,
     "mood": "dusk",
-    "tracklist": []
+    "tracklist": [],
+    "trackNames": []
+  },
+  {
+    "id": "mix:year-24",
+    "slug": "year-24",
+    "title": "'24",
+    "year": "2025",
+    "dateApprox": false,
+    "series": "Year mixes",
+    "duration": 3600.048,
+    "filename": "year-24.f6e6a5db.mp3",
+    "peaks": "/data/year-24.f6e6a5db.peaks.json",
+    "date": "2025-03-06",
+    "tags": [
+      "Electronica",
+      "Ambient",
+      "Acoustic",
+      "Jazz",
+      "Chillout"
+    ],
+    "mixcloudUrl": "https://www.mixcloud.com/brian-diolun/24/",
+    "cover": "/artwork/mixes/year-24.jpg",
+    "coverSmall": "/artwork/mixes/year-24-300.jpg",
+    "coverAlt": "'24 cover artwork",
+    "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/1/d/a/5/42bf-b346-4286-b9e7-950de8b37370",
+    "mood": "dusk",
+    "streamFilename": "year-24.f6e6a5db.mp3",
+    "score": "/data/year-24.f6e6a5db.score.json",
+    "cueSuggestions": "/data/year-24.f6e6a5db.cue-suggestions.json",
+    "sourceSha256": "4f659558e50c682fb3d378d2900637dc7639f4de99cccdc671acd77d96d3d3f1",
+    "sourceBytes": 691204224,
+    "streamSha256": "f6e6a5db5ad0107604bfe348ff2141de6503f5eb2341b78eb58cbd89fac3f444",
+    "streamBytes": 144002924,
+    "ingestRecipe": "mix-ingest-1",
+    "published": true,
+    "lufs": -12.7,
+    "truePeak": 0.3,
+    "gainDb": 0,
+    "tracklist": [],
+    "trackNames": [
+      {
+        "artist": "Fantastic Man",
+        "title": "Antiboudi"
+      },
+      {
+        "artist": "Michael Benedikt",
+        "title": "Pasta At Night"
+      },
+      {
+        "artist": "Broadcast",
+        "title": "Come Back To Me (Demo)"
+      },
+      {
+        "artist": "Djrum",
+        "title": "A Tune For Us"
+      },
+      {
+        "artist": "Datassette",
+        "title": "Rain On Acanthus Leaves (live)"
+      },
+      {
+        "artist": "Greg Foat & Gigi Masin",
+        "title": "Viento Calido"
+      },
+      {
+        "artist": "Robert Ashley",
+        "title": "Purposeful Lady Slow"
+      },
+      {
+        "artist": "Brainwaltzera",
+        "title": "Caniburr.Lane.6"
+      },
+      {
+        "artist": "Taku Sagimoto",
+        "title": "Mirrors"
+      },
+      {
+        "artist": "Darkstar",
+        "title": "Blurred"
+      },
+      {
+        "artist": "Calibre",
+        "title": "Five Minute Flame"
+      },
+      {
+        "artist": "Blaze Williams",
+        "title": "Election Day"
+      },
+      {
+        "artist": "Tetsu Inoue",
+        "title": "Background Story"
+      },
+      {
+        "artist": "Astrid Sonne",
+        "title": "Everything Is Unreal"
+      },
+      {
+        "artist": "Mop Mop",
+        "title": "Playground Love"
+      },
+      {
+        "artist": "Plaid",
+        "title": "Dancers"
+      },
+      {
+        "artist": "Space Dimension Controller",
+        "title": "Love Quadrant"
+      },
+      {
+        "artist": "Boards Of Canada",
+        "title": "5.9.78"
+      },
+      {
+        "artist": "Mayumi Miyata",
+        "title": "双調調子"
+      }
+    ],
+    "suggestedCues": [
+      {
+        "at": 0,
+        "artist": "Fantastic Man",
+        "title": "Antiboudi",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 176,
+        "artist": "Michael Benedikt",
+        "title": "Pasta At Night",
+        "confidence": 0.36,
+        "suggested": true
+      },
+      {
+        "at": 464,
+        "artist": "Broadcast",
+        "title": "Come Back To Me (Demo)",
+        "confidence": 0.45,
+        "suggested": true
+      },
+      {
+        "at": 555,
+        "artist": "Djrum",
+        "title": "A Tune For Us",
+        "confidence": 0.7,
+        "suggested": true
+      },
+      {
+        "at": 751,
+        "artist": "Datassette",
+        "title": "Rain On Acanthus Leaves (live)",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 897,
+        "artist": "Greg Foat & Gigi Masin",
+        "title": "Viento Calido",
+        "confidence": 0.64,
+        "suggested": true
+      },
+      {
+        "at": 989,
+        "artist": "Robert Ashley",
+        "title": "Purposeful Lady Slow",
+        "confidence": 0.81,
+        "suggested": true
+      },
+      {
+        "at": 1364,
+        "artist": "Brainwaltzera",
+        "title": "Caniburr.Lane.6",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 1459,
+        "artist": "Taku Sagimoto",
+        "title": "Mirrors",
+        "confidence": 0.55,
+        "suggested": true
+      },
+      {
+        "at": 1618,
+        "artist": "Darkstar",
+        "title": "Blurred",
+        "confidence": 0.74,
+        "suggested": true
+      },
+      {
+        "at": 1803,
+        "artist": "Calibre",
+        "title": "Five Minute Flame",
+        "confidence": 0.42,
+        "suggested": true
+      },
+      {
+        "at": 2077,
+        "artist": "Blaze Williams",
+        "title": "Election Day",
+        "confidence": 0.46,
+        "suggested": true
+      },
+      {
+        "at": 2285,
+        "artist": "Tetsu Inoue",
+        "title": "Background Story",
+        "confidence": 0.66,
+        "suggested": true
+      },
+      {
+        "at": 2391,
+        "artist": "Astrid Sonne",
+        "title": "Everything Is Unreal",
+        "confidence": 0.52,
+        "suggested": true
+      },
+      {
+        "at": 2547,
+        "artist": "Mop Mop",
+        "title": "Playground Love",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 2829,
+        "artist": "Plaid",
+        "title": "Dancers",
+        "confidence": 0.93,
+        "suggested": true
+      },
+      {
+        "at": 3105,
+        "artist": "Space Dimension Controller",
+        "title": "Love Quadrant",
+        "confidence": 1,
+        "suggested": true
+      },
+      {
+        "at": 3226,
+        "artist": "Boards Of Canada",
+        "title": "5.9.78",
+        "confidence": 0.58,
+        "suggested": true
+      },
+      {
+        "at": 3350,
+        "artist": "Mayumi Miyata",
+        "title": "双調調子",
+        "confidence": 0.91,
+        "suggested": true
+      }
+    ]
   },
   {
     "id": "mix:long-distance-runaround",
@@ -53,6 +305,7 @@
     "truePeak": -0.5,
     "gainDb": -1,
     "tracklist": [],
+    "trackNames": [],
     "suggestedCues": [
       {
         "at": 0,
@@ -253,179 +506,6 @@
     ]
   },
   {
-    "id": "mix:year-24",
-    "slug": "year-24",
-    "title": "'24",
-    "year": "2025",
-    "dateApprox": false,
-    "series": "Year mixes",
-    "duration": 3600.048,
-    "filename": "year-24.f6e6a5db.mp3",
-    "peaks": "/data/year-24.f6e6a5db.peaks.json",
-    "date": "2025-03-06",
-    "tags": [
-      "Electronica",
-      "Ambient",
-      "Acoustic",
-      "Jazz",
-      "Chillout"
-    ],
-    "mixcloudUrl": "https://www.mixcloud.com/brian-diolun/24/",
-    "cover": "/artwork/mixes/year-24.jpg",
-    "coverSmall": "/artwork/mixes/year-24-300.jpg",
-    "coverAlt": "'24 cover artwork",
-    "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/1/d/a/5/42bf-b346-4286-b9e7-950de8b37370",
-    "mood": "dusk",
-    "streamFilename": "year-24.f6e6a5db.mp3",
-    "score": "/data/year-24.f6e6a5db.score.json",
-    "cueSuggestions": "/data/year-24.f6e6a5db.cue-suggestions.json",
-    "sourceSha256": "4f659558e50c682fb3d378d2900637dc7639f4de99cccdc671acd77d96d3d3f1",
-    "sourceBytes": 691204224,
-    "streamSha256": "f6e6a5db5ad0107604bfe348ff2141de6503f5eb2341b78eb58cbd89fac3f444",
-    "streamBytes": 144002924,
-    "ingestRecipe": "mix-ingest-1",
-    "published": true,
-    "lufs": -12.7,
-    "truePeak": 0.3,
-    "gainDb": 0,
-    "tracklist": [],
-    "suggestedCues": [
-      {
-        "at": 0,
-        "artist": "Fantastic Man",
-        "title": "Antiboudi",
-        "confidence": 1,
-        "suggested": true
-      },
-      {
-        "at": 176,
-        "artist": "Michael Benedikt",
-        "title": "Pasta At Night",
-        "confidence": 0.36,
-        "suggested": true
-      },
-      {
-        "at": 464,
-        "artist": "Broadcast",
-        "title": "Come Back To Me (Demo)",
-        "confidence": 0.45,
-        "suggested": true
-      },
-      {
-        "at": 555,
-        "artist": "Djrum",
-        "title": "A Tune For Us",
-        "confidence": 0.7,
-        "suggested": true
-      },
-      {
-        "at": 751,
-        "artist": "Datassette",
-        "title": "Rain On Acanthus Leaves (live)",
-        "confidence": 1,
-        "suggested": true
-      },
-      {
-        "at": 897,
-        "artist": "Greg Foat & Gigi Masin",
-        "title": "Viento Calido",
-        "confidence": 0.64,
-        "suggested": true
-      },
-      {
-        "at": 989,
-        "artist": "Robert Ashley",
-        "title": "Purposeful Lady Slow",
-        "confidence": 0.81,
-        "suggested": true
-      },
-      {
-        "at": 1364,
-        "artist": "Brainwaltzera",
-        "title": "Caniburr.Lane.6",
-        "confidence": 1,
-        "suggested": true
-      },
-      {
-        "at": 1459,
-        "artist": "Taku Sagimoto",
-        "title": "Mirrors",
-        "confidence": 0.55,
-        "suggested": true
-      },
-      {
-        "at": 1618,
-        "artist": "Darkstar",
-        "title": "Blurred",
-        "confidence": 0.74,
-        "suggested": true
-      },
-      {
-        "at": 1803,
-        "artist": "Calibre",
-        "title": "Five Minute Flame",
-        "confidence": 0.42,
-        "suggested": true
-      },
-      {
-        "at": 2077,
-        "artist": "Blaze Williams",
-        "title": "Election Day",
-        "confidence": 0.46,
-        "suggested": true
-      },
-      {
-        "at": 2285,
-        "artist": "Tetsu Inoue",
-        "title": "Background Story",
-        "confidence": 0.66,
-        "suggested": true
-      },
-      {
-        "at": 2391,
-        "artist": "Astrid Sonne",
-        "title": "Everything Is Unreal",
-        "confidence": 0.52,
-        "suggested": true
-      },
-      {
-        "at": 2547,
-        "artist": "Mop Mop",
-        "title": "Playground Love",
-        "confidence": 1,
-        "suggested": true
-      },
-      {
-        "at": 2829,
-        "artist": "Plaid",
-        "title": "Dancers",
-        "confidence": 0.93,
-        "suggested": true
-      },
-      {
-        "at": 3105,
-        "artist": "Space Dimension Controller",
-        "title": "Love Quadrant",
-        "confidence": 1,
-        "suggested": true
-      },
-      {
-        "at": 3226,
-        "artist": "Boards Of Canada",
-        "title": "5.9.78",
-        "confidence": 0.58,
-        "suggested": true
-      },
-      {
-        "at": 3350,
-        "artist": "Mayumi Miyata",
-        "title": "双調調子",
-        "confidence": 0.91,
-        "suggested": true
-      }
-    ]
-  },
-  {
     "id": "mix:year-23",
     "slug": "year-23",
     "title": "'23",
@@ -460,6 +540,76 @@
     "truePeak": -0.1,
     "gainDb": -1,
     "tracklist": [],
+    "trackNames": [
+      {
+        "artist": "The Mike Mainieri Quartet",
+        "title": "La Plus Que Lente"
+      },
+      {
+        "artist": "Caoimhín Ó Raghallaigh",
+        "title": "Lithosphere"
+      },
+      {
+        "artist": "Ulla",
+        "title": "Falling Water Lullaby"
+      },
+      {
+        "artist": "Fila Brazilia",
+        "title": "Tone Poem"
+      },
+      {
+        "artist": "Maxime Denuc",
+        "title": "Papillons"
+      },
+      {
+        "artist": "Loscil",
+        "title": "Black Tusk"
+      },
+      {
+        "artist": "Brian Eno",
+        "title": "Lizard Point"
+      },
+      {
+        "artist": "The Caretaker",
+        "title": "Temporary Bliss State"
+      },
+      {
+        "artist": "Kapa Boy",
+        "title": "Not Allowed"
+      },
+      {
+        "artist": "Lawrence",
+        "title": "Music For Plants II"
+      },
+      {
+        "artist": "Efdemin",
+        "title": "Oh Lovely Appearance of Death"
+      },
+      {
+        "artist": "Rhucle",
+        "title": "Normal"
+      },
+      {
+        "artist": "Aleksi Perälä",
+        "title": "FICA3295050"
+      },
+      {
+        "artist": "Mark Fell",
+        "title": "Intra-8"
+      },
+      {
+        "artist": "Terry Thaemlitz",
+        "title": "Trucker"
+      },
+      {
+        "artist": "Christina Chatfield",
+        "title": "Concatenate II"
+      },
+      {
+        "artist": "Nuno Canavarro",
+        "title": "Oma"
+      }
+    ],
     "suggestedCues": [
       {
         "at": 0,
@@ -585,8 +735,8 @@
   {
     "id": "mix:year-21",
     "slug": "year-21",
-    "title": "'21",
-    "year": "2021",
+    "title": "'22",
+    "year": "2022",
     "dateApprox": true,
     "series": "Year mixes",
     "duration": 3645.126531,
@@ -620,6 +770,76 @@
     "sourceVersionNote": "Local recording: 1:00:45. Hosted version: 1:00:00.",
     "ingestRecipe": "mix-ingest-1",
     "tracklist": [],
+    "trackNames": [
+      {
+        "artist": "Polysick",
+        "title": "Pesci"
+      },
+      {
+        "artist": "Azymuth",
+        "title": "Zé é Parana"
+      },
+      {
+        "artist": "Benny Goodman",
+        "title": "Where Or When"
+      },
+      {
+        "artist": "Lone",
+        "title": "Jaded"
+      },
+      {
+        "artist": "Ulla",
+        "title": "Hope Sonata"
+      },
+      {
+        "artist": "Amiina",
+        "title": "Kola"
+      },
+      {
+        "artist": "Ichiko Aoba",
+        "title": "Porcelain (roots ver.)"
+      },
+      {
+        "artist": "Kassa Tessera",
+        "title": "Fanno"
+      },
+      {
+        "artist": "Nala Sinephro",
+        "title": "Space 1"
+      },
+      {
+        "artist": "Alva Noto",
+        "title": "Xerrox Phaser Acat 1"
+      },
+      {
+        "artist": "Cocteau Twins",
+        "title": "Lazy Calm"
+      },
+      {
+        "artist": "Isao Tomita",
+        "title": "Clair De Lune"
+      },
+      {
+        "artist": "Freescha",
+        "title": "Lift"
+      },
+      {
+        "artist": "Inca Ore",
+        "title": "Churpa Champorrado"
+      },
+      {
+        "artist": "Philip Selway",
+        "title": "Pyramid Song"
+      },
+      {
+        "artist": "Dino Sabatini",
+        "title": "Lewa"
+      },
+      {
+        "artist": "D'eon",
+        "title": "Soul of Christ, Sanctify Me"
+      }
+    ],
     "suggestedCues": [
       {
         "at": 0,
@@ -769,6 +989,96 @@
     "truePeak": 1.6,
     "gainDb": 0,
     "tracklist": [],
+    "trackNames": [
+      {
+        "artist": "The Pied Pipers",
+        "title": "Dream Of Me"
+      },
+      {
+        "artist": "Les Paul & Mary Ford",
+        "title": "Smoke Rings"
+      },
+      {
+        "artist": "The Fleetwoods",
+        "title": "Come Softly To Me"
+      },
+      {
+        "artist": "The Mills Brothers",
+        "title": "Jungle Fever"
+      },
+      {
+        "artist": "The Penguins",
+        "title": "Earth Angel"
+      },
+      {
+        "artist": "Ellie Fitzgerald",
+        "title": "Stone Cold Dead In The Market"
+      },
+      {
+        "artist": "Django Reinhart",
+        "title": "Brazil"
+      },
+      {
+        "artist": "Getz/Gilberto",
+        "title": "Aguas De Marco (live)"
+      },
+      {
+        "artist": "Black Blood & The Chocolate Pickles",
+        "title": "Mississippi Mud"
+      },
+      {
+        "artist": "Madlib",
+        "title": "Road Of The Lonely Ones"
+      },
+      {
+        "artist": "Alpha Mist",
+        "title": "Breathe (feat Kaya Thomas-Dyke)"
+      },
+      {
+        "artist": "Pontiac Streator and Ulra Strauss",
+        "title": "Item 10"
+      },
+      {
+        "artist": "Susuma Yokota",
+        "title": "Azukiiro No Kaori"
+      },
+      {
+        "artist": "Barker",
+        "title": "Models of Wellbeing"
+      },
+      {
+        "artist": "Vessel",
+        "title": "Zahir (For Eleanor)"
+      },
+      {
+        "artist": "Mark Felll",
+        "title": "Multistability 1-A"
+      },
+      {
+        "artist": "Vladslav Delay",
+        "title": "Ranta"
+      },
+      {
+        "artist": "Mira Calix/Boards of Canada",
+        "title": "In a Beautiful Place Out In the Country (Roam Mashup)"
+      },
+      {
+        "artist": "1-800-GIRLS",
+        "title": "3am Central Line"
+      },
+      {
+        "artist": "Cignol",
+        "title": "Modularity"
+      },
+      {
+        "artist": "Ed Chamberlain",
+        "title": "Styge (Ochre Remix)"
+      },
+      {
+        "artist": "The 101 String Orchestra",
+        "title": "Fly Me To The Moon"
+      }
+    ],
     "suggestedCues": [
       {
         "at": 0,
@@ -962,6 +1272,48 @@
     "truePeak": 1.2,
     "gainDb": 0,
     "tracklist": [],
+    "trackNames": [
+      {
+        "artist": "Midori Takada",
+        "title": "Mr. Henri Rousseau's Dream"
+      },
+      {
+        "artist": "Brian Eno",
+        "title": "Thursday Afternoon (edit)"
+      },
+      {
+        "artist": "Alice Coltrane",
+        "title": "Krishna Krishna"
+      },
+      {
+        "artist": "The Caretaker",
+        "title": "Mental Caverns Without Sunshine"
+      },
+      {
+        "artist": "Aphex Twin",
+        "title": "Rhubarb"
+      },
+      {
+        "artist": "Loscil",
+        "title": "Endless Falls"
+      },
+      {
+        "artist": "Huerco S / Penchant",
+        "title": "NMQ-HYT"
+      },
+      {
+        "artist": "Kara-Lis Coverdale",
+        "title": "Grafts (excerpt)"
+      },
+      {
+        "artist": "William Basinski",
+        "title": "dlp 1.1"
+      },
+      {
+        "artist": "Global Communication",
+        "title": "12:18"
+      }
+    ],
     "suggestedCues": [
       {
         "at": 0,
@@ -1034,6 +1386,32 @@
         "suggested": true
       }
     ]
+  },
+  {
+    "id": "mix:roam-mix-1",
+    "slug": "roam-mix-1",
+    "title": "Roam - Bits and Bobs 2",
+    "year": "2017",
+    "dateApprox": false,
+    "series": "Roam",
+    "duration": 5435,
+    "filename": null,
+    "peaks": null,
+    "date": "2017-04-07",
+    "tags": [
+      "Instrumental hip hop",
+      "Downtempo",
+      "Ambient"
+    ],
+    "description": "Complete with dodgy bits :)",
+    "mixcloudUrl": "https://www.mixcloud.com/brian-diolun/bits-and-bobs-2/",
+    "cover": "/artwork/mixes/roam-mix-1.jpg",
+    "coverSmall": "/artwork/mixes/roam-mix-1-300.jpg",
+    "coverAlt": "Roam - Bits and Bobs 2 cover artwork",
+    "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/2/a/5/9/e376-4efc-4d67-b4af-7df32a70987f",
+    "mood": "dusk",
+    "tracklist": [],
+    "trackNames": []
   },
   {
     "id": "mix:autnote-6",
@@ -1151,64 +1529,105 @@
         "artist": "Le Mystère des Voix Bulgares",
         "title": "Kalimankou Denkou (The Evening Gathering)"
       }
+    ],
+    "trackNames": [
+      {
+        "artist": "Buari",
+        "title": "Advice From Father",
+        "at": 0
+      },
+      {
+        "artist": "Ros Sereysothea",
+        "title": "Cry Loving Me",
+        "at": 334
+      },
+      {
+        "artist": "Sivuca",
+        "title": "Ain't No Sunshine",
+        "at": 526
+      },
+      {
+        "artist": "The Lyman Woodard Quartet",
+        "title": "On Your Mind",
+        "at": 733
+      },
+      {
+        "artist": "Fadhili William & The Black Shadows",
+        "title": "Malaika",
+        "at": 1027
+      },
+      {
+        "artist": "Les Baxter",
+        "title": "African Jazz",
+        "at": 1173
+      },
+      {
+        "artist": "Yusef Lateef",
+        "title": "The Plum Blossom",
+        "at": 1370
+      },
+      {
+        "artist": "Woo",
+        "title": "The Frog's Fandango",
+        "at": 1666
+      },
+      {
+        "artist": "Joyce",
+        "title": "Jardim Dos Deuses",
+        "at": 1845
+      },
+      {
+        "artist": "Tino Rossi",
+        "title": "J'attendrai",
+        "at": 2046
+      },
+      {
+        "artist": "Woo",
+        "title": "Into The Heart Of Love",
+        "at": 2248
+      },
+      {
+        "artist": "Ennio Morricone",
+        "title": "Veruschka",
+        "at": 2408
+      },
+      {
+        "artist": "Boards of Canada",
+        "title": "Davie Adisson",
+        "at": 2561
+      },
+      {
+        "artist": "The Advisory Circle",
+        "title": "Sundial",
+        "at": 2674
+      },
+      {
+        "artist": "Mulatu Astatke",
+        "title": "Motherland",
+        "at": 2832
+      },
+      {
+        "artist": "Serge Gainsbourg",
+        "title": "Ballade de Melody Nelson",
+        "at": 2982
+      },
+      {
+        "artist": "Takuya Kuroda",
+        "title": "In the Sunshine",
+        "at": 3105
+      },
+      {
+        "artist": "Le Mystère des Voix Bulgares",
+        "title": "Kalimankou Denkou (The Evening Gathering)",
+        "at": 3633
+      }
     ]
-  },
-  {
-    "id": "mix:roam-mix-1",
-    "slug": "roam-mix-1",
-    "title": "Roam mix 1",
-    "year": "2017",
-    "dateApprox": false,
-    "series": "Roam",
-    "duration": 5435,
-    "filename": null,
-    "peaks": null,
-    "date": "2017-04-07",
-    "tags": [
-      "Instrumental hip hop",
-      "Downtempo",
-      "Ambient"
-    ],
-    "description": "Complete with dodgy bits :)",
-    "mixcloudUrl": "https://www.mixcloud.com/brian-diolun/bits-and-bobs-2/",
-    "cover": "/artwork/mixes/roam-mix-1.jpg",
-    "coverSmall": "/artwork/mixes/roam-mix-1-300.jpg",
-    "coverAlt": "Roam mix 1 cover artwork",
-    "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/2/a/5/9/e376-4efc-4d67-b4af-7df32a70987f",
-    "mood": "dusk",
-    "tracklist": []
-  },
-  {
-    "id": "mix:autnote-1",
-    "slug": "autnote-1",
-    "title": "Skirmish Blog AUTNOTE series #1",
-    "year": "2015",
-    "dateApprox": false,
-    "series": "AUTNOTE",
-    "duration": 3632,
-    "filename": null,
-    "peaks": null,
-    "date": "2015-04-19",
-    "tags": [
-      "Jazz",
-      "Rock",
-      "70s",
-      "60s"
-    ],
-    "description": "Mix for Skirmish's AUTNOTE series, featuring bits and pieces of music mostly from around the 60's and 70's.",
-    "mixcloudUrl": "https://www.mixcloud.com/brian-diolun/brian-diol%C3%BAn-skirmish-autnote-mix/",
-    "cover": "/artwork/mixes/autnote-1.jpg",
-    "coverSmall": "/artwork/mixes/autnote-1-300.jpg",
-    "coverAlt": "Skirmish Blog AUTNOTE series #1 cover artwork",
-    "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/4/2/d/8/ddd9-3a21-4580-b356-580615dd54f8",
-    "mood": "warm-grain",
-    "tracklist": []
   },
   {
     "id": "mix:bank-holiday-chillout",
     "slug": "bank-holiday-chillout",
-    "title": "Bank Holiday Chillout",
-    "year": "2014",
+    "title": "Bank Holiday Chillout ('15)",
+    "year": "2015",
     "dateApprox": false,
     "series": "",
     "duration": 3593,
@@ -1224,7 +1643,7 @@
     "mixcloudUrl": "https://www.mixcloud.com/brian-diolun/mix01-bank-holiday-chillout/",
     "cover": "/artwork/mixes/bank-holiday-chillout.jpg",
     "coverSmall": "/artwork/mixes/bank-holiday-chillout-300.jpg",
-    "coverAlt": "Bank Holiday Chillout cover artwork",
+    "coverAlt": "Bank Holiday Chillout ('15) cover artwork",
     "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/0/a/4/a/be58-e73b-446b-9c68-fb2eeb66f427.jpg",
     "mood": "warm-grain",
     "tracklist": [
@@ -1328,58 +1747,210 @@
         "artist": "Nina Simone",
         "title": "My Baby Just Cares for Me"
       }
+    ],
+    "trackNames": [
+      {
+        "artist": "Eden Ahbez",
+        "title": "Eden's Island",
+        "at": 0
+      },
+      {
+        "artist": "Les Baxter",
+        "title": "Quiet Village",
+        "at": 137
+      },
+      {
+        "artist": "Stéphane Wrembel",
+        "title": "Bistro Fada",
+        "at": 308
+      },
+      {
+        "artist": "Stan Getz",
+        "title": "The Girl from Ipanema",
+        "at": 447
+      },
+      {
+        "artist": "Mort Garson",
+        "title": "Plantasia",
+        "at": 814
+      },
+      {
+        "artist": "Stringtonics",
+        "title": "Dawn Mists",
+        "at": 1043
+      },
+      {
+        "artist": "Julee Cruise",
+        "title": "Twin Peaks Theme",
+        "at": 1228
+      },
+      {
+        "artist": "Barry Forgie",
+        "title": "Fino All'Orizzonte",
+        "at": 1502
+      },
+      {
+        "artist": "The Fleetwoods",
+        "title": "Come Softly",
+        "at": 1633
+      },
+      {
+        "artist": "The Ink Spots",
+        "title": "Maybe",
+        "at": 1772
+      },
+      {
+        "artist": "Miriam Makeba",
+        "title": "House of the Rising Sun",
+        "at": 1923
+      },
+      {
+        "artist": "Nick Drake",
+        "title": "All My Trials",
+        "at": 2064
+      },
+      {
+        "artist": "Irma Thomas",
+        "title": "Anyone Who Knows What Love Is",
+        "at": 2181
+      },
+      {
+        "artist": "Fleetwood Mac",
+        "title": "Albatross",
+        "at": 2341
+      },
+      {
+        "artist": "Jefferson Airplane",
+        "title": "Embryonic Journey",
+        "at": 2570
+      },
+      {
+        "artist": "Esperanza Spalding",
+        "title": "Little Fly",
+        "at": 2652
+      },
+      {
+        "artist": "Sly & The Family Stone",
+        "title": "Time",
+        "at": 2844
+      },
+      {
+        "artist": "Peggy Lee",
+        "title": "Fever",
+        "at": 3087
+      },
+      {
+        "artist": "Dusty Springfield",
+        "title": "Spooky",
+        "at": 3209
+      },
+      {
+        "artist": "Nina Simone",
+        "title": "My Baby Just Cares for Me",
+        "at": 3401
+      }
     ]
   },
   {
-    "id": "mix:dream-gathering-african-vibes",
-    "slug": "dream-gathering-african-vibes",
-    "title": "Dream Gathering DJ set (African Vibes)",
-    "year": "2014",
+    "id": "mix:autnote-1",
+    "slug": "autnote-1",
+    "title": "Skirmish Blog AUTNOTE series #1",
+    "year": "2015",
     "dateApprox": false,
-    "series": "",
-    "duration": 5019,
+    "series": "AUTNOTE",
+    "duration": 3632,
     "filename": null,
     "peaks": null,
-    "date": "2014-07-17",
+    "date": "2015-04-19",
     "tags": [
-      "African",
-      "Afrobeat",
-      "70s"
+      "Jazz",
+      "Rock",
+      "70s",
+      "60s"
     ],
-    "description": "My DJ set for Dream Gathering festival, West Cork, 2014.",
-    "mixcloudUrl": "https://www.mixcloud.com/brian-diolun/dream-gathering-dj-set-african-vibes/",
-    "cover": "/artwork/mixes/dream-gathering-african-vibes.jpg",
-    "coverSmall": "/artwork/mixes/dream-gathering-african-vibes-300.jpg",
-    "coverAlt": "Dream Gathering DJ set (African Vibes) cover artwork",
-    "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/8/e/9/f/4c46-0c8e-4a6b-95df-3549415c54e1.jpg",
-    "mood": "sunlit",
-    "tracklist": [
+    "description": "Mix for Skirmish's AUTNOTE series, featuring bits and pieces of music mostly from around the 60's and 70's.",
+    "mixcloudUrl": "https://www.mixcloud.com/brian-diolun/brian-diol%C3%BAn-skirmish-autnote-mix/",
+    "cover": "/artwork/mixes/autnote-1.jpg",
+    "coverSmall": "/artwork/mixes/autnote-1-300.jpg",
+    "coverAlt": "Skirmish Blog AUTNOTE series #1 cover artwork",
+    "coverSource": "https://thumbnailer.mixcloud.com/unsafe/600x600/extaudio/4/2/d/8/ddd9-3a21-4580-b356-580615dd54f8",
+    "mood": "warm-grain",
+    "tracklist": [],
+    "trackNames": [
       {
-        "at": 0,
-        "artist": "Prince Nico Mbarga",
-        "title": "Sweet Mother"
+        "artist": "Nina Simone",
+        "title": "Funkier Than a Mosquito's Tweeter"
       },
       {
-        "at": 2220,
-        "artist": "Antibalas",
-        "title": "Che Che Cole / Makossa (feat. Mayra Vega)"
+        "artist": "Placebo",
+        "title": "Humpty Dumpty"
       },
       {
-        "at": 2853,
-        "artist": "Antibalas",
-        "title": "Battle of the Species"
+        "artist": "Cici Kizlar",
+        "title": "Gencim"
       },
       {
-        "at": 3243,
-        "artist": "Fela Ransome Kuti",
-        "title": "Water No Get Enemy"
+        "artist": "David T. Walker",
+        "title": "Lay Lady Lay"
+      },
+      {
+        "artist": "Flying Lotus",
+        "title": "Unexpected Delight"
+      },
+      {
+        "artist": "Bonobo",
+        "title": "The Plug (Live)"
+      },
+      {
+        "artist": "Little People",
+        "title": "Moon"
+      },
+      {
+        "artist": "DJ Krush",
+        "title": "Song 2"
+      },
+      {
+        "artist": "Barry Forgie",
+        "title": "Mediterranée"
+      },
+      {
+        "artist": "Chet Baker",
+        "title": "My Funny Valentine"
+      },
+      {
+        "artist": "Louis Armstrong",
+        "title": "I'm in the Mood for Love"
+      },
+      {
+        "artist": "Erroll Garner",
+        "title": "Misty"
+      },
+      {
+        "artist": "King Crimson",
+        "title": "I Talk To The Wind"
+      },
+      {
+        "artist": "Esbjörn Svensson Trio",
+        "title": "Serenade for The Renegade"
+      },
+      {
+        "artist": "Pharoah Sanders",
+        "title": "Heart Is A Melody"
+      },
+      {
+        "artist": "Slum Village",
+        "title": "Fall in Love"
+      },
+      {
+        "artist": "ELO",
+        "title": "Dark City"
       }
     ]
   },
   {
     "id": "mix:roam-mix-1-early",
     "slug": "roam-mix-1-early",
-    "title": "ROAM MIX 1",
+    "title": "Roam - Bits and Bobs 1",
     "year": "2011",
     "dateApprox": true,
     "series": "Roam",
@@ -1389,7 +1960,7 @@
     "published": true,
     "cover": "/artwork/mixes/roam-mix-2026.svg",
     "coverSmall": "/artwork/mixes/roam-mix-2026.svg",
-    "coverAlt": "Roam mix placeholder artwork",
+    "coverAlt": "Roam - Bits and Bobs 1 placeholder artwork",
     "mood": "dusk",
     "sourceVersionNote": "Early recording identified as ROAM MIX 1. Skirmish WAV archive dated August 2011; the 90-minute 2017 Mixcloud upload remains separate.",
     "streamFilename": "roam-mix-1-early.48179533.mp3",
@@ -1404,6 +1975,7 @@
     "truePeak": 1.7,
     "gainDb": 0,
     "tracklist": [],
+    "trackNames": [],
     "suggestedCues": [
       {
         "at": 0,
