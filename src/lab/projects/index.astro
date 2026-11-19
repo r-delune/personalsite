@@ -18,21 +18,22 @@ const external = { target: "_blank", rel: "noreferrer" };
           <summary>
             <span class="project-summary">
               <span class="project-meta micro">01 / DESKTOP APP</span>
-              <span id="roam-title" class="project-title">Roam Manager</span>
+              <span id="roam-title" class="project-title">Roam Studio</span>
               <span class="project-deck">Making sense of years of unfinished music.</span>
             </span>
-            <span class="project-end"><span class="status micro">Unreleased</span><span class="project-toggle" aria-hidden="true">+</span></span>
+            <span class="project-end"><span class="status micro">macOS Beta</span><span class="project-toggle" aria-hidden="true">+</span></span>
           </summary>
           <div class="project-details">
-        <p>I built Roam Manager to organise my own Ableton library: scattered projects, missing samples, and renders whose names stopped meaning anything a long time ago.</p>
-        <p>It brings projects and audio together into songs, helps recover missing samples, and gives those songs somewhere to go: albums, tracklists and finished releases.</p>
+        <p>I built Roam Studio to organise my own music library: scattered projects, missing samples, and renders whose names stopped meaning anything a long time ago.</p>
+        <p>It brings projects and audio together into songs, tracks progress with statuses, tags and notes, and helps shape albums with a DAW-style sequencing timeline. Everything stays on your machine.</p>
         <figure>
-          <a href={roamManager.src} target="_blank" rel="noreferrer" aria-label="View full Roam Manager screenshot">
-            <img src={roamManager.src} width={roamManager.width} height={roamManager.height} alt="Roam Manager showing unassigned audio, organised songs and albums side by side" loading="lazy" />
+          <a href={roamManager.src} target="_blank" rel="noreferrer" aria-label="View full Roam Studio screenshot">
+            <img src={roamManager.src} width={roamManager.width} height={roamManager.height} alt="Roam Studio showing unassigned audio, organised songs and albums side by side" loading="lazy" />
           </a>
           <figcaption>A working view of my music library. Open the image for a closer look.</figcaption>
         </figure>
-        <p class="project-note">Built as a desktop app with Python, React and Electron. Not publicly released; an open-source release is under consideration.</p>
+        <a class="project-link" href="https://rdelune.dev/products/roam-studio/" {...external}>Explore Roam Studio</a>
+        <p class="project-note">Currently in macOS beta, with early access available by request. No cloud, accounts or subscriptions.</p>
           </div>
         </details>
       </li>
