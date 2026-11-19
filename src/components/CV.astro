@@ -31,7 +31,7 @@ const external = { target: "_blank", rel: "noreferrer" };
               {(role.links.length > 0 || role.caseStudies.length > 0) && (
                 <div class="case-chips">
                   {role.caseStudies.map((slug) => (
-                    <a href={`/work/${slug}`}>
+                    <a href={`/projects/${slug}`}>
                       {projects.find((p) => p.data.slug === slug)?.data.title} →
                     </a>
                   ))}
@@ -146,16 +146,3 @@ const external = { target: "_blank", rel: "noreferrer" };
     </div>
   </details>
 </div>
-
-    {projects.length > 0 && (
-      <section data-stage-exclude class="case-studies">
-        <h2>Case studies</h2>
-        {projects.map((project) => (
-          <a class="project-row" data-row href={`/work/${project.data.slug}`}>
-            <span>{project.data.title}</span>
-            <span class="micro">{project.data.year}</span>
-            <span>→</span>
-          </a>
-        ))}
-      </section>
-    )}

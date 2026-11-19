@@ -1,39 +1,17 @@
 ---
+// Old case-study URLs now live on /projects.
 import Shell from "../../layouts/Shell.astro";
-import { render } from "astro:content";
-import { workContent } from "../../lib/content";
+import { projectList } from "../../lib/projects";
 export async function getStaticPaths() {
-  const { projects, cv } = await workContent();
-  return projects.map((project) => ({
-    params: { slug: project.data.slug },
-    props: {
-      project,
-      roles: cv.roles.filter((r) => r.caseStudies.includes(project.data.slug)),
-    },
-  }));
+  const { pages } = await projectList();
+  return pages.map((project) => ({ params: { slug: project.data.slug }, props: { title: project.data.title } }));
 }
-const { project, roles } = Astro.props;
-const { Content } = await render(project);
+const { slug } = Astro.params;
+const { title } = Astro.props;
 ---
 
-<Shell title={`${project.data.title} — Brían Diolún`} section="work" description={project.data.summary}>
-  <article class="page-column inner-page post-page">
-    <a href="/about#work" class="back-link micro">
-      ← WORK
-    </a>
-    <header class="page-header">
-      <h1 data-stage-exclude class="page-title">{project.data.title}</h1>
-      <p data-stage-exclude class="micro route-body">
-        {project.data.role} · {project.data.year}
-      </p>
-    </header>
-    <div data-stage-exclude class="prose route-body">
-      <Content />
-    </div>
-    {roles.length > 0 && (
-      <a class="text-control" href="/about#cv">
-        CV: {roles.map((r) => r.title).join(" · ")} →
-      </a>
-    )}
-  </article>
+<Shell title={`${title} — Brían Diolún`} section="projects" redirectTo={`/projects/${slug}`} noindex>
+  <div class="page-column inner-page reading-page">
+    <p>This page has moved to <a href={`/projects/${slug}`}>{title} →</a></p>
+  </div>
 </Shell>

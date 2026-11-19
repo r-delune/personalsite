@@ -1,0 +1,16 @@
+---
+title: This site
+slug: this-site
+summary: A home for my music, and an experiment of its own.
+kind: Audiovisual website
+status: Ongoing
+order: 30
+stack: [Astro, TypeScript, three.js, Web Audio, Cloudflare]
+links:
+  - label: Listen →
+    href: /music
+---
+
+My releases and DJ mixes in one listening space. The visuals follow each track’s structure, building through its sections and turning at the moments I mark in the arrangement, so every song gets its own arc.
+
+The music comes straight from Roam Studio: when I publish an album there, it appears here with its artwork and running order.

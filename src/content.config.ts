@@ -13,14 +13,25 @@ const posts = defineCollection({
     tags: z.array(z.string()).default([]),
   }),
 });
+// One file per project on /projects. Write freely in the body (architecture notes,
+// screenshots); `external` projects link out instead of getting their own page.
 const projects = defineCollection({
   loader: glob({ base: "./src/content/projects", pattern: "**/*.{md,mdx}" }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     slug: z.string(),
-    year: z.string(),
-    role: z.string(),
     summary: z.string(),
+    kind: z.string(),
+    status: z.string().optional(),
+    group: z.enum(["now", "before"]).default("now"),
+    order: z.number().default(100),
+    year: z.string().optional(),
+    role: z.string().optional(),
+    cover: image().optional(),
+    coverAlt: z.string().optional(),
+    stack: z.array(z.string()).default([]),
+    links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
+    external: z.string().url().optional(),
     draft: z.boolean().default(false),
   }),
 });

@@ -1,0 +1,81 @@
+---
+import Shell from "../../layouts/Shell.astro";
+import { projectList } from "../../lib/projects";
+const { now, before } = await projectList();
+const external = { target: "_blank", rel: "noreferrer" };
+---
+
+<Shell title="Projects — Brían Diolún" section="projects" description="What Brían Diolún is building now, from health-data tooling to an audiovisual music site, and the platforms he built before.">
+  <div class="page-column inner-page reading-page projects-page">
+    <header data-stage-exclude class="projects-intro">
+      <h1 class="page-title">Projects</h1>
+      <p class="lede">What I’m building now, and a few things I’ve built before.</p>
+    </header>
+
+    <section data-stage-exclude aria-labelledby="now-title">
+      <h2 id="now-title" class="micro group-title">Now</h2>
+      <ul class="project-grid">
+        {now.map((p) => (
+          <li>
+            <a class="project-card" href={`/projects/${p.data.slug}`} transition:name={`project-card-${p.data.slug}`}>
+              <span class="card-kind micro">{p.data.kind}{p.data.status && <span class="card-status">{p.data.status}</span>}</span>
+              <span class="card-title" transition:name={`project-title-${p.data.slug}`}>{p.data.title}</span>
+              <span class="card-summary">{p.data.summary}</span>
+              <span class="card-more micro" aria-hidden="true">Read →</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {before.length > 0 && (
+      <section data-stage-exclude class="before" aria-labelledby="before-title">
+        <h2 id="before-title" class="micro group-title">Before</h2>
+        <p class="group-intro">Two platforms I took from research to real use as founding engineer and technical lead at University College Cork.</p>
+        <ul class="project-grid">
+          {before.map((p) => (
+            <li>
+              <a class="project-card" href={p.data.external ?? `/projects/${p.data.slug}`} {...(p.data.external ? external : {})}>
+                <span class="card-kind micro">{p.data.kind}{p.data.year && <span class="card-status">{p.data.year}</span>}</span>
+                <span class="card-title">{p.data.title}{p.data.external && <span aria-hidden="true"> ↗</span>}</span>
+                <span class="card-summary">{p.data.summary}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a class="project-link" href="/about#work">Work & CV →</a>
+      </section>
+    )}
+  </div>
+</Shell>
+
+<style>
+  .projects-page { max-width: 880px; }
+  .projects-intro { margin-bottom: 40px; }
+  .lede { max-width: 540px; font-size: 18px; line-height: 1.7; color: #bbc4d0; margin-top: 16px; }
+  .group-title { margin: 0 0 16px; color: var(--fg-dim); letter-spacing: .12em; font-size: 10px; font-weight: inherit; text-transform: uppercase; }
+  .group-intro { max-width: 620px; color: #aab5c4; font-size: 14px; line-height: 1.75; margin: -4px 0 16px; }
+  .before { margin-top: 56px; }
+  .project-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .project-card {
+    display: flex; flex-direction: column; gap: 8px; height: 100%;
+    padding: 22px 22px 20px; border: 1px solid #ffffff1c; border-radius: 6px;
+    background: #0b0f15b3; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    color: inherit; text-decoration: none;
+    transition: border-color 200ms ease, background-color 200ms ease, transform 200ms ease;
+  }
+  .project-card:hover { border-color: #ffffff40; background: #111823cc; transform: translateY(-2px); }
+  .project-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .card-kind { display: flex; flex-wrap: wrap; gap: 4px 12px; color: #9eacbb; letter-spacing: .06em; font-size: 10px; }
+  .card-status { color: #b1c4dc; }
+  .card-status::before { content: "·"; margin-right: 12px; color: var(--fg-dim); }
+  .card-title { font-size: 20px; font-weight: 450; letter-spacing: -.025em; color: #dfe5ee; }
+  .card-summary { color: #aab5c4; font-size: 14px; line-height: 1.7; }
+  .card-more { margin-top: auto; padding-top: 8px; color: #b1c4dc; }
+  .project-card:hover .card-title, .project-card:hover .card-more { color: var(--accent); }
+  .project-link { display: inline-block; color: #b1c4dc; font-size: 13px; margin-top: 20px; }
+  .project-link:hover { color: var(--accent); }
+  @media (min-width: 768px) { .projects-page { margin-left: clamp(240px, 24vw, 340px); } }
+  @media (max-width: 720px) { .project-grid { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .project-card, .project-card:hover { transition: none; transform: none; } }
+</style>
