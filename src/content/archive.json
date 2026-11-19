@@ -28,6 +28,13 @@
     "repo": "https://github.com/r-delune/Sirona"
   },
   {
+    "name": "Wagerr",
+    "year": "2019",
+    "kind": "Blockchain · C++",
+    "summary": "Experiments on Wagerr Core, the C++ blockchain behind a decentralised betting platform, building on my professional work with the project.",
+    "repo": "https://github.com/r-delune/wagerr"
+  },
+  {
     "name": "Breath apps for GroovTube",
     "year": "2018 – 2019",
     "kind": "iOS · Bluetooth hardware",
