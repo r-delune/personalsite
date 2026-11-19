@@ -542,3 +542,25 @@ html:has(.about-page) {
     color: #111;
   }
 }
+
+/* About: running note and the commissions line under the CV. */
+.about-running {
+  margin-bottom: 48px;
+}
+.about-running p,
+.about-commissions {
+  margin: 12px 0 0;
+  color: #b9c0ca;
+  font-size: 14px;
+  line-height: 1.75;
+  max-width: 64ch;
+}
+.about-commissions {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid #ffffff26;
+}
+.about-commissions .service-action {
+  display: block;
+  margin-top: 4px;
+}

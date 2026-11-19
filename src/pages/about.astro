@@ -13,37 +13,28 @@ const external = { target: "_blank", rel: "noreferrer" };
       <div class="about-hero-copy">
         <h1 id="about-title" class="page-title">About</h1>
         <p class="about-lede">
-          Hello from somewhere. I’m Brían. I work remotely, love to run, and make music as Roam.
-          This is a home for my <a href="/music">music</a>, <a href="/mixes">mixes</a>
-          and a few projects I’ve been putting off for a really long time.
+          Hello, and welcome to my little space on the web. I’m Brían. I love travel and running,
+          and I make tunes in my spare time :) This is a home for creative projects I’ve been putting off
+          for a really long time, and a jumping-off point to some of my other things online.
         </p>
         <p class="about-lede">
-          For work: I was the founding engineer on two health-tech platforms at University College Cork.
-          These days I work through <a href={cv.contact.consultancy} {...external}>rdelune ↗</a>,
-          a small engineering and privacy practice. I’m also a member of the AI Governance Collective.
+          For work: after being tech lead for two spin-outs within a fully distributed team, these days I work through
+          <a href={cv.contact.consultancy} {...external}>rdelune ↗</a>, a small engineering and privacy practice.
         </p>
         <p class="about-aside">
-          <a href="#work-with-me">Work with me</a>
+          <a href="#running">Running</a>
           <a href="#work">Work & CV</a>
           <a href="#contact">Contact</a>
         </p>
       </div>
     </header>
 
-    <section id="work-with-me" data-stage-exclude class="about-services" aria-labelledby="services-heading">
-      <h2 id="services-heading">Work with me</h2>
-      <div class="service-offers">
-        <article class="service-offer" aria-labelledby="engineering-heading">
-          <h3 id="engineering-heading">Engineering & consultancy</h3>
-          <p>I help founders and teams build software, make architecture decisions, and handle privacy from the start. I work through rdelune, drawing on experience taking research and health-tech products into use.</p>
-          <a class="service-action" href={cv.contact.consultancy} {...external}>Discuss a project at rdelune ↗</a>
-        </article>
-        <article class="service-offer" aria-labelledby="creative-heading">
-          <h3 id="creative-heading">Sound & interactive experiences</h3>
-          <p>Original music, sound design, and interactive websites for artists, labels and creative projects. I bring the sound and the software together, from a listening site to a bespoke audiovisual piece.</p>
-          <a class="service-action" href={`mailto:${cv.contact.email}?subject=${encodeURIComponent("Creative commission enquiry")}`}>Enquire about a commission →</a>
-        </article>
-      </div>
+    <section id="running" data-stage-exclude class="about-running" aria-labelledby="running-heading">
+      <h2 id="running-heading">Running</h2>
+      <p>
+        Next year I’m working towards my first 100-mile (160 km) trail race. The longest so far is
+        100 km in Sa Pa, Vietnam, in September 2026.
+      </p>
     </section>
 
     <section id="work" data-stage-exclude class="about-work" aria-labelledby="work-heading">
@@ -55,6 +46,11 @@ const external = { target: "_blank", rel: "noreferrer" };
         </div>
       </div>
       <div id="cv"><CV /></div>
+      <p class="about-commissions">
+        I’ve also worked in and around the arts for a long time, and I’m open to commissions:
+        installations, sound and audiovisual pieces.
+        <a class="service-action" href={`mailto:${cv.contact.email}?subject=${encodeURIComponent("Commission enquiry")}`}>Get in touch →</a>
+      </p>
     </section>
 
     <section id="contact" data-stage-exclude class="about-contact" aria-labelledby="contact-heading">
