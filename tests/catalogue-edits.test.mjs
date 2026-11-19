@@ -180,3 +180,35 @@ test("favourites are private and newer local versions can replace older ones", a
   assert.equal(replaced.title, "reflecto6_dn");
   assert.equal(replaced.newer, null);
 });
+test("the worksheet holds a tune off every album and puts it back without undoing other edits", async (t) => {
+  const { root, editor } = fixture(t, { localIndex });
+  let state = await editor.state();
+  // A manual removal on /albums stays removed through hold and release.
+  state = await editor.change({ revision: state.revision, action: "remove-track", album: "Old", id: 3 });
+  state = await editor.change({ revision: state.revision, action: "add-track", album: "New", id: 1 });
+  state = await editor.change({ revision: state.revision, action: "set-site", on: false, id: 1, localIds: [] });
+  assert.deepEqual(state.site["id:1"], { draft: [], live: ["Old"] }, "held everywhere, including where it was added; live until Publish");
+  assert.deepEqual(state.albums.find((a) => a.name === "Old").tracks.filter((x) => !x.hidden).map((x) => x.id), [2]);
+  // Holding the last track leaves the album with nothing on the site, and Publish drops it.
+  state = await editor.change({ revision: state.revision, action: "set-site", on: false, id: 4, localIds: [] });
+  const edits = () => JSON.parse(readFileSync(join(root, "inputs/catalogue-edits.json"), "utf8"));
+  assert.equal(state.albums.find((a) => a.name === "New").onSite, false);
+  assert.deepEqual(applyCatalogueEdits(feed, edits()).albums.map((a) => a.name), ["Old"]);
+  state = await editor.change({ revision: state.revision, action: "set-site", on: true, id: 1, localIds: [] });
+  state = await editor.change({ revision: state.revision, action: "set-site", on: true, id: 4, localIds: [] });
+  assert.deepEqual(state.site["id:1"].draft.sort(), ["New", "Old"]);
+  assert.deepEqual(state.site["id:3"].draft, [], "the manual removal is untouched");
+  assert.equal(edits().albums.New.held, undefined);
+});
+test("a local tune marked On site joins the worksheet's albums; Hold takes it off again", async (t) => {
+  const { editor } = fixture(t, { localIndex });
+  let state = await editor.state();
+  await assert.rejects(editor.change({ revision: state.revision, action: "set-site", on: true, localIds: [localId], addLocalId: localId, albums: [] }), /isn't on an album/);
+  state = await editor.change({ revision: state.revision, action: "set-site", on: true, localIds: [localId], addLocalId: localId, albums: ["New"], title: "Sa Pa" });
+  assert.deepEqual(state.site[`local:${localId}`].draft, ["New"]);
+  assert.equal(state.albums.find((a) => a.name === "New").tracks.at(-1).title, "Sa Pa");
+  state = await editor.change({ revision: state.revision, action: "set-site", on: false, localIds: [localId] });
+  assert.deepEqual(state.site[`local:${localId}`], undefined, "never published, so not live either");
+  state = await editor.change({ revision: state.revision, action: "set-site", on: true, localIds: [localId], addLocalId: localId, albums: ["New"] });
+  assert.equal(state.albums.find((a) => a.name === "New").tracks.filter((x) => x.local).length, 1, "released, not added twice");
+});

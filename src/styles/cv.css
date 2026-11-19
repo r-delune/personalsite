@@ -565,14 +565,4 @@ html:has(.about-page) {
 .projects-page {
   padding-bottom: 48px;
 }
-body[data-section="about"] .site-footer,
-body[data-section="projects"] .site-footer {
-  position: relative;
-  left: auto;
-  right: auto;
-  bottom: auto;
-  margin: 0 var(--page-gutter) calc(var(--dock-bottom) + 64px);
-  padding-top: 16px;
-  border-top: 1px solid #ffffff12;
-}
 

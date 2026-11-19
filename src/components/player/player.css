@@ -1573,6 +1573,19 @@ body[data-section="home"] .site-footer {
 .footer-links, body[data-section="home"] .footer-links { flex-wrap: wrap; justify-content: flex-end; gap: 0 16px; }
 .footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
 .footer-copyright { color: var(--fg-muted); }
+/* Every page that scrolls: the footer sits at the end of the page, under the content column,
+   instead of floating over it. Only the home page keeps the fixed footer line. */
+body:not([data-section="home"]) .site-footer {
+  position: relative; left: auto; right: auto; bottom: auto;
+  margin: 0 var(--page-gutter) calc(var(--dock-bottom) + 64px);
+  padding-top: 16px; border-top: 1px solid #ffffff12; justify-content: flex-start;
+}
+body:not([data-section="home"]) .site-footer .footer-links { justify-content: flex-start; }
+@media (min-width: 768px) {
+  body:not([data-section="home"]) .site-footer {
+    margin-left: clamp(185px, 18.6vw, 310px); margin-right: clamp(32px, 6vw, 120px); max-width: 1120px;
+  }
+}
 .player.player-dock {
   position: fixed; left: var(--page-gutter); right: auto; bottom: var(--dock-bottom);
   width: min(360px, calc(48vw - var(--page-gutter))); min-height: 44px;

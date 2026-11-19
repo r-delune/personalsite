@@ -232,6 +232,9 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
         artwork: `/artwork/optimized/${slug(name)}.webp`,
         href: `/music/${slug(name)}`,
         archived: now.archived,
+        // On the site = not archived and at least one track showing (an album with none drops off).
+        onSite: !now.archived && now.tracks.length > 0,
+        liveOnSite: !before.archived && before.tracks.length > 0,
         changed: JSON.stringify(now) !== JSON.stringify(before),
         tracks: [
           ...now.tracks.map((id) => ({ ...describe(id), hidden: false, added: !own.has(id) })),
@@ -249,8 +252,21 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
     const local = recordings
       .filter((track) => !addedLocal.has(track.id.slice(6)))
       .map((track) => ({ localId: track.id.slice(6), title: track.title, group: track.group, duration: track.duration, src: track.src, project: hasProject(tuneFor(lib, { localId: track.id.slice(6) })), favourite: fav.recordings.has(track.id.slice(6)) }));
+    // Where each track shows now (draft) and on the live site, for the worksheet.
+    const site = {};
+    const keyFor = (id, source) => {
+      const local = Object.values(source.albums).flatMap((value) => value.added || []).find((entry) => entry.id === id && entry.local);
+      return local ? `local:${local.local.localId}` : `id:${id}`;
+    };
+    for (const [field, source] of [["draft", edits], ["live", liveEdits]])
+      for (const name of names) {
+        const v = view(name, source);
+        if (v.archived) continue;
+        for (const id of v.tracks) ((site[keyFor(id, source)] ||= { draft: [], live: [] })[field]).push(name);
+      }
     return {
       revision: editsRevision(edits),
+      site,
       customOrder: edits.albumOrder.length > 0,
       orderChanged: JSON.stringify(edits.albumOrder) !== JSON.stringify(liveEdits.albumOrder),
       canUndo: existsSync(history) && readFileSync(history, "utf8").trim().length > 0,
@@ -276,6 +292,7 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
       if (value.trackOrder && JSON.stringify(value.trackOrder) === JSON.stringify(album(name).tracks.map((t) => t.id))) delete value.trackOrder;
       if (value.hidden && !value.hidden.length) delete value.hidden;
       if (value.added && !value.added.length) delete value.added;
+      if (value.held && !value.held.length) delete value.held;
       if (!value.archived) delete value.archived;
       if (!Object.keys(value).length) delete edits.albums[name];
     };
@@ -346,6 +363,39 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
       const found = Object.values(edits.albums).flatMap((value) => value.added || []).filter((added) => added.id === input.id && added.local);
       if (!found.length) fail(404, "Only local recordings can be renamed here; published titles come from Roam Studio.");
       for (const added of found) added.local.title = title;
+    } else if (input.action === "set-site") {
+      // From the worksheet, for one tune: its published id and/or all its local renders.
+      // Off: held off every album it shows on ("held", kept apart from tracks you removed or
+      // replaced on /albums). On: undo the hold; if none of its versions then shows anywhere,
+      // the chosen local render is added to the albums the worksheet lists.
+      const hex = /^[a-f0-9]{24}$/;
+      const localIds = (Array.isArray(input.localIds) ? input.localIds : []).filter((id) => typeof id === "string" && hex.test(id));
+      if (input.id !== undefined && !Number.isInteger(input.id)) fail(422, "Choose a track.");
+      const ids = [...(Number.isInteger(input.id) ? [input.id] : []), ...localIds.map(localTrackId)];
+      if (!ids.length) fail(422, "Choose a track.");
+      const showingAnywhere = () => feed.albums.some((x) => visibleIds(feed, edits, x.name).some((id) => ids.includes(id)));
+      if (input.on) {
+        for (const value of Object.values(edits.albums)) if (value.held) value.held = value.held.filter((id) => !ids.includes(id));
+        if (!showingAnywhere()) {
+          const localId = typeof input.addLocalId === "string" && hex.test(input.addLocalId) ? input.addLocalId : "";
+          const names = (Array.isArray(input.albums) ? input.albums : []).filter((name) => feed.albums.some((x) => x.name === name));
+          if (!localId || !names.length) fail(422, "This tune isn't on an album yet. Add it to one on /albums.");
+          const recording = (await localRecordings()).find((track) => track.id === `local:${localId}`);
+          if (!recording || !(recording.duration > 0)) fail(404, "That recording is no longer in your local folder.");
+          const id = localTrackId(localId);
+          for (const name of names) {
+            const value = entry(name);
+            if (!(value.added || []).some((added) => added.id === id))
+              value.added = [...(value.added || []), { id, local: { localId, title: String(input.title || "").trim() || recording.title, duration: recording.duration, src: null } }];
+          }
+        }
+      } else {
+        for (const x of feed.albums) {
+          const showing = visibleIds(feed, edits, x.name).filter((id) => ids.includes(id));
+          if (showing.length) entry(x.name).held = [...new Set([...(edits.albums[x.name].held || []), ...showing])];
+        }
+      }
+      action = `set-site:${input.on ? "on" : "off"}`;
     } else if (input.action === "archive" || input.action === "restore") {
       album(input.album);
       entry(input.album).archived = input.action === "archive";
@@ -537,8 +587,8 @@ export function albumManager() {
                 // New local recordings are uploaded to the audio host first.
                 prepare: editor.uploadPending,
                 reason: "Update albums",
-                expect: state.albums.filter((album) => !album.archived).map((album) => `${album.href.slice(1)}.html`),
-                forbid: state.albums.filter((album) => album.archived).map((album) => `${album.href.slice(1)}.html`),
+                expect: state.albums.filter((album) => album.onSite).map((album) => `${album.href.slice(1)}.html`),
+                forbid: state.albums.filter((album) => !album.onSite).map((album) => `${album.href.slice(1)}.html`),
               });
               return json({ ...state, publish: status });
             }

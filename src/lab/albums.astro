@@ -50,7 +50,7 @@ const draftDuration = Math.round(vuDraft.reduce((seconds, track) => seconds + (t
   type Track = { id: number; localId?: string; title: string; duration: number; hidden: boolean; added: boolean; local: boolean; pending: boolean; missing?: boolean; src: string; project: boolean; favourite: boolean; newer?: Newer | null };
   type PoolTrack = { id?: number; localId?: string; title: string; duration: number; src: string; from?: string; group?: string; project?: boolean; favourite?: boolean };
   type Project = { path: string; name: string; folder: string; opened: number | null; saved: number; linked: boolean };
-  type Album = { name: string; year: string; artwork: string; href: string; archived: boolean; changed: boolean; tracks: Track[] };
+  type Album = { name: string; year: string; artwork: string; href: string; archived: boolean; onSite: boolean; liveOnSite: boolean; changed: boolean; tracks: Track[] };
   type Job = { state: string; step?: string; error?: string; reason?: string; commit?: string; subject?: string; uncommitted?: number };
   type State = {
     revision: string; customOrder: boolean; orderChanged: boolean; canUndo: boolean; pendingUploads: number;
@@ -292,7 +292,7 @@ const draftDuration = Math.round(vuDraft.reduce((seconds, track) => seconds + (t
       summary.textContent = changes
         ? `${changes} ${changes === 1 ? "album has" : "albums have"} changes that aren't live yet.${next.pendingUploads ? ` ${next.pendingUploads} new ${next.pendingUploads === 1 ? "recording" : "recordings"} will upload when you publish.` : ""}`
         : "Everything matches the live site.";
-      const onSite = next.albums.filter((album) => !album.archived).length;
+      const onSite = next.albums.filter((album) => album.onSite).length;
       summary.textContent += ` ${onSite} of ${next.albums.length} albums on the site.`;
       undo.disabled = !next.canUndo || running;
       byYear.disabled = !next.customOrder || running;
@@ -309,14 +309,20 @@ const draftDuration = Math.round(vuDraft.reduce((seconds, track) => seconds + (t
       list.querySelectorAll<HTMLElement>("[data-play-key]").forEach((row) => row.classList.toggle("is-playing", row.dataset.playKey === id && playing));
     }
     $player.subscribe(markPlaying);
-    // On site / Off site, right on the album row: the same archive/restore change as before.
+    // One status per album: where it is now, and what Publish will change.
     function siteSwitch(album: Album, running: boolean) {
-      const on = !album.archived;
-      const node = button(on ? "On site" : "Off site", () => void change({ action: on ? "archive" : "restore", album: album.name }), {
-        class: `album-switch${on ? " is-on" : ""}`,
+      const on = album.onSite;
+      const empty = !album.archived && !on;
+      const label = empty ? (album.liveOnSite ? "Comes off on publish · no tracks on site" : "Off site · no tracks on site")
+        : on && album.liveOnSite ? (album.changed ? "On site · changes to publish" : "On site")
+        : on ? "Goes live on publish"
+        : album.liveOnSite ? "Comes off on publish" : "Off site";
+      const node = button(label, () => void change({ action: album.archived ? "restore" : "archive", album: album.name }), {
+        class: `album-switch${on ? " is-on" : ""}${album.changed ? " is-changed" : ""}`,
         "aria-pressed": String(on),
-        title: on ? `Take ${album.name} off the site (when you publish)` : `Put ${album.name} on the site (when you publish)`,
-        disabled: running,
+        title: empty ? "Every track on this album is on Hold or Private in the worksheet. Mark a track On site there to bring the album back."
+          : on ? `Take ${album.name} off the site (when you publish)` : `Put ${album.name} on the site (when you publish)`,
+        disabled: running || empty,
       });
       node.addEventListener("click", (event) => event.stopPropagation());
       node.addEventListener("keydown", (event) => event.stopPropagation());
@@ -335,7 +341,6 @@ const draftDuration = Math.round(vuDraft.reduce((seconds, track) => seconds + (t
           el("span", { class: "micro" }, status),
         ),
         siteSwitch(album, running),
-        album.changed ? el("span", { class: "album-tag is-changed" }, "Not live yet") : "",
         el("span", { class: "album-chevron", "aria-hidden": "true" }, isOpen ? "–" : "+"),
       );
       const toggle = () => { open = isOpen ? "" : album.name; picking = false; query = ""; render(state!); };
@@ -621,6 +626,7 @@ const draftDuration = Math.round(vuDraft.reduce((seconds, track) => seconds + (t
     color: #bfe8c9;
   }
   .albums-page .album-switch:disabled { cursor: default; opacity: 0.6; }
+  .albums-page .album-switch.is-changed { border-color: #d8c99f70; color: #e7d9b0; }
   .albums-page .album-tag {
     font-size: 11px;
     border: 1px solid var(--line);

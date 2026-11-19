@@ -23,7 +23,7 @@ export function updateWorksheet(library, input) {
       library.history.push({ at: new Date().toISOString(), action: 'session:move', id: input.id, beforeId: input.beforeId || null });
     }
   } else if (input.action === 'edit') {
-    const allowed = new Set(['notes', 'nextAction', 'title', 'status', 'locatorsDone', 'projectName', 'qualityChecks', 'projectVerified', 'skipped', 'parkedAt', 'visualNotes', 'songStage', 'visualStage', 'skipReason', 'gigStageAsked']);
+    const allowed = new Set(['notes', 'nextAction', 'title', 'status', 'locatorsDone', 'projectName', 'qualityChecks', 'projectVerified', 'skipped', 'parkedAt', 'visualNotes', 'songStage', 'visualStage', 'skipReason', 'gigStageAsked', 'siteStatus']);
     if (!input.patch || Object.keys(input.patch).some(key => !allowed.has(key))) throw new StudioError('Unsupported worksheet field.');
     const previous = {};
     for (const [key, value] of Object.entries(input.patch)) {
@@ -32,6 +32,7 @@ export function updateWorksheet(library, input) {
         continue;
       }
       if (['locatorsDone', 'projectVerified', 'skipped', 'gigStageAsked'].includes(key) ? typeof value !== 'boolean' : typeof value !== 'string' || value.length > 8000) throw new StudioError('Invalid field value.');
+      if (key === 'siteStatus' && !['', 'site', 'hold', 'private'].includes(value)) throw new StudioError('Invalid site status.');
       if (key === 'songStage' && !SONG_STAGES.includes(value)) throw new StudioError('Invalid song stage.');
       if (key === 'visualStage' && !VISUAL_STAGES.slice(0, 2).includes(value)) throw new StudioError('Invalid manual visual stage.');
       if (['title', 'projectName'].includes(key) && !value.trim()) throw new StudioError('Names cannot be blank.');
@@ -136,6 +137,8 @@ export function worksheetStore(root = process.cwd()) {
       return { id: track.id, title: track.title, aliases: track.aliases || [], status: track.status || '', nextAction: track.nextAction || '', notes: track.notes || '', locatorsDone: !!track.locatorsDone, skipped: !!track.skipped, parkedAt: track.parkedAt || '', visualNotes: track.visualNotes || '',
         songStage: track.songStage || 'Sketch', visualStage: worksheetVisual(track), manualVisualStage: track.visualStage || 'None',
         skipReason: track.skipReason || '', skippedAt: track.skippedAt || '', gigStageAsked: !!track.gigStageAsked,
+        siteStatus: track.siteStatus || '', publicId: track.id.startsWith('site:') ? Number(track.id.slice(5)) : null,
+        localIds: (track.versions || []).map(version => version.localId?.slice(6)).filter(Boolean), selectedLocalId: selected?.localId?.slice(6) || '',
         albums: Object.entries(library.albums).filter(([, album]) => album.trackIds.includes(track.id)).map(([name]) => name),
         project, projectProposal: track.projectProposal, projectVerification: verificationFor(track, unchanged), qualityChecks: qualityFor(track), projectCandidates: track.projectCandidates || [], src, demo, local: !!local, version: local?.localTitle || local?.title || original?.title || 'No playable recording',
         duration: local?.duration || original?.duration_seconds || 0,

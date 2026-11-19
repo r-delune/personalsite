@@ -24,6 +24,7 @@ export function validEdits(edits) {
       album && typeof album === "object" &&
       (album.trackOrder === undefined || (Array.isArray(album.trackOrder) && album.trackOrder.every(Number.isInteger))) &&
       (album.hidden === undefined || (Array.isArray(album.hidden) && album.hidden.every(Number.isInteger))) &&
+      (album.held === undefined || (Array.isArray(album.held) && album.held.every(Number.isInteger))) &&
       (album.added === undefined || (Array.isArray(album.added) && album.added.every(validAdded))) &&
       (album.archived === undefined || typeof album.archived === "boolean"),
   );
@@ -59,7 +60,8 @@ export function applyCatalogueEdits(feed, edits = emptyEdits(), { dev = false } 
     .filter((album) => !edits.albums[album.name]?.archived)
     .map((album) => {
       const edit = edits.albums[album.name] || {};
-      const hidden = new Set(edit.hidden || []);
+      // "held": tunes marked Hold or Private on the worksheet.
+      const hidden = new Set([...(edit.hidden || []), ...(edit.held || [])]);
       const order = new Map((edit.trackOrder || []).map((id, index) => [id, index]));
       const own = new Set(album.tracks.map((track) => track.id));
       const added = (edit.added || [])
