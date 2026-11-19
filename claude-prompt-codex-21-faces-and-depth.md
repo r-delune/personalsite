@@ -54,6 +54,28 @@ Also mine the Luminous Bazaar p5.js sketches (Brian's GitHub; ask if the repo is
 
 ---
 
+## Organic noise: the material every face is made of
+
+Today the shaders use two cheap stand-ins: `terrainNoise` is hashed value noise (blocky, grid-aligned at low octaves) and `curlField` is four summed cosines (smooth but periodic, so motion repeats and reads as wobble). Faces built on those will look mechanical. Replace them with proper gradient noise and use it everywhere:
+
+1. **One shared noise chunk** used by the body pass and the points pass: 3D and 4D simplex (Perlin's gradient noise family), with analytic derivatives (psrdnoise-style, or Gustavson/McEwan). Variants built on it: `fbm`, `ridged` (1 − |n|, for veins and ridges), `billow` (|n|, for clouds and cells), `turbulence`.
+2. **Terrain on gradient noise.** Move `terrainFbm` to simplex fbm so the base planet loses its grid artefacts. Same seed, same scale, before/after stills.
+3. **True curl noise for motion.** Rebuild `curlField` as the curl of a simplex potential (Bridson-style, from the derivatives, so it stays divergence-free). Dust and weather flow in organic eddies that never repeat, like a Perlin flow-field sketch. This moves particles, so it goes through the Plan E continuity probe (zero teleports) and the old field stays behind `?curl=0`.
+4. **Domain warping is the backbone of every face.** Each face samples its pattern at `p + warp · fbm(p + warp · fbm(p))` (Inigo Quilez's warp). Contours meander, cells become living tissue, bands curl at their edges, the vortex arm wobbles. `warp` is the organic dial: low at tier 1, rising with depth, high at Mad.
+5. **Evolve, don't scroll.** Use 4D noise with the face clock as the fourth dimension, so patterns change shape in place instead of sliding across the planet.
+6. **Noise transitions.** Face A → B no longer crossfades uniformly. A slow fbm threshold mask sweeps across the planet, so the new face spreads like ink, frost or lichen from where the noise is lowest. The moving front glows faintly in the key role (a burn edge). Its speed follows the build lead, so the planet visibly turns over during a build and completes on the arrival.
+7. **Music shapes the noise, not just its brightness:**
+   - intensity → persistence (rougher, more detailed surface when it's loud)
+   - high band → extra octave detail and lacunarity (bright music, fine filigree)
+   - low band → warp amount (bass bends the patterns)
+   - energy → noise-clock speed, with the weather clock's smoothing (calm passages slow the planet's evolution)
+   - beats → a small nudge to the warp offset, never brightness
+8. **Organic timing.** Glow breathing, night-light flicker and pulse use 1D noise envelopes rather than sines, and beat-locked events get a few milliseconds of noise jitter in their spatial origin, so nothing ticks like a metronome.
+9. **Every track grows its own planet.** All noise domains are offset by the track seed (`uSeedPhase`), so each song's veins, cell layout and coastline are its own, and the same song always looks the same on replay.
+10. **Performance.** Per point and per frame: at most one 4D simplex fbm of 3 octaves plus one warp at desktop tier, 2 octaves and no second warp on phones. If that busts the budget, precompute the static octaves once per point into one new static attribute (`aNoise`, built at geometry creation, never per frame). That's an exception to "no new buffers", so it's PROPOSED with a paired GPU measurement.
+
+---
+
 ## Depth
 
 Computed at runtime from what every storyboard already carries (`journey` 1 Hz energy, sections, `peakAt`), so nothing new is stored:
@@ -155,7 +177,12 @@ spec). Build on the working tree; don't revert or reformat unrelated changes. Re
 D-1xx entries, PROPOSED first. Additive only. Everything private stays private; publish and deploy nothing.
 Commit after each phase that passes `npm test` (MIX_PYTHON=/usr/local/bin/python3.11) and `npm run check`.
 
-PHASE 1 — Face gallery (then STOP for Brian's review)
+PHASE 1 — Organic noise and the face gallery (then STOP for Brian's review)
+0. The "Organic noise" section: shared simplex chunk (3D/4D, analytic derivatives, fbm/ridged/billow/
+   turbulence), terrain on simplex, curl of simplex behind ?curl=0 with the continuity probe, domain warp,
+   4D evolution, noise-mask transitions with a glowing front, music → noise parameters, noise envelopes,
+   seed offsets. Stills of the base planet before/after and 20 s clips of the new curl flow. GPU per
+   change; aNoise attribute only if needed, and say so.
 1. Implement the face pool and modifiers from the plan in the surface shader, selected by uFace/uFaceMod/
    uFaceClock, within the guardrails (no new passes, ≤ 2 faces + modifiers per point).
 2. Dev-only /lab/faces (blocked from the phone link and Tailscale like /albums): pick face A/B, mix,
@@ -191,6 +218,7 @@ PHASE 4 — Evidence
 ## Acceptance
 
 - Every song with three or more sections visibly changes face at least twice, and its last minute looks different from its first.
+- No visible grid artefacts or repeating motion in terrain, weather or dust; face changes spread through noise masks rather than uniform fades; the curl change passes the continuity probe.
 - Rung metrics meet the targets; ambient ceiling holds.
 - Faces stay dark, cover-coloured and on-aesthetic at Default; Out there and Mad are clearly wilder without breaking the photosensitivity limit.
 - Reduced motion, text calm, continuity, seeks and quality tiers unchanged; GPU within budget.
