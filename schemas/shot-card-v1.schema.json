@@ -2,32 +2,117 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Private storyboard shot card",
   "type": "object",
-  "required": ["anchor", "signature", "rain", "note", "status", "source", "updatedAt"],
+  "required": [
+    "anchor",
+    "signature",
+    "rain",
+    "note",
+    "status",
+    "source",
+    "updatedAt"
+  ],
   "additionalProperties": false,
   "properties": {
     "anchor": {
       "type": "object",
-      "required": ["fallbackT"],
+      "required": [
+        "fallbackT"
+      ],
       "additionalProperties": false,
       "properties": {
-        "locator": { "type": "string", "minLength": 1 },
-        "fallbackT": { "type": "number", "minimum": 0 }
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fallbackT": {
+          "type": "number",
+          "minimum": 0
+        }
       }
     },
-    "rung": { "type": "integer", "minimum": 1, "maximum": 5 },
-    "character": { "type": "string" },
-    "paletteEmphasis": { "type": "object", "additionalProperties": false, "properties": {
-      "key": { "type": "integer", "minimum": 0 },
-      "air": { "type": "integer", "minimum": 0 }
-    } },
-    "pose": { "type": "integer", "minimum": 0, "maximum": 4 },
-    "signature": { "type": "boolean" },
-    "rain": { "enum": ["auto", "off"] },
-    "note": { "type": "string" },
-    "status": { "enum": ["draft", "looks-right", "redo"] },
-    "source": { "enum": ["locators", "inferred"] },
-    "updatedAt": { "type": "string", "format": "date-time" }
+    "rung": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "character": {
+      "enum": [
+        "still",
+        "flowing",
+        "driving",
+        "bright",
+        "deep"
+      ]
+    },
+    "paletteEmphasis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "air": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "pose": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "signature": {
+      "type": "boolean"
+    },
+    "rain": {
+      "enum": [
+        "auto",
+        "off"
+      ]
+    },
+    "note": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "looks-right",
+        "redo"
+      ]
+    },
+    "source": {
+      "enum": [
+        "locators",
+        "inferred"
+      ]
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "overrideReason": {
+      "type": "string",
+      "maxLength": 8000
+    }
   },
-  "if": { "properties": { "source": { "const": "locators" } } },
-  "then": { "properties": { "anchor": { "required": ["locator"] } } }
+  "if": {
+    "properties": {
+      "source": {
+        "const": "locators"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "anchor": {
+        "required": [
+          "locator"
+        ]
+      }
+    }
+  }
 }

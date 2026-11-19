@@ -7,15 +7,7 @@
   "required": [
     "version",
     "track",
-    "source",
-    "bpm",
-    "exportOriginQuarterNotes",
-    "originStatus",
-    "anchors",
-    "sections",
-    "top",
-    "omit",
-    "energyPrecision"
+    "source"
   ],
   "properties": {
     "version": {
@@ -201,7 +193,15 @@
     },
     "shotCards": {
       "type": "array",
-      "items": { "$ref": "shot-card-v1.schema.json" }
+      "items": {
+        "$ref": "shot-card-v1.schema.json"
+      }
+    },
+    "cardsOnly": {
+      "type": "boolean"
+    },
+    "visualNotes": {
+      "type": "string"
     }
   },
   "$defs": {
@@ -348,5 +348,39 @@
         }
       }
     }
-  }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "cardsOnly"
+        ],
+        "properties": {
+          "cardsOnly": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "shotCards"
+        ]
+      },
+      "else": {
+        "required": [
+          "version",
+          "track",
+          "source",
+          "bpm",
+          "exportOriginQuarterNotes",
+          "originStatus",
+          "anchors",
+          "sections",
+          "top",
+          "omit",
+          "energyPrecision"
+        ]
+      }
+    }
+  ]
 }

@@ -7,7 +7,7 @@ export type Character = 'still'|'flowing'|'driving'|'bright'|'deep';
 export type Act = 'intro'|'rise'|'peak'|'release'|'outro';
 export type SurfaceWorld = [number,number,number,number,number];
 export const validSurface = (x:unknown):x is SurfaceWorld => Array.isArray(x)&&x.length===5&&x.every(Number.isFinite)&&Number.isInteger(x[0])&&x[0]>=0&&x[0]<=3&&x[1]>=0&&x[1]<=1&&x.slice(2).every(v=>v>=0)&&x[2]<=10&&x[4]<=10;
-export interface StorySection { rung?:number; break?:boolean; look?:SectionLook; surface?:SurfaceWorld; start:number; end:number; energy:number; dominant:string; character?:Character; texture?:number[]; act?:Act; pulse?:boolean }
+export interface StorySection { signature?:boolean; rain?:'auto'|'off'; paletteEmphasis?:{key?:number;air?:number}; rung?:number; break?:boolean; look?:SectionLook; surface?:SurfaceWorld; start:number; end:number; energy:number; dominant:string; character?:Character; texture?:number[]; act?:Act; pulse?:boolean }
 export interface Marker {
   confidence?: number;
   time: number; at: number;
@@ -30,6 +30,7 @@ export interface Storyboard {
   peakAt?: number;
   signature?: Signature;
   signatureStrength?: number;
+  rainTexture?: boolean;
   resolveAt?: number;
   chapterStarts?: number[];
   markers?: Marker[];
@@ -51,6 +52,8 @@ export function validStoryboard(value: unknown): value is Storyboard {
   const s=value as Storyboard;
   if(Array.isArray(s?.sections)&&s.sections.some(x=>x.look!==undefined&&!validSectionLook(x.look)))return false;
   if(Array.isArray(s?.sections)&&(!validArc(s.arc,s.sections.at(-1)?.end??0)||s.sections.some(x=>x.rung!==undefined&&(!Number.isInteger(x.rung)||x.rung<1||x.rung>5)||x.break!==undefined&&typeof x.break!=='boolean')))return false;
+  if(s?.rainTexture!==undefined&&typeof s.rainTexture!=='boolean')return false;
+  if(Array.isArray(s?.sections)&&s.sections.some(x=>x.signature!==undefined&&typeof x.signature!=='boolean'||x.rain!==undefined&&!['auto','off'].includes(x.rain)||x.paletteEmphasis!==undefined&&(!x.paletteEmphasis||typeof x.paletteEmphasis!=='object'||Array.isArray(x.paletteEmphasis)||Object.entries(x.paletteEmphasis).some(([key,tone])=>!['key','air'].includes(key)||(tone!==0&&tone!==1)))))return false;
   return s?.version===1 && (s.inscription===undefined||(typeof s.inscription==='string'&&s.inscription.length<=24)) && (s.mood===undefined||isMixMood(s.mood)) && typeof s.title==='string' && typeof s.artist==='string'
     && Array.isArray(s.palette) && s.palette.length===2 && s.palette.every(c=>/^#[a-f0-9]{6}$/i.test(c))
     && (s.paletteShares===undefined||(Array.isArray(s.paletteShares)&&s.paletteShares.length===2&&s.paletteShares.every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&Math.abs(s.paletteShares[0]+s.paletteShares[1]-1)<.02))

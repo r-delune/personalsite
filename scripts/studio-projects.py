@@ -16,7 +16,31 @@ parser.add_argument('--library', type=Path, default=Path.cwd() / '.local-tracks/
 parser.add_argument('--database', type=Path, default=Path.home() / '.roam-studio/samples.db')
 parser.add_argument('--projects-root', type=Path, default=Path.home() / 'Desktop/ROAM3/PROJECTS2026')
 parser.add_argument('--locators', type=Path)
+parser.add_argument('--inspect', type=Path)
 args = parser.parse_args()
+if args.inspect:
+    try:
+        data = args.inspect.read_bytes()
+        xml = ET.fromstring(gzip.decompress(data) if data[:2] == b'\x1f\x8b' else data)
+        tempo = xml.find('.//MasterTrack/DeviceChain/Mixer/Tempo/Manual')
+        if tempo is None:
+            tempo = xml.find('.//MainTrack/DeviceChain/Mixer/Tempo/Manual')
+        bpm = float(tempo.get('Value')) if tempo is not None else None
+        errors = []
+        target = xml.find('.//MasterTrack/DeviceChain/Mixer/Tempo/AutomationTarget')
+        if target is None:
+            target = xml.find('.//MainTrack/DeviceChain/Mixer/Tempo/AutomationTarget')
+        if target is not None:
+            for envelope in xml.findall('.//AutomationEnvelope'):
+                parameter = envelope.find('EnvelopeTarget/PointeeId')
+                if parameter is not None and parameter.get('Value') == target.get('Id'):
+                    values = {event.get('Value') for event in envelope.findall('.//FloatEvent')}
+                    if len(values) > 1:
+                        errors.append('Tempo automation requires upstream seconds import')
+        print(json.dumps({'locators': locators(args.inspect) or [], 'bpm': bpm, 'errors': errors}))
+    except Exception as error:
+        print(json.dumps({'locators': [], 'bpm': None, 'errors': [str(error)]}))
+    sys.exit(0)
 if args.locators:
     print(json.dumps(locators(args.locators)))
     sys.exit(0)

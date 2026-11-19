@@ -1,3 +1,4 @@
+import { applyShotCards, cardPlacements } from './album-storyboard.mjs';
 import {resolveStructure,applyArcLadder} from './arc-ladder.mjs';
 import surfaceMap from '../inputs/surface-worlds.json' with {type:'json'};
 import {selectWorlds,validSurfaceOverrides} from './surface-worlds.mjs';
@@ -126,13 +127,19 @@ export function makeStoryboard(item, score, palette, options = {}) {
   const duration=item.duration;
   const locatorStructure=resolveStructure(item,options);
   if(locatorStructure)item={...item,boundariesSec:locatorStructure.majors.map(m=>m.t),boundariesSource:"locators"};
+  let cardPoints=null;
+  if(options.authoring?.cardsOnly&&!cues&&options.authoring.shotCards?.length){
+    const boundaries=cardPlacements(options.authoring.shotCards,locatorStructure?.majors??[],duration).filter(row=>row.active).map(row=>row.t);
+    cardPoints=boundaries;
+    item={...item,boundariesSec:boundaries,boundariesSource:'manual'};
+  }
   const validScore=score?.version===1 && Math.abs(score.duration-duration)<=2 && score.rateHz===4;
   const scored=validScore ? score : null;
   if(cues && !validCueEdits(cues,duration))throw new Error(`Invalid cue edits for ${item.id}`);
   const mixMood=item.id?.startsWith("mix:")?resolveMixMood(item):null;
   let selected=cues?cues.markers.map(m=>({time:m.at,at:m.at,source:m.source,minor:false,kind:m.kind,strength:m.strength})).sort((a,b)=>a.at-b.at):locatorStructure?locatorStructure.majors.filter(m=>m.t>0).map(m=>({time:m.t,source:'feed',minor:false})):markerPoints(item,scored);
   if(mixMood&&cues)selected=[...selected,...markerPoints(item,scored).filter(m=>m.source==='chapter'&&!selected.some(c=>c.time===m.time)).map(m=>({...m,at:m.time}))].sort((a,b)=>a.time-b.time);
-  const points=locatorStructure?locatorStructure.majors.map(m=>m.t):mixMood?(item.tracklist||[]).filter(c=>!c.suggested).map(c=>c.at):cues?selected.map(m=>m.at):selected.length?selected.filter(m=>!m.minor).map(m=>m.time):[duration/4,duration/2,duration*3/4];
+  const points=cardPoints??(locatorStructure?locatorStructure.majors.map(m=>m.t):mixMood?(item.tracklist||[]).filter(c=>!c.suggested).map(c=>c.at):cues?selected.map(m=>m.at):selected.length?selected.filter(m=>!m.minor).map(m=>m.time):[duration/4,duration/2,duration*3/4]);
   const clean=[0,...[...new Set(points.filter(n=>Number.isFinite(n)&&n>0&&n<duration))].sort((a,b)=>a-b),duration];
   const sections=[]; const shots=[]; let previous=-1; const poseCounts=[0,0,0,0,0];
   const {bpm,beatStartAtSec:origin,beatSource}=preferredBeat(item,layers);
@@ -193,6 +200,7 @@ export function makeStoryboard(item, score, palette, options = {}) {
   // Reviewed authoring composes before the additive ladder; it owns its sections.
   const authored=options.authoring&&!cues?compileAuthoring(options.authoring,result,score):result;
   applyArcLadder(authored,scored,locatorStructure,cues?'reviewed':locatorStructure?'locators':'inferred',cues?null:options.albumTrack);
+  if(options.authoring?.shotCards&&!cues)applyShotCards(authored,options.authoring.shotCards,locatorStructure?.majors ?? options.authoring.anchors?.map(anchor=>({name:anchor.name,t:anchor.seconds})) ?? [],options.albumTrack);
   if(cues?.signature!==undefined)authored.arc.signatureOverride=true;
   if(cues?.markers.some(m=>m.kind==='peak'))delete authored.arc.peakInferred;
   if(authored!==result) {
@@ -248,4 +256,13 @@ export async function buildStoryboards(root=process.cwd()) {
   for(const {file,output} of outputs)if(!existsSync(file)||readFileSync(file,'utf8')!==output)writeFileSync(file,output);
   return items.length;
 }
-if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)console.log(`Prepared ${await buildStoryboards()} storyboards.`);
+async function runStoryboardCli() {
+  const albumIndex=process.argv.indexOf('--album');
+  if(albumIndex>=0){
+    const {draftAlbum}=await import('./storyboard-draft.mjs');
+    console.log(JSON.stringify(await draftAlbum({slug:process.argv[albumIndex+1],apply:true,regenerate:false}),null,2));
+  }else console.log(`Prepared ${await buildStoryboards()} storyboards.`);
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+  runStoryboardCli().catch(error=>{console.error(error);process.exitCode=1;});
+}

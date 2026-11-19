@@ -11,6 +11,7 @@ const result = spawnSync(
     "tests/organic.test.ts",
     "tests/storyboard.test.ts",
     "tests/arc-ladder.test.ts",
+    "tests/album-storyboard.test.mjs",
     "tests/layers.test.ts",
     "tests/rhythm.test.ts",
     "tests/section-look.test.ts",

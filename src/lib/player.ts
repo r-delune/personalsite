@@ -547,7 +547,7 @@ export function bindPlayback() {
     const item = currentTrack(),
       playing = $player.get().playing;
     document.title =
-      item && playing ? `▶ ${item.title} — Brían Diolún` : baseTitle;
+      item && playing ? `▶ ${item.title} · Brían Diolún` : baseTitle;
     const favicon = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
     if (favicon)
       favicon.href = playing ? "/favicon-playing.svg" : "/favicon.svg";
@@ -680,4 +680,9 @@ export function bindPlayback() {
         );
       } catch {}
   }
+}
+
+/** Local album review uses the existing transport and its authored visuals. */
+export function devAudioElement() {
+  return import.meta.env.DEV ? ensureAudio() : undefined;
 }

@@ -1,3 +1,4 @@
+import { withStoryboardWrite } from './album-storyboard.mjs';
 import { basename } from 'node:path';
 import { stat, readFile, realpath } from 'node:fs/promises';
 import { readLibrary, saveLibrary, editAlbum, renderName } from './studio-library.mjs';
@@ -66,7 +67,7 @@ export function updateWorksheet(library, input) {
 export function worksheetStore(root = process.cwd()) {
   let writes = Promise.resolve();
   async function update(input) {
-    const operation = writes.then(async () => {
+    const operation = writes.then(() => withStoryboardWrite(root, async () => {
       const library = await readLibrary(root);
       if (input.action === 'acceptProject') {
         if (input.revision !== library.revision) throw new StudioError('The worksheet changed. Reload and review the proposal again.', 409);
@@ -106,7 +107,7 @@ export function worksheetStore(root = process.cwd()) {
       }
       await saveLibrary(library, root);
       return { revision: library.revision };
-    });
+    }));
     writes = operation.catch(() => {}); return operation;
   }
   async function view() {

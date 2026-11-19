@@ -38,3 +38,26 @@ test("audio, lab, local-media and sample routes never enter caches", () => {
   ])
     assert(!isExcluded(path), path);
 });
+
+
+test("large bundled screenshots use the runtime image cache while small images remain precached", async () => {
+  const { mkdtemp, mkdir, writeFile, readFile, rm } = await import("node:fs/promises");
+  const { join } = await import("node:path");
+  const { tmpdir } = await import("node:os");
+  const { buildPWA } = await import("../scripts/build-pwa.mjs");
+  const root = await mkdtemp(join(tmpdir(), "pwa-screenshots-"));
+  try {
+    for (const name of ["_astro", "poster", "icons"]) await mkdir(join(root, name));
+    await writeFile(join(root, "_headers"), "");
+    await writeFile(join(root, "index.html"), '<img src="/_astro/large.png"><img src="/_astro/small.png">');
+    await writeFile(join(root, "_astro/large.png"), Buffer.alloc(100 * 1024));
+    await writeFile(join(root, "_astro/small.png"), Buffer.alloc(1024));
+    await buildPWA(root, { enabled: true });
+    const report = JSON.parse(await readFile(join(root, "pwa-report.json"), "utf8"));
+    assert(!report.assets.includes("/_astro/large.png"));
+    assert(report.assets.includes("/_astro/small.png"));
+    assert(report.pages.includes("/"));
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

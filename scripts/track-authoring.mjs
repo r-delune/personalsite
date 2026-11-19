@@ -1,3 +1,4 @@
+import { validateCard } from './album-storyboard.mjs';
 import {validateStructure,parseLocators} from './locators.mjs';
 // Versioned tools; all real masters, projects and reviewed mappings stay local.
 import {readFile,readdir,mkdir,writeFile,rename,rm} from 'node:fs/promises';
@@ -11,6 +12,8 @@ export function validateAuthoring(a){
   const fail=message=>{throw Error(`Invalid track authoring: ${message}`);};
   if(a?.version!==1||!/^local:[a-f0-9]{24}$/.test(a.track?.id)||!/^[a-z0-9_-]+$/.test(a.track?.slug)||!finite(a.track.duration)||a.track.duration<=0)fail('track identity/version');
   if(!/^[a-f0-9]{64}$/.test(a.source?.masterSha256)||!/^[a-f0-9]{64}$/.test(a.source?.projectSha256))fail('source hashes');
+  if(a.shotCards !== undefined){if(!Array.isArray(a.shotCards))fail('shot cards');a.shotCards.forEach(validateCard);}
+  if(a.cardsOnly === true){if(!Array.isArray(a.shotCards))fail('shot cards');return a;}
   if(!finite(a.bpm)||a.bpm<=0||a.bpm>300||!finite(a.exportOriginQuarterNotes))fail('tempo/export origin');
   if(!Array.isArray(a.anchors)||!Array.isArray(a.sections)||!a.sections.length)fail('anchors/sections');
   if(a.structure)validateStructure(a.structure,a.track.duration);
@@ -52,6 +55,7 @@ export async function verifyAuthoringSources(a,masterSha256){
  * exact anchors own structure. No section thinning is permitted. */
 export function compileAuthoring(a,automatic,score,masterSha256=score?.sourceSha256){
   validateAuthoring(a);
+  if(a.cardsOnly)return automatic;
   if(masterSha256!==a.source.masterSha256||score?.sourceSha256!==masterSha256||Math.abs(score.duration-a.track.duration)>.001)throw Error('Stale authored source; last-good entry retained.');
   const originalStarts=[0,...a.anchors.filter(x=>x.seconds>0).map(x=>x.seconds)],end=a.track.duration;
   const convention=a.structure?validateStructure(a.structure,end).structure:parseLocators(a.anchors,end).structure;

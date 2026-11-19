@@ -10,7 +10,7 @@ import { RhythmResponse } from './rhythm.ts';
 import { sectionGlow } from './moon-glow.ts';
 import { prepareDirector, directorAt, directorStructure, createDirectorFrame, previewSurface, previewDirector, previewSeconds, GESTURES, TEXTURES, type DirectorPlan } from './director.ts';
 import { applyDirector, createDirectorContribution } from './director-apply.ts';
-import { prepareSignature, signatureAt, createSignatureFrame, isSignature, type Signature, type SignaturePlan } from './signatures.ts';
+import { prepareSignature, signatureAt, rainTextureAt, createSignatureFrame, isSignature, type Signature, type SignaturePlan } from './signatures.ts';
 import { prepareHits, hitAt, hitMotion, createHitFrame, MEDIUM_TIER, type HitPlan } from './section-hits.ts';
 import { createInscriptionPlayer } from "./inscription-player.ts";
 import { MOODS, isMixMood, moodJourney, chapterPaletteStep, type MixMood } from "./moods.ts";
@@ -667,6 +667,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       directorFrame.channels.fill(0);directorFrame.hero=-1;directorFrame.budget=0;
     }else signatureAt(directing&&signatureSolo!=='none'?signaturePlan:null,snap.positionSec,signatureFrame,reduced(),directorSuppressedAt,signatureBuild);
     if(arcFrame.active&&!signatureSoloActive&&peakFired&&peakEventAt<0)signatureFrame.amount=0;
+    if(!signatureSoloActive&&directing)rainTextureAt(story,snap.positionSec,signatureFrame,reduced(),governor.quality,query.get('rain')!=='0');
     if(soloActive)previewDirector(soloKind,(now-soloAt)/1000,directorFrame);
     if(import.meta.env.DEV&&soloCharacter)for(let i=0;i<5;i++)directorFrame.texture[i]=TEXTURES[soloCharacter][i];
     if(import.meta.env.DEV&&soloHitPlan&&now-soloHitAt<7000)hitAt(soloHitPlan,(now-soloHitAt)/1000,reduced(),hitFrame);

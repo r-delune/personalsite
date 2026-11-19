@@ -31,7 +31,7 @@ function curves(score,duration) {
 }
 export function applyArcLadder(story,score,structure,source='inferred', albumTrack = null) {
   const sections=story.sections,duration=sections.at(-1).end,peak=structure?.peak??story.peakAt??duration*.7;
-  const peakIndex=Math.max(0,sections.findIndex(s=>peak>=s.start&&peak<s.end)),shape=structure?.arc??albumTrack?.arc??'rise-fall';
+  const peakIndex=Math.max(0,sections.findIndex(s=>peak>=s.start&&peak<s.end)),shape=structure?.arc??(albumTrack?.arc==='locators'?null:albumTrack?.arc)??'rise-fall';
   sections.forEach((s,i)=>{const major=structure?.majors.find(m=>Math.abs(m.t-s.start)<.001);s.rung=major?.break?1:major?.intensity??rungFor(shape,i,peakIndex,sections.length);if(major?.break)s.break=true;if(i===peakIndex){s.rung=5;delete s.break;}});
   // With enough unforced sections reserve a quiet opening and a middle rung.
   if(sections.length>=3&&new Set(sections.map(s=>s.rung)).size<3){

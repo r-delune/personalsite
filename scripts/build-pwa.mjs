@@ -9,6 +9,7 @@ import { injectManifest } from "workbox-build";
 import { htmlFiles } from "./launch-assets.mjs";
 import { pwaEnabled, isExcluded, OFFLINE_BUDGET, pageURLFromFile } from "../src/pwa/policy.mjs";
 
+/** @param {string} directory @param {{enabled?: boolean, preview?: boolean}} [options] */
 export async function buildPWA(directory, { enabled, preview = false } = {}) {
   const root = resolve(directory);
   if (!enabled) {
@@ -57,9 +58,11 @@ export async function buildPWA(directory, { enabled, preview = false } = {}) {
     if (!path.startsWith(root + "/"))
       throw new Error(`Invalid PWA asset path: ${file}`);
     const bytes = await readFile(path);
-    // Full-size covers remain available through the runtime image cache.
-    // Installing the site should not download the entire artwork archive.
-    if (url.startsWith("/artwork/") && bytes.length > 48 * 1024) return;
+    // Covers and large bundled screenshots use the existing runtime image cache.
+    // Keep the install dependency graph within the offline budget.
+    const runtimeImage = url.startsWith("/artwork/") ||
+      url.startsWith("/_astro/") && /\.(?:avif|png|jpe?g|webp)$/i.test(url);
+    if (runtimeImage && bytes.length > 48 * 1024) return;
     entries.set(url, { url, revision: hash(bytes), bytes: bytes.length });
     const text = bytes.toString("utf8");
     if (path.endsWith(".js")) {

@@ -9,10 +9,12 @@ function shaped(source:Lab,L:number,c:number):Lab{
  // Gamut-map by chroma alone, retaining the source hue and role lightness.
  for(let i=0;i<40&&labRGB(out).some(v=>v<0||v>1);i++){c*=.94;out=[L,c*Math.cos(hue),c*Math.sin(hue)];}return out;
 }
-export function colourRoles(palette:readonly string[],authored=false,alternate=false):ColourRoles{
+export function colourRoles(palette:readonly string[],authored=false,alternate=false,emphasis?:{key?:number;air?:number}):ColourRoles{
  const labs=palette.map(toLab),sorted=[...labs].sort((a,b)=>a[0]-b[0]),neutral=[...labs].sort((a,b)=>Math.hypot(a[1],a[2])-Math.hypot(b[1],b[2])),warm=[...labs].sort((a,b)=>a[2]-b[2]),warnings:string[]=[];
  const chroma=(x:Lab)=>Math.hypot(x[1],x[2]);let key=warm.at(-1)!,air=warm[0];
  if(alternate){key=warm[0];air=warm.at(-1)!;}
+ if(emphasis?.key!==undefined)key=labs[emphasis.key];
+ if(emphasis?.air!==undefined)air=labs[emphasis.air];
  const mono=labs.every(l=>chroma(l)<.015);
  if(mono){warnings.push(authored?'authored near-neutral: keep hue/chroma; highlight chroma floors unavailable':'monochrome temperature fallback: source neutral hue +15 degrees key / -15 degrees air');if(!authored){const h=Math.atan2(key[2],key[1]);key=[key[0],.08*Math.cos(h+Math.PI/12),.08*Math.sin(h+Math.PI/12)];air=[air[0],.06*Math.cos(h-Math.PI/12),.06*Math.sin(h-Math.PI/12)];}}
  const roles:ColourRoles={deep:shaped(sorted[0],.10,Math.min(.025,chroma(sorted[0]))),body:shaped(neutral[0],.45,Math.min(.04,chroma(neutral[0]))),key:shaped(key,.87,mono&&authored?chroma(key):Math.max(.08,chroma(key))),air:shaped(air,.69,mono&&authored?chroma(air):Math.max(.06,chroma(air))),warnings};
@@ -22,7 +24,7 @@ export function colourRoles(palette:readonly string[],authored=false,alternate=f
  if(Math.hypot(roles.air[1],roles.air[2])<.059)warnings.push('air chroma floor unavailable after hue-preserving gamut mapping');
  return roles;
 }
-export function prepareLookRoles(story:Storyboard,alternate=false){return story.sections.map(s=>({start:s.start,end:s.end,authored:!!s.look,poseAuthored:!!s.look||story.arc?.source==='reviewed'||story.arc?.source==='locators',roles:colourRoles(s.look?.palette??story.palette,!!s.look,alternate)}));}
+export function prepareLookRoles(story:Storyboard,alternate=false){return story.sections.map(s=>({start:s.start,end:s.end,authored:!!s.look,poseAuthored:!!s.look||story.arc?.source==='reviewed'||story.arc?.source==='locators',roles:colourRoles(s.look?.palette??story.palette,!!s.look,alternate,s.paletteEmphasis)}));}
 const ROLE_NAMES=['deep','body','key','air'] as const;
 /** OKLab interpolation within each role; writes preallocated linear-RGB vectors. */
 export function sampleLookRoles(plan:ReturnType<typeof prepareLookRoles>,index:number,blend:number,out:readonly {set(x:number,y:number,z:number):unknown}[],minor=0){

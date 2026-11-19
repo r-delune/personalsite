@@ -11,6 +11,7 @@ const smooth=(x:number)=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 export function prepareSignature(story:Storyboard,ladder=true):SignaturePlan|null {
   if(story.peakAt===undefined||!Number.isFinite(story.peakAt))return null;
   const section=story.sections.find(s=>story.peakAt!>=s.start&&story.peakAt!<s.end)??story.sections.at(-1)!;
+  if(section.signature===false)return null;
   const character=section.character??'flowing';
   const slug=story.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const inherited=(heritage as Record<string,unknown>)[slug];
@@ -51,5 +52,18 @@ export function signatureAt(plan:SignaturePlan|null,t:number,out:SignatureFrame,
   if(plan.kind==='river'){out.amount*=.7;out.spread*=.35;}
   if(plan.kind==='rain'){out.amount*=.7;out.spread=1;}
   out.amount*=plan.strength;
+  return out;
+}
+
+/** Album texture reuses the signature's dust cohort and uniforms. */
+export function rainTextureAt(story:Storyboard|null,t:number,out:SignatureFrame,reduced=false,quality=1,enabled=true) {
+  if(!enabled||!story?.rainTexture||reduced||quality<.5||out.amount>0)return out;
+  const section=story.sections.find(s=>t>=s.start&&t<s.end);
+  if(!section||section.rain==='off'||(section.rung??1)>=3)return out;
+  // The existing ownership handoff hides moved particles through amount .288.
+  // Keep a small visible cohort above that threshold at every supported tier.
+  const strength=section.break?.34:(section.rung??1)===1?.32:.30;
+  out.amount=.288+(strength-.288)*quality;
+  out.spread=.45;out.direction=-1;out.age=t;
   return out;
 }

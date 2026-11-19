@@ -15,7 +15,7 @@ const { data } = project;
 const isExternal = (href: string) => /^https?:/.test(href);
 ---
 
-<Shell title={`${data.title} — Projects — Brían Diolún`} section="projects" description={`${data.title}: ${data.summary}`}>
+<Shell title={`${data.title} · Projects · Brían Diolún`} section="projects" description={`${data.title}: ${data.summary}`}>
   <article class="page-column inner-page reading-page project-page" transition:name={`project-card-${data.slug}`}>
     <a href="/projects" class="back-link micro">← Projects</a>
     <header data-stage-exclude class="project-header">

@@ -5,7 +5,7 @@ import { readyLocalAnalysis, localAnalysisMetadata } from './local-track-cache.m
 
 export const normalize = name => name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
 export function renderName(name) {
-  let stem = name.replace(/\.(?:mp3|wav|m4a|flac|ogg)$/i, '').replace(/\([^)]*\)|\[[^\]]*\]/g, '').trim();
+  let stem = name.replace(/\.(?:mp3|wav|m4a|flac|ogg)$/i, '').replace(/\([^)]*\)|\[[^\]]*\]/g, '').replace(/\.+$/, '').trim();
   const tags = [];
   // Older renders use dn_3 as well as dn3, and DN2x combines two tags.
   const suffix = /[_\s-]+(safebutnotgreat|notgreat|recovered|safecm\d+|safe|mycm|cm\d*|dns|dn(?:[_\s-]*\d+)?x?|x|cons)$/i;

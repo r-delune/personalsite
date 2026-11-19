@@ -4,6 +4,8 @@ slug: this-site
 summary: A home for my music, and an experiment of its own.
 kind: Audiovisual website
 status: Ongoing
+cover: ./this-site.webp
+coverAlt: The site's particle globe at rest on the home page
 order: 30
 stack: [Astro, TypeScript, three.js, Web Audio, Cloudflare]
 links:

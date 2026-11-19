@@ -7,10 +7,11 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { loadEnv } from "vite";
 import { indexLocalTracks } from "./local-tracks.mjs";
-import { makeStoryboard } from "./build-storyboards.mjs";
+import { makeStoryboard, paletteFromArt } from "./build-storyboards.mjs";
 import { validateScore } from "../src/lib/visual-score.ts";
 import { validStoryboard } from "../src/components/stage/storyboard.ts";
 import { prepareJourney } from "../src/components/stage/journey.ts";
+import { validateAlbum, verifiedRain } from './album-storyboard.mjs';
 import {findAuthoring,verifyAuthoringSources,digest,writeAnalysisBundle} from './track-authoring.mjs';
 
 const exec = promisify(execFile);
@@ -26,7 +27,7 @@ let manifest = { version: 1, entries: {} };
 try { manifest = JSON.parse(await readFile(join(cache, "manifest.json"), "utf8")); } catch {}
 // Changes to analysis or choreography invalidate derived data, not source audio.
 const recipe = createHash("sha256");
-for (const file of ["analyze-local-track.py", "analyze-mix.py", "mixes/detect_cues.py", "mixes/transients.py", "build-storyboards.mjs", "storyboard-journey.mjs", "director-score.mjs", "moments.mjs", "track-authoring.mjs", "arc-ladder.mjs", "locators.mjs"])
+for (const file of ["analyze-local-track.py", "analyze-mix.py", "mixes/detect_cues.py", "mixes/transients.py", "build-storyboards.mjs", "storyboard-journey.mjs", "director-score.mjs", "moments.mjs", "track-authoring.mjs", "arc-ladder.mjs", "locators.mjs", "album-storyboard.mjs", "shot-cards.mjs"])
   recipe.update(await readFile(join("scripts", file)));
 const version = recipe.digest("hex");
 const hashFile = async (path) => {
@@ -51,7 +52,9 @@ await Promise.all(Array.from({ length: 2 }, async () => {
       const authoring=await findAuthoring(cache,track.id);
       if(!authoring&&manifest.entries[id]?.authoringDigest)throw Error('Reviewed authoring is missing; last-good entry retained.');
       if(authoring)await verifyAuthoringSources(authoring,sha);
-      const authoringDigest=authoring?digest(authoring):null;
+      const album=authoring?.track.albumSlug?validateAlbum(JSON.parse(await readFile(join(cache,'authoring',`album-${authoring.track.albumSlug}.json`),'utf8'))):null;
+      const albumTrack=album?.tracks[authoring.track.stableId];
+      const authoringDigest=authoring?digest({authoring,album}):null;
       const key = createHash("sha256").update(sha + version + track.id + track.group + track.title+(authoringDigest??'')).digest("hex");
       const output = join(cache, "data", key);
       let score, story;
@@ -66,7 +69,7 @@ await Promise.all(Array.from({ length: 2 }, async () => {
         let peaks;
         // A reviewed trial can reuse its matching analysis while compiling a
         // new authoring version. Never invoke a disposable per-track script.
-        if(authoring&&manifest.entries[id]?.sourceSha256===sha)try{
+        if(manifest.entries[id]?.sourceSha256===sha)try{
           const previous=join(cache,'data',manifest.entries[id].key);
           score=JSON.parse(await readFile(join(previous,'score.json'),'utf8'));validateScore(score);
           if(score.sourceSha256!==sha)throw Error('Stale analysis');
@@ -80,16 +83,18 @@ await Promise.all(Array.from({ length: 2 }, async () => {
           score = JSON.parse(await readFile(join(staging, `${result.base}.score.json`), "utf8"));
           validateScore(score);peaks=JSON.parse(await readFile(join(staging, `${result.base}.peaks.json`), "utf8"));analysed++;
         }else reused++;
-        story = makeStoryboard({ ...track, boundariesSec: score.boundaries, boundariesSource: "detected", releaseSlug: track.group }, score, ["#7d919e", "#a6a18b"],{authoring});
+        const palette=album?await paletteFromArt(join(process.cwd(),'public/artwork/optimized',album.slug+'.webp')):["#7d919e", "#a6a18b"];
+        story = makeStoryboard({ ...track, boundariesSec: score.boundaries, boundariesSource: "detected", releaseSlug: track.group }, score, palette,{authoring,albumTrack});
+        if(album)story.rainTexture=await verifiedRain();
         if (!validStoryboard(story) || Buffer.byteLength(JSON.stringify(story)) + 1 >= 6144) throw new Error("Invalid or oversized storyboard");
         await prepareJourney(story);
         await writeAnalysisBundle(cache,key,{score,storyboard:story,peaks});
       }
       const after = await stat(source);
       if (before.size !== after.size || before.mtimeMs !== after.mtimeMs) throw new Error("Source changed during analysis");
-      const starts=authoring?[0,...authoring.anchors.filter(a=>a.seconds>0).map(a=>a.seconds)]:[];
-      const builds=authoring?authoring.sections.flatMap((section,i)=>section.look?.build?[{start:starts[i],end:starts[i+1]??score.duration,label:'Build'}]:[]):[];
-      manifest.entries[id] = { key, recipe: version, sourceSha256: sha, size: after.size, mtimeMs: after.mtimeMs, duration: score.duration, boundaries: authoring?authoring.anchors.filter(a=>a.seconds>0).map(a=>a.seconds):score.boundaries,builds,...(authoringDigest?{authoringDigest}:{} ) };
+      const starts=authoring&&!authoring.cardsOnly?[0,...authoring.anchors.filter(a=>a.seconds>0).map(a=>a.seconds)]:[];
+      const builds=authoring&&!authoring.cardsOnly?authoring.sections.flatMap((section,i)=>section.look?.build?[{start:starts[i],end:starts[i+1]??score.duration,label:'Build'}]:[]):[];
+      manifest.entries[id] = { key, recipe: version, sourceSha256: sha, size: after.size, mtimeMs: after.mtimeMs, duration: score.duration, boundaries: authoring&&!authoring.cardsOnly?authoring.anchors.filter(a=>a.seconds>0).map(a=>a.seconds):score.boundaries,builds,...(authoringDigest?{authoringDigest}:{} ) };
       writes = writes.then(saveManifest); await writes;
       console.log(`[${analysed + reused}/${tracks.length}] ${track.group} / ${track.title} — ${authoring ? `${story.sections.length} authored sections` : `${score.boundaries.length} section changes`}`);
     } catch (error) { failures.push({ id: track.id, title: track.title, error: error.message }); console.error(`${track.title}: ${error.message}`); }

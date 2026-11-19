@@ -71,8 +71,9 @@ for (const path of pages) {
   assert(/property="og:image" content="https:\/\//.test(head), `${path}: missing social image`);
   assert(/http-equiv="content-security-policy"/i.test(head), `${path}: missing CSP`);
   const noindex = /name="robots" content="[^"]*noindex/.test(head);
-  assert.equal(noindex, preview || is404 || isOffline, `${path}: incorrect indexing policy`);
-  if (!is404 && !isOffline) assert(/rel="canonical" href="https:\/\//.test(head), `${path}: missing canonical`);
+  const localRedirect = /<meta http-equiv="refresh" content="0;url=\/(?!\/)[^"<>]*"\s*\/?>(?:<\/meta>)?/.test(head);
+  if (!localRedirect) assert.equal(noindex, preview || is404 || isOffline, `${path}: incorrect indexing policy`);
+  if (!is404 && !isOffline && !localRedirect) assert(/rel="canonical" href="https:\/\//.test(head), `${path}: missing canonical`);
   for (const match of html.matchAll(/<script\b[^>]*type="application\/(?:ld\+)?json"[^>]*>([\s\S]*?)<\/script>/g))
     JSON.parse(match[1]);
   const pageURL = new URL(relative(root, path).replace(/index\.html$/, "").replace(/\.html$/, ""), siteOrigin());

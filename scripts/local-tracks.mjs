@@ -134,13 +134,33 @@ export function localTracks({ directory }) {
           delete req.headers["x-local-server-port"];
           if (address && typeof address === "object") req.headers["x-local-server-port"] = String(address.port);
           const url = new URL(req.url || "/", "http://localhost");
-          if (/^\/lab\/storyboard(?:\/|$)/.test(url.pathname) && (process.env.PHONE_DEV_SERVER === "1" || req.headers["x-phone-gateway"] || !["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress))) {
+          const boardRequest = /^\/(?:lab\/storyboard|__local-tracks\/storyboard)(?:\/|$)/.test(url.pathname);
+          const localBoardHost = /^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(req.headers.host || '');
+          if (boardRequest && (process.env.PHONE_DEV_SERVER === "1" || !localBoardHost || req.headers['x-forwarded-host'] || req.headers['forwarded'] || req.headers["x-phone-gateway"] || !["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress))) {
             res.statusCode = 403;
             return res.end();
           }
           if (!url.pathname.startsWith("/__local-tracks/")) return next();
           if (!["127.0.0.1", "::1", "::ffff:127.0.0.1"].includes(req.socket.remoteAddress)) { res.statusCode = 403; return res.end(); }
           res.setHeader("Cache-Control", "no-store");
+          if (url.pathname.startsWith('/__local-tracks/storyboard') && (process.env.PHONE_DEV_SERVER === '1' || req.headers['x-phone-gateway'])) {res.statusCode=403;return res.end();}
+          const still = /^\/__local-tracks\/storyboard\/stills\/([a-f0-9]{64})\.png$/.exec(url.pathname);
+          if(still && ['GET','HEAD'].includes(req.method)){
+            try{const bytes=await readFile(join(process.cwd(),'artifacts/storyboard/vu/stills',still[1]+'.png'));res.setHeader('Content-Type','image/png');return res.end(req.method==='HEAD'?undefined:bytes);}
+            catch{res.statusCode=404;return res.end();}
+          }
+          const boardMedia = /^\/__local-tracks\/storyboard\/media\/([a-f0-9]{24})$/.exec(url.pathname);
+          if(boardMedia && ['GET','HEAD'].includes(req.method)){
+            try{
+              const {loadAlbumBoard,applyShotCards}=await import('./album-storyboard.mjs');
+              const board=await loadAlbumBoard();const row=board.rows.find(row=>row.selected.localId==='local:'+boardMedia[1]);
+              if(!row){res.statusCode=404;return res.end();}
+              const story=applyShotCards(row.story,row.cards,row.majors,row.settings);
+              story.rainTexture=board.rainVerified;
+              const output=JSON.stringify(story);if(Buffer.byteLength(output)+1>6144)throw Error('Storyboard exceeds 6 KiB. Review its cards.');
+              res.setHeader('Content-Type','application/json');return res.end(req.method==='HEAD'?undefined:output);
+            }catch(error){res.statusCode=409;return res.end(error.message);}
+          }
           if (url.pathname === '/__local-tracks/studio-export' && req.method === 'GET') {
             try {
               res.setHeader('Content-Type', 'application/json');
@@ -148,9 +168,9 @@ export function localTracks({ directory }) {
               return res.end(JSON.stringify({ ...await studio.read(), library: await readLibrary() }, null, 2));
             } catch { res.statusCode = 503; return res.end('Studio history unavailable.'); }
           }
-          if (url.pathname === '/__local-tracks/studio' || url.pathname === '/__local-tracks/worksheet') {
+          if (url.pathname === '/__local-tracks/studio' || url.pathname === '/__local-tracks/worksheet' || url.pathname === '/__local-tracks/storyboard') {
             try {
-              if (req.method === 'GET') {
+              if (req.method === 'GET' && url.pathname !== '/__local-tracks/storyboard') {
                 if (url.searchParams.get('refresh') === '1') { index = undefined; indexedDirectory = undefined; }
                 res.setHeader('Content-Type', 'application/json');
                 return res.end(JSON.stringify({ ...(url.pathname.endsWith('/worksheet') ? await worksheet.view() : await studio.catalogue(await catalogue())), token: studioToken }));
@@ -167,7 +187,15 @@ export function localTracks({ directory }) {
               }
               const input = JSON.parse(body);
               let result;
-              if (url.pathname.endsWith('/worksheet')) {
+              if(url.pathname.endsWith('/storyboard')){
+                if(input.action==='editCard'){
+                  const {updateAlbumCard}=await import('./album-storyboard.mjs');result=await updateAlbumCard(input);
+                }else if(['draft','storyboard'].includes(input.action)){
+                  const {draftAlbum}=await import('./storyboard-draft.mjs');result=await draftAlbum({slug:'vu',apply:true,regenerate:input.action==='draft'});
+                }else if(input.action==='stills'){
+                  const {storyboardSheet}=await import('./storyboard-sheet.mjs');result=await storyboardSheet({labBaseUrl:`http://127.0.0.1:${address.port}`});
+                }else{res.statusCode=400;return res.end('Unknown storyboard action');}
+              }else if (url.pathname.endsWith('/worksheet')) {
                 if (input.action === 'openProject') {
                   const library = await readLibrary();
                   const track = library.tracks.find(track => track.id === input.id);

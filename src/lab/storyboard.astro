@@ -1,66 +1,747 @@
 ---
 export const prerender = false;
+import type { StorySection } from "../components/stage/storyboard";
 import Shell from "../layouts/Shell.astro";
-import { readLibrary } from "../../scripts/studio-library.mjs";
-import { shotAuthoringInput } from "../../scripts/shot-cards.mjs";
-import { parseLocator } from "../../scripts/locators.mjs";
-
-type Tune = { id: string; title: string };
-const library: { tracks: Tune[]; albums: Record<string, { trackIds: string[] }> } = await readLibrary();
-const album = Astro.url.searchParams.get("album") || "vu";
-if (album !== "vu") Astro.response.status = 404;
+import { readFile } from "node:fs/promises";
+import {
+  loadAlbumBoard,
+  cardPlacements,
+  storyboardDigest,
+  applyShotCards,
+  enforceAlbumRules,
+} from "../../scripts/album-storyboard.mjs";
+const slug = Astro.url.searchParams.get("album") || "vu";
+if (slug !== "vu") return new Response("Unknown album", { status: 404 });
 Astro.response.headers.set("Cache-Control", "no-store");
-const byId = new Map(library.tracks.map(track => [track.id, track]));
-const tracks = album === "vu" ? (library.albums["Vũ"]?.trackIds || []).flatMap(id => {
-  const tune = byId.get(id);
-  return tune ? [{ ...tune, ...shotAuthoringInput(tune) }] : [];
-}) : [];
-const duration = tracks.reduce((total, track) => total + (track.selectedVersion?.duration || 0), 0);
-const time = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds) % 60).padStart(2, "0")}`;
-const boardHref = "/lab/storyboard?album=vu";
+const board = await loadAlbumBoard(process.cwd(), slug);
+const warnings = enforceAlbumRules(
+  board.album,
+  structuredClone(board.rows),
+).warnings;
+if (!board.rainVerified)
+  warnings.push({
+    rule: 5,
+    id: "",
+    message: "Continuous rain is disabled pending a passing GPU budget check",
+    overrideReason: "",
+  });
+let sheets: any = { tracks: [] };
+try {
+  sheets = JSON.parse(
+    await readFile(`artifacts/storyboard/${slug}/index.json`, "utf8"),
+  );
+} catch (error) {
+  if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+}
+const time = (seconds: number) => {
+  const rounded = Math.round(seconds);
+  return `${Math.floor(rounded / 60)}:${String(rounded % 60).padStart(2, "0")}`;
+};
+const glyphs: Record<string, string> = {
+  none: "—",
+  rain: "☂",
+  river: "≈",
+  corona: "☀",
+  storm: "ϟ",
+};
+let elapsed = 0;
+const tracks = board.rows.map((row) => {
+  const start = elapsed;
+  elapsed += row.duration;
+  const story = applyShotCards(
+    structuredClone(row.story),
+    row.cards,
+    row.majors,
+    row.settings,
+  );
+  return {
+    ...row,
+    start,
+    story,
+    revision: storyboardDigest(row.doc),
+    placements: cardPlacements(row.cards, row.majors, row.duration),
+  };
+});
+const media = tracks.map((row) => ({
+  id: row.selected.localId,
+  kind: "track",
+  title: row.title,
+  artist: "Roam",
+  src: `/__local-tracks/audio/${row.selected.localId.slice(6)}`,
+  duration: row.duration,
+  href: "/lab/storyboard?album=vu",
+  artwork: "/artwork/optimized/vu.webp",
+  storyboardUrl: `/__local-tracks/storyboard/media/${row.selected.localId.slice(6)}`,
+  scoreUrl: `/__local-tracks/data/${row.selected.localId.slice(6)}/score.json`,
+}));
 ---
 
 <Shell title="Vũ storyboard" section="music" noindex>
-  <div class="page-column inner-page storyboard-board" data-stage-exclude>
-    <h1 class="page-title">{album === "vu" ? "Vũ storyboard" : "Album unavailable"}</h1>
-    <a href="/worksheet">Production worksheet</a>
-    {tracks.length > 0 && <>
-      <nav aria-label="Album timeline">
-        <p>{tracks.length} tracks · {time(duration)}</p>
-        <ol class="lane">
-          {tracks.map(track => <li style={`--length:${Math.max(1, track.selectedVersion?.duration || 0)}`}><a href={`#${track.id}`}>{track.title}</a></li>)}
-        </ol>
-      </nav>
-      {tracks.map(track => <section class="track-strip" id={track.id}>
-        <h2>{track.title}</h2>
-        <p>{track.selectedVersion?.title ?? "No selected recording"} {track.selectedVersion && `· ${time(track.selectedVersion.duration)}`}</p>
-        <p>{track.project?.locators?.filter((marker: {name: string}) => parseLocator(marker).item.kind === "major").length || 0} convention majors</p>
-        {track.visualNotes && <p class="notes">{track.visualNotes}</p>}
-        {track.cards.length > 0 ? <ol class="cards">
-          {track.cards.map((card: {anchor: {locator?: string; fallbackT: number}; status: string; note: string; pose?: number}) => {
-            const version = track.selectedVersion;
-            const start = card.anchor.fallbackT;
-            const link = version && !version.missing ? `/unreleased?${new URLSearchParams({track:version.localId,demo:"1",t:String(start),returnTo:`${boardHref}#${track.id}`})}` : null;
-            return <li>
-              <strong>{card.anchor.locator || "Inferred section"}</strong>
-              <p>{time(start)} · {card.status}{card.pose !== undefined && ` · pose ${card.pose}`}</p>
-              {card.note && <p>{card.note}</p>}
-              {link && <a href={link}>Play section</a>}
-            </li>;
-          })}
-        </ol> : <p class="waiting">Draft cards pending</p>}
-      </section>)}
-    </>}
+  <div class="board page-column inner-page" data-stage-exclude>
+    <header>
+      <div>
+        <h1>Vũ storyboard</h1>
+        <p>
+          {tracks.length} tracks · {time(elapsed)}{" "}
+          <a href="/worksheet">Worksheet</a> · <a href="/albums">Albums</a>
+        </p>
+      </div>
+      <div class="actions">
+        <button id="watch-album">Watch the album</button>
+        <button id="stop-album" hidden>
+          Stop album
+        </button>
+        <button data-rebuild="draft">Generate drafts</button>
+      </div>
+    </header>
+    <p id="board-feedback" role="status" aria-live="polite"></p>
+    {warnings.length > 0 && (
+      <ul class="warnings">
+        {warnings.map((warning) => (
+          <li>
+            Rule {warning.rule} · {warning.message}
+            {warning.overrideReason && ` · override ${warning.overrideReason}`}
+          </li>
+        ))}
+      </ul>
+    )}
+    <nav aria-label="Album timeline" class="album-lane">
+      <div
+        class="timeline-tracks"
+        style={`grid-template-columns:${tracks.map((track) => `${track.duration}fr`).join(" ")}`}
+      >
+        {tracks.map((track) => (
+          <a href={`#${track.id}`} style={`--length:${track.duration}`}>
+            <span>
+              {track.title} <small>{time(track.start)}</small>
+            </span>
+            <span class="rungs">
+              {track.story.sections.map((section: StorySection) => (
+                <i
+                  title={`Rung ${section.rung}`}
+                  class={
+                    section.rain !== "off" && (section.rung ?? 1) <= 2
+                      ? "rain"
+                      : ""
+                  }
+                  style={`flex:${section.end - section.start};height:${(section.rung ?? 1) * 10}px`}
+                ></i>
+              ))}
+            </span>
+            <span>
+              {glyphs[track.settings.sig]}{" "}
+              <small>{track.settings.handover}</small>
+            </span>
+          </a>
+        ))}
+        <span id="album-playhead" hidden></span>
+      </div>
+    </nav>
+    {tracks.map((track) => {
+      const sheet = sheets.tracks.find(
+        (row: any) =>
+          row.id === track.id &&
+          row.versionSha === track.selected.sha256 &&
+          row.cardDigest === storyboardDigest(track.cards),
+      );
+      const locatorStatus = track.locatorReport.errors.length
+        ? "errors"
+        : !track.structure
+          ? "none"
+          : track.locatorReport.warnings.length
+            ? "warnings"
+            : "ok";
+      return (
+        <section
+          id={track.id}
+          class="track-strip"
+          data-track={track.id}
+          data-revision={track.revision}
+        >
+          <header>
+            <div>
+              <h2>{track.title}</h2>
+              <p>{track.settings.role}</p>
+            </div>
+            <div class="actions">
+              <button data-rebuild="storyboard">Rebuild storyboard</button>
+              <button data-rebuild="stills">Rebuild stills</button>
+            </div>
+          </header>
+          <p class="settings">
+            {track.settings.arc} · peak {track.settings.peak} ·{" "}
+            {glyphs[track.settings.sig]} {track.settings.sig} · cap{" "}
+            {track.settings.cap} · locators {locatorStatus}
+          </p>
+          <p>
+            {track.selected.title} · {time(track.duration)}{" "}
+            <span class="stale" data-stale>
+              {board.library.tracks.find((t: any) => t.id === track.id)
+                ?.storyboardStale
+                ? "Storyboard needs rebuilding"
+                : ""}
+            </span>
+          </p>
+          {track.visualNotes && <p class="notes">{track.visualNotes}</p>}
+          {track.locatorReport.errors.length > 0 && (
+            <p class="warnings">{track.locatorReport.errors.join(" · ")}</p>
+          )}
+          <div class="moment-ticks" aria-label="Track moments">
+            {[
+              ...(track.story.arc?.minors || []).map((t: number) => ({
+                t,
+                name: "minor",
+              })),
+              { t: track.story.peakAt || 0, name: "PEAK" },
+              ...track.story.sections
+                .filter((s: StorySection) => s.break)
+                .map((s: StorySection) => ({ t: s.start, name: "BREAK" })),
+            ].map((tick) => (
+              <span
+                style={`left:${(tick.t / track.duration) * 100}%`}
+                title={`${tick.name} ${time(tick.t)}`}
+              >
+                {tick.name === "minor" ? "│" : tick.name === "PEAK" ? "◆" : "╳"}
+              </span>
+            ))}
+          </div>
+          <ol class="cards">
+            {track.placements.map((placement, index) => {
+              const { card, t, active, state } = placement;
+              const still = sheet?.stills.find(
+                (cell: any) => cell.index === index && cell.key,
+              );
+              const link = `/unreleased?${new URLSearchParams({ track: track.selected.localId, demo: "1", t: String(t), returnTo: `/lab/storyboard?album=vu#${track.id}` })}`;
+              const section = track.story.sections.find(
+                (s: StorySection) => t >= s.start && t < s.end,
+              );
+              const tones = section?.look?.palette || track.palette;
+              return (
+                <li
+                  class:list={["shot-card", !active && "orphan"]}
+                  data-index={index}
+                >
+                  <a
+                    href={link}
+                    class="still"
+                    aria-label={`Play ${track.title} from ${time(t)}`}
+                  >
+                    {still ? (
+                      <img
+                        src={`/__local-tracks/storyboard/stills/${still.key}.png`}
+                        alt={`${track.title} at ${time(still.at)}`}
+                        loading="lazy"
+                        width="320"
+                        height="200"
+                      />
+                    ) : (
+                      <span>Still pending</span>
+                    )}
+                  </a>
+                  <div class="card-body">
+                    <strong>{card.anchor.locator || "Inferred section"}</strong>
+                    <p>
+                      {time(t)} · rung {section?.rung ?? card.rung ?? "—"} ·{" "}
+                      {card.status} {state !== "kept" && <em>{state}</em>}
+                    </p>
+                    <div class="swatches">
+                      {tones.map((tone: string, i: number) => (
+                        <span
+                          style={`--tone:${tone}`}
+                          title={`Cover tone ${i + 1}`}
+                        >
+                          <i></i>
+                          {i === (card.paletteEmphasis?.key ?? 0)
+                            ? "key"
+                            : "air"}
+                        </span>
+                      ))}
+                    </div>
+                    <label>
+                      Rung{" "}
+                      <select data-field="rung">
+                        <option value="">Automatic</option>
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <option value={n} selected={card.rung === n}>
+                            {n}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Character{" "}
+                      <select data-field="character">
+                        <option value="">Automatic</option>
+                        {["still", "flowing", "driving", "bright", "deep"].map(
+                          (value) => (
+                            <option
+                              value={value}
+                              selected={card.character === value}
+                            >
+                              {value}
+                            </option>
+                          ),
+                        )}
+                      </select>
+                    </label>
+                    <label>
+                      Pose{" "}
+                      <select data-field="pose">
+                        <option value="">Automatic</option>
+                        {[0, 1, 2, 3, 4].map((n) => (
+                          <option value={n} selected={card.pose === n}>
+                            {n + 1}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Key tone{" "}
+                      <select data-field="key">
+                        {[0, 1].map((n) => (
+                          <option
+                            value={n}
+                            selected={(card.paletteEmphasis?.key ?? 0) === n}
+                          >
+                            Cover tone {n + 1}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Air tone{" "}
+                      <select data-field="air">
+                        {[0, 1].map((n) => (
+                          <option
+                            value={n}
+                            selected={(card.paletteEmphasis?.air ?? 1) === n}
+                          >
+                            Cover tone {n + 1}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        data-field="signature"
+                        checked={card.signature}
+                      />{" "}
+                      {glyphs[track.settings.sig]} Signature
+                    </label>
+                    <label>
+                      Rain{" "}
+                      <select data-field="rain">
+                        <option value="auto" selected={card.rain === "auto"}>
+                          Auto
+                        </option>
+                        <option value="off" selected={card.rain === "off"}>
+                          Off
+                        </option>
+                      </select>
+                    </label>
+                    <label>
+                      Override reason{" "}
+                      <input
+                        data-field="overrideReason"
+                        value={card.overrideReason || ""}
+                      />
+                    </label>
+                    <label>
+                      Note{" "}
+                      <textarea
+                        data-field="note"
+                        rows="2"
+                      >{card.note}</textarea>
+                    </label>
+                    <label>
+                      Status{" "}
+                      <select data-field="status">
+                        {["draft", "looks-right", "redo"].map((value) => (
+                          <option
+                            value={value}
+                            selected={card.status === value}
+                          >
+                            {value}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          <p class="handover">{track.settings.handover}</p>
+        </section>
+      );
+    })}
   </div>
+  <script
+    type="application/json"
+    id="storyboard-media"
+    set:html={JSON.stringify(media).replaceAll("<", "\\u003c")}
+  />
 </Shell>
-
+<script>
+  import { registerDevMedia, $player } from "../lib/player";
+  import { enterPlayMode } from "../lib/ui-mode";
+  import { watchAlbum, stopAlbumWatch } from "../lib/album-watch";
+  function initBoard() {
+    const feedback = document.getElementById("board-feedback");
+    if (!feedback || feedback.dataset.initialized) return;
+    feedback.dataset.initialized = "true";
+    const catalogue = JSON.parse(
+      document.getElementById("storyboard-media")!.textContent!,
+    );
+    catalogue.forEach(registerDevMedia);
+    let token = "",
+      writes = Promise.resolve();
+    const credentials = fetch("/__local-tracks/worksheet")
+      .then((r) => r.json())
+      .then((data) => {
+        token = data.token;
+      });
+    async function call(input: Record<string, unknown>) {
+      await credentials;
+      const response = await fetch("/__local-tracks/storyboard", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-Studio-Token": token,
+        },
+        body: JSON.stringify({ album: "vu", ...input }),
+      });
+      if (!response.ok) throw Error(await response.text());
+      return response.json();
+    }
+    document.querySelectorAll<HTMLElement>(".shot-card").forEach((card) => {
+      card
+        .querySelectorAll<
+          HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+        >("[data-field]")
+        .forEach((control) =>
+          control.addEventListener("change", () => {
+            const strip = card.closest<HTMLElement>("[data-track]")!;
+            const field = control.dataset.field!,
+              patch: Record<string, unknown> = {};
+            if (field === "key" || field === "air")
+              patch.paletteEmphasis = {
+                key: Number(
+                  card.querySelector<HTMLSelectElement>('[data-field="key"]')!
+                    .value,
+                ),
+                air: Number(
+                  card.querySelector<HTMLSelectElement>('[data-field="air"]')!
+                    .value,
+                ),
+              };
+            else if (field === "rung" || field === "pose") {
+              if (control.value === "") {
+                feedback.textContent =
+                  "Choose a rung or pose to save an override.";
+                return;
+              }
+              patch[field] = Number(control.value);
+            } else
+              patch[field] =
+                control instanceof HTMLInputElement &&
+                control.type === "checkbox"
+                  ? control.checked
+                  : control.value;
+            patch.overrideReason = card.querySelector<HTMLInputElement>(
+              '[data-field="overrideReason"]',
+            )!.value;
+            writes = writes
+              .catch(() => {})
+              .then(async () => {
+                feedback.textContent = "Saving card…";
+                const saved = await call({
+                  action: "editCard",
+                  id: strip.dataset.track,
+                  index: Number(card.dataset.index),
+                  revision: strip.dataset.revision,
+                  patch,
+                });
+                strip.dataset.revision = saved.revision;
+                strip.querySelector("[data-stale]")!.textContent =
+                  "Storyboard needs rebuilding";
+                feedback.textContent = "Saved.";
+              })
+              .catch((error) => {
+                feedback.textContent = error.message;
+              });
+          }),
+        );
+    });
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-rebuild]")
+      .forEach((button) =>
+        button.addEventListener("click", async () => {
+          button.disabled = true;
+          try {
+            await writes;
+            feedback.textContent = "Rebuilding…";
+            await call({ action: button.dataset.rebuild });
+            location.reload();
+          } catch (error) {
+            feedback.textContent = (error as Error).message;
+            button.disabled = false;
+          }
+        }),
+      );
+    const watch = document.getElementById("watch-album")!,
+      stop = document.getElementById("stop-album")!,
+      playhead = document.getElementById("album-playhead")!;
+    watch.addEventListener("click", async () => {
+      try {
+        await watchAlbum(catalogue);
+        stop.hidden = false;
+        enterPlayMode();
+      } catch (error) {
+        feedback.textContent = (error as Error).message;
+      }
+    });
+    stop.addEventListener("click", () => {
+      stopAlbumWatch();
+      stop.hidden = true;
+    });
+    const unsubscribe = $player.subscribe((state) => {
+      const index = catalogue.findIndex(
+        (track: { id: string }) => track.id === state.id,
+      );
+      playhead.hidden = index < 0;
+      if (index >= 0) {
+        const before = catalogue
+          .slice(0, index)
+          .reduce(
+            (sum: number, track: { duration: number }) => sum + track.duration,
+            0,
+          );
+        const total = catalogue.reduce(
+          (sum: number, track: { duration: number }) => sum + track.duration,
+          0,
+        );
+        playhead.style.left = `${((before + state.time) / total) * 100}%`;
+      }
+    });
+    document.addEventListener("astro:before-swap", () => unsubscribe(), {
+      once: true,
+    });
+    window.addEventListener("album-watch-error", (event) => {
+      feedback.textContent = (event as CustomEvent<string>).detail;
+    });
+  }
+  initBoard();
+  document.addEventListener("astro:page-load", initBoard);
+</script>
 <style>
-  nav, .track-strip { margin-block: 2rem; }
-  .lane, .cards { display: flex; gap: .5rem; overflow-x: auto; list-style: none; padding: 0 0 .5rem; }
-  .lane li { flex: var(--length) 0 6rem; min-width: max-content; padding: .5rem; border-bottom: 1px solid currentColor; }
-  .track-strip { scroll-margin-top: 5rem; border-top: 1px solid #ffffff26; padding-top: 1rem; }
-  .track-strip h2, .track-strip p { margin: .5rem 0; }
-  .cards li { min-width: 10rem; border: 1px solid #ffffff26; border-radius: .5rem; padding: .75rem; }
-  .notes { white-space: pre-wrap; }
-  .waiting { color: #dec894; }
+  :global(body:has(.board) .site-footer) {
+    position: relative;
+    inset: auto;
+    margin-top: 2rem;
+  }
+  .board {
+    max-width: 1500px;
+    padding-bottom: 5rem;
+  }
+  h1 {
+    font-size: 2rem;
+  }
+  h2 {
+    font-size: 1.4rem;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  p {
+    margin: 0.5rem 0;
+  }
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+    background: #131c25;
+    border: 1px solid #ffffff40;
+    border-radius: 5px;
+    padding: 0.35rem 0.5rem;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.45;
+  }
+  .album-lane {
+    position: relative;
+    display: flex;
+    gap: 3px;
+    min-height: 130px;
+    overflow-x: auto;
+    padding: 0.8rem 0;
+  }
+  .timeline-tracks > a {
+    min-width: 0;
+    font-size: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #101823d9;
+    padding: 0.5rem;
+    border-radius: 5px;
+  }
+  .album-lane small {
+    display: block;
+    font-size: 0.65rem;
+    color: var(--fg-muted);
+  }
+  .timeline-tracks {
+    position: relative;
+    display: grid;
+    width: max(100%, 1800px);
+    flex-shrink: 0;
+  }
+  .rungs {
+    height: 52px;
+    display: flex;
+    align-items: end;
+    gap: 1px;
+  }
+  .rungs i {
+    background: #aebbd4;
+    opacity: 0.65;
+  }
+  .rungs i.rain {
+    background: repeating-linear-gradient(
+      105deg,
+      #a9bbd5 0 2px,
+      #4b5e84 2px 5px
+    );
+  }
+  #album-playhead {
+    position: absolute;
+    width: 2px;
+    height: 100%;
+    background: #fff;
+    top: 0;
+    pointer-events: none;
+  }
+  .track-strip {
+    scroll-margin-top: 5rem;
+    margin: 2rem 0;
+    border-top: 1px solid #ffffff35;
+    padding: 1.5rem 0;
+  }
+  .settings {
+    color: var(--fg-muted);
+    font-size: 0.8rem;
+  }
+  .notes {
+    white-space: pre-wrap;
+  }
+  .cards {
+    list-style: none;
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    padding: 0 0 1rem;
+  }
+  .shot-card {
+    flex: 0 0 280px;
+    background: #0e1622ed;
+    border: 1px solid #ffffff30;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .still {
+    display: flex;
+    min-height: 175px;
+    align-items: center;
+    justify-content: center;
+    background: #080b12;
+  }
+  .still img {
+    width: 100%;
+    height: auto;
+  }
+  .card-body {
+    padding: 0.8rem;
+  }
+  .card-body p {
+    font-size: 0.75rem;
+  }
+  .card-body label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.55rem 0;
+    font-size: 0.75rem;
+  }
+  .card-body input:not([type="checkbox"]),
+  .card-body textarea {
+    min-width: 0;
+    width: 60%;
+  }
+  .card-body em,
+  .warnings,
+  .stale {
+    color: #e1bf7b;
+  }
+  .orphan {
+    border-color: #e1bf7b;
+  }
+  .swatches {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.7rem;
+  }
+  .swatches span {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .swatches i {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    background: var(--tone);
+    border-radius: 50%;
+  }
+  .moment-ticks {
+    position: relative;
+    height: 1.5rem;
+    margin: 1rem 0;
+    background: #ffffff05;
+  }
+  .moment-ticks span {
+    position: absolute;
+  }
+  .handover {
+    font-style: italic;
+    color: var(--fg-muted);
+  }
+  @media (max-width: 600px) {
+    .board {
+      padding-bottom: 4rem;
+    }
+    .actions,
+    .card-body label {
+      display: none;
+    }
+    .shot-card {
+      flex-basis: 260px;
+    }
+  }
 </style>

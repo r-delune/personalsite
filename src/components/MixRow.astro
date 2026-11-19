@@ -32,7 +32,7 @@ const { mix, index } = Astro.props as {
       <span class="micro mix-track-count">{mix.tracklist.length} TRACKS</span>
     )}
   </a>
-  <span class="mix-series micro">{mix.series || "—"}</span>
+  <span class="mix-series micro">{mix.series || "·"}</span>
   <span class="micro mix-year">
     {mix.year ? `${mix.dateApprox ? "c. " : ""}${mix.year}` : "TODO(copy)"}
   </span>

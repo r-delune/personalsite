@@ -4,6 +4,8 @@ slug: personal-brain
 summary: An agent that helps me navigate my life.
 kind: AI agent · Hermes
 status: In progress
+cover: ./personal-brain.webp
+coverAlt: The site's night sky, which the agent updates each day
 order: 40
 ---
 

@@ -32,14 +32,18 @@
     "year": "2019",
     "kind": "Blockchain · C++",
     "summary": "Experiments on Wagerr Core, the C++ blockchain behind a decentralised betting platform, building on my professional work with the project.",
-    "repo": "https://github.com/r-delune/wagerr"
+    "repo": "https://github.com/r-delune/wagerr",
+    "image": "/images/projects/wagerr.webp",
+    "fit": "contain"
   },
   {
     "name": "Breath apps for GroovTube",
     "year": "2018 – 2019",
     "kind": "iOS · Bluetooth hardware",
     "summary": "iOS apps for GroovTube, a breath-controlled Bluetooth device: a breathing game I built, and two apps I took over and maintained.",
-    "repo": "https://github.com/r-delune/Billiard-Breath"
+    "repo": "https://github.com/r-delune/Billiard-Breath",
+    "image": "/images/projects/groovtube.webp",
+    "fit": "contain"
   },
   {
     "name": "JUCE effect plugin",

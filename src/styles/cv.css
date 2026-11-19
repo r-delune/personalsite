@@ -566,3 +566,73 @@ html:has(.about-page) {
   padding-bottom: 48px;
 }
 
+
+/* About: CV links and Print sit in the About intro (19 Nov 2026). */
+.about-aside .text-control {
+  font-size: 12px;
+  color: #b1c4dc;
+  padding-block: 8px;
+}
+.about-aside .text-control:hover {
+  color: var(--accent);
+}
+/* The CV intro repeats the About text, so About shows only the Experience and Skills sections. */
+.about-cv .work-intro {
+  display: none;
+}
+/* About: contact links under the portrait (19 Nov 2026). */
+.about-contact-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 16px;
+  font-size: 12px;
+}
+.about-contact-links a {
+  color: #b1c4dc;
+  padding-block: 4px;
+  overflow-wrap: anywhere;
+}
+.about-contact-links a:hover {
+  color: var(--accent);
+}
+.about-contact-links a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+@media (max-width: 767px) {
+  .about-contact-links {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 2px 16px;
+    margin-top: 12px;
+  }
+}
+@media print {
+  .about-contact-links a {
+    color: #111;
+  }
+}
+/* About: space between paragraphs, CTA at the end of the intro (19 Nov 2026). */
+.about-lede + .about-lede {
+  margin-top: 1.1em;
+}
+.about-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 28px 0 0;
+  font-size: 14px;
+}
+.about-cta .service-action {
+  display: inline-block;
+  margin: 0;
+}
+.about-cv-actions {
+  margin: 0 0 12px;
+}
+@media print {
+  .about-cta {
+    display: none;
+  }
+}

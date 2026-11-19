@@ -3,12 +3,18 @@ import Shell from "../../layouts/Shell.astro";
 import { projectList } from "../../lib/projects";
 import archiveData from "../../content/archive.json";
 // Archive rows: public repos link to GitHub; set "private": true (or omit "repo") to list without a link.
-const archive = archiveData as { name: string; year: string; kind: string; summary: string; repo?: string; private?: boolean }[];
+const archive = archiveData as { name: string; year: string; kind: string; summary: string; repo?: string; private?: boolean; image?: string; fit?: "contain" }[];
+// Initials for projects without a picture yet.
+const initials = (name: string) => name.split(/\s+/).filter((w) => /^[A-Za-z0-9]/.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
+const professional = [
+  { name: "CommPAL", kind: "Health-tech · AI decision support", summary: "AI decision support for palliative-care triage and nurse caseload planning. Spun out as Karenua.", image: "/images/projects/commpal.webp", href: "https://rdelune.dev/portfolio/commpal/" },
+  { name: "MyUSE", kind: "Health-tech · Harm reduction", summary: "A digital harm-reduction service used by more than 10,000 university students.", image: "/images/projects/myuse.webp", href: "https://rdelune.dev/portfolio/myuse/" },
+];
 const { now } = await projectList();
 const external = { target: "_blank", rel: "noreferrer" };
 ---
 
-<Shell title="Projects — Brían Diolún" section="projects" description="What Brían Diolún is building now, from health-data tooling to an audiovisual music site, plus earlier experiments in sound and music.">
+<Shell title="Projects · Brían Diolún" section="projects" description="What Brían Diolún is building now, from health-data tooling to an audiovisual music site, plus earlier experiments in sound and music.">
   <div class="page-column inner-page reading-page projects-page">
     <header data-stage-exclude class="projects-intro">
       <h1 class="page-title">Projects</h1>
@@ -17,14 +23,21 @@ const external = { target: "_blank", rel: "noreferrer" };
 
     <section data-stage-exclude aria-labelledby="now-title">
       <h2 id="now-title" class="micro group-title">Now</h2>
-      <ul class="project-grid">
+      <ul class="project-rows">
         {now.map((p) => (
           <li>
-            <a class="project-card" href={`/projects/${p.data.slug}`} transition:name={`project-card-${p.data.slug}`}>
-              <span class="card-kind micro">{p.data.kind}{p.data.status && <span class="card-status">{p.data.status}</span>}</span>
-              <span class="card-title" transition:name={`project-title-${p.data.slug}`}>{p.data.title}</span>
-              <span class="card-summary">{p.data.summary}</span>
-              <span class="card-more micro" aria-hidden="true">Read →</span>
+            <a class="project-row" href={`/projects/${p.data.slug}`} transition:name={`project-card-${p.data.slug}`}>
+              <span class="row-media">
+                {p.data.cover
+                  ? <img src={p.data.cover.src} width={p.data.cover.width} height={p.data.cover.height} alt="" loading="lazy" decoding="async" />
+                  : <span class="row-initials" aria-hidden="true">{initials(p.data.title)}</span>}
+              </span>
+              <span class="row-text">
+                <span class="card-kind micro">{p.data.kind}{p.data.status && <span class="card-status">{p.data.status}</span>}</span>
+                <span class="card-title" transition:name={`project-title-${p.data.slug}`}>{p.data.title}</span>
+                <span class="card-summary">{p.data.summary}</span>
+              </span>
+              <span class="row-arrow" aria-hidden="true">→</span>
             </a>
           </li>
         ))}
@@ -39,6 +52,11 @@ const external = { target: "_blank", rel: "noreferrer" };
           <li>
             {item.repo && !item.private ? (
               <a class="archive-row" href={item.repo} {...external}>
+                <span class="archive-media">
+                  {item.image
+                    ? <img class={item.fit === "contain" ? "is-contain" : undefined} src={item.image} alt="" loading="lazy" decoding="async" />
+                    : <span class="row-initials" aria-hidden="true">{initials(item.name)}</span>}
+                </span>
                 <span class="micro archive-year">{item.year}</span>
                 <span class="archive-text">
                   <span class="archive-name">{item.name} <span aria-hidden="true">↗</span></span>
@@ -48,6 +66,11 @@ const external = { target: "_blank", rel: "noreferrer" };
               </a>
             ) : (
               <div class="archive-row is-private">
+                <span class="archive-media">
+                  {item.image
+                    ? <img class={item.fit === "contain" ? "is-contain" : undefined} src={item.image} alt="" loading="lazy" decoding="async" />
+                    : <span class="row-initials" aria-hidden="true">{initials(item.name)}</span>}
+                </span>
                 <span class="micro archive-year">{item.year}</span>
                 <span class="archive-text">
                   <span class="archive-name">{item.name}</span>
@@ -65,11 +88,26 @@ const external = { target: "_blank", rel: "noreferrer" };
     <section data-stage-exclude class="professional" aria-labelledby="work-title">
       <h2 id="work-title" class="micro group-title">Professional work</h2>
       <p class="group-intro">
-        My client and employer work, including MyUSE and CommPAL, the two health-tech platforms I led at University College Cork,
-        is written up as case studies on <a href="https://rdelune.dev" {...external}>rdelune ↗</a>. Most of that code lives in private repositories.
+        The two health-tech platforms I led at University College Cork. Both are written up as case studies on rdelune,
+        and most of the code lives in private repositories.
       </p>
+      <ul class="project-rows">
+        {professional.map((item) => (
+          <li>
+            <a class="project-row" href={item.href} {...external}>
+              <span class="row-media is-light"><img src={item.image} alt="" loading="lazy" decoding="async" /></span>
+              <span class="row-text">
+                <span class="card-kind micro">{item.kind}</span>
+                <span class="card-title">{item.name}</span>
+                <span class="card-summary">{item.summary}</span>
+              </span>
+              <span class="row-arrow" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
       <p class="links-row">
-        <a class="project-link" href="https://rdelune.dev" {...external}>Case studies on rdelune ↗</a>
+        <a class="project-link" href="https://rdelune.dev" {...external}>More on rdelune ↗</a>
         <a class="project-link" href="/about#work">About &amp; CV →</a>
       </p>
     </section>
@@ -88,7 +126,7 @@ const external = { target: "_blank", rel: "noreferrer" };
   .links-row { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; }
   .links-row .project-link { margin-top: 0; }
   .archive-list { list-style: none; margin: 0 0 4px; padding: 0; }
-  .archive-row { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding: 14px 0; border-top: 1px solid #ffffff14; color: inherit; text-decoration: none; }
+  .archive-row { display: grid; grid-template-columns: 64px 84px minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 0; border-top: 1px solid #ffffff14; color: inherit; text-decoration: none; }
   .archive-year { color: var(--fg-dim); font-variant-numeric: tabular-nums; }
   .archive-name { display: block; color: #dfe5ee; font-size: 15px; }
   .archive-summary { display: block; color: #aab5c4; font-size: 13px; line-height: 1.6; margin-top: 2px; }
@@ -96,27 +134,43 @@ const external = { target: "_blank", rel: "noreferrer" };
   .archive-row:hover .archive-name { color: var(--accent); }
   .archive-row.is-private:hover .archive-name { color: #dfe5ee; }
   .archive-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  @media (max-width: 640px) { .archive-row { grid-template-columns: 1fr; gap: 2px; } .archive-kind { text-align: left; } }
-  .project-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .project-card {
-    display: flex; flex-direction: column; gap: 8px; height: 100%;
-    padding: 22px 22px 20px; border: 1px solid #ffffff1c; border-radius: 6px;
+  @media (max-width: 640px) { .archive-row { grid-template-columns: 56px minmax(0, 1fr); gap: 2px 14px; } .archive-media { width: 56px; grid-row: span 3; } .archive-kind { text-align: left; } }
+  .project-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  .project-row {
+    display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 24px; align-items: center;
+    padding: 12px 20px 12px 12px; border: 1px solid #ffffff1c; border-radius: 6px;
     background: #0b0f15b3; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
     color: inherit; text-decoration: none;
     transition: border-color 200ms ease, background-color 200ms ease, transform 200ms ease;
   }
-  .project-card:hover { border-color: #ffffff40; background: #111823cc; transform: translateY(-2px); }
-  .project-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .project-row:hover { border-color: #ffffff40; background: #111823cc; transform: translateY(-2px); }
+  .project-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .row-media { display: block; aspect-ratio: 16 / 10; border-radius: 4px; overflow: hidden; background: #10151d; border: 1px solid #ffffff14; }
+  .row-media.is-light { background: #fff; }
+  .row-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .row-initials {
+    display: grid; place-items: center; width: 100%; height: 100%;
+    background: radial-gradient(120% 120% at 80% 100%, #1d2a3d 0%, #0d1219 60%);
+    color: #8fa3bd; font-size: 22px; font-weight: 300; letter-spacing: .08em;
+  }
+  .row-text { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .row-arrow { color: #b1c4dc; font-size: 14px; }
+  .project-row:hover .row-arrow { color: var(--accent); }
+  .archive-media { display: block; width: 64px; aspect-ratio: 1; border-radius: 4px; overflow: hidden; background: #10151d; border: 1px solid #ffffff14; align-self: center; }
+  .archive-media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .archive-media img.is-contain { object-fit: contain; background: #0b0f15; padding: 4px; }
+  .archive-media .row-initials { font-size: 15px; }
+  .professional .project-rows { margin-bottom: 4px; }
   .card-kind { display: flex; flex-wrap: wrap; gap: 4px 12px; color: #9eacbb; letter-spacing: .06em; font-size: 10px; }
   .card-status { color: #b1c4dc; }
   .card-status::before { content: "·"; margin-right: 12px; color: var(--fg-dim); }
   .card-title { font-size: 20px; font-weight: 450; letter-spacing: -.025em; color: #dfe5ee; }
   .card-summary { color: #aab5c4; font-size: 14px; line-height: 1.7; }
-  .card-more { margin-top: auto; padding-top: 8px; color: #b1c4dc; }
-  .project-card:hover .card-title, .project-card:hover .card-more { color: var(--accent); }
+  .project-row:hover .card-title { color: var(--accent); }
   .project-link { display: inline-block; color: #b1c4dc; font-size: 13px; margin-top: 20px; }
   .project-link:hover { color: var(--accent); }
   @media (min-width: 768px) { .projects-page { margin-left: clamp(240px, 24vw, 340px); } }
-  @media (max-width: 720px) { .project-grid { grid-template-columns: 1fr; } }
-  @media (prefers-reduced-motion: reduce) { .project-card, .project-card:hover { transition: none; transform: none; } }
+  @media (max-width: 720px) { .project-row { grid-template-columns: 120px minmax(0, 1fr); gap: 16px; padding: 10px; } .row-arrow { display: none; } .card-summary { font-size: 13px; } }
+  @media (max-width: 420px) { .project-row { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .project-row, .project-row:hover { transition: none; transform: none; } }
 </style>

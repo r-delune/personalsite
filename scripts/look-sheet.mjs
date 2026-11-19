@@ -2,6 +2,13 @@ import {mkdir,writeFile} from 'node:fs/promises';
 import {lookReferences,reviewTimes,openReference} from './look-support.mjs';
 import {lookMetrics,contactSheet} from './look-metrics.mjs';
 import {launchVisualBrowser} from './visual-browser.mjs';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+export async function captureLookStill(handle, at, path) {
+  await handle.seek(at);
+  return handle.page.screenshot({path,timeout:60000});
+}
+async function main() {
 const arg=(key,fallback)=>process.argv.find(x=>x.startsWith(`--${key}=`))?.slice(key.length+3)??fallback;
 const label=arg('label','baseline');if(!/^[\w-]+$/.test(label))throw Error('Invalid label');
 const look=Number(arg('look','0')),stamp=new Date().toISOString().replace(/[:.]/g,'-'),out=`artifacts/look/${label}-${stamp}`;await mkdir(out,{recursive:true});
@@ -29,3 +36,6 @@ try{for(const ref of await lookReferences()){
 if(combined.length)await contactSheet(combined,`${out}/combined.png`,{columns:2,tileWidth:800});
 }finally{await browser.close();await writeFile(`${out}/summary.json`,JSON.stringify(report,null,2)+'\n');console.log(out);}
 if(report.errors.length)process.exitCode=1;
+
+}
+if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href)await main();

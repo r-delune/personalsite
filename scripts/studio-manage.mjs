@@ -15,6 +15,7 @@ const apply = args.includes('--apply');
 const heldRenders = new Set(args.filter(arg => arg.startsWith('--hold=')).map(arg => arg.slice(7)));
 const feed = JSON.parse(await readFile('src/content/showcase.json', 'utf8'));
 const library = await readLibrary();
+for (const path of library.heldRenders || []) heldRenders.add(path);
 const resolveTrack = text => {
   const matches = library.tracks.filter(track => track.id === text || track.title.toLowerCase() === text.toLowerCase());
   if (matches.length !== 1) throw new Error(`Unknown or ambiguous tune: ${text}`);
@@ -148,7 +149,7 @@ if (command === 'refresh') {
     if (apply) item.selectedVersion = selection;
     for (const version of item.versions) version.selected = version.localId === (apply ? chosen.localId : item.selectedVersion?.localId);
   }
-  if (apply) await saveLibrary(library);
+  if (apply) {library.heldRenders = [...heldRenders].sort(); await saveLibrary(library);}
   report.albums = draftAlbumReport(library, feed);
   await mkdir('.local-tracks/studio', { recursive: true });
   await writeFile('.local-tracks/studio/match-report.json', JSON.stringify(report, null, 2) + '\n');

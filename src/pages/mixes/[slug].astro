@@ -9,7 +9,7 @@ const names = ((mix as { trackNames?: { artist: string; title: string; at?: numb
 ---
 
 <Shell
-  title={`${mix.title} — Brían Diolún`}
+  title={`${mix.title} · Brían Diolún`}
   section="mixes"
   description={`Listen to ${mix.title}, a DJ mix by Roam${mix.year ? ` from ${mix.year}` : ""}. Explore the tracklist and share timestamped listening links.`}
 >
@@ -38,7 +38,7 @@ const names = ((mix as { trackNames?: { artist: string; title: string; at?: numb
         </h1>
         <p data-stage-exclude class="micro route-body">
           {mix.year || "TODO(copy)"} · {time(mix.duration)} ·{" "}
-          {mix.series || "—"}
+          {mix.series || "·"}
         </p>
         {mix.sourceVersionNote && <p class="route-body">{mix.sourceVersionNote}</p>}
         {mix.filename && (

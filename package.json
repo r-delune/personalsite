@@ -19,6 +19,8 @@
     "test": "node scripts/test.mjs",
     "check:site": "node scripts/check-site.mjs",
     "visuals:variety": "node --experimental-strip-types scripts/visuals-variety.mjs",
+    "storyboard:draft": "node scripts/storyboard-draft.mjs",
+    "storyboard:sheet": "node scripts/storyboard-sheet.mjs",
     "storyboards": "node scripts/build-storyboards.mjs",
     "visuals:hits": "node scripts/section-hits.mjs",
     "photos:import": "node scripts/photo-pipeline.mjs import",

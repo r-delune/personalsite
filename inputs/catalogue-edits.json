@@ -4,30 +4,142 @@
   "albums": {
     "Vũ": {
       "trackOrder": [
-        9708621938833,
-        10053039580376,
-        9131846360666,
-        188666104,
+        9383544102614,
+        10076979798871,
+        9580248832944,
+        9500055061378,
+        9624320903672,
+        9276615577115,
+        9061311138812,
+        9046386123130,
+        9513162118908,
         188666117,
-        9057823377515,
-        9745318614212
+        188666104
+      ],
+      "hidden": [
+        188666117,
+        188666104
       ],
       "added": [
         {
-          "id": 9057823377515,
+          "id": 9383544102614,
           "local": {
-            "localId": "0d768ab86beab027c7d705f2",
-            "title": "reflecto5_dn",
-            "duration": 215.82365,
-            "src": null
+            "localId": "594d028ed6758a85e061f5c1",
+            "title": "Outhere",
+            "duration": 104.01955,
+            "src": "https://audio.rdelune.dev/site-tracks/c68b0a5ea9ad35d5.mp3"
           }
         },
         {
-          "id": 9131846360666,
+          "id": 10076979798871,
           "local": {
-            "localId": "1eb2a7ce5ace998a11cea425",
-            "title": "week3tokyo_dn3",
-            "duration": 440.319975,
+            "localId": "fac0ff9357d2639c8898fbca",
+            "title": "Kohnut Charm",
+            "duration": 306.8865,
+            "src": "https://audio.rdelune.dev/site-tracks/6836829f0ff19e59.mp3"
+          }
+        },
+        {
+          "id": 9580248832944,
+          "local": {
+            "localId": "8719868bb066e8e425004c12",
+            "title": "Cloud Again",
+            "duration": 306.8865,
+            "src": "https://audio.rdelune.dev/site-tracks/a842c5b36cf76f3f.mp3"
+          }
+        },
+        {
+          "id": 9500055061378,
+          "local": {
+            "localId": "746d9ab382b178055323831e",
+            "title": "Sometimes Rain++",
+            "duration": 271.777925,
+            "src": "https://audio.rdelune.dev/site-tracks/e8204ffe00b11c3d.mp3"
+          }
+        },
+        {
+          "id": 9624320903672,
+          "local": {
+            "localId": "915c6cf9f827fb08f8473c58",
+            "title": "Roundy DN",
+            "duration": 237.1918,
+            "src": "https://audio.rdelune.dev/site-tracks/5925655becb831c3.mp3"
+          }
+        },
+        {
+          "id": 9276615577115,
+          "local": {
+            "localId": "406792be1b2396f230c7824d",
+            "title": "Eve",
+            "duration": 360.01955,
+            "src": "https://audio.rdelune.dev/site-tracks/f4d3590be8f4a755.mp3"
+          }
+        },
+        {
+          "id": 9061311138812,
+          "local": {
+            "localId": "0e466dbbfc2430a97d8bc1eb",
+            "title": "Atlya",
+            "duration": 429.087325,
+            "src": "https://audio.rdelune.dev/site-tracks/ed8ed3a378bf631e.mp3"
+          }
+        },
+        {
+          "id": 9046386123130,
+          "local": {
+            "localId": "0accd4117a5cb1d13e6187f4",
+            "title": "AiMB",
+            "duration": 250.9061,
+            "src": "https://audio.rdelune.dev/site-tracks/c2d19dbaafc4735a.mp3"
+          }
+        },
+        {
+          "id": 9513162118908,
+          "local": {
+            "localId": "777ad886fcc8c88fbb60a757",
+            "title": "Sa Pa",
+            "duration": 453.32895,
+            "src": "https://audio.rdelune.dev/site-tracks/a8506147d2ed3555.mp3"
+          }
+        }
+      ]
+    },
+    "Unda Wu Wu": {
+      "hidden": [
+        188631895
+      ],
+      "added": [
+        {
+          "id": 9500055061378,
+          "local": {
+            "localId": "746d9ab382b178055323831e",
+            "title": "Sometimes Rain++",
+            "duration": 271.777925,
+            "src": "https://audio.rdelune.dev/site-tracks/e8204ffe00b11c3d.mp3"
+          }
+        }
+      ],
+      "trackOrder": [
+        9500055061378,
+        188648379,
+        188736476,
+        351,
+        5665,
+        188631895
+      ]
+    },
+    "Suas Anseo": {
+      "hidden": [
+        188666116,
+        188754103
+      ],
+      "added": [
+        {
+          "id": 9917540249965,
+          "local": {
+            "localId": "d5a1a9216d86027c2128d129",
+            "title": "Sick In Bansko",
+            "duration": 400.013025,
             "src": null
           }
         },
@@ -35,29 +147,114 @@
           "id": 9708621938833,
           "local": {
             "localId": "a4fd28b0914db253c13a242a",
-            "title": "Outhere_DN2x_SAFECM261",
+            "title": "Outhere",
             "duration": 56.0065,
             "src": null
           }
-        },
+        }
+      ],
+      "trackOrder": [
+        9708621938833,
+        9917540249965,
+        188631893,
+        505,
+        188459743,
+        188666116,
+        188754103
+      ]
+    },
+    "The Luminous Bazaar": {
+      "hidden": [
+        188665976
+      ],
+      "added": [
         {
-          "id": 9745318614212,
+          "id": 9425738777591,
           "local": {
-            "localId": "ad887384c4dcf566676d2247",
-            "title": "AMBO_X1s21",
-            "duration": 1013.342,
-            "src": null
-          }
-        },
-        {
-          "id": 10053039580376,
-          "local": {
-            "localId": "f52e0cd4d8d316348df123ea",
-            "title": "kohnut charm (kohlanta) - end_dn",
-            "duration": 582.295475,
+            "localId": "63200233f744d6e28353f556",
+            "title": "Heartak",
+            "duration": 274.285675,
             "src": null
           }
         }
+      ],
+      "trackOrder": [
+        338,
+        188666090,
+        188666091,
+        188666110,
+        390,
+        188666071,
+        9425738777591,
+        188666081,
+        188665976
+      ]
+    },
+    "True Blue": {
+      "hidden": [
+        188736468
+      ],
+      "added": [
+        {
+          "id": 9131846360666,
+          "local": {
+            "localId": "1eb2a7ce5ace998a11cea425",
+            "title": "Week3Tokyo",
+            "duration": 440.319975,
+            "src": null
+          }
+        }
+      ],
+      "trackOrder": [
+        188754081,
+        188514929,
+        9496,
+        9131846360666,
+        188469208,
+        188736468
+      ]
+    },
+    "Dream Returner": {
+      "hidden": [
+        188754103
+      ],
+      "added": [
+        {
+          "id": 9708621938833,
+          "local": {
+            "localId": "a4fd28b0914db253c13a242a",
+            "title": "Outhere",
+            "duration": 56.0065,
+            "src": null
+          }
+        }
+      ],
+      "trackOrder": [
+        9708621938833,
+        342,
+        188631893,
+        188473452,
+        493,
+        188754103
+      ]
+    },
+    "Rona Jams Vol.1": {
+      "archived": true
+    },
+    "Rona Tapes - Forever Sunday": {
+      "archived": true
+    },
+    "Raindrop Window Vol.1": {
+      "archived": true
+    },
+    "Grunglor Paripus": {
+      "archived": true,
+      "trackOrder": [
+        405,
+        188665978,
+        187,
+        259,
+        188526121
       ]
     }
   }
