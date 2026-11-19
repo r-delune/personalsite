@@ -85,7 +85,7 @@ export const prerender = false;
   const checkFilter=$<HTMLSelectElement>('check-filter'), completionFilter=$<HTMLSelectElement>('completion-filter'), pass=$<HTMLSelectElement>('pass');
   const songFilter=$<HTMLSelectElement>('song-filter'), visualFilter=$<HTMLSelectElement>('visual-filter'), siteFilter=$<HTMLSelectElement>('site-filter');
   // Site status lives with the tune; where it actually shows comes from the album edits (/albums).
-  type Albums = { revision:string; site:Record<string,{draft:string[];live:string[]}>; albums:{name:string;changed:boolean}[]; orderChanged:boolean; pendingUploads:number; publish:{state:string;step?:string;error?:string} };
+  type Albums = { revision:string; site:Record<string,{draft:string[];live:string[]}>; albums:{name:string;changed:boolean;tracks:{id:number;localId?:string;hidden:boolean}[]}[]; orderChanged:boolean; pendingUploads:number; publish:{state:string;step?:string;error?:string} };
   let albumsState:Albums|null=null;
   async function albumsCall(path:string, body?:unknown):Promise<Albums> {
     const response=await fetch(path,body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -132,6 +132,20 @@ export const prerender = false;
       if(on)Object.assign(body,{addLocalId:track.selectedLocalId,albums:track.albums,title:track.title});
       albumsState=await albumsCall('/__albums/change',body);
       status.textContent=on?`${track.title} goes on the site when you publish.`:`${track.title} comes off the site when you publish.`;
+    }catch(e){status.textContent=errorText(e);}
+    finally{renderPublish();render();}
+  }
+  // Where the tune sits in the album's running order on the site.
+  function runningOrder(name:string){return albumsState?.albums.find(a=>a.name===name)?.tracks.filter(t=>!t.hidden)||[];}
+  const isTune=(track:Track)=>(t:{id:number;localId?:string})=>t.id===track.publicId||(!!t.localId&&track.localIds.includes(t.localId));
+  async function placeOnAlbum(track:Track,name:string,to:number){
+    try{
+      const ids=runningOrder(name).map(t=>t.id);const from=runningOrder(name).findIndex(isTune(track));
+      if(from<0||from===to)return;
+      const [id]=ids.splice(from,1);ids.splice(to,0,id);
+      const current=await albumsCall('/__albums');
+      albumsState=await albumsCall('/__albums/change',{action:'order-tracks',album:name,ids,revision:current.revision});
+      status.textContent=`${track.title} is now track ${to+1} on ${name} when you publish.`;
     }catch(e){status.textContent=errorText(e);}
     finally{renderPublish();render();}
   }
@@ -360,6 +374,13 @@ export const prerender = false;
       }
       const note=small(track.siteStatus?siteNote(track):`Not decided · ${siteNote(track).toLowerCase()}`);note.className=`site-note${sitePending(track)?' is-pending':''}`;
       site.append(note);
+      const running=album.value?runningOrder(album.value):[];const at=running.findIndex(isTune(track));
+      if(at>=0){
+        const pick=document.createElement('select');pick.className='site-position';pick.setAttribute('aria-label',`${track.title}: position on ${album.value}`);
+        running.forEach((_,i)=>pick.add(new Option(`${i+1} of ${running.length} on ${album.value}`,String(i))));
+        pick.value=String(at);pick.addEventListener('change',()=>void placeOnAlbum(track,album.value,Number(pick.value)));
+        site.append(pick);
+      }
       tune.append(site);
       if(track.albums.includes('Vũ')){
         const board=document.createElement('a');board.href=`/lab/storyboard?album=vu#${track.id}`;board.textContent='Storyboard';
@@ -473,7 +494,7 @@ export const prerender = false;
   .publish-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 10px;margin:8px 0;border:1px solid #3d5a45;border-radius:6px;background:#17231b}.publish-bar[hidden]{display:none}.publish-bar .primary{margin:0}#publish-job{color:#a7c2a1}
   .site-choice{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0 2px 24px}.site-choice button{border:1px solid #43505f!important;border-radius:999px;font-size:10px;padding:2px 9px!important;width:auto!important;display:inline-block!important}
   .site-choice .site-site.is-active{background:#2c4a32!important;border-color:#7fb37a!important;color:#d8efd4}.site-choice .site-hold.is-active{background:#4a4128!important;border-color:#d5c08e!important;color:#f1e3bd}.site-choice .site-private.is-active{background:#3a2c3f!important;border-color:#9a7fae!important;color:#e3d4ee}
-  .site-choice .site-note{display:inline!important;margin-left:4px;color:#8796a6}.site-choice .site-note.is-pending{color:#e5ca8e}
+  .site-choice .site-position{font-size:10px;border-radius:999px;padding:2px 6px}.site-choice .site-note{display:inline!important;margin-left:4px;color:#8796a6}.site-choice .site-note.is-pending{color:#e5ca8e}
   .compare-sets{display:block;color:#e5ca8e;border-color:#736546;padding:3px 6px;margin-top:4px}
   #project-review{width:min(480px,95vw)}
   #review-options{display:grid;gap:10px;margin-top:14px}
