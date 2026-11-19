@@ -292,6 +292,8 @@ const draftDuration = Math.round(vuDraft.reduce((seconds, track) => seconds + (t
       summary.textContent = changes
         ? `${changes} ${changes === 1 ? "album has" : "albums have"} changes that aren't live yet.${next.pendingUploads ? ` ${next.pendingUploads} new ${next.pendingUploads === 1 ? "recording" : "recordings"} will upload when you publish.` : ""}`
         : "Everything matches the live site.";
+      const onSite = next.albums.filter((album) => !album.archived).length;
+      summary.textContent += ` ${onSite} of ${next.albums.length} albums on the site.`;
       undo.disabled = !next.canUndo || running;
       byYear.disabled = !next.customOrder || running;
       publish.disabled = running || !changes;
@@ -307,6 +309,19 @@ const draftDuration = Math.round(vuDraft.reduce((seconds, track) => seconds + (t
       list.querySelectorAll<HTMLElement>("[data-play-key]").forEach((row) => row.classList.toggle("is-playing", row.dataset.playKey === id && playing));
     }
     $player.subscribe(markPlaying);
+    // On site / Off site, right on the album row: the same archive/restore change as before.
+    function siteSwitch(album: Album, running: boolean) {
+      const on = !album.archived;
+      const node = button(on ? "On site" : "Off site", () => void change({ action: on ? "archive" : "restore", album: album.name }), {
+        class: `album-switch${on ? " is-on" : ""}`,
+        "aria-pressed": String(on),
+        title: on ? `Take ${album.name} off the site (when you publish)` : `Put ${album.name} on the site (when you publish)`,
+        disabled: running,
+      });
+      node.addEventListener("click", (event) => event.stopPropagation());
+      node.addEventListener("keydown", (event) => event.stopPropagation());
+      return node;
+    }
     function renderAlbum(album: Album, index: number, names: string[], running: boolean) {
       const isOpen = open === album.name;
       const visible = album.tracks.filter((track) => !track.hidden);
@@ -319,7 +334,7 @@ const draftDuration = Math.round(vuDraft.reduce((seconds, track) => seconds + (t
           el("strong", {}, album.name),
           el("span", { class: "micro" }, status),
         ),
-        album.archived ? el("span", { class: "album-tag" }, "Archived") : "",
+        siteSwitch(album, running),
         album.changed ? el("span", { class: "album-tag is-changed" }, "Not live yet") : "",
         el("span", { class: "album-chevron", "aria-hidden": "true" }, isOpen ? "–" : "+"),
       );
@@ -369,8 +384,8 @@ const draftDuration = Math.round(vuDraft.reduce((seconds, track) => seconds + (t
         el("a", { href: album.href, class: "albums-link" }, "Preview on Music"),
         album.changed ? button("Undo changes to this album", () => void change({ action: "reset", album: album.name }), { class: "albums-link", disabled: running }) : "",
         album.archived
-          ? button("Restore album", () => void change({ action: "restore", album: album.name }), { class: "albums-link", disabled: running })
-          : button("Archive album", () => void change({ action: "archive", album: album.name }), { class: "albums-link", title: "Hide this album from the site. You can restore it.", disabled: running }),
+          ? button("Put on the site", () => void change({ action: "restore", album: album.name }), { class: "albums-link", disabled: running })
+          : button("Take off the site", () => void change({ action: "archive", album: album.name }), { class: "albums-link", title: "Hide this album from the site. You can put it back.", disabled: running }),
       ));
       return item;
     }
@@ -590,6 +605,22 @@ const draftDuration = Math.round(vuDraft.reduce((seconds, track) => seconds + (t
     flex: 1;
     min-width: 0;
   }
+  .albums-page .album-switch {
+    font: inherit;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--fg-dim);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .albums-page .album-switch.is-on {
+    border-color: #9fd8b070;
+    color: #bfe8c9;
+  }
+  .albums-page .album-switch:disabled { cursor: default; opacity: 0.6; }
   .albums-page .album-tag {
     font-size: 11px;
     border: 1px solid var(--line);
