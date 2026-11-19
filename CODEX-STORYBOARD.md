@@ -156,6 +156,11 @@ The available next steps are to keep signature-only rain for this draft, repeat 
 
 Browser checks covered inline saving, an above-cap rejection, stale state, the read-only 390 px layout, all eight native-audio crossfade handovers, loopback-only access, and both rebuild buttons at the actual dev port. The crossfade checks sought to each ending, so they do not certify a full 45-minute listen. Physical phone and actual Tailscale-device checks remain pending.
 
-The five album rules, card preservation, schemas, anchor remapping, peak strengths, rain gating, precedence, private notes projection and cache keys have regression coverage. The synthetic album/card fixtures and twelve local Plan E/card documents were schema checked. Final npm test/check/build results are recorded after the completion run.
+The five album rules, card preservation, schemas, anchor remapping, peak strengths, rain gating, precedence, private notes projection and cache keys have regression coverage. The synthetic album/card fixtures and twelve local Plan E/card documents were schema checked. `MIX_PYTHON=/usr/local/bin/python3.11 npm test` passed all 256 tests. `npm run check` finished with zero errors and zero warnings (20 hints). `npm run build` passed all checks across 55 HTML pages, with a 2.62 MiB PWA install cache.
 
 The optional Plan 17 scan/apply panel, version picker and exact locator-change badges remain pending from the earlier session. They are separate from the completed storyboard controls. Decisions D-112–D-115 record this continuation as proposed for Brian's studio review.
+
+
+The completion build also required quoting the running project's YAML status, adding a primary heading to the old work redirects, recognising their local-redirect indexing policy, and placing large bundled screenshots in the existing runtime image cache. These fixes preserve the 3 MiB install budget.
+
+The final preview rebuild check succeeded after a fresh server start, producing forty current stills and zero stale tracks. Verification above applies to the completed storyboard snapshot. Subsequent parallel face-lab edits are outside this verification run.
