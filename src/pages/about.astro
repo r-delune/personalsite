@@ -4,6 +4,17 @@ import CV from "../components/CV.astro";
 import { workContent } from "../lib/content";
 const { cv } = await workContent();
 const external = { target: "_blank", rel: "noreferrer" };
+// Trail races from my ITRA profile (newest first).
+const itra = "https://itra.run/RunnerSpace/dillon.brian.4195938";
+const races = [
+  { date: "Sep 2026", race: "Vietnam Mountain Marathon · Ultra 100 km", place: "Vietnam", km: 102, gain: 5384, time: "26:06:13" },
+  { date: "Sep 2025", race: "Pirin Ultra · 68 km", place: "Bulgaria", km: 68, gain: 4378, time: "12:00:46" },
+  { date: "Sep 2024", race: "Pirin Ultra · 66 km", place: "Bulgaria", km: 66, gain: 4400, time: "13:34:35" },
+  { date: "Mar 2024", race: "Kachong Trail · 50 km", place: "Thailand", km: 51, gain: 950, time: "7:31:40" },
+  { date: "Sep 2023", race: "Pirin Ultra · 66 km", place: "Bulgaria", km: 68, gain: 4070, time: "15:04:08" },
+  { date: "Jul 2021", race: "Gaelforce Mountain Run · 22 km", place: "Ireland", km: 21, gain: 1615, time: "5:08:00" },
+];
+const climbed = races.reduce((sum, r) => sum + r.gain, 0);
 ---
 
 <Shell title="About — Brían Diolún" section="about">
@@ -32,9 +43,25 @@ const external = { target: "_blank", rel: "noreferrer" };
     <section id="running" data-stage-exclude class="about-running" aria-labelledby="running-heading">
       <h2 id="running-heading">Running</h2>
       <p>
-        Next year I’m working towards my first 100-mile (160 km) trail race. The longest so far is
-        100 km in Sa Pa, Vietnam, in September 2026.
+        Mostly mountain trails. Next up is my first 100-mile (160 km) race, in 2027.
       </p>
+      <dl class="running-stats">
+        <div><dt class="micro">Races</dt><dd>{races.length}</dd></div>
+        <div><dt class="micro">Longest</dt><dd>{Math.max(...races.map((r) => r.km))} km</dd></div>
+        <div><dt class="micro">Climbed in races</dt><dd>{climbed.toLocaleString("en-IE")} m</dd></div>
+        <div><dt class="micro">Countries</dt><dd>{new Set(races.map((r) => r.place)).size}</dd></div>
+      </dl>
+      <ol class="running-races">
+        {races.map((r) => (
+          <li data-row>
+            <span class="micro">{r.date}</span>
+            <span class="running-race">{r.race}<span class="running-where">{r.place}</span></span>
+            <span class="micro running-figures">{r.km} km · {r.gain.toLocaleString("en-IE")} m+</span>
+            <span class="micro running-time">{r.time}</span>
+          </li>
+        ))}
+      </ol>
+      <a class="service-action" href={itra} {...external}>ITRA runner profile ↗</a>
     </section>
 
     <section id="work" data-stage-exclude class="about-work" aria-labelledby="work-heading">

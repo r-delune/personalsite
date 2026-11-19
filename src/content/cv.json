@@ -6,7 +6,7 @@
   ],
   "contact": {
     "email": "brian@rdelune.dev",
-    "linkedin": "https://www.linkedin.com/in/brian-dillon-08015b64/",
+    "linkedin": "https://www.linkedin.com/in/br%C3%ADan-diol%C3%BAn-08015b64/",
     "github": "https://github.com/r-delune",
     "consultancy": "https://rdelune.dev",
     "pdf": "/cv/brian-dillon-cv.pdf"
@@ -22,7 +22,12 @@
       "highlights": [
         "Technical consultancy to Karenua, the CommPAL spin-out, through its infrastructure and platform handover."
       ],
-      "links": [{ "label": "rdelune.dev", "href": "https://rdelune.dev" }],
+      "links": [
+        {
+          "label": "rdelune.dev",
+          "href": "https://rdelune.dev"
+        }
+      ],
       "caseStudies": []
     },
     {
@@ -38,7 +43,10 @@
         "Agreeing data specifications with hospitals, clinicians, ethics and procurement before any patient data moved."
       ],
       "links": [
-        { "label": "Case study", "href": "https://rdelune.dev/portfolio/commpal/" }
+        {
+          "label": "Case study",
+          "href": "https://rdelune.dev/portfolio/commpal/"
+        }
       ],
       "caseStudies": []
     },
@@ -55,7 +63,10 @@
         "Chosen in 2025 as the digital tool for a Department of Health-funded programme bringing it to six Irish higher-education institutions."
       ],
       "links": [
-        { "label": "Case study", "href": "https://rdelune.dev/portfolio/myuse/" }
+        {
+          "label": "Case study",
+          "href": "https://rdelune.dev/portfolio/myuse/"
+        }
       ],
       "caseStudies": []
     },
@@ -88,7 +99,10 @@
       "summary": "Led more than ten iOS apps for assistive technology used by people with severe disabilities.",
       "highlights": [],
       "links": [
-        { "label": "Case study", "href": "https://rdelune.dev/portfolio/audiorhoon/" }
+        {
+          "label": "Case study",
+          "href": "https://rdelune.dev/portfolio/audiorhoon/"
+        }
       ],
       "caseStudies": [],
       "earlier": true
@@ -163,6 +177,13 @@
       "authors": "Dick, Dillon, Vasiliou et al.",
       "venue": "HEAd'21",
       "href": "https://archive.headconf.org/head21/wp-content/uploads/pdfs/13060.pdf"
+    },
+    {
+      "year": "2020",
+      "title": "Has the right to privacy taken a back seat during the pandemic?",
+      "authors": "Dillon, Heavin",
+      "venue": "RTÉ Brainstorm",
+      "href": "https://www.rte.ie/brainstorm/2020/0929/1168224-has-the-right-to-privacy-taken-a-back-seat-during-the-pandemic"
     },
     {
       "year": "2020",
