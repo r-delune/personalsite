@@ -6,6 +6,9 @@ kind: Health data · AI governance
 status: In progress
 order: 10
 stack: [Python, FastAPI, HL7 FHIR validator, vLLM, Qwen3, Modal, Docker]
+links:
+  - label: Code on GitHub ↗
+    href: https://github.com/r-delune/fhir-preflight
 ---
 
 A working demo that checks FHIR health-data messages against a defined profile using the official HL7 validator, then explains each problem in plain English with a hosted open-source AI model. The validator alone decides pass or fail. The AI only explains, and a person reviews every explanation before it goes into the report.

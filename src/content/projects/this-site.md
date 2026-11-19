@@ -7,6 +7,8 @@ status: Ongoing
 order: 30
 stack: [Astro, TypeScript, three.js, Web Audio, Cloudflare]
 links:
+  - label: Code on GitHub ↗
+    href: https://github.com/r-delune/personalsite
   - label: Listen →
     href: /music
 ---

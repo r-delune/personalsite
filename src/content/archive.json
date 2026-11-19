@@ -1,0 +1,59 @@
+[
+  {
+    "name": "Landed",
+    "year": "2025",
+    "kind": "Web · Vue",
+    "summary": "One front end deployed as several sites, each with its own content and assets.",
+    "repo": "https://github.com/r-delune/landed"
+  },
+  {
+    "name": "Handpan helper",
+    "year": "2023",
+    "kind": "Music tool · Vue",
+    "summary": "Helps handpan beginners find the harmonic chords available on their instrument.",
+    "repo": "https://github.com/r-delune/handpanhelper"
+  },
+  {
+    "name": "Dreamio",
+    "year": "2023",
+    "kind": "Community arts",
+    "summary": "A website for a community-based arts project.",
+    "repo": "https://github.com/r-delune/dreamio"
+  },
+  {
+    "name": "Sirona",
+    "year": "2022",
+    "kind": "Web app · Angular",
+    "summary": "A mood and fitness tracker I was commissioned to build for a student project.",
+    "repo": "https://github.com/r-delune/Sirona"
+  },
+  {
+    "name": "Breath apps for GroovTube",
+    "year": "2018 – 2019",
+    "kind": "iOS · Bluetooth hardware",
+    "summary": "iOS apps for GroovTube, a breath-controlled Bluetooth device: a breathing game I built, and two apps I took over and maintained.",
+    "repo": "https://github.com/r-delune/Billiard-Breath"
+  },
+  {
+    "name": "JUCE effect plugin",
+    "year": "2018",
+    "kind": "Audio plugin · C++",
+    "summary": "A small VST/VST3 audio effect built with JUCE, for use inside a DAW.",
+    "repo": "https://github.com/r-delune/juceEffectVST"
+  },
+  {
+    "name": "THX Player",
+    "year": "2018",
+    "kind": "Web Audio",
+    "summary": "The THX ‘Deep Note’ rebuilt in the browser with the Web Audio API.",
+    "repo": "https://github.com/r-delune/THX-Player"
+  },
+  {
+    "name": "RT Sound Installation",
+    "year": "2018",
+    "kind": "Sound installation",
+    "summary": "Turns realtime data into MIDI, so a live feed can play instruments in Ableton.",
+    "repo": "https://github.com/r-delune/RTSoundInstallation",
+    "also": "https://github.com/r-delune/WAVES"
+  }
+]

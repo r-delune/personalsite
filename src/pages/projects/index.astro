@@ -1,15 +1,16 @@
 ---
 import Shell from "../../layouts/Shell.astro";
 import { projectList } from "../../lib/projects";
-const { now, before } = await projectList();
+import archive from "../../content/archive.json";
+const { now } = await projectList();
 const external = { target: "_blank", rel: "noreferrer" };
 ---
 
-<Shell title="Projects — Brían Diolún" section="projects" description="What Brían Diolún is building now, from health-data tooling to an audiovisual music site, and the platforms he built before.">
+<Shell title="Projects — Brían Diolún" section="projects" description="What Brían Diolún is building now, from health-data tooling to an audiovisual music site, plus earlier experiments in sound and music.">
   <div class="page-column inner-page reading-page projects-page">
     <header data-stage-exclude class="projects-intro">
       <h1 class="page-title">Projects</h1>
-      <p class="lede">What I’m building now, and a few things I’ve built before.</p>
+      <p class="lede">What I’m building now, and some earlier experiments.</p>
     </header>
 
     <section data-stage-exclude aria-labelledby="now-title">
@@ -28,24 +29,37 @@ const external = { target: "_blank", rel: "noreferrer" };
       </ul>
     </section>
 
-    {before.length > 0 && (
-      <section data-stage-exclude class="before" aria-labelledby="before-title">
-        <h2 id="before-title" class="micro group-title">Before</h2>
-        <p class="group-intro">Two platforms I took from research to real use as founding engineer and technical lead at University College Cork.</p>
-        <ul class="project-grid">
-          {before.map((p) => (
-            <li>
-              <a class="project-card" href={p.data.external ?? `/projects/${p.data.slug}`} {...(p.data.external ? external : {})}>
-                <span class="card-kind micro">{p.data.kind}{p.data.year && <span class="card-status">{p.data.year}</span>}</span>
-                <span class="card-title">{p.data.title}{p.data.external && <span aria-hidden="true"> ↗</span>}</span>
-                <span class="card-summary">{p.data.summary}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+    <section data-stage-exclude class="professional" aria-labelledby="work-title">
+      <h2 id="work-title" class="micro group-title">Professional work</h2>
+      <p class="group-intro">
+        My client and employer work, including MyUSE and CommPAL, the two health-tech platforms I led at University College Cork,
+        is written up as case studies on <a href="https://rdelune.dev" {...external}>rdelune ↗</a>. Most of that code lives in private repositories.
+      </p>
+      <p class="links-row">
+        <a class="project-link" href="https://rdelune.dev" {...external}>Case studies on rdelune ↗</a>
         <a class="project-link" href="/about#work">Work & CV →</a>
-      </section>
-    )}
+      </p>
+    </section>
+
+    <section data-stage-exclude class="archive" aria-labelledby="archive-title">
+      <h2 id="archive-title" class="micro group-title">From the archive</h2>
+      <p class="group-intro">Earlier experiments, mostly in sound and music.</p>
+      <ul class="archive-list">
+        {archive.map((item) => (
+          <li>
+            <a class="archive-row" href={item.repo} {...external}>
+              <span class="micro archive-year">{item.year}</span>
+              <span class="archive-text">
+                <span class="archive-name">{item.name} <span aria-hidden="true">↗</span></span>
+                <span class="archive-summary">{item.summary}</span>
+              </span>
+              <span class="micro archive-kind">{item.kind}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a class="project-link" href="https://github.com/r-delune?tab=repositories" {...external}>All public repositories on GitHub ↗</a>
+    </section>
   </div>
 </Shell>
 
@@ -55,7 +69,19 @@ const external = { target: "_blank", rel: "noreferrer" };
   .lede { max-width: 540px; font-size: 18px; line-height: 1.7; color: #bbc4d0; margin-top: 16px; }
   .group-title { margin: 0 0 16px; color: var(--fg-dim); letter-spacing: .12em; font-size: 10px; font-weight: inherit; text-transform: uppercase; }
   .group-intro { max-width: 620px; color: #aab5c4; font-size: 14px; line-height: 1.75; margin: -4px 0 16px; }
-  .before { margin-top: 56px; }
+  .professional, .archive { margin-top: 56px; }
+  .group-intro a { color: #c5cdd8; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: #ffffff40; }
+  .links-row { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; }
+  .links-row .project-link { margin-top: 0; }
+  .archive-list { list-style: none; margin: 0 0 4px; padding: 0; }
+  .archive-row { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding: 14px 0; border-top: 1px solid #ffffff14; color: inherit; text-decoration: none; }
+  .archive-year { color: var(--fg-dim); font-variant-numeric: tabular-nums; }
+  .archive-name { display: block; color: #dfe5ee; font-size: 15px; }
+  .archive-summary { display: block; color: #aab5c4; font-size: 13px; line-height: 1.6; margin-top: 2px; }
+  .archive-kind { color: #9eacbb; text-align: right; }
+  .archive-row:hover .archive-name { color: var(--accent); }
+  .archive-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (max-width: 640px) { .archive-row { grid-template-columns: 1fr; gap: 2px; } .archive-kind { text-align: left; } }
   .project-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .project-card {
     display: flex; flex-direction: column; gap: 8px; height: 100%;

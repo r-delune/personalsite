@@ -3,7 +3,7 @@ title: Road to 160 km
 slug: running
 summary: Mountain ultras, working towards my first 100-mile race in 2027.
 kind: Trail running
-status: Next: 100 miles, 2027
+status: "Next: 100 miles, 2027"
 order: 60
 links:
   - label: ITRA runner profile ↗
