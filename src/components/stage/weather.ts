@@ -27,3 +27,16 @@ export function weatherSettings(input:unknown):WeatherSettings {
  if(typeof p.palette==='string')out.palette=p.palette;
  return out;
 }
+
+/** An explicit preset restores that effect's visibility controls; it preserves
+ * the other effect, palette and music-drive settings. */
+export function selectWeatherPreset(current:WeatherSettings,group:'line'|'rain',preset:string):WeatherSettings {
+ const allowed=group==='line'?LINE_PRESETS:RAIN_PRESETS;
+ if(!(allowed as readonly string[]).includes(preset))return current;
+ const next={...current},defaults=weatherDefaults();
+ const keys: (keyof typeof WEATHER_CONTROLS)[]=group==='line'
+  ? ['density','width','scale','warp','evolve','flow','pulse','bias','reach','chromatic','second','glow']
+  : ['amount','angle','gust','speed','length','far','mid','near','blur','lit','drops','size','lightning'];
+ if(preset!=='off')for(const key of keys)next[key]=defaults[key];
+ return weatherSettings({...next,[group]:preset});
+}

@@ -6,6 +6,12 @@ Start the normal local dev server and open `/lab/weather?look=1`. Pick a line mo
 
 Save preset writes named settings to ignored `inputs/weather-presets.json`; reload restores saved choices from the dropdown. Saves require same-origin JSON and direct loopback. The page/API reject forwarded, phone-gateway and non-loopback-host requests; the authenticated phone gateway separately blocks both paths. Production route injection never registers this page or API.
 
+## Controls correction
+
+The weather page no longer exposes Sky’s old 12-second particle-signature buttons. Its Rain and Outflow buttons select the actual analytic weather, stay active until changed, and show the selected combination. Choosing a preset restores its visibility controls if amount/layers were previously zero, while preserving the other effect, palette and drive. Sections modulate music drive; they do not automatically select new weather presets.
+
+[Browser control verification](artifacts/weather/controls-2026-11-20/summary.json): all 28 off/preset selections across desktop and phone at quality .125 reached the intended renderer mode; every non-off selection changed the rendered frame. Tests used reduced motion to compare still frames. No browser/shader errors.
+
 ## Visual evidence
 
 The gallery has **48 stills and 48 silent 10 s clips**, covering all 12 included presets on Outhere and Sometimes Rain++ roles, desktop 1280×720 and phone 390×844, DPR 1. Four contact sheets are below. Clips are **6 fps** for manageable local review; they are not evidence of smooth 60 fps motion or temporal safety. The two final-minute combinations use native scores and include the selected local recordings’ audio. No audio is versioned.

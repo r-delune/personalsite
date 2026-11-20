@@ -143,7 +143,7 @@ function markCurrent() {
 
 panel.append(head, now, progress, timeLine, transport, homeLabel, moodSelect, moodNote, meters, journeyLine, markerLine, dataLine, perfLine, analyseRow, list);
 root.append(panel);
-mountDirectorPanel(panel,()=>controller,()=>$player.get().time);
+if(location.pathname!=='/lab/weather')mountDirectorPanel(panel,()=>controller,()=>$player.get().time);
 
 // ---- transport
 const step = (dir: number) => {

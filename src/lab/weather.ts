@@ -1,5 +1,5 @@
 import {registerDevMedia,playTrack,type MediaItem} from '../lib/player';
-import {weatherDefaults,weatherSettings,type WeatherSettings} from '../components/stage/weather';
+import {weatherDefaults,weatherSettings,selectWeatherPreset,type WeatherSettings} from '../components/stage/weather';
 import type {StageController} from '../components/stage/runtime';
 const select=(id:string)=>document.getElementById(id) as HTMLSelectElement;
 document.title='Rain and outflow lab';
@@ -10,13 +10,21 @@ const controller=()=> (window as unknown as {__sky?:{controller:StageController}
 const form=document.getElementById('weather-controls') as HTMLFormElement;
 const fields={line:select('lines'),rain:select('rain'),drive:select('drive'),palette:select('palette')};
 function display(){
+ for(const group of ['line','rain'] as const)for(const button of document.querySelectorAll<HTMLButtonElement>(`[data-weather-${group}]`))button.setAttribute('aria-pressed',String(button.dataset[group==='line'?'weatherLine':'weatherRain']===state[group]));
+ const selected=[state.rain!=='off'?`${state.rain.replaceAll('-',' ')} rain`:null,state.line!=='off'?`${state.line} lines`:null,state.mist>0?'mist':null].filter(Boolean);
+ document.getElementById('weather-preview-status')!.textContent=selected.length?`Active: ${selected.join(' + ')}. ${state.drive==='track'?'Music-driven; preset stays selected across sections.':'Continuous preview; music is optional.'}`:'Weather is off. Choose a rain or outflow preset above.';
  for(const [key,input] of Object.entries(fields))input.value=String(state[key as keyof WeatherSettings]);
  for(const input of form.querySelectorAll<HTMLInputElement>('input')){
   input.value=String(state[input.name as keyof WeatherSettings]);document.querySelector(`[data-output="${input.name}"]`)!.textContent=input.value;
  }
 }
 function apply(){controller()?.previewWeather(state);sessionStorage.setItem('weather-lab',JSON.stringify(state));}
-for(const [key,input] of Object.entries(fields))input.addEventListener('change',()=>{state=weatherSettings({...state,[key]:input.value});apply();});
+function choose(group:'line'|'rain',preset:string){state=selectWeatherPreset(state,group,preset);display();apply();}
+for(const group of ['line','rain'] as const)for(const button of document.querySelectorAll<HTMLButtonElement>(`[data-weather-${group}]`))button.onclick=()=>choose(group,button.dataset[group==='line'?'weatherLine':'weatherRain']!);
+for(const [key,input] of Object.entries(fields))input.addEventListener('change',()=>{
+ if(key==='line'||key==='rain')choose(key,input.value);
+ else{state=weatherSettings({...state,[key]:input.value});display();apply();}
+});
 form.addEventListener('input',()=>{state=weatherSettings({...state,...Object.fromEntries([...form.querySelectorAll('input')].map(i=>[i.name,Number(i.value)]))});display();apply();});
 document.getElementById('beat')!.onclick=()=>controller()?.weatherBeat();
 document.getElementById('reset')!.onclick=()=>{state=weatherDefaults();display();apply();};

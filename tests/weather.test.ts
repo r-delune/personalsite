@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {weatherSettings,weatherDefaults} from '../src/components/stage/weather.ts';
+import {weatherSettings,weatherDefaults,selectWeatherPreset} from '../src/components/stage/weather.ts';
 import {createWeatherDrive} from '../src/components/stage/weather-drive.ts';
 import {validWeatherPreset,weatherLocal} from '../src/lab/weather-server.mjs';
 import {Vector2,Vector3,Vector4} from 'three';
@@ -26,4 +26,11 @@ test('backward track seeks clear a future arrival and reconstruct the current ma
  d.frame(u,.1,false,false,{...track,time:20,marker:1});d.frame(u,.1,false,false,{...track,time:21,marker:1});assert.equal(u.uWeatherClock.value.z,1);
  d.frame(u,.1,false,false,{...track,time:2,marker:1});assert.equal(u.uWeatherClock.value.z,0);assert(u.uWeatherClock.value.w>0);
  d.frame(u,.1,false,false,{...track,time:3,marker:1});assert.equal(u.uWeatherClock.value.z,1);
+});
+
+test('choosing a preset restores a muted effect without resetting the other effect or drive',()=>{
+ const muted={...weatherDefaults(),line:'prism' as const,amount:0,far:0,mid:0,near:0,width:.01,drive:'track' as const,palette:'sa-pa'};
+ const rain=selectWeatherPreset(muted,'rain','veil');assert(rain.amount>0&&rain.far>0);assert.equal(rain.line,'prism');assert.equal(rain.width,.01);assert.equal(rain.drive,'track');assert.equal(rain.palette,'sa-pa');
+ const lines=selectWeatherPreset(rain,'line','exhale');assert.equal(lines.width,weatherDefaults().width);assert.equal(lines.rain,'veil');assert.equal(lines.drive,'track');
+ assert.equal(selectWeatherPreset(lines,'rain','off').rain,'off');
 });
