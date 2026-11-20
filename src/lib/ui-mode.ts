@@ -63,7 +63,7 @@ export function wakeHud() {
       return wakeHud();
     $hudAwake.set(false);
     document.documentElement.classList.add("hud-asleep");
-  }, 3000);
+  }, 2500);
 }
 export function enterPlayMode() {
   if (

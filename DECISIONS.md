@@ -158,3 +158,9 @@ Newest first. Each entry records the decision, who made it and why. Changing a *
 | D-117 | 2026-11-20 | **PROPOSED** — Reuse plan 21's analytic simplex chunk; add zero-default packed weather uniforms. Compile weather only for the local weather lab and evidence harness. | Plan 22 Part 1 | Ordinary shader sources and rendering remain unchanged; no automatic song integration. |
 | D-118 | 2026-11-20 | **PROPOSED** — Draw outflow as analytic stream-function contours with five modes, and rain as hash-column segments in the existing body/composite passes. Lens drops refract the scene texture; Exhale overrides the existing eclipse light only inside the lab. | Plan 22 Parts 2–3 | No new passes, geometry or draw calls. Surface hits are deferred to avoid adding point-shader work; Rivers uses a limb-glow join, not a surface/body path match. |
 | D-119 | 2026-11-20 | **PROPOSED** — Keep /lab/weather and preset writes restricted to direct loopback; store named choices privately in inputs/weather-presets.json. | Plan 22 Part 4 | Forwarded, phone-gateway and Tailscale requests are rejected. Local slider/track drive and a 390 px renderer tier are review tools only. |
+
+## First impression (20 November 2026)
+
+| ID | Date | Decision | Basis | Consequence |
+| --- | --- | --- | --- | --- |
+| D-120 | 2026-11-20 | **PROPOSED — implemented for review.** Supersede D-086's circular playhead with a bottom-edge hairline and the existing straight, accessible scrubber. Hide renderer orbit rings unless rings=a/b/c is explicitly requested. | Brian's Plan 24 Part A | Pointer seeking uses horizontal position, keyboard and screen-reader seeking retain the existing range. HUD idles after 2.5 seconds. No song authoring is rewritten. |

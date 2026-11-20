@@ -177,7 +177,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   // Plan H technique 3 (review only): ?look=1&flares=1, with &trip-max=<0..1> or &trip=<0..1>.
   const flaresEnabled=query.get('flares')==='1',flareTripMax=query.has('trip-max')?Number(query.get('trip-max')):null,flareTrip=query.has('trip')?Number(query.get('trip')):null;
   let flarePlan:FlarePlan=null;const flareA=new Float32Array(48),flareB=new Float32Array(48);
-  const ringVariant=query.get('rings')==='b'?2:query.get('rings')==='c'?3:1;
+  const ringVariant=query.get('rings')==='a'?1:query.get('rings')==='b'?2:query.get('rings')==='c'?3:0;
   const lookTarget={x:0,y:0,radius:1},lookCamera={scale:1,x:0},lookBasePose={cx:0,cy:0,r:1,calm:1};
   let rolePlan:ReturnType<typeof prepareLookRoles>|null=null,releaseLight=DEFAULT_LIGHT_Z,releaseAzimuth=.94,releaseSide=.5;
   host.dataset.look=lookEnabled?'1':'0';
@@ -503,7 +503,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uRimAlpha.value = params.rimAlpha;
     u.uAtmoIntensity.value = params.atmoIntensity;
     u.uDustAlpha.value = params.dustAlpha;
-    u.uRingAlpha.value = params.ringAlpha;
+    u.uRingAlpha.value = ringVariant ? params.ringAlpha : 0;
     u.uRipple.value.w = params.rippleSeconds * tempo.rippleScale;
     built.composite.uniforms.uGrain.value = params.grain;
     built.composite.uniforms.uVignette.value = params.vignette;

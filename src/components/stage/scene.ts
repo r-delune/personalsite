@@ -995,6 +995,7 @@ void main(){
   // Three analytic, antialiased tilted orbits in the existing body pass.
   // Back arcs are occluded by the solid moon; no extra geometry or draw call.
   for(int i=0; i<3; i++) {
+    if(uLook.y<.5)break;
     float fi = float(i);
     float tilt = uLook.x>.5?.38:-.48 + fi * .34;
     vec2 o = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * d;
