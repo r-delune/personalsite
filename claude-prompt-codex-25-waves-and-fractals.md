@@ -96,9 +96,48 @@ Escape-time fractals already *are* contour lines. Far from a Julia set, the leve
 
 Album role: this treats Outhere as the hook, which needs Brian's approval of the plan 24 role change (overture → opener, soft peak at bass). Until then it stays behind the flag.
 
+## 5b. Sometimes Rain++: second worked example (behind `?rain=waves`)
+
+Selected render 4:32. Section boundaries 0:35, 1:26, 2:13, 2:47 are **inferred**, so every time below is a fallback: anchor each row and gesture to a locator name once Brian marks them (plan 18 re-anchoring), and re-time from the locators, not from seconds. This is the album's rain track, so rain stays present the whole way through.
+
+| Time | Act | Waves | Rain | Face / fractal |
+|---|---|---|---|---|
+| 0:00–0:35 | Motif: traces | W0 → W1: a few broad, widely spaced lines, evolving almost imperceptibly | Sparse veil catching the limb | Dimly lit, readable planet |
+| 0:35–1:26 | Develop: a current forms | W2 → W3: lines lean into a wake; bends deepen over the whole section; occasional light along them; density restrained | Veil | — |
+| 1:26–2:13 | Develop: geological memory | W3: slow; outer lines read as continuing the surface's river paths past the limb (approximate: the lab only joins them with limb glow) | A little heavier | Faint river markings on the surface |
+| 2:13–2:47 | Reveal begins: hidden structure | W4 in **one region** near the limb: scallops appear in the existing curves, not yet recognisable | Veil | Most of the frame stays dark |
+| 2:47–3:50 | Reveal: the structure | W5 in that region: the fractal becomes recognisable, one slow continuous zoom; globe stays the anchor; restrained prism fringe on selected edges only | **Fine rain keeps falling through it**, lit where it crosses fractal edges | Fractal and contours share colour and motion |
+| 3:50–4:32 | Return transformed: exhale | Fractal dissolves back into simpler flowing lines; lines open all round; they keep drifting after the music ends | Rain thins into mist | Planet turns toward silhouette |
+
+Changes from the first draft: the fractal window is about one minute (2:47–3:50), not two; rain continues through the deepest view; the reveal starts in one region only.
+
+**Gestures** (six, each anchored to a marker or locator, seconds are fallbacks):
+
+| Fallback | Gesture |
+|---|---|
+| 0:12 | First long wave of light travels outward |
+| 1:16 | Seven-second acceleration of travelling light, anticipating the next section (a build lead) |
+| 2:22 | First scallops sharpen in the reveal region: a hint, not yet the fractal |
+| 2:54 | The fractal becomes clearly recognisable; a deeper layer briefly lights |
+| 3:18 | Strongest commitment: slow push into the fractal plus one outward wave (strong detected arrival) |
+| 4:22 | Release: rain recedes, the remaining light disperses |
+
+Plan 18 gives this track a soft peak, so the fractal runs at reduced strength (W5 capped), and the full version stays for Sa Pa.
+
 ## 6. Every other song (the default)
 
-With no notes, a song gets the ladder from Part 2 driven by depth, the events from Part 4 from its markers and hits, and a seeded `c` path (each track has its own region of the Mandelbrot boundary, so its own fractal). The Mandelbrot moment needs W5, so on Default it happens only on tracks with a full peak. Shot cards and plan 21 pins can set a stage, freeze `c`, or switch the fractal off per section. Storyboard additions are additive and compact (`waves: [[at, stage, cRegion]]`, ≤ 10 entries), and storyboards stay ≤ 6 KiB.
+**The template every song follows**, with or without notes:
+
+1. **Four acts on the depth axis:** *Motif* (first ~25%: introduce the waves simply) → *Develop* (to ~55%: the motif changes shape and purpose) → *Reveal* (to ~85%: hidden structure appears: a fractal on tracks allowed one, otherwise W4 petals or a plan 21 face) → *Return transformed* (last 10–15%: back to the motif, but changed). Section boundaries snap the act changes; the percentages are only for songs with too few sections.
+2. **Three timescales:** shape evolves over 20–40 s; section transitions take 8–16 s; musical accents travel through the field over 2–6 s. Beats advance a pattern or a light pulse; they never make the whole image throb.
+3. **Few gestures:** at most 8 per song and at least 20 s apart, picked from the strongest markers (arrival strength × confidence, builds with a lead, the peak). Everything else is continuous evolution.
+
+With no notes, a song gets the ladder from Part 2 driven by depth, the events from Part 4 from its markers and hits, and a seeded `c` path (each track has its own region of the Mandelbrot boundary, so its own fractal). The Mandelbrot moment needs W5, so on Default it happens only on tracks with a full peak. Shot cards and plan 21 pins can set a stage, freeze `c`, or switch the fractal off per section. **Album rules** (add to the codex-18 album rules in `album-vu.json` and the storyboard generator; breaches show in amber on the board, overrides need a reason):
+
+6. **Fractal budget:** a fractal reveal on at most 3 tracks per album, never on adjacent tracks, each in a different region of the Mandelbrot boundary (different `c` paths). The album's biggest track gets the longest and fullest one. Proposed Vũ allocation: **Outhere** brief (the hook at 1:04), **Sometimes Rain++** short and soft (2:47–3:50), **Sa Pa** full (the album's biggest moment). Kohnut Charm and Eve reveal with petals or faces instead. Outhere and Rain++ are three tracks apart, which meets the rule.
+7. **Exhale budget:** a full Exhale ending (silhouette plus lines opening all round) on at most 3 tracks per album and never on adjacent tracks. Other tracks return with a lighter version (lines relax, no silhouette), so the closer's Exhale still lands.
+
+Storyboard additions are additive and compact (`waves: [[at, stage, cRegion]]`, ≤ 10 entries), and storyboards stay ≤ 6 KiB.
 
 ## Prompt
 
@@ -121,9 +160,13 @@ Publish and deploy nothing. Source cards and looks-right cards stay byte-identic
 3. Part 3: Julia potential blended into ψ, c travelling the cardioid edge, external rays, and the Mandelbrot
    moment on the face (bar-locked zoom, OKLab bands, phase cycling). Lab controls for c, zoom and blend.
 4. Part 4: the event table, from existing markers, hits, builds, beats and peak.
-5. Part 5: Outhere behind ?outhere=waves. Part 6: the default for unannotated songs, wired behind
-   ?waves=1 for every track (not on by default until Brian approves).
-6. Evidence: Outhere 0–104 s full clip (desktop and phone, with audio, 30 fps or better), A/B against
+5. Part 5: Outhere behind ?outhere=waves; Part 5b: Sometimes Rain++ behind ?rain=waves, anchored to
+   locator names with the listed fallbacks. Part 6: the four-act template, three timescales and gesture
+   picker as the default for unannotated songs, behind ?waves=1 for every track (not on by default until
+   Brian approves); album rules 6 and 7 in the generator and board. Both worked examples should be stored as
+   data (cards plus gestures in the authoring files, via the Part 0 save path) rather than hard-coded.
+6. Evidence: Sometimes Rain++ 2:00–4:32 clip (desktop and phone, with audio) behind ?rain=waves;
+   Outhere 0–104 s full clip (desktop and phone, with audio, 30 fps or better), A/B against
    ?opener=1 and the current version; stills every 8 s; 30 s clips of three other tracks (one ambient, one
    driving, one with an early peak) with ?waves=1; GPU per stage; luminance screen at the Mandelbrot moment
    and the heaviest stage. `npm test`, `npm run check`, `npm run build`.
@@ -138,3 +181,5 @@ Publish and deploy nothing. Source cards and looks-right cards stay byte-identic
 1. Play Outhere three ways: current, `?opener=1`, `?outhere=waves`. Pick, and note what to change per section.
 2. Scrub `/lab/weather` through W0–W5 and the Mandelbrot moment; mark keep / tweak / kill.
 3. Decide Outhere's album role (hook with a soft peak at bass, or keep as overture).
+4. Mark locators in Sometimes Rain++ (its section times are inferred), then watch `?rain=waves` from 2:00.
+5. Confirm or change the Vũ fractal allocation (Outhere brief, Rain++ short, Sa Pa full).
