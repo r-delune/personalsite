@@ -46,7 +46,7 @@ test('phone gateway requires its private link, restricts requests, and preserves
     assert.equal(audio.body, 'song');
     assert.equal((await call('/unreleased', { cookie }, 'HEAD')).body, '');
     // Drafts, the writing desk and publishing never pass through the phone link.
-    for (const path of ['/__writing/posts', '/__writing/post?id=a.md', '/writing/desk', '/writing/preview?id=a.md', '/__site/publish', '/albums', '/__albums', '/lab/storyboard?album=vu'])
+    for (const path of ['/__writing/posts', '/__writing/post?id=a.md', '/writing/desk', '/writing/preview?id=a.md', '/__site/publish', '/albums', '/__albums', '/lab/storyboard?album=vu', '/lab/weather', '/lab/weather/', '/__lab/weather-presets'])
       assert.equal((await call(path, { cookie })).status, 403, path);
     assert.equal((await call('/writing', { cookie })).body, 'page');
   } finally { await close(server); await close(upstream); }

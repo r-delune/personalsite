@@ -1,3 +1,4 @@
+import { weatherLocal, weatherPresets } from './weather-server.mjs';
 import {validSurfaceOverrides} from '../../scripts/surface-worlds.mjs';
 // Registers /lab and /sky while running `astro dev` only. Production builds
 // never see the routes, their scripts, styles or the helper endpoints.
@@ -73,6 +74,7 @@ export function stageLab() {
     hooks: {
       "astro:config:setup": ({ command, injectRoute }) => {
         if (command !== "dev") return;
+        injectRoute({ pattern: "/lab/weather", entrypoint: "./src/lab/weather.astro" });
         injectRoute({ pattern: "/lab", entrypoint: "./src/lab/lab.astro" });
         // /sky was started but never finished; only register it once the page exists.
         if (existsSync("src/lab/sky.astro")) injectRoute({ pattern: "/sky", entrypoint: "./src/lab/sky.astro" });
@@ -81,7 +83,9 @@ export function stageLab() {
       "astro:server:setup": ({ server }) => {
         server.middlewares.use(async (req, res, next) => {
           const url = new URL(req.url || "/", "http://dev.local");
+          if ((/^\/lab\/weather(?:\/|$)/.test(url.pathname)||url.pathname==='/__lab/weather-presets')&&!weatherLocal(req)){res.statusCode=403;return res.end('Weather lab is only available on your Mac.');}
           try {
+            if(url.pathname==='/__lab/weather-presets')return await weatherPresets(req,res);
             if (req.method === "GET" && url.pathname === "/__lab/audio") {
               const target = new URL(url.searchParams.get("u") || "");
               if (target.protocol !== "https:" || !AUDIO_HOSTS.has(target.hostname)) {

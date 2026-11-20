@@ -56,3 +56,8 @@ playwright-report/
 
 # Private album storyboard stills and review sheets.
 /artifacts/storyboard/
+
+# Private weather choices and rendered review media.
+/inputs/weather-presets.json
+/inputs/weather-presets.json.tmp
+/artifacts/weather/
