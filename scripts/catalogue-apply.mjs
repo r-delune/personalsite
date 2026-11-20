@@ -19,6 +19,9 @@ export function validEdits(edits) {
   if (!edits || edits.version !== 1 || !Array.isArray(edits.albumOrder) || typeof edits.albums !== "object" || Array.isArray(edits.albums))
     return false;
   if (edits.albumOrder.some((name) => typeof name !== "string") || new Set(edits.albumOrder).size !== edits.albumOrder.length) return false;
+  if (edits.siteDefault !== undefined && !["on", "off"].includes(edits.siteDefault)) return false;
+  for (const key of ["published", "nameOnly"])
+    if (edits[key] !== undefined && !(Array.isArray(edits[key]) && edits[key].every(Number.isInteger))) return false;
   return Object.values(edits.albums).every(
     (album) =>
       album && typeof album === "object" &&
@@ -51,6 +54,30 @@ function addedTrack(entry, byId, { dev }) {
   };
 }
 
+// A tune shown by name only: its place in the running order, but no audio,
+// no analysis and nothing that points at the recording.
+const nameOnlyTrack = (track) => ({
+  id: track.id,
+  title: track.title,
+  is_published: true,
+  name_only: true,
+  format: track.format,
+  r2_url: null,
+  duration_seconds: track.duration_seconds || 0,
+  section_times: [],
+  section_times_source: null,
+  bpm: null,
+  beat_start_at: null,
+});
+
+// Site state of a track id under these edits: "published", "name-only" or "off".
+// With siteDefault "off", only ids listed in published / nameOnly show.
+export function siteState(edits, id) {
+  if ((edits.nameOnly || []).includes(id)) return "name-only";
+  if (edits.siteDefault !== "off" || (edits.published || []).includes(id)) return "published";
+  return "off";
+}
+
 // Applies edits to a projected showcase feed. Unknown names and ids are ignored,
 // and tracks that arrive later from Roam Studio keep their place at the end.
 export function applyCatalogueEdits(feed, edits = emptyEdits(), { dev = false } = {}) {
@@ -66,13 +93,16 @@ export function applyCatalogueEdits(feed, edits = emptyEdits(), { dev = false } 
       const own = new Set(album.tracks.map((track) => track.id));
       const added = (edit.added || [])
         .filter((entry) => !own.has(entry.id))
-        .map((entry) => addedTrack(entry, byId, { dev }))
+        // A name-only local recording never needs its audio, uploaded or not.
+        .map((entry) => (entry.local && siteState(edits, entry.id) === "name-only"
+          ? { id: entry.id, title: entry.local.title, format: "mp3", duration_seconds: entry.local.duration }
+          : addedTrack(entry, byId, { dev })))
         .filter(Boolean);
       const tracks = [...album.tracks, ...added]
         .map((track, index) => ({ track, index }))
-        .filter(({ track }) => !hidden.has(track.id))
+        .filter(({ track }) => !hidden.has(track.id) && siteState(edits, track.id) !== "off")
         .sort((a, b) => (order.get(a.track.id) ?? 1e6 + a.index) - (order.get(b.track.id) ?? 1e6 + b.index))
-        .map(({ track }) => track);
+        .map(({ track }) => (siteState(edits, track.id) === "name-only" ? nameOnlyTrack(track) : track));
       return { ...album, tracks };
     })
     .filter((album) => album.tracks.length);

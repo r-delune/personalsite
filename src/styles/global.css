@@ -679,6 +679,18 @@ h2 {
 .track-row.is-playing {
   color: var(--accent);
 }
+/* Listed by name only: in the running order, not playable. */
+.track-row.is-name-only {
+  color: #ffffff66;
+  cursor: default;
+}
+.track-row.is-name-only:hover {
+  background: transparent;
+}
+.track-row.is-name-only .micro:nth-child(3) {
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
 .mix-detail {
   max-width: 950px;
 }

@@ -21,13 +21,15 @@ const { release } = Astro.props as { release: (typeof releases)[number] };
         data-cover-name={release.slug}
       />
     </a>
-    <button
-      class="art-play"
-      data-track-id={release.tracks[0].id}
-      aria-label={`Play ${release.title}`}
-    >
-      <span data-play-glyph>▶</span>
-    </button>
+    {release.tracks.length > 0 && (
+      <button
+        class="art-play"
+        data-track-id={release.tracks[0].id}
+        aria-label={`Play ${release.title}`}
+      >
+        <span data-play-glyph>▶</span>
+      </button>
+    )}
   </div>
   <p class="release-caption micro">
     <a href={`/music/${release.slug}`} data-astro-prefetch>{release.title}</a> · {release.year}

@@ -30,8 +30,17 @@ const releaseList = (source: typeof import("../content/showcase.json"), current:
     artist: a.artist_name || "",
     year: a.release_date || "",
     artwork: `/artwork/optimized/${slugify(a.name)}.webp`,
+    // Running order as shown, including tunes listed by name only (no audio).
+    listing: a.tracks
+      .filter((t) => (t as typeof t & { name_only?: boolean }).name_only || (t.is_published === true && t.r2_url && t.format === "mp3"))
+      .map((t) => ({
+        id: String(t.id),
+        title: t.title,
+        duration: t.duration_seconds || 0,
+        nameOnly: !!(t as typeof t & { name_only?: boolean }).name_only,
+      })),
     tracks: a.tracks
-      .filter((t) => t.is_published === true && t.r2_url && t.format === "mp3")
+      .filter((t) => !(t as typeof t & { name_only?: boolean }).name_only && t.is_published === true && t.r2_url && t.format === "mp3")
       .map((t) => ({
         ...((t as typeof t & {localAnalysis?:Partial<MediaItem>}).localAnalysis || {}),
         id: String(t.id),
@@ -43,7 +52,7 @@ const releaseList = (source: typeof import("../content/showcase.json"), current:
         href: `/music/${slugify(a.name)}`,
       })),
   }))
-  .filter((a) => a.tracks.length);
+  .filter((a) => a.listing.length);
 };
 export const releases = releaseList(feed);
 export async function getReleases() {

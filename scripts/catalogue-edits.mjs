@@ -14,7 +14,7 @@ import { dirname, basename } from "node:path";
 import { family } from "./studio-library.mjs";
 import { execFileSync } from "node:child_process";
 
-import { applyCatalogueEdits, validEdits, emptyEdits, localTrackId } from "./catalogue-apply.mjs";
+import { applyCatalogueEdits, validEdits, emptyEdits, localTrackId, siteState } from "./catalogue-apply.mjs";
 export { applyCatalogueEdits, validEdits, emptyEdits };
 export const EDITS_PATH = "inputs/catalogue-edits.json";
 const fail = (status, message) => {
@@ -356,6 +356,9 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
       const id = localTrackId(input.localId);
       Object.assign(old, { id, local: { localId: input.localId, title: recording.title, duration: recording.duration, src: null } });
       if (value.trackOrder) value.trackOrder = value.trackOrder.map((x) => (x === input.id ? id : x));
+      // The newer render keeps the tune's site state.
+      for (const key of ["published", "nameOnly"])
+        if (edits[key]?.includes(input.id) && !edits[key].includes(id)) edits[key].push(id);
       action = `replace-local:${input.album}`;
     } else if (input.action === "rename-local") {
       const title = String(input.title || "").trim();
@@ -365,21 +368,30 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
       for (const added of found) added.local.title = title;
     } else if (input.action === "set-site") {
       // From the worksheet, for one tune: its published id and/or all its local renders.
-      // Off: held off every album it shows on ("held", kept apart from tracks you removed or
-      // replaced on /albums). On: undo the hold; if none of its versions then shows anywhere,
-      // the chosen local render is added to the albums the worksheet lists.
+      // state "published" or "name-only" puts every id on that list (and lifts old holds);
+      // "off" takes them off both lists. Tunes start off: the site shows only listed ids.
+      // If a tune going on the site shows on no album yet, the chosen local render is added
+      // to the albums the worksheet lists. Old callers send on: true / false.
       const hex = /^[a-f0-9]{24}$/;
       const localIds = (Array.isArray(input.localIds) ? input.localIds : []).filter((id) => typeof id === "string" && hex.test(id));
       if (input.id !== undefined && !Number.isInteger(input.id)) fail(422, "Choose a track.");
       const ids = [...(Number.isInteger(input.id) ? [input.id] : []), ...localIds.map(localTrackId)];
       if (!ids.length) fail(422, "Choose a track.");
-      const showingAnywhere = () => feed.albums.some((x) => visibleIds(feed, edits, x.name).some((id) => ids.includes(id)));
-      if (input.on) {
-        for (const value of Object.values(edits.albums)) if (value.held) value.held = value.held.filter((id) => !ids.includes(id));
-        if (!showingAnywhere()) {
+      const state = input.state ?? (input.on ? "published" : "off");
+      if (!["published", "name-only", "off"].includes(state)) fail(422, "Choose published, name only or off.");
+      edits.siteDefault = "off";
+      edits.published = (edits.published || []).filter((id) => !ids.includes(id));
+      edits.nameOnly = (edits.nameOnly || []).filter((id) => !ids.includes(id));
+      for (const value of Object.values(edits.albums)) if (value.held) value.held = value.held.filter((id) => !ids.includes(id));
+      if (state !== "off") {
+        edits[state === "published" ? "published" : "nameOnly"].push(...ids);
+        // On an album at all, whatever its state: read the albums as if everything showed.
+        const everything = { ...edits, siteDefault: "on", nameOnly: [] };
+        const onAnAlbum = feed.albums.some((x) => visibleIds(feed, everything, x.name).some((id) => ids.includes(id)));
+        if (!onAnAlbum) {
           const localId = typeof input.addLocalId === "string" && hex.test(input.addLocalId) ? input.addLocalId : "";
           const names = (Array.isArray(input.albums) ? input.albums : []).filter((name) => feed.albums.some((x) => x.name === name));
-          if (!localId || !names.length) fail(422, "This tune isn't on an album yet. Add it to one on /albums.");
+          if (!localId || !names.length) fail(422, "This tune isn't on an album yet. Add it to one with + Add tunes.");
           const recording = (await localRecordings()).find((track) => track.id === `local:${localId}`);
           if (!recording || !(recording.duration > 0)) fail(404, "That recording is no longer in your local folder.");
           const id = localTrackId(localId);
@@ -389,13 +401,8 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
               value.added = [...(value.added || []), { id, local: { localId, title: String(input.title || "").trim() || recording.title, duration: recording.duration, src: null } }];
           }
         }
-      } else {
-        for (const x of feed.albums) {
-          const showing = visibleIds(feed, edits, x.name).filter((id) => ids.includes(id));
-          if (showing.length) entry(x.name).held = [...new Set([...(edits.albums[x.name].held || []), ...showing])];
-        }
       }
-      action = `set-site:${input.on ? "on" : "off"}`;
+      action = `set-site:${state}`;
     } else if (input.action === "archive" || input.action === "restore") {
       album(input.album);
       entry(input.album).archived = input.action === "archive";
@@ -425,7 +432,9 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
   }
   // Uploads local recordings added to albums to the audio host before a build.
   async function uploadPending({ run, step }) {
-    const pending = Object.values(readEdits(root).albums).flatMap((value) => value.added || []).filter((added) => added.local && !added.local.src);
+    const current = readEdits(root);
+    // Name-only and unpublished recordings are never uploaded.
+    const pending = Object.values(current.albums).flatMap((value) => value.added || []).filter((added) => added.local && !added.local.src && siteState(current, added.id) === "published");
     if (!pending.length) return;
     const { files } = await localIndex();
     const folder = join(root, ".cache/site-publish/uploads");

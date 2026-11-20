@@ -180,25 +180,42 @@ test("favourites are private and newer local versions can replace older ones", a
   assert.equal(replaced.title, "reflecto6_dn");
   assert.equal(replaced.newer, null);
 });
-test("the worksheet holds a tune off every album and puts it back without undoing other edits", async (t) => {
+test("tunes start off the site; the worksheet publishes them or lists them by name only", async (t) => {
   const { root, editor } = fixture(t, { localIndex });
+  const edits = () => JSON.parse(readFileSync(join(root, "inputs/catalogue-edits.json"), "utf8"));
   let state = await editor.state();
-  // A manual removal on /albums stays removed through hold and release.
+  // A manual removal on /albums stays removed whatever the site state.
   state = await editor.change({ revision: state.revision, action: "remove-track", album: "Old", id: 3 });
   state = await editor.change({ revision: state.revision, action: "add-track", album: "New", id: 1 });
-  state = await editor.change({ revision: state.revision, action: "set-site", on: false, id: 1, localIds: [] });
-  assert.deepEqual(state.site["id:1"], { draft: [], live: ["Old"] }, "held everywhere, including where it was added; live until Publish");
-  assert.deepEqual(state.albums.find((a) => a.name === "Old").tracks.filter((x) => !x.hidden).map((x) => x.id), [2]);
-  // Holding the last track leaves the album with nothing on the site, and Publish drops it.
-  state = await editor.change({ revision: state.revision, action: "set-site", on: false, id: 4, localIds: [] });
-  const edits = () => JSON.parse(readFileSync(join(root, "inputs/catalogue-edits.json"), "utf8"));
-  assert.equal(state.albums.find((a) => a.name === "New").onSite, false);
-  assert.deepEqual(applyCatalogueEdits(feed, edits()).albums.map((a) => a.name), ["Old"]);
-  state = await editor.change({ revision: state.revision, action: "set-site", on: true, id: 1, localIds: [] });
-  state = await editor.change({ revision: state.revision, action: "set-site", on: true, id: 4, localIds: [] });
+  state = await editor.change({ revision: state.revision, action: "set-site", state: "off", id: 1, localIds: [] });
+  assert.equal(edits().siteDefault, "off");
+  assert.deepEqual(applyCatalogueEdits(feed, edits()).albums, [], "nothing published yet, so no albums");
+  assert.deepEqual(state.site["id:1"], { draft: [], live: ["Old"] }, "still live until Publish");
+  state = await editor.change({ revision: state.revision, action: "set-site", state: "published", id: 1, localIds: [] });
   assert.deepEqual(state.site["id:1"].draft.sort(), ["New", "Old"]);
+  state = await editor.change({ revision: state.revision, action: "set-site", state: "name-only", id: 4, localIds: [] });
+  const applied = applyCatalogueEdits(feed, edits());
+  const nw = applied.albums.find((a) => a.name === "New").tracks;
+  assert.deepEqual(nw.map((x) => [x.id, !!x.name_only]), [[4, true], [1, false]]);
+  assert.equal(nw[0].r2_url, null, "name only carries no audio");
+  assert.deepEqual(applied.albums.find((a) => a.name === "Old").tracks.map((x) => x.id), [1]);
   assert.deepEqual(state.site["id:3"].draft, [], "the manual removal is untouched");
-  assert.equal(edits().albums.New.held, undefined);
+  // Back to Not published.
+  state = await editor.change({ revision: state.revision, action: "set-site", state: "off", id: 4, localIds: [] });
+  assert.deepEqual(edits().nameOnly, []);
+  assert.deepEqual(edits().published, [1]);
+  await assert.rejects(editor.change({ revision: state.revision, action: "set-site", state: "maybe", id: 4, localIds: [] }), /published, name only or off/);
+});
+test("a name-only local recording keeps its place without audio and is never uploaded", async (t) => {
+  const { root, editor } = fixture(t, { localIndex });
+  let state = await editor.state();
+  state = await editor.change({ revision: state.revision, action: "set-site", state: "name-only", localIds: [localId], addLocalId: localId, albums: ["New"], title: "Sa Pa" });
+  const edits = JSON.parse(readFileSync(join(root, "inputs/catalogue-edits.json"), "utf8"));
+  const shown = applyCatalogueEdits(feed, edits).albums.find((a) => a.name === "New").tracks;
+  assert.deepEqual(shown.map((x) => [x.title, !!x.name_only, x.r2_url ?? null]), [["Sa Pa", true, null]]);
+  const runs = [];
+  await editor.uploadPending({ run: async (...a) => runs.push(a), step: () => {} });
+  assert.equal(runs.length, 0, "no upload for a name-only tune");
 });
 test("a local tune marked On site joins the worksheet's albums; Hold takes it off again", async (t) => {
   const { editor } = fixture(t, { localIndex });

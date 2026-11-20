@@ -33,7 +33,7 @@ export function updateWorksheet(library, input) {
         continue;
       }
       if (['locatorsDone', 'projectVerified', 'skipped', 'gigStageAsked'].includes(key) ? typeof value !== 'boolean' : typeof value !== 'string' || value.length > 8000) throw new StudioError('Invalid field value.');
-      if (key === 'siteStatus' && !['', 'site', 'hold', 'private'].includes(value)) throw new StudioError('Invalid site status.');
+      if (key === 'siteStatus' && !['', 'site', 'name', 'hold', 'private'].includes(value)) throw new StudioError('Invalid site status.');
       if (key === 'songStage' && !SONG_STAGES.includes(value)) throw new StudioError('Invalid song stage.');
       if (key === 'visualStage' && !VISUAL_STAGES.slice(0, 2).includes(value)) throw new StudioError('Invalid manual visual stage.');
       if (['title', 'projectName'].includes(key) && !value.trim()) throw new StudioError('Names cannot be blank.');

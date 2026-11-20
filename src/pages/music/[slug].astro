@@ -14,7 +14,7 @@ const release = import.meta.env.DEV
 <Shell
   title={`${release.title} · Brían Diolún`}
   section="music"
-  description={`Listen to ${release.title} by ${release.artist}. ${release.tracks.length} tracks${release.year ? ` · ${release.year}` : ""}.`}
+  description={`Listen to ${release.title} by ${release.artist}. ${release.listing.length} tracks${release.year ? ` · ${release.year}` : ""}.`}
   image={release.artwork}
 >
   <div class="page-column inner-page album-page" data-release-href={`/music/${release.slug}`} data-panel>
@@ -35,15 +35,26 @@ const release = import.meta.env.DEV
             {release.title}
           </h1>
           <p data-stage-exclude class="micro route-body">
-            {release.artist} · {release.year} · {release.tracks.length} TRACKS
+            {release.artist} · {release.year} · {release.listing.length} TRACKS
           </p>
-          <button class="primary-action" data-track-id={release.tracks[0].id}>
-            <span data-play-glyph>▶</span>Play release
-          </button>
+          {release.tracks.length > 0 ? (
+            <button class="primary-action" data-track-id={release.tracks[0].id}>
+              <span data-play-glyph>▶</span>Play release
+            </button>
+          ) : (
+            <button class="primary-action" disabled>Not out yet</button>
+          )}
         </div>
       </div>
       <div data-stage-exclude class="track-list">
-        {release.tracks.map((track, i) => (
+        {release.listing.map((track, i) => track.nameOnly ? (
+          <div class="track-row is-name-only" aria-disabled="true">
+            <span class="micro">{String(i + 1).padStart(2, "0")}</span>
+            <span>{track.title}</span>
+            <span class="micro">Unreleased</span>
+            <span aria-hidden="true"></span>
+          </div>
+        ) : (
           <button class="track-row" data-row data-track-id={track.id}>
             <span class="micro">{String(i + 1).padStart(2, "0")}</span>
             <span>{track.title}</span>

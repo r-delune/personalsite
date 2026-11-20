@@ -3,9 +3,15 @@ prepareMixes();
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { projectShowcase } from "./showcase.mjs";
-const feed = projectShowcase(JSON.parse(
+import { applyCatalogueEdits, emptyEdits } from "./catalogue-apply.mjs";
+// Only tunes published on the worksheet reach the player bundle: tunes not
+// published, private, held or listed by name only never ship their audio.
+const catalogueEdits = existsSync("inputs/catalogue-edits.json")
+  ? JSON.parse(readFileSync("inputs/catalogue-edits.json", "utf8"))
+  : emptyEdits();
+const feed = applyCatalogueEdits(projectShowcase(JSON.parse(
   readFileSync("src/content/showcase.json", "utf8"),
-));
+)), catalogueEdits);
 assert(Array.isArray(feed.albums), "Fixture must contain upstream albums");
 const slug = (s) =>
   s
@@ -55,7 +61,7 @@ for (const album of feed.albums) {
   assert(Array.isArray(album.tracks));
   if (album.active === false) continue;
   for (const track of album.tracks) {
-    if (track.is_published !== true) continue;
+    if (track.is_published !== true || track.name_only || !track.r2_url) continue;
     assert(
       Number.isInteger(track.id),
       "Published tracks require a stable numeric id",
@@ -93,7 +99,7 @@ for (const album of feed.albums) {
         href: `/music/${slug(a.name)}`,
         artwork: `/artwork/optimized/${slug(a.name)}.webp`,
         artist: a.artist_name || "",
-        trackIds: a.tracks.map((t) => String(t.id)),
+        trackIds: a.tracks.filter((t) => !t.name_only && t.r2_url).map((t) => String(t.id)),
       })),
       // Visual score built in the dev /sky view (src/lab/analyse.ts).
       ...(existsSync(`public/data/tracks/${track.id}.score.json`)

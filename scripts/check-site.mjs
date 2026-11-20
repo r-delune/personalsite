@@ -32,7 +32,22 @@ for (const album of showcase.albums) {
   const html = await readFile(join(root, `music/${slug}.html`), "utf8");
   await stat(join(root, `artwork/optimized/${slug}.webp`));
   for (const track of album.tracks)
-    assert(html.includes(`data-track-id="${track.id}"`), `${album.name}: missing published track ${track.id}`);
+    if (track.name_only) assert(!html.includes(`data-track-id="${track.id}"`), `${album.name}: name-only track ${track.id} is playable`);
+    else assert(html.includes(`data-track-id="${track.id}"`), `${album.name}: missing published track ${track.id}`);
+}
+// Audio for tunes that are not published (off, private, held or name only) must
+// not be reachable from anything in the build: pages, scripts or data.
+{
+  const shown = new Set(showcase.albums.flatMap((album) => album.tracks.filter((track) => !track.name_only).map((track) => track.r2_url)));
+  const unpublished = [...new Set(feed.albums.flatMap((album) => album.tracks.map((track) => track.r2_url)))].filter((url) => url && !shown.has(url));
+  if (unpublished.length) {
+    const { readdir } = await import("node:fs/promises");
+    const files = (await readdir(root, { recursive: true })).filter((file) => /\.(?:html|js|mjs|json|xml|txt|webmanifest)$/.test(file));
+    for (const file of files) {
+      const text = await readFile(join(root, file), "utf8");
+      for (const url of unpublished) assert(!text.includes(url), `${file}: audio for an unpublished track is in the build (${url})`);
+    }
+  }
 }
 // Writing is published only from src/content/posts; drafts stay in .writing-desk.
 const livePosts = writingStore().list().filter((post) => post.published && !post.sample && !unfinished(post.body) && !unfinished(post.description));
