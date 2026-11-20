@@ -4,7 +4,7 @@ import {launchVisualBrowser,labUrl} from './visual-browser.mjs';
 import {weatherDefaults} from '../src/components/stage/weather.ts';
 const out=process.env.WEATHER_OUT||`artifacts/weather/verification-${new Date().toISOString().replace(/[:.]/g,'-')}`;await mkdir(out,{recursive:true});
 const presetFile='inputs/weather-presets.json',before=existsSync(presetFile)?await readFile(presetFile):null,baselineFile='src/components/stage/weather-baseline.tmp.ts';
-const report={checks:[],errors:[],baseline:'Pre-task scene working tree (including existing plan 21 edits), weather off. Seeded same-renderer comparisons include a baseline repeat control. Exact shader-source equality is required; byte-exact pixel equality is reported, not assumed.'};
+const report={checks:[],errors:[],baseline:'Supplied weather-off scene snapshot, with concurrent non-weather edits held equal. Seeded same-renderer comparisons include a baseline repeat control. Exact shader-source equality is required; byte-exact pixel equality is reported, not assumed.'};
 if(!process.env.WEATHER_BASELINE)throw Error('Set WEATHER_BASELINE to the pre-change scene.ts saved with the evidence.');
 const browser=await launchVisualBrowser();
 try{

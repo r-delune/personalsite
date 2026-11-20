@@ -1,6 +1,6 @@
 # Rain and outflow lab
 
-Status: **PROPOSED — stopped for Brian’s review.** No song, storyboard, feed, public route, publication or deployment was changed. Existing uncommitted face-gallery work was preserved; its shared analytic 3D/4D simplex file is reused as a dependency.
+Status: **PROPOSED — stopped for Brian’s review.** This weather change alters no song, storyboard, feed or public route and has not been published or deployed. Concurrent first-impression/catalogue work is outside this report. Existing uncommitted face-gallery work was preserved; its shared analytic 3D/4D simplex file is reused as a dependency.
 
 Start the normal local dev server and open `/lab/weather?look=1`. Pick a line mode and a rain mode; mist can be combined with either. Sliders update live. The Sky transport plays public tracks; the local-recording picker uses the existing private catalogue and offline score bands. Select **Real track** to follow native playback time, including pause and seeks. **Tap arrival** sends one slow light wave; taps within three seconds do not retrigger it. The 390 px toggle reloads with a narrow canvas and the actual mobile tier. **H** hides the panels.
 
@@ -37,50 +37,54 @@ The gallery has **48 stills and 48 silent 10 s clips**, covering all 12 included
 
 Veil + Exhale + mist over the final 60 s: [Sa Pa](artifacts/weather/review-2026-11-20T00-56-28-339Z/sa-pa-last-minute.mp4) · [Sometimes Rain++](artifacts/weather/review-2026-11-20T00-56-28-339Z/sometimes-rain-last-minute.mp4).
 
-Surface hits were omitted: matching rain impacts to the point surface would add point-shader work and a cross-pass contact model. The existing plan 21 ripples remain separate. Rivers uses a downward screen-space field and limb glow to suggest the join; it does not continue an actual traced river across passes. Falling-in is an analytic local velocity field, not particle integration. Storm lightning is a bounded smooth cloud swell rather than a sharp full-screen flash.
+Surface hits were omitted: matching rain impacts to the point surface would add point-shader work and a cross-pass contact model. The existing plan 21 ripples remain separate. Rain layers now have distinct depth-scaled velocities, speed-stretched lengths and .04/.12/.35 parallax weights. The real beat adds a bounded 12% lift to rain lighting. Rivers uses a downward screen-space field and limb glow to suggest the join; it does not continue an actual traced river across passes. Falling-in is an analytic local velocity field, not particle integration. Storm lightning is a bounded smooth cloud swell rather than a sharp full-screen flash.
 
 ## GPU measurements
 
-[Raw paired samples](artifacts/weather/cost-2026-11-20T01-06-30-336Z/summary.json). Three paired interleaved off/on rounds, same context, fixed seed/camera/quality/native time, 1527×851 CSS DPR2. Each block 2 s, first .5 s discarded. Renderer disjoint-safe GPU timer. No screenshot capture runs concurrently.
+[Raw paired samples](artifacts/weather/cost-2026-11-20T02-00-27-005Z/summary.json). Three paired interleaved off/on rounds, same context, fixed seed/camera/quality/native time, 1527×851 CSS DPR2. Each block 2 s, first .5 s discarded. Renderer disjoint-safe GPU timer. No screenshot capture runs concurrently.
 
-Device: `{'renderer': 'ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)', 'dpr': 2, 'canvas': [3054, 1702]}`. Measurements include the complete renderer. Negative deltas do not establish an optimisation; lighting changes and GPU variance can affect totals. The first Exhale pair and the changing off baseline are retained. No effect is approved for integration by this table.
+Device: `{'renderer': 'ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)', 'dpr': 2, 'canvas': [3054, 1702]}`. Measurements include the complete renderer. Negative deltas do not establish an optimisation; lighting changes and GPU variance can affect totals. Individual pairs and changing off baselines are retained. The earlier pre-final measurements remain separately in artifacts/weather/cost-2026-11-20T01-06-30-336Z; the table below uses the final renderer. No effect is approved for integration by this table.
 
 | Preset | Off ms | On ms | Median paired Δ ms | Individual paired Δ ms | Budget ms | Result |
 | --- | ---: | ---: | ---: | --- | ---: | --- |
-| exhale | 15.486 | 15.353 | -0.133 | 6.181, -0.133, -0.137 | +0.8 | variable; not qualified |
-| wake | 21.806 | 33.994 | 9.376 | 18.291, 9.376, 8.053 | +0.8 | OVER |
-| rivers | 21.974 | 35.217 | 11.999 | 13.243, 10.417, 11.999 | +0.8 | OVER |
-| prism | 7.899 | 14.615 | 6.739 | 7.879, 6.739, 5.727 | +0.8 | OVER |
-| interference | 8.140 | 13.619 | 5.412 | 5.638, 5.412, 5.193 | +0.8 | OVER |
-| veil | 8.262 | 12.095 | 4.319 | 4.319, 3.554, 5.646 | +0.6 | OVER |
-| weeping | 8.259 | 14.186 | 5.790 | 5.790, 4.465, 5.927 | +0.6 | OVER |
-| falling-in | 7.960 | 12.284 | 4.186 | 4.186, 6.128, 3.711 | +0.6 | OVER |
-| lens-drops | 7.899 | 10.118 | 2.220 | 2.119, 2.220, 2.833 | +0.6 | OVER |
-| storm-wall | 8.356 | 11.762 | 3.475 | 3.765, 3.405, 3.475 | +0.6 | OVER |
-| ash | 8.662 | 9.667 | 1.023 | 0.774, 1.136, 1.023 | +0.6 | OVER |
-| after-rain | 11.710 | 17.904 | 6.194 | 7.108, 6.194, 5.433 | +0.6 | OVER |
-| veil-exhale-mist | 14.412 | 31.304 | 15.965 | 14.270, 27.992, 15.965 | +1.2 | OVER |
-| storm-interference-mist | 13.138 | 30.881 | 17.743 | 7.862, 17.743, 21.909 | +1.2 | OVER |
+| exhale | 8.178 | 13.724 | 5.448 | 5.448, 6.185, 5.229 | +0.8 | OVER |
+| wake | 9.161 | 16.383 | 7.144 | 8.118, 7.144, 5.471 | +0.8 | OVER |
+| rivers | 9.978 | 16.729 | 5.777 | 5.777, 4.265, 9.373 | +0.8 | OVER |
+| prism | 9.000 | 14.189 | 5.158 | 5.158, 5.116, 5.867 | +0.8 | OVER |
+| interference | 9.082 | 13.687 | 5.056 | 5.056, 3.560, 5.086 | +0.8 | OVER |
+| veil | 9.145 | 19.086 | 4.414 | 4.414, 3.054, 10.338 | +0.6 | OVER |
+| weeping | 8.751 | 17.890 | 8.888 | 8.888, 9.139, 8.746 | +0.6 | OVER |
+| falling-in | 8.416 | 12.104 | 3.688 | 7.688, 2.982, 3.688 | +0.6 | OVER |
+| lens-drops | 9.161 | 11.238 | 2.077 | 2.467, 0.688, 2.077 | +0.6 | OVER |
+| storm-wall | 9.623 | 11.883 | 2.256 | 3.121, 2.256, 2.046 | +0.6 | OVER |
+| ash | 9.351 | 10.360 | 2.041 | 2.041, 2.061, -0.772 | +0.6 | OVER |
+| after-rain | 10.180 | 16.196 | 6.115 | 6.016, 6.345, 6.115 | +0.6 | OVER |
+| veil-exhale-mist | 9.659 | 25.060 | 14.931 | 14.931, 14.088, 17.747 | +1.2 | OVER |
+| storm-interference-mist | 8.766 | 20.511 | 11.430 | 10.950, 11.430, 12.569 | +1.2 | OVER |
 
 Over-budget options for review: restrict noise evaluation to a shorter limb annulus; skip domain warp or the second family on the cheaper tier; reduce analytic rain depth layers; reuse the existing noise volume for a separately reviewed cheaper field. Lowering contour density alone does not remove the per-pixel simplex cost. Rendering weather at lower resolution would require a new target/pass and is outside this plan. Keep the effects lab-only until Brian chooses what is worth pursuing.
 
 ## Photosensitivity and reduced motion
 
-The final rendered 30 Hz luminance screen completed on 20 November 2026.
-Maximum frame areas changing linear luminance by more than .10 within 1/3 s:
-storm-wall .00423%, line pulses .00987%, combined .03613%, all below 25%.
-Raw report: `artifacts/weather/safety-2026-11-20T01-15-04-521Z/summary.json`.
-This is a sampled screen at maximum controls, not an exhaustive certification.
+[Sampled luminance screening](artifacts/weather/safety-2026-11-20T01-20-31-202Z/summary.json). 12 s at 30 Hz; all exposed numeric controls at their maxima, except explicit per-test overrides. Final rendered sRGB converted to linear Rec.709 Y. Full-resolution 1280×720 readback via 2D canvas. Compare each frame with all preceding 10 frames (≤ 1/3 s); report maximum frame area changing Y > .10. Conservative sampled-area screening, not clinical certification or an exhaustive slider/track proof.
+
+| Test | Maximum area changing linear Y > .10 within 1/3 s | Area screen |
+| --- | ---: | --- |
+| storm-wall-max | 0.0208% | passed |
+| line-pulses-max | 0.0082% | passed |
+| combination-max | 0.0920% | passed |
+
+The initial broad-glow version failed the area screen (37.13% for line pulses and 43.34% combined). Broad moving line radiance is now bounded at .025 per channel with hue-preserving scaling; bloom-strength light is confined to a thin screen-space limb band. The final maximum-control measurements above supersede the initial failed run, retained in `artifacts/weather/safety-2026-11-20T01-09-43-867Z/summary.json`.
 
 Lightning rate is capped at .4 Hz; arrival waves cannot retrigger faster than once per three seconds. Reduced motion fixes the weather clock and music-driven amplitude, disables arrival waves, and leaves still rain/contours/refraction. The regression test includes a beat tap and changed transport/bands while reduced motion remains active. Existing text exclusions, the exposure path and the final composite text-luminance bound remain in their original order. This sampled screen is not an exhaustive guarantee over every slider combination, track or display.
 
 ## Verification
 
-- `MIX_PYTHON=/usr/local/bin/python3.11 npm test`: 262 tests passed after fixing the reduced-motion arrival clock. The first sandboxed run could not bind the phone test’s loopback socket; the network-authorized runs exercised it successfully.
+- `MIX_PYTHON=/usr/local/bin/python3.11 npm test`: 266 tests passed after fixing the reduced-motion arrival clock. The first sandboxed run could not bind the phone test’s loopback socket; the network-authorized runs exercised it successfully.
 - `npm run check`: passed with zero errors and zero warnings; existing informational hints remain.
-- `npm run build`: passed, including production-copy, metadata/CSP/link/accessibility basics and PWA checks across 54 HTML pages. No `/lab/weather` output exists.
+- `npm run build`: passed, including production-copy, metadata/CSP/link/accessibility basics and PWA checks across 33 HTML pages. No `/lab/weather` output exists.
 - Browser checks exercised actual preset save/reload/restore, cross-origin rejection, forwarded/gateway rejection and the actual phone tier. Verification restored any pre-existing preset file afterward.
-- Weather-off shader sources match the pre-task working-tree sources byte-for-byte, in four desktop/mobile and look-off/look-on cases. Fresh native pixel renders were **not byte-identical**: 207–700 channel bytes differed in the measured run, while repeating the unchanged baseline differed in 239–762 bytes. This is retained as a verification limit; exact final-frame byte equality is not claimed.
+- Weather-off shader sources match the controlled baseline byte-for-byte in four desktop/mobile and look-off/look-on cases. The baseline contains the pre-task working-tree scene plus the separately committed ring guard from ce30ba5, so that concurrent first-impression change is held equal. [Verification result](artifacts/weather/verification-2026-11-20T01-24-24-403Z/summary.json). Fresh native pixel renders were **not byte-identical**: 229–791 channel bytes differed in the measured run, while repeating the unchanged baseline differed in 243–749 bytes. This is retained as a verification limit; exact final-frame byte equality is not claimed.
 - No new passes, framebuffers or draw calls; the same six desktop calls and existing point geometry are retained. Weather settings use packed arrays plus the shared clock. The weather GLSL is injected only for the local weather lab/evidence harness.
 
 Evidence scripts: `scripts/review-weather.mjs`, `scripts/probe-weather-cost.mjs`, `scripts/probe-weather-safety.mjs`, `scripts/verify-weather.mjs`. Use `LAB_URL` to select the loopback dev server and `WEATHER_OUT` for a unique output directory. The pixel verifier accepts `WEATHER_BASELINE` pointing to a pre-task scene copy; generated evidence and saved choices remain private/ignored.

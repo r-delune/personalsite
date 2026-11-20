@@ -1142,7 +1142,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(weatherDrive){
       const snap=bridge.getSnapshot(),f=motionTimeline?.hasAnalysis?sampleNativeFeatures(motionTimeline,snap.positionSec,nativeFeatures):bridge.getFeatures();
       if(!snap.itemId){renderU.uCenter.value.set(0,0);renderU.uRadius.value=.65;renderU.uLook.value.set(1,1,1,3);}
-      weatherDrive.frame(renderU,dt,reduced(),mobile,{time:snap.positionSec,playing:snap.phase==='playing',energy:f.energy,low:f.low,mid:f.mid,high:f.high,build:sectionLookFrame.build,breakdown:!!story?.sections[sectionLookFrame.index]?.break,marker:renderU.uMarker.value.y>.1?Math.floor(snap.positionSec/3):0});
+      weatherDrive.frame(renderU,dt,reduced(),mobile,{time:snap.positionSec,playing:snap.phase==='playing',energy:f.energy,low:f.low,mid:f.mid,high:f.high,build:sectionLookFrame.build,breakdown:!!story?.sections[sectionLookFrame.index]?.break,marker:renderU.uMarker.value.y>.1?1:0,beat:renderU.uBeat.value.w});
     }
   }
   function publishMoon() {

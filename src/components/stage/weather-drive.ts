@@ -13,8 +13,9 @@ export function createWeatherDrive(){
   get settings(){return settings;},
   configure(input:unknown){settings=weatherSettings(input);const palette=WEATHER_PALETTES[settings.palette];const p=palette?colourRoles(palette,true):null;roles=p?[p.deep,p.body,p.key,p.air].map(labRGB):null;},
   tap(){if(clock-arrivalAt>=3)arrivalAt=clock;},
-  frame(u:StageUniforms,dt:number,reduced:boolean,mobile:boolean,track:{time:number;playing:boolean;energy:number;low:number;mid:number;high:number;build:number;breakdown:boolean;marker:number}){
+  frame(u:StageUniforms,dt:number,reduced:boolean,mobile:boolean,track:{time:number;playing:boolean;energy:number;low:number;mid:number;high:number;build:number;breakdown:boolean;marker:number;beat?:number}){
    const s=settings,real=s.drive==='track';
+   if(real&&!reduced&&track.time<clock){arrivalAt=-99;lastMarker=-1;}
    if(!reduced)clock=real?track.time:clock+Math.min(.1,Math.max(0,dt));
    if(real&&track.marker!==lastMarker){if(track.marker>0&&clock-arrivalAt>=3)arrivalAt=clock;lastMarker=track.marker;}
    const time=reduced?0:clock,energy=reduced?.5:real?track.energy:s.energy,low=reduced?.5:real?track.low:s.low,high=reduced?.5:real?track.high:s.high;
@@ -28,7 +29,7 @@ export function createWeatherDrive(){
    u.uRainLab.value[0].set(RAIN_PRESETS.indexOf(s.rain),rain,s.angle,s.gust);
    u.uRainLab.value[1].set(s.length*(1+low*.25),s.speed*(1-low*.3),s.far,s.mid);
    u.uRainLab.value[2].set(s.blur,s.near,s.lit,Math.round(s.drops));
-   u.uRainLab.value[3].set(s.lightning,s.size,0,0);
+   u.uRainLab.value[3].set(s.lightning,s.size,reduced?0:real?Math.max(0,Math.min(1,track.beat??0))*.12:0,0);
    u.uMistLab.value.set(Math.min(1,s.mist+(s.rain==='after-rain'?.65:0)+(real&&track.breakdown?s.breakMist:0)),0,mobile?1:0,0);
    u.uWeatherClock.value.set(time,energy,reduced?0:eventAge,arrival);
    if(roles)for(let i=0;i<4;i++)u.uLookRoles.value[i].fromArray(roles[i]);

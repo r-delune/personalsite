@@ -52,19 +52,19 @@ vec3 wetLines(vec2 d,float lit){
 float wetStreak(vec2 p,vec2 velocity,float depth,float blur){
  vec2 dir=normalize(velocity),side=vec2(-dir.y,dir.x);
  vec2 q=vec2(dot(p,side),dot(p,dir))*vec2(28.,5.)/depth;
- q.y-=uWeatherClock.x*length(velocity)*2./depth;
+ q.y-=uWeatherClock.x*length(velocity)*2.*sqrt(depth);
  vec2 cell=floor(q);float rain=0.;
  for(int j=-1;j<=1;j++){
   vec2 id=cell+vec2(0.,float(j));float seed=wetHash(id);
   vec2 v=q-id-vec2(.15+.7*seed,.2+.6*wetHash(id+17.));
-  float len=.12+.5*uRainLab[1].x;
+  float len=(.12+.5*uRainLab[1].x)*(.65+.5*length(velocity));
   float x=exp(-pow(v.x/(.016+blur*.07),2.));
   float y=1.-smoothstep(len,len+.08,abs(v.y));
   rain+=x*y*step(seed,clamp(uRainLab[0].y,0.,1.));
  }
  return rain;
 }
-vec3 wetRain(vec2 p,vec2 d,float nearLayer,float mobile,float lit){
+vec3 wetRain(vec2 p,vec2 d,float nearLayer,float mobile,float lit,vec2 parallax){
  float mode=uRainLab[0].x;if(mode<.5||mode>5.5&&mode<6.5||mode>6.5||mode>3.5&&mode<4.5)return vec3(0.);
  float t=uWeatherClock.x;
  vec2 velocity=vec2(uRainLab[0].z+.24*uRainLab[0].w*sin(t*.23+p.y),-1.)*(.2+uRainLab[1].y);
@@ -77,10 +77,10 @@ vec3 wetRain(vec2 p,vec2 d,float nearLayer,float mobile,float lit){
  }
  float sum=0.;
  if(nearLayer<.5){
-  sum=wetStreak(p,velocity,.65,0.)*uRainLab[1].z*.55;
-  if(mobile<.5)sum+=wetStreak(p+vec2(13.,7.),velocity,1.,.1)*uRainLab[1].w*.7;
- }else sum=wetStreak(p+vec2(31.,17.),velocity,1.8,uRainLab[2].x)*uRainLab[2].y;
- float lighting=mix(.5,.08+.92*lit,uRainLab[2].z);
+  sum=wetStreak(p+parallax*.04,velocity,.65,0.)*uRainLab[1].z*.55;
+  if(mobile<.5)sum+=wetStreak(p+vec2(13.,7.)+parallax*.12,velocity,1.,.1)*uRainLab[1].w*.7;
+ }else sum=wetStreak(p+vec2(31.,17.)+parallax*.35,velocity,1.8,uRainLab[2].x)*uRainLab[2].y;
+ float lighting=mix(.5,.08+.92*lit,uRainLab[2].z)*(1.+uRainLab[3].z);
  float flash=0.;
  if(mode>4.5&&mode<5.5){float wave=.5+.5*cos(t*6.2831853*uRainLab[3].x);flash=pow(wave,12.)*.10;}
  return uLookRoles[3]*sum*mask*(.16+flash)*lighting;
@@ -95,7 +95,7 @@ vec3 wetMist(vec2 d,float lit){
 export const WEATHER_BODY = /* glsl */ `
  if(uOutflow[0].x>.5||uRainLab[0].x>.5||uMistLab.x>.001){
   vec3 weather=wetLines(d,litSide)+wetMist(d,litSide);
-  weather+=wetRain(p+uParallax*.05,d,0.,uMobile,exp(-abs(r-1.)*4.)*litSide)*(1.-inside);
+  weather+=wetRain(p,d,0.,uMobile,exp(-abs(r-1.)*4.)*litSide,uParallax)*(1.-inside);
   if(uRainLab[0].x>5.5&&uRainLab[0].x<6.5){
    float ash=wetStreak(p+uParallax*.05,vec2(.15,.25),1.,.1);
    weather+=uLookRoles[2]*ash*uRainLab[0].y*.09*(1.-inside)*exp(-abs(r-1.)*1.3);
@@ -117,7 +117,7 @@ export const WEATHER_COMPOSITE = /* glsl */ `
    weatherRim+=exp(-pow((sqrt(rr)-.87)/.07,2.))*.006*uRainLab[0].y;
    // A faint finite trail above a sliding drop.
    weatherRim+=exp(-delta.x*delta.x*35.)*smoothstep(.2,1.,delta.y)*(1.-smoothstep(1.,2.5,delta.y))*.001;
-   if(uMistLab.z<.5)weatherUV+=delta*edge*.007*uRainLab[3].y/vec2(uAspect,1.);
+   if(uMistLab.z<.5)weatherUV-=delta*edge*.007*uRainLab[3].y/vec2(uAspect,1.);
   }
  }
 `;
@@ -127,7 +127,7 @@ export const WEATHER_FRONT = /* glsl */ `
   vec2 p=(vUv*2.-1.)*vec2(uAspect,1.);
   vec2 d=(p-uCenter)/uRadius;
   float lit=exp(-abs(length(d)-1.)*3.);
-  c+=wetRain(p,d,1.,uMistLab.z,lit)*(1.-exclusion(vec2(vUv.x*uViewport.x,(1.-vUv.y)*uViewport.y)));
+  c+=wetRain(p,d,1.,uMistLab.z,lit,uParallax)*(1.-exclusion(vec2(vUv.x*uViewport.x,(1.-vUv.y)*uViewport.y)));
   if(uRainLab[0].x>4.5&&uRainLab[0].x<5.5){
    float cloud=exp(-pow((p.x-.8*sin(uWeatherClock.x*.09))/.18,2.));
    c*=1.-cloud*.18*uRainLab[0].y;

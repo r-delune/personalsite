@@ -16,14 +16,16 @@ let report={method:'Native score clock, fixed seed/camera/quality. Two cover-rol
 const browser=await launchVisualBrowser();
 const onlyCombos=process.argv.includes('--combinations');
 const linesOnly=process.argv.includes('--lines');
-if(linesOnly){const {readFile}=await import('node:fs/promises');report=JSON.parse(await readFile(`${out}/summary.json`,'utf8'));}
-const capturePresets=linesOnly?presets.filter(p=>p.line!=='off'):presets;
+const selectedPreset=process.argv.find(a=>a.startsWith('--preset='))?.split('=')[1];
+if(linesOnly||selectedPreset||onlyCombos){const {readFile}=await import('node:fs/promises');report=JSON.parse(await readFile(`${out}/summary.json`,'utf8'));}
+const capturePresets=selectedPreset?presets.filter(p=>p.name===selectedPreset):linesOnly?presets.filter(p=>p.line!=='off'):presets;
 async function encode(handle,path,seconds,settings,real=false){
  const encoder=spawn('/usr/local/bin/ffmpeg',['-y','-loglevel','error','-f','image2pipe','-framerate','6','-vcodec','mjpeg','-i','pipe:0','-an','-c:v','libx264','-preset','fast','-crf','20','-pix_fmt','yuv420p',path]);let error='';encoder.stderr.on('data',d=>error+=d);
  const done=new Promise((resolve,reject)=>{encoder.once('error',reject);encoder.on('exit',code=>code===0?resolve():reject(Error(error)));});
  for(let i=0;i<seconds*6;i++){
   await handle.advance(1/6,true);
-  const buffer=await handle.page.locator('#stage canvas').screenshot({type:'jpeg',quality:88});
+  const encoded=await handle.page.evaluate(()=>document.querySelector('#stage canvas').toDataURL('image/jpeg',.88).split(',')[1]);
+  const buffer=Buffer.from(encoded,'base64');
   if(!encoder.stdin.write(buffer))await new Promise(resolve=>encoder.stdin.once('drain',resolve));
  }
  encoder.stdin.end();await done;
@@ -38,7 +40,7 @@ try{
    for(const preset of capturePresets){
     const settings={...weatherDefaults(),...preset,palette},stem=`${palette}-${view.name}-${preset.name}`;
     await h.page.evaluate(s=>window.__lab.controller.previewWeather(s),settings);await h.seek(ref.duration*.65);
-    const path=`${out}/${stem}.png`;await h.page.locator('#stage canvas').screenshot({path});cells.push({path,label:preset.name});report.stills=report.stills.filter(s=>s.path!==path);report.stills.push({palette,view:view.name,preset:preset.name,path});
+    const path=`${out}/${stem}.png`;await writeFile(path,Buffer.from(await h.page.evaluate(()=>document.querySelector('#stage canvas').toDataURL('image/png').split(',')[1]),'base64'));cells.push({path,label:preset.name});report.stills=report.stills.filter(s=>s.path!==path);report.stills.push({palette,view:view.name,preset:preset.name,path});
     if(!process.argv.includes('--stills'))await encode(h,`${out}/${stem}.mp4`,10,settings);
     console.log(stem);
    }
@@ -46,7 +48,7 @@ try{
   }
   report.errors.push(...h.errors);await h.context.close();
  }
- if(!process.argv.includes('--stills'))for(const title of ['Sa Pa','Sometimes Rain++']){
+ if(!process.argv.includes('--stills')&&!process.argv.includes('--no-combinations'))for(const title of ['Sa Pa','Sometimes Rain++']){
   const r=b.rows.find(r=>r.title===title),h=await openReference(browser,{id:r.selected.localId,title:r.title,slug:title,duration:r.duration,story:r.story,score:r.score},{look:1,weather:true,fixed:true});
   const settings={...weatherDefaults(),line:'exhale',rain:'veil',mist:.5,drive:'track',palette:'track'};
   await h.page.evaluate(s=>window.__lab.controller.previewWeather(s),settings);await h.seek(r.duration-60);

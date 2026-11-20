@@ -164,3 +164,10 @@ Newest first. Each entry records the decision, who made it and why. Changing a *
 | ID | Date | Decision | Basis | Consequence |
 | --- | --- | --- | --- | --- |
 | D-120 | 2026-11-20 | **PROPOSED — implemented for review.** Supersede D-086's circular playhead with a bottom-edge hairline and the existing straight, accessible scrubber. Hide renderer orbit rings unless rings=a/b/c is explicitly requested. | Brian's Plan 24 Part A | Pointer seeking uses horizontal position, keyboard and screen-reader seeking retain the existing range. HUD idles after 2.5 seconds. No song authoring is rewritten. |
+
+
+## Weather review evidence (20 November 2026)
+
+| ID | Date | Decision | Basis | Consequence |
+| --- | --- | --- | --- | --- |
+| D-121 | 2026-11-20 | **PROPOSED — Brian’s review pending.** Keep analytic weather lab-only after the M1 cost measurements exceed the targets. Bound broad moving line radiance and confine bloom-strength light to a thin limb band; retain the initial failed luminance screen and corrected maximum-control results. | Plan 22 Parts 5–6 | CODEX-WEATHER.md contains the review table, private clips, paired costs and limits. Weather-off shader sources match the controlled baseline, but native pixel rerenders were not byte-identical even for the baseline repeat. Nothing is promoted into songs or deployed. |

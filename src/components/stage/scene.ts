@@ -1276,7 +1276,7 @@ export function buildScene(
       uExposure: { value: 1.15 },
     },
     vertexShader: QUAD_VERTEX,
-    fragmentShader: opts.weather ? COMPOSITE_FRAGMENT.replace("void main(){", weatherGLSL+"\nvoid main(){"+WEATHER_COMPOSITE).replace("texture2D(tScene, vUv)", "texture2D(tScene, clamp(weatherUV,vec2(.001),vec2(.999)))").replace("  c*=uExposure;",WEATHER_FRONT+"\n  c*=uExposure;") : COMPOSITE_FRAGMENT,
+    fragmentShader: opts.weather ? COMPOSITE_FRAGMENT.replace("uniform sampler2D tScene, tBloom;", "uniform vec2 uParallax;\nuniform sampler2D tScene, tBloom;").replace("void main(){", weatherGLSL+"\nvoid main(){"+WEATHER_COMPOSITE).replace("texture2D(tScene, vUv)", "texture2D(tScene, clamp(weatherUV,vec2(.001),vec2(.999)))").replace("  c*=uExposure;",WEATHER_FRONT+"\n  c*=uExposure;") : COMPOSITE_FRAGMENT,
     depthTest: false,
     depthWrite: false,
     toneMapped: true,
