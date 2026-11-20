@@ -60,6 +60,11 @@ function makeUniforms(mobile: boolean, flow = false) {
     uRimAlpha: { value: 0.6 },
     uRimGain: { value: 1 },
     uFaceGlow: { value: new Vector2(0, 0) },
+    // Two packed uniforms per group: settings and a shared clock/drive. Off by default.
+    uOutflow: { value: Array.from({length:4},()=>new Vector4()) },
+    uRainLab: { value: Array.from({length:4},()=>new Vector4()) },
+    uMistLab: { value: new Vector4() },
+    uWeatherClock: { value: new Vector4() },
     uSectionLook: { value: new Vector4(0,0,0,0) },
     uLook: { value: new Vector4(0,1,1,3) },
     uEmber: { value: new Vector4(0,0,.5,0) },
