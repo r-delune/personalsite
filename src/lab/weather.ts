@@ -2,6 +2,7 @@ import {registerDevMedia,playTrack,type MediaItem} from '../lib/player';
 import {weatherDefaults,weatherSettings,type WeatherSettings} from '../components/stage/weather';
 import type {StageController} from '../components/stage/runtime';
 const select=(id:string)=>document.getElementById(id) as HTMLSelectElement;
+document.title='Rain and outflow lab';
 const status=document.getElementById('weather-status')!;
 let savedSession:unknown=null;try{savedSession=JSON.parse(sessionStorage.getItem('weather-lab')||'null');}catch{}
 let state=weatherSettings(savedSession);

@@ -40,7 +40,13 @@ vec3 wetLines(vec2 d,float lit){
   float other=n*density*.25+d.x*3.+d.y*2.;
   colour+=uLookRoles[3]*wetContour(other,width,gradient)*uOutflow[2].w;
  }
- return colour*mask*(.025+.13*pulse+.1*arrival)*(.35+.65*lit)*(1.+uOutflow[3].x*4.);
+ vec3 light=colour*mask*(.025+.13*pulse+.1*arrival)*(.35+.65*lit)*(1.+uOutflow[3].x*4.);
+ // Broad moving contours have a strict radiance ceiling. Bloom-strength
+ // light is confined to a screen-space thin limb band, never a wide field.
+ float peak=max(light.r,max(light.g,light.b));
+ light*=min(1.,.025/max(.0001,peak));
+ float limbBand=exp(-pow((r-1.)*uRadius/.008,2.));
+ return light+colour*mask*uOutflow[3].x*.9*limbBand;
 }
 // Hash columns and stretched segments; neighbouring cells included for continuity.
 float wetStreak(vec2 p,vec2 velocity,float depth,float blur){
