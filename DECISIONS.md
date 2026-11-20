@@ -149,3 +149,11 @@ Newest first. Each entry records the decision, who made it and why. Changing a *
 | D-113 | 2026-11-19 | **PROPOSED** — Compile local shot cards after the album ladder and before runtime sampling, with reviewed cues retaining precedence. Keep protected cards and orphans through generation. Serialize worksheet and board writes and retain last-good documents. | Plan 18 C2–C6 and C9 | Forty cards have a local editing and rebuild path. Outhere's seven reviewed cards and section controls survive regeneration. |
 | D-114 | 2026-11-19 | **PROPOSED** — Keep continuous rain disabled after the visible-cohort prototype produced variable paired GPU results exceeding the +0.3 ms budget in one pair. | Plan 18 C4 stop condition | Prototype code reuses existing rain uniforms and geometry. Its current measurement does not approve enabling the motif. The report retains the data and options. |
 | D-115 | 2026-11-19 | **PROPOSED** — Use the existing transport for local album review, with native-audio tails at the handovers. Cache held-frame stills by recording, card and look recipe. | Plan 18 C7–C8 | All eight handovers were exercised with real recordings after seeks to their endings. Full-length listening, physical-phone review and actual Tailscale access checks remain to be completed. |
+
+
+## Rain and outflow lab (20 November 2026)
+
+| ID | Date | Decision | Basis | Consequence |
+| --- | --- | --- | --- | --- |
+| D-117 | 2026-11-20 | **PROPOSED** — Reuse plan 21's analytic simplex chunk; add zero-default packed weather uniforms. Compile weather only for the local weather lab and evidence harness. | Plan 22 Part 1 | Ordinary shader sources and rendering remain unchanged; no automatic song integration. |
+| D-118 | 2026-11-20 | **PROPOSED** — Draw outflow as analytic stream-function contours with five modes, and rain as hash-column segments in the existing body/composite passes. Lens drops refract the scene texture; Exhale overrides the existing eclipse light only inside the lab. | Plan 22 Parts 2–3 | No new passes, geometry or draw calls. Surface hits are deferred to avoid adding point-shader work; Rivers uses a limb-glow join, not a surface/body path match. |

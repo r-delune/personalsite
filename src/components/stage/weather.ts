@@ -2,7 +2,7 @@
 export const LINE_PRESETS = ['off','exhale','wake','rivers','prism','interference'] as const;
 export const RAIN_PRESETS = ['off','veil','weeping','falling-in','lens-drops','storm-wall','ash','after-rain'] as const;
 export const WEATHER_CONTROLS = {
- density:[14,3,40,.5], width:[.035,.008,.15,.001], scale:[1.8,.3,5,.1], warp:[.65,0,2,.05],
+ density:[14,3,40,.5], width:[.0035,.0008,.015,.0001], scale:[1.8,.3,5,.1], warp:[.65,0,2,.05],
  evolve:[.12,0,.5,.01], flow:[.35,0,1,.01], pulse:[.35,.1,1,.01], bias:[2,1,8,1],
  reach:[1.5,.2,3,.05], chromatic:[.09,0,.3,.01], second:[.5,0,1,.01], glow:[.4,0,1,.01],
  amount:[.5,0,1,.01], angle:[.15,-1,1,.01], gust:[.25,0,1,.01], speed:[.6,.05,1,.01],
@@ -15,7 +15,7 @@ export type WeatherSettings = Record<keyof typeof WEATHER_CONTROLS,number> & {
  line:typeof LINE_PRESETS[number]; rain:typeof RAIN_PRESETS[number]; drive:'fake'|'track'; palette:string;
 };
 export function weatherDefaults():WeatherSettings {
- return {...Object.fromEntries(Object.entries(WEATHER_CONTROLS).map(([k,v])=>[k,v[0]])),line:'off',rain:'off',drive:'fake',palette:'track'} as WeatherSettings;
+ return {...Object.fromEntries(Object.entries(WEATHER_CONTROLS).map(([k,v])=>[k,v[0]])),line:'off',rain:'off',drive:'fake',palette:'outhere'} as WeatherSettings;
 }
 export function weatherSettings(input:unknown):WeatherSettings {
  const out=weatherDefaults();if(!input||typeof input!=='object')return out;

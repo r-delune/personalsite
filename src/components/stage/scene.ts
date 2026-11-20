@@ -1,3 +1,4 @@
+import { FACE_NOISE_GLSL } from "./face-noise.ts";
 // The one scene (D-014): a lit particle moon with a terminator, a thin
 // atmosphere, three parallax depths of dust and (variant B) a debris ring,
 // shot through one lens (ACES + sRGB, grain, vignette, dither).
@@ -32,6 +33,7 @@ import { MAX_EXCLUSIONS, PALETTE } from "./params.ts";
 import { createMotionReadback } from './motion-readback.ts';
 import { FLOW_GLSL, flowVolume } from './flow.ts';
 
+import { WEATHER_GLSL, WEATHER_BODY, WEATHER_COMPOSITE, WEATHER_FRONT } from "./weather-glsl.ts";
 const linear = (hex: string) => new Color(hex); // three converts sRGB hex → linear
 
 
@@ -1121,7 +1123,7 @@ export interface BuiltScene {
 
 export function buildScene(
   renderer: WebGLRenderer,
-  opts: { mobile: boolean; seed: number; flow?: boolean },
+  opts: { mobile: boolean; seed: number; flow?: boolean; weather?: boolean },
 ): BuiltScene {
   const { mobile } = opts;
   let s = opts.seed >>> 0 || 19;
@@ -1130,6 +1132,7 @@ export function buildScene(
     return s / 4294967296;
   };
   const uniforms = makeUniforms(mobile,opts.flow);
+  const weatherGLSL=(BODY_FRAGMENT.includes("vec4 simplex3D")?"":FACE_NOISE_GLSL)+WEATHER_GLSL;
   let earthRequested=false,earthGeneration=0;const earthCallbacks:(()=>void)[]=[];
   function releaseEarth(){earthCallbacks.length=0;earthGeneration++;earthRequested=false;uniforms.uEarthReady.value=0;uniforms.uEarthMap.value.dispose();}
   function ensureEarth(onReady?:()=>void){
@@ -1216,7 +1219,7 @@ export function buildScene(
   const bodyMaterial = new ShaderMaterial({
     uniforms,
     vertexShader: QUAD_VERTEX,
-    fragmentShader: BODY_FRAGMENT,
+    fragmentShader: opts.weather ? BODY_FRAGMENT.replace("void main(){", weatherGLSL+"\nvoid main(){").replace("  gl_FragColor = vec4(col, opacity);", WEATHER_BODY+"\n  gl_FragColor = vec4(col, opacity);") : BODY_FRAGMENT,
     transparent: true,
     depthTest: false,
     depthWrite: false,
@@ -1272,7 +1275,7 @@ export function buildScene(
       uExposure: { value: 1.15 },
     },
     vertexShader: QUAD_VERTEX,
-    fragmentShader: COMPOSITE_FRAGMENT,
+    fragmentShader: opts.weather ? COMPOSITE_FRAGMENT.replace("void main(){", weatherGLSL+"\nvoid main(){"+WEATHER_COMPOSITE).replace("texture2D(tScene, vUv)", "texture2D(tScene, clamp(weatherUV,vec2(.001),vec2(.999)))").replace("  c*=uExposure;",WEATHER_FRONT+"\n  c*=uExposure;") : COMPOSITE_FRAGMENT,
     depthTest: false,
     depthWrite: false,
     toneMapped: true,

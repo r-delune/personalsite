@@ -1,3 +1,4 @@
+import { createWeatherDrive } from "./weather-drive.ts";
 import {LOOK_RINGS,prepareLookRoles,sampleLookRoles,lookFraming} from './look-pass.ts';
 import {arcAt,createArcFrame} from './arc-ladder.ts';
 import {prepareEmber,emberAt,emberColour,createEmberFrame,type EmberPlan} from './ember.ts';
@@ -89,6 +90,8 @@ export interface StageStats {
   frames: number;
 }
 export interface StageController {
+  previewWeather(settings:unknown):void;
+  weatherBeat():void;
   reviewLook(enabled:boolean):void;
   continuityReference(view:{width:number;height:number;cx:number;cy:number;radius:number}):number[];
   continuityVertex(source:string|null):void;
@@ -141,7 +144,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
   let built: BuiltScene;
   let renderer: import("three").WebGLRenderer;
-  const mobile = matchMedia("(max-width: 767px)").matches;
+  const weatherLab=import.meta.env.DEV && (location.pathname==='/lab/weather'||location.pathname==='/lab'&&query.get('weather-lab')==='1');
+  const weatherDrive=weatherLab?createWeatherDrive():null;
+  const weatherPhone=weatherLab&&query.get('phone')==='1';
+  const mobile = weatherPhone||matchMedia("(max-width: 767px)").matches;
   try {
     const three = await import("three");
     const { buildScene } = await import("./scene.ts");
@@ -155,7 +161,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     renderer.outputColorSpace = three.SRGBColorSpace;
     renderer.toneMapping = three.ACESFilmicToneMapping;
     renderer.autoClear = false;
-    built = buildScene(renderer, { mobile, seed: DEFAULT_SEED, flow: query.get('flow')==='1' });
+    built = buildScene(renderer, { mobile, seed: DEFAULT_SEED, flow: query.get('flow')==='1', weather:weatherLab });
   } catch (error) {
     host.dataset.renderer = "poster";
     console.warn("Ambient scene using static fallback.", error);
@@ -524,7 +530,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const resize = () => {
     journal?.event(JUMP_EVENTS.resize);
     requestHandoff();
-    width = Math.max(1, innerWidth);
+    width = weatherPhone?390:Math.max(1, innerWidth);
     height = Math.max(1, innerHeight);
     if (bridge.getSnapshot().phase !== "playing") dpr = governor.dpr(baseDpr);
     built.setSize(width, height, dpr);
@@ -1133,6 +1139,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
       renderU.uParallax.value.set(old.uParallax.value.x+(px-old.uParallax.value.x)*t,old.uParallax.value.y+(py-old.uParallax.value.y)*t);
     }
     if(held&&!handoff.holdOld)built.snapColour();
+    if(weatherDrive){
+      const snap=bridge.getSnapshot(),f=motionTimeline?.hasAnalysis?sampleNativeFeatures(motionTimeline,snap.positionSec,nativeFeatures):bridge.getFeatures();
+      if(!snap.itemId){renderU.uCenter.value.set(0,0);renderU.uRadius.value=.65;renderU.uLook.value.set(1,1,1,3);}
+      weatherDrive.frame(renderU,dt,reduced(),mobile,{time:snap.positionSec,playing:snap.phase==='playing',energy:f.energy,low:f.low,mid:f.mid,high:f.high,build:sectionLookFrame.build,breakdown:!!story?.sections[sectionLookFrame.index]?.break,marker:renderU.uMarker.value.y>.1?Math.floor(snap.positionSec/3):0});
+    }
   }
   function publishMoon() {
     const u=renderU;
@@ -1480,7 +1491,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   canvas.addEventListener("webglcontextrestored", onRestored);
 
   // ---- first frame: warm shaders, render, then swap the poster
-  width = Math.max(1, innerWidth);
+  width = weatherPhone?390:Math.max(1, innerWidth);
   height = Math.max(1, innerHeight);
   built.setSize(width, height, dpr);
   snapPose(bridge.getSnapshot().route);
@@ -1501,6 +1512,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
   schedule();
 
   return {
+    previewWeather(settings){if(weatherDrive){weatherDrive.configure(settings);if(reduced())renderNow();else schedule();}},
+    weatherBeat(){weatherDrive?.tap();if(reduced())renderNow();else schedule();},
     reviewLook(enabled){
       if(!import.meta.env.DEV)throw Error('Development-only look comparison');
       lookEnabled=enabled;host.dataset.look=document.documentElement.dataset.look=enabled?'1':'0';
