@@ -1,3 +1,4 @@
+import {validWeatherCard} from '../src/components/stage/weather-cards.ts';
 import {
   readFile,
   writeFile,
@@ -30,6 +31,7 @@ const fail = (message) => {
   throw Object.assign(Error(message), { status: 400 });
 };
 export function validateCard(card) {
+  if(card?.weather!==undefined&&!validWeatherCard(card.weather))fail("Invalid weather look");
   if (
     !card ||
     !card.anchor ||
@@ -73,6 +75,7 @@ export function validateCard(card) {
   )
     fail("Choose an existing cover tone");
   const allowed = [
+      "weather",
     "anchor",
     "rung",
     "character",
@@ -586,6 +589,7 @@ export function updateAlbumCard(input, root = process.cwd()) {
     const card = row.cards[input.index];
     if (!card) fail("Unknown shot card");
     const allowed = [
+      "weather",
       "rung",
       "character",
       "paletteEmphasis",
@@ -601,11 +605,11 @@ export function updateAlbumCard(input, root = process.cwd()) {
       Object.keys(input.patch).some((key) => !allowed.includes(key))
     )
       fail("Unsupported card edit");
-    const next = validateCard({
-      ...card,
-      ...input.patch,
-      updatedAt: new Date().toISOString(),
-    });
+    const weatherEdit=Object.hasOwn(input.patch,'weather');
+    if(weatherEdit&&card.status==='looks-right'&&!input.confirmReviewed)throw Object.assign(Error('This section is marked looks right. Replace?'),{status:409});
+    const candidate={...card,...input.patch,updatedAt:new Date().toISOString()};
+    if(weatherEdit){candidate.status='draft';if(input.patch.weather===null)delete candidate.weather;}
+    const next=validateCard(candidate);
     const ceiling =
       card.signature && row.settings.peak !== "none"
         ? row.settings.peak === "full"

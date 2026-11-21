@@ -1,3 +1,4 @@
+import {stripWeather} from '../src/components/stage/weather-cards.ts';
 import { applyShotCards, cardPlacements } from './album-storyboard.mjs';
 import {resolveStructure,applyArcLadder} from './arc-ladder.mjs';
 import surfaceMap from '../inputs/surface-worlds.json' with {type:'json'};
@@ -248,7 +249,7 @@ export async function buildStoryboards(root=process.cwd()) {
     const key=item.id.replace(/[^a-zA-Z0-9_-]/g,'-');
     const optional=dir=>existsSync(resolve(root,`public/data/${dir}/${key}.json`))?read(`public/data/${dir}/${key}.json`):null;
     const refinedHits=existsSync(resolve(root,REFINED_FILE))?read(REFINED_FILE).tracks?.[item.id]??null:null;
-    const output=JSON.stringify(makeStoryboard(item,score,palette,{refinedHits,surfaceLog:entry=>{if(process.env.SURFACE_EVIDENCE==='1')console.log(JSON.stringify(entry));},cues:optional('cues'),layers:optional('layers'),evidenceLog:entry=>{if(process.env.DIRECTOR_EVIDENCE==='1')console.log(JSON.stringify({id:item.id,...entry}));}}))+'\n';
+    const output=JSON.stringify(stripWeather(makeStoryboard(item,score,palette,{refinedHits,surfaceLog:entry=>{if(process.env.SURFACE_EVIDENCE==='1')console.log(JSON.stringify(entry));},cues:optional('cues'),layers:optional('layers'),evidenceLog:entry=>{if(process.env.DIRECTOR_EVIDENCE==='1')console.log(JSON.stringify({id:item.id,...entry}));}})))+'\n';
     if(Buffer.byteLength(output)>=6144)throw new Error(`Storyboard ${item.id} exceeds 6 KiB; review source section count.`);
     const file=resolve(root,`public/data/storyboards/${item.id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`);
     outputs.push({file,output});

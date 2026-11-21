@@ -1,5 +1,7 @@
 ---
 export const prerender = false;
+import {LINE_PRESETS,RAIN_PRESETS} from '../components/stage/weather';
+import {weatherBadge} from '../components/stage/weather-cards';
 import type { StorySection } from "../components/stage/storyboard";
 import Shell from "../layouts/Shell.astro";
 import { readFile } from "node:fs/promises";
@@ -220,6 +222,8 @@ const media = tracks.map((row) => ({
                 <li
                   class:list={["shot-card", !active && "orphan"]}
                   data-index={index}
+                  data-weather={JSON.stringify(card.weather??null)}
+                  data-reviewed={card.status}
                 >
                   <a
                     href={link}
@@ -240,6 +244,7 @@ const media = tracks.map((row) => ({
                   </a>
                   <div class="card-body">
                     <strong>{card.anchor.locator || "Inferred section"}</strong>
+                    {card.weather&&<p class="weather-badge">Weather: {weatherBadge(card.weather)}</p>}
                     <p>
                       {time(t)} · rung {section?.rung ?? card.rung ?? "—"} ·{" "}
                       {card.status} {state !== "kept" && <em>{state}</em>}
@@ -340,6 +345,12 @@ const media = tracks.map((row) => ({
                         </option>
                       </select>
                     </label>
+                    <fieldset><legend>Weather</legend>
+                      <label>Lines<select data-field="weather-lines">{LINE_PRESETS.map(value=><option value={value} selected={(card.weather?.lines??'off')===value}>{value}</option>)}</select></label>
+                      <label>Rain<select data-field="weather-rain">{RAIN_PRESETS.map(value=><option value={value} selected={(card.weather?.rain??'off')===value}>{value}</option>)}</select></label>
+                      <label><input type="checkbox" data-field="weather-mist" checked={card.weather?.mist??false}/>Mist</label>
+                      <a href={`/lab/weather?song=${encodeURIComponent(track.id)}`}>Fine tune in weather workbench</a>
+                    </fieldset>
                     <label>
                       Override reason{" "}
                       <input
@@ -425,7 +436,11 @@ const media = tracks.map((row) => ({
             const strip = card.closest<HTMLElement>("[data-track]")!;
             const field = control.dataset.field!,
               patch: Record<string, unknown> = {};
-            if (field === "key" || field === "air")
+            if(field.startsWith('weather-')){
+              if(card.dataset.reviewed==='looks-right'&&!confirm('This section is marked looks right. Replace?'))return;
+              const previous=JSON.parse(card.dataset.weather||'null');
+              patch.weather={look:previous?.look??null,lines:card.querySelector<HTMLSelectElement>('[data-field="weather-lines"]')!.value,rain:card.querySelector<HTMLSelectElement>('[data-field="weather-rain"]')!.value,mist:card.querySelector<HTMLInputElement>('[data-field="weather-mist"]')!.checked,overrides:previous?.overrides??{}};
+            }else if (field === "key" || field === "air")
               patch.paletteEmphasis = {
                 key: Number(
                   card.querySelector<HTMLSelectElement>('[data-field="key"]')!
@@ -462,7 +477,9 @@ const media = tracks.map((row) => ({
                   index: Number(card.dataset.index),
                   revision: strip.dataset.revision,
                   patch,
+                  confirmReviewed:field.startsWith('weather-')&&card.dataset.reviewed==='looks-right',
                 });
+                if(patch.weather){card.dataset.weather=JSON.stringify(patch.weather);card.dataset.reviewed='draft';card.querySelector<HTMLSelectElement>('[data-field="status"]')!.value='draft';}
                 strip.dataset.revision = saved.revision;
                 strip.querySelector("[data-stale]")!.textContent =
                   "Storyboard needs rebuilding";

@@ -1,3 +1,4 @@
+import {prepareWeatherTimeline,sampleWeatherTimeline,type WeatherTimeline} from './weather-timeline.ts';
 import { createWeatherDrive } from "./weather-drive.ts";
 import {LOOK_RINGS,prepareLookRoles,sampleLookRoles,lookFraming} from './look-pass.ts';
 import {arcAt,createArcFrame} from './arc-ladder.ts';
@@ -92,6 +93,7 @@ export interface StageStats {
 export interface StageController {
   previewWeather(settings:unknown):void;
   weatherBeat():void;
+  playWeatherLooks(enabled:boolean):void;
   reviewLook(enabled:boolean):void;
   continuityReference(view:{width:number;height:number;cx:number;cy:number;radius:number}):number[];
   continuityVertex(source:string|null):void;
@@ -145,7 +147,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
   let built: BuiltScene;
   let renderer: import("three").WebGLRenderer;
   const weatherLab=import.meta.env.DEV && (location.pathname==='/lab/weather'||location.pathname==='/lab'&&query.get('weather-lab')==='1');
-  const weatherDrive=weatherLab?createWeatherDrive():null;
+  const weatherDrive=import.meta.env.DEV?createWeatherDrive():null;
+  let savedWeather:WeatherTimeline=[],watchWeather=!weatherLab;
   const weatherPhone=weatherLab&&query.get('phone')==='1';
   const mobile = weatherPhone||matchMedia("(max-width: 767px)").matches;
   try {
@@ -161,13 +164,16 @@ async function start(options: StageOptions): Promise<StageController | null> {
     renderer.outputColorSpace = three.SRGBColorSpace;
     renderer.toneMapping = three.ACESFilmicToneMapping;
     renderer.autoClear = false;
-    built = buildScene(renderer, { mobile, seed: DEFAULT_SEED, flow: query.get('flow')==='1', weather:weatherLab });
+    built = buildScene(renderer, { mobile, seed: DEFAULT_SEED, flow: query.get('flow')==='1', weather:import.meta.env.DEV });
   } catch (error) {
     host.dataset.renderer = "poster";
     console.warn("Ambient scene using static fallback.", error);
     return null;
   }
-  const renderU=built.uniforms,controlsDraft=createControlDraft(renderU),u=controlsDraft.draft;
+  const renderU=built.uniforms;
+  const weatherSecond={...renderU,uOutflow:renderU.uOutflowB,uRainLab:renderU.uRainLabB,uMistLab:renderU.uMistLabB,uLightDir:{value:renderU.uLightDir.value.clone()},uEclipse:{value:renderU.uEclipse.value.clone()}};
+  const weatherLightA=renderU.uLightDir.value.clone(),weatherEclipseA=renderU.uEclipse.value.clone();
+  const controlsDraft=createControlDraft(renderU),u=controlsDraft.draft;
   const outgoing=createControlDraft(renderU),handoff=new PathHandoff();
   let lookEnabled=query.get('look')==='1';
   // Plan H technique 1 (review only): warm ember light inside the globe, ?look=1&ember=1.
@@ -348,6 +354,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
         data = validStoryboard(json) ? json : null;
       } catch { data = null; }
       storyCache.set(id, data);
+    }
+    if(import.meta.env.DEV&&weatherDrive&&!id.startsWith('mix:')){
+      try{const r=await fetch(`/__lab/weather-workbench?id=${encodeURIComponent(id)}&story=1`,{cache:'no-store'});const json=r.ok?await r.json():null;if(request===storyRequest)savedWeather=prepareWeatherTimeline(validStoryboard(json)&&(!itemDuration||Math.abs(json.sections.at(-1)!.end-itemDuration)<.05)?json.weather??[]:[]);}catch{if(request===storyRequest)savedWeather=[];}
     }
     if(data) { try { await prepareJourney(data); } catch { data=null; } }
     const layers=await pendingLayers;
@@ -1128,6 +1137,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const p=composition.phases;
     p.spin=u.uSpin.value;p.drift=u.uDrift.value;p.twinkle=u.uTwinkle.value;p.flow=u.uFlow.value;p.pulse=u.uPulse.value;p.life=u.uLifeTime.value;p.orbit=u.uOrbit.value;
     composeControls(u,renderU,composition,controlsDraft.copy);
+    if(weatherLab&&!watchWeather&&!fixedCamera){renderU.uCenter.value.set(mobile?0:.45,mobile?.4:.06);renderU.uRadius.value=mobile?Math.min(.65,renderU.uAspect.value*.72):.65;}
+    if(weatherLab&&!bridge.getSnapshot().itemId)renderU.uLook.value.set(1,1,1,3);
     const cx=renderU.uCenter.value.x,cy=renderU.uCenter.value.y,radius=renderU.uRadius.value,px=renderU.uParallax.value.x,py=renderU.uParallax.value.y;
     const held=handoff.holdOld;handoff.step(dt);if(handoff.holdOld)outgoing.copy();renderU.uPathFade.value=handoff.alpha;
     // Retain the opaque globe through an interruption; its known camera
@@ -1141,8 +1152,17 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(held&&!handoff.holdOld)built.snapColour();
     if(weatherDrive){
       const snap=bridge.getSnapshot(),f=motionTimeline?.hasAnalysis?sampleNativeFeatures(motionTimeline,snap.positionSec,nativeFeatures):bridge.getFeatures();
-      if(!snap.itemId){renderU.uCenter.value.set(0,0);renderU.uRadius.value=.65;renderU.uLook.value.set(1,1,1,3);}
-      weatherDrive.frame(renderU,dt,reduced(),mobile,{time:snap.positionSec,playing:snap.phase==='playing',energy:f.energy,low:f.low,mid:f.mid,high:f.high,build:sectionLookFrame.build,breakdown:!!story?.sections[sectionLookFrame.index]?.break,marker:renderU.uMarker.value.y>.1?1:0,beat:renderU.uBeat.value.w});
+      const weatherMusic={time:snap.positionSec,playing:snap.phase==='playing',energy:f.energy,low:f.low,mid:f.mid,high:f.high,build:sectionLookFrame.build,breakdown:!!story?.sections[sectionLookFrame.index]?.break,marker:renderU.uMarker.value.y>.1?1:0,beat:renderU.uBeat.value.w};
+      renderU.uWeatherMix.value=0;
+      if(watchWeather){
+        const sample=sampleWeatherTimeline(savedWeather,snap.positionSec);
+        weatherSecond.uLightDir.value.copy(renderU.uLightDir.value);weatherSecond.uEclipse.value.copy(renderU.uEclipse.value);
+        weatherDrive.configure(reduced()?sample.to:sample.from);weatherDrive.frame(renderU,dt,reduced(),mobile,weatherMusic);
+        weatherLightA.copy(renderU.uLightDir.value);weatherEclipseA.copy(renderU.uEclipse.value);
+        weatherDrive.configure(sample.to);weatherDrive.frame(weatherSecond,0,reduced(),mobile,weatherMusic);
+        const blend=reduced()?1:sample.mix;renderU.uWeatherMix.value=blend;
+        renderU.uLightDir.value.copy(weatherLightA).lerp(weatherSecond.uLightDir.value,blend).normalize();renderU.uEclipse.value.copy(weatherEclipseA).lerp(weatherSecond.uEclipse.value,blend);
+      }else weatherDrive.frame(renderU,dt,reduced(),mobile,weatherMusic);
     }
   }
   function publishMoon() {
@@ -1357,7 +1377,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }),
     bridge.subscribe("itemchange", (s) => {
       journal?.event(JUMP_EVENTS.item);
-      requestHandoff();motionTimeline=null;
+      requestHandoff();motionTimeline=null;savedWeather=[];storyRequest++;
       surfaceExitMood.copy(u.uSurfaceMood.value);surfaceExitShape.copy(u.uSurfaceShape.value);surfaceExit=.8;surfaceWaiting=false;surfaceResumeAt=-1;
       inscriptions.cancel();
       presence.reset();
@@ -1513,6 +1533,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
   return {
     previewWeather(settings){if(weatherDrive){weatherDrive.configure(settings);if(reduced())renderNow();else schedule();}},
+    playWeatherLooks(enabled){if(import.meta.env.DEV){if(watchWeather===enabled)return;requestHandoff();watchWeather=enabled;if(reduced())renderNow();else schedule();}},
     weatherBeat(){weatherDrive?.tap();if(reduced())renderNow();else schedule();},
     reviewLook(enabled){
       if(!import.meta.env.DEV)throw Error('Development-only look comparison');

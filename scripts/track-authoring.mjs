@@ -10,8 +10,8 @@ export const digest=value=>createHash('sha256').update(typeof value==='string'||
 const finite=x=>Number.isFinite(x);
 export function validateAuthoring(a){
   const fail=message=>{throw Error(`Invalid track authoring: ${message}`);};
-  if(a?.version!==1||!/^local:[a-f0-9]{24}$/.test(a.track?.id)||!/^[a-z0-9_-]+$/.test(a.track?.slug)||!finite(a.track.duration)||a.track.duration<=0)fail('track identity/version');
-  if(!/^[a-f0-9]{64}$/.test(a.source?.masterSha256)||!/^[a-f0-9]{64}$/.test(a.source?.projectSha256))fail('source hashes');
+  if(a?.version!==1||!(a.cardsOnly?/^(?:local:[a-f0-9]{24}|site:[0-9]+)$/:/^local:[a-f0-9]{24}$/).test(a.track?.id)||!/^[a-z0-9_-]+$/.test(a.track?.slug)||!finite(a.track.duration)||a.track.duration<=0)fail('track identity/version');
+  if(!a.cardsOnly&&(!/^[a-f0-9]{64}$/.test(a.source?.masterSha256)||!/^[a-f0-9]{64}$/.test(a.source?.projectSha256)))fail('source hashes');
   if(a.shotCards !== undefined){if(!Array.isArray(a.shotCards))fail('shot cards');a.shotCards.forEach(validateCard);}
   if(a.cardsOnly === true){if(!Array.isArray(a.shotCards))fail('shot cards');return a;}
   if(!finite(a.bpm)||a.bpm<=0||a.bpm>300||!finite(a.exportOriginQuarterNotes))fail('tempo/export origin');

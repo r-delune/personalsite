@@ -1,3 +1,4 @@
+import {weatherWorkbench} from '../../scripts/weather-workbench.mjs';
 import { weatherLocal, weatherPresets } from './weather-server.mjs';
 import {validSurfaceOverrides} from '../../scripts/surface-worlds.mjs';
 // Registers /lab and /sky while running `astro dev` only. Production builds
@@ -83,9 +84,9 @@ export function stageLab() {
       "astro:server:setup": ({ server }) => {
         server.middlewares.use(async (req, res, next) => {
           const url = new URL(req.url || "/", "http://dev.local");
-          if ((/^\/lab\/weather(?:\/|$)/.test(url.pathname)||url.pathname==='/__lab/weather-presets')&&!weatherLocal(req)){res.statusCode=403;return res.end('Weather lab is only available on your Mac.');}
+          if ((/^\/lab\/weather(?:\/|$)/.test(url.pathname)||url.pathname.startsWith('/__lab/weather-'))&&!weatherLocal(req)){res.statusCode=403;return res.end('Weather lab is only available on your Mac.');}
           try {
-            if(url.pathname==='/__lab/weather-presets')return await weatherPresets(req,res);
+            if(url.pathname.startsWith('/__lab/weather-'))return await weatherPresets(req,res);
             if (req.method === "GET" && url.pathname === "/__lab/audio") {
               const target = new URL(url.searchParams.get("u") || "");
               if (target.protocol !== "https:" || !AUDIO_HOSTS.has(target.hostname)) {
@@ -141,8 +142,8 @@ export function stageLab() {
               return res.end(JSON.stringify(indexed));
             }
           } catch (error) {
-            res.statusCode = 500;
-            return res.end(String(error));
+            res.statusCode = error.status || 500;
+            return res.end(JSON.stringify({error:String(error.message||error)}));
           }
           next();
         });

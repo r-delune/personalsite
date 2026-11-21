@@ -171,3 +171,10 @@ Newest first. Each entry records the decision, who made it and why. Changing a *
 | ID | Date | Decision | Basis | Consequence |
 | --- | --- | --- | --- | --- |
 | D-121 | 2026-11-20 | **PROPOSED — Brian’s review pending.** Keep analytic weather lab-only after the M1 cost measurements exceed the targets. Bound broad moving line radiance and confine bloom-strength light to a thin limb band; retain the initial failed luminance screen and corrected maximum-control results. | Plan 22 Parts 5–6 | CODEX-WEATHER.md contains the review table, private clips, paired costs and limits. Weather-off shader sources match the controlled baseline, but native pixel rerenders were not byte-identical even for the baseline repeat. Nothing is promoted into songs or deployed. |
+
+
+## Waves workbench (21 November 2026)
+
+| ID | Date | Decision | Basis | Consequence |
+| --- | --- | --- | --- | --- |
+| D-124 | 2026-11-21 | **PROPOSED — workbench implementation for review.** Store additive, validated weather snapshots on shot cards, with optimistic revisions, reviewed-card confirmation, fill-only bulk saves and last-good writes. Render saved looks only in development with seek-pure four-second field crossfades. | Plan 25 Part 0 | One song picker resolves explicit studio/public recording links. Private authoring is separate from the public storyboard projection; no wave ladder or fractals are enabled until the Part 1 cost gate passes. |

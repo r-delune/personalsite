@@ -1,3 +1,4 @@
+import {validWeatherCard,type WeatherCard} from './weather-cards.ts';
 import {validArc, type ArcPlan} from './arc-ladder.ts';
 import { isMixMood, type MixMood } from "./moods.ts";
 import { isSignature, type Signature } from './signatures.ts';
@@ -20,6 +21,7 @@ export interface Marker {
   lead?: number;
 }
 export interface Storyboard {
+  weather?: {at:number;value:WeatherCard|null}[];
   version: 1;
   arc?:ArcPlan;
   inscription?: string;
@@ -50,6 +52,7 @@ export const validHits = (h: unknown, duration: number) => h===undefined || (Arr
   &&x[0]>0&&x[0]<duration&&(i===0||x[0]>a[i-1][0])&&x[1]>=0&&x[1]<=1&&[-1,0,1].includes(x[2])&&x[3]>=0&&x[3]<=1&&x[4]>=0&&x[4]<=2&&(x[5]===0||x[5]===1)));
 export function validStoryboard(value: unknown): value is Storyboard {
   const s=value as Storyboard;
+  if(s?.weather!==undefined&&(!Array.isArray(s.weather)||s.weather.length>64||s.weather.some((w,i)=>!Number.isFinite(w.at)||w.at<0||(i>0&&w.at<=s.weather![i-1].at)||w.value!==null&&!validWeatherCard(w.value))))return false;
   if(Array.isArray(s?.sections)&&s.sections.some(x=>x.look!==undefined&&!validSectionLook(x.look)))return false;
   if(Array.isArray(s?.sections)&&(!validArc(s.arc,s.sections.at(-1)?.end??0)||s.sections.some(x=>x.rung!==undefined&&(!Number.isInteger(x.rung)||x.rung<1||x.rung>5)||x.break!==undefined&&typeof x.break!=='boolean')))return false;
   if(s?.rainTexture!==undefined&&typeof s.rainTexture!=='boolean')return false;

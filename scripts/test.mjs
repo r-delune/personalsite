@@ -39,6 +39,7 @@ const result = spawnSync(
     "tests/director.test.ts",
     "tests/signatures.test.ts",
     "tests/weather.test.ts",
+    "tests/weather-workbench.test.ts",
     "tests/inscriptions.test.ts",
     "tests/section-hits.test.ts",
   ],

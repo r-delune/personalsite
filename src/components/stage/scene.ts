@@ -33,7 +33,7 @@ import { MAX_EXCLUSIONS, PALETTE } from "./params.ts";
 import { createMotionReadback } from './motion-readback.ts';
 import { FLOW_GLSL, flowVolume } from './flow.ts';
 
-import { WEATHER_GLSL, WEATHER_BODY, WEATHER_COMPOSITE, WEATHER_FRONT } from "./weather-glsl.ts";
+import { WEATHER_TRANSITION_GLSL as WEATHER_GLSL, WEATHER_TRANSITION_BODY as WEATHER_BODY, WEATHER_TRANSITION_COMPOSITE as WEATHER_COMPOSITE, WEATHER_TRANSITION_FRONT as WEATHER_FRONT } from "./weather-transition-glsl.ts";
 const linear = (hex: string) => new Color(hex); // three converts sRGB hex → linear
 
 
@@ -67,6 +67,10 @@ function makeUniforms(mobile: boolean, flow = false) {
     uRainLab: { value: Array.from({length:4},()=>new Vector4()) },
     uMistLab: { value: new Vector4() },
     uWeatherClock: { value: new Vector4() },
+    uOutflowB: { value: Array.from({length:4},()=>new Vector4()) },
+    uRainLabB: { value: Array.from({length:4},()=>new Vector4()) },
+    uMistLabB: { value: new Vector4() },
+    uWeatherMix: { value: 0 },
     uSectionLook: { value: new Vector4(0,0,0,0) },
     uLook: { value: new Vector4(0,1,1,3) },
     uEmber: { value: new Vector4(0,0,.5,0) },

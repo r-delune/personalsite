@@ -473,6 +473,12 @@ function syncButtons() {
 export function bindPlayback() {
   if (bound) return;
   bound = true;
+  if(import.meta.env.DEV&&location.pathname==='/unreleased'){
+    const weatherSong=new URLSearchParams(location.search).get('weather-song');
+    if(weatherSong)void fetch(`/__lab/weather-workbench?id=${encodeURIComponent(weatherSong)}`).then(async response=>{
+      if(!response.ok)return;const {media}=await response.json();registerDevMedia(media);await playTrack(media.id,0);
+    }).catch(()=>{});
+  }
   if (readShuffle()) $shuffle.set({ ...$shuffle.get(), on: true });
   bindStageBridge();
   bindArtworkPreload();
