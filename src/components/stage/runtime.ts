@@ -164,7 +164,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     renderer.outputColorSpace = three.SRGBColorSpace;
     renderer.toneMapping = three.ACESFilmicToneMapping;
     renderer.autoClear = false;
-    built = buildScene(renderer, { mobile, seed: DEFAULT_SEED, flow: query.get('flow')==='1', weather:import.meta.env.DEV });
+    built = buildScene(renderer, { mobile, seed: DEFAULT_SEED, flow: query.get('flow')==='1', weather:import.meta.env.DEV,weatherField:query.get('wave-field')!=='analytic' });
   } catch (error) {
     host.dataset.renderer = "poster";
     console.warn("Ambient scene using static fallback.", error);

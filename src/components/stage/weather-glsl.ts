@@ -1,6 +1,14 @@
 /** Injected exclusively into the existing lab body/composite materials. */
 export const WEATHER_GLSL = /* glsl */ `
 uniform vec4 uOutflow[4],uRainLab[4],uMistLab,uWeatherClock;
+uniform sampler2D tWaveField;
+uniform vec4 uWaveRect;
+uniform float uWaveCached;
+float waveNoise(vec2 d,float channel){
+ vec2 uv=((d*uRadius+uCenter+uParallax*.25)/vec2(uAspect,1.)+1.)*.5;
+ vec2 n=texture2D(tWaveField,uv).rg;
+ return mix(n.r,n.g,channel);
+}
 float wetHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 // Analytic contours of one scalar stream function: curves cannot cross.
 float wetContour(float psi,float width,float gradient){
@@ -12,13 +20,20 @@ vec3 wetLines(vec2 d,float lit){
  float mode=uOutflow[0].x,r=length(d);if(mode<.5||r<.998)return vec3(0.);
  float t=uWeatherClock.x,scale=uOutflow[0].w,warp=uOutflow[1].x;
  vec2 p=d*scale;
- vec4 bend=simplex3D(vec3(p*.6,t*uOutflow[1].y*.3));
- vec4 grad;float n=simplex4D(vec4(p+warp*bend.w,t*uOutflow[1].y,3.7),grad);
+ float n;vec2 derivative;
+#ifdef WAVE_FIELD
+  n=waveNoise(d,0.);
+  derivative=vec2(dFdx(n)/dFdx(d.x),dFdy(n)/dFdy(d.y));
+#else
+  vec4 bend=simplex3D(vec3(p*.6,t*uOutflow[1].y*.3)),grad;
+  n=simplex4D(vec4(p+warp*bend.w,t*uOutflow[1].y,3.7),grad);
+  derivative=(grad.xy+warp*(grad.x+grad.y)*bend.xy*.6)*scale;
+#endif
  float density=uOutflow[0].y;
  // Integer angular winding closes exactly at -pi/+pi, even with density edits.
  float winding=floor(density*uOutflow[2].x+.5);
  float psi=atan(d.y,d.x)*winding/6.2831853+n*density*.32;
- vec2 derivative=(grad.xy+warp*(grad.x+grad.y)*bend.xy*.6)*scale*density*.32;
+ derivative*=density*.32;
  derivative+=winding/6.2831853*vec2(-d.y,d.x)/max(.01,r*r);
  float gradient=length(derivative);
  float width=uOutflow[0].z;
@@ -28,10 +43,11 @@ vec3 wetLines(vec2 d,float lit){
  // A single slow outward arrival wave; no beat-frequency full-field flashing.
  float arrival=exp(-pow((r-1.-uWeatherClock.z*.5)/.22,2.))*uWeatherClock.w;
  float mask=smoothstep(.998,1.015,r)*exp(-(r-1.)/max(.1,uOutflow[2].y));
+ if(uWaveCached>.5)mask*=1.-smoothstep(3.5,4.,(r-1.)/max(.1,uOutflow[2].y));
  if(mode>1.5&&mode<2.5)mask*=smoothstep(-.3,.65,d.x/max(r,.01));
  if(mode>2.5&&mode<3.5)mask*=smoothstep(.15,.85,-d.y/max(r,.01));
  vec3 colour=uLookRoles[2]*line;
- if(mode>3.5&&mode<4.5){
+ if(mode>3.5&&mode<4.5&&uMistLab.z<.5){
   float offset=uOutflow[2].z;
   colour=uLookRoles[0]*wetContour(psi-offset,width,gradient)*3.
    +uLookRoles[2]*line*.55+uLookRoles[3]*wetContour(psi+offset,width,gradient)*.7;

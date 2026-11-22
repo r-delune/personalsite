@@ -33,6 +33,7 @@ import { MAX_EXCLUSIONS, PALETTE } from "./params.ts";
 import { createMotionReadback } from './motion-readback.ts';
 import { FLOW_GLSL, flowVolume } from './flow.ts';
 
+import {WAVE_FIELD_FRAGMENT} from "./wave-field";
 import { WEATHER_TRANSITION_GLSL as WEATHER_GLSL, WEATHER_TRANSITION_BODY as WEATHER_BODY, WEATHER_TRANSITION_COMPOSITE as WEATHER_COMPOSITE, WEATHER_TRANSITION_FRONT as WEATHER_FRONT } from "./weather-transition-glsl.ts";
 const linear = (hex: string) => new Color(hex); // three converts sRGB hex → linear
 
@@ -71,6 +72,9 @@ function makeUniforms(mobile: boolean, flow = false) {
     uRainLabB: { value: Array.from({length:4},()=>new Vector4()) },
     uMistLabB: { value: new Vector4() },
     uWeatherMix: { value: 0 },
+    tWaveField: { value: null as Texture|null },
+    uWaveRect: { value: new Vector4(0,0,1,1) },
+    uWaveCached: { value: 0 },
     uSectionLook: { value: new Vector4(0,0,0,0) },
     uLook: { value: new Vector4(0,1,1,3) },
     uEmber: { value: new Vector4(0,0,.5,0) },
@@ -1128,7 +1132,7 @@ export interface BuiltScene {
 
 export function buildScene(
   renderer: WebGLRenderer,
-  opts: { mobile: boolean; seed: number; flow?: boolean; weather?: boolean },
+  opts: { mobile: boolean; seed: number; flow?: boolean; weather?: boolean; weatherField?: boolean },
 ): BuiltScene {
   const { mobile } = opts;
   let s = opts.seed >>> 0 || 19;
@@ -1137,7 +1141,11 @@ export function buildScene(
     return s / 4294967296;
   };
   const uniforms = makeUniforms(mobile,opts.flow);
-  const weatherGLSL=(BODY_FRAGMENT.includes("vec4 simplex3D")?"":FACE_NOISE_GLSL)+WEATHER_GLSL;
+  const canFloat =
+    renderer.extensions.has("EXT_color_buffer_float") ||
+    renderer.extensions.has("EXT_color_buffer_half_float");
+  const cachedWaves=!!opts.weather&&opts.weatherField!==false&&canFloat;
+  const weatherGLSL=(cachedWaves?"#define WAVE_FIELD 1\n":"")+(BODY_FRAGMENT.includes("vec4 simplex3D")?"":FACE_NOISE_GLSL)+WEATHER_GLSL;
   let earthRequested=false,earthGeneration=0;const earthCallbacks:(()=>void)[]=[];
   function releaseEarth(){earthCallbacks.length=0;earthGeneration++;earthRequested=false;uniforms.uEarthReady.value=0;uniforms.uEarthMap.value.dispose();}
   function ensureEarth(onReady?:()=>void){
@@ -1247,9 +1255,6 @@ export function buildScene(
   scene.add(far, body, main);
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-  const canFloat =
-    renderer.extensions.has("EXT_color_buffer_float") ||
-    renderer.extensions.has("EXT_color_buffer_half_float");
   const packedHDR = renderer.extensions.has("EXT_color_buffer_float");
   const target = new WebGLRenderTarget(1, 1, {
     ...(packedHDR ? { type: FloatType, format: RGBFormat } : { type: canFloat ? HalfFloatType : UnsignedByteType }),
@@ -1259,6 +1264,13 @@ export function buildScene(
   // blending. R11G11B10 keeps floating-point dark detail at half RGBA16F's
   // bandwidth. EXT_color_buffer_float guarantees this renderable format.
   if(packedHDR) target.texture.internalFormat="R11F_G11F_B10F";
+  // Development-only, one small RG16F framebuffer. Unsupported devices keep
+  // the analytic comparison path; all-off adds no draw. No temporal skipping.
+  const waveTarget=cachedWaves?new WebGLRenderTarget(1,1,{type:HalfFloatType,format:RGFormat,minFilter:LinearFilter,magFilter:LinearFilter,depthBuffer:false}):null;
+  const waveMaterial=waveTarget?new ShaderMaterial({uniforms,vertexShader:QUAD_VERTEX,fragmentShader:WAVE_FIELD_FRAGMENT,depthTest:false,depthWrite:false,toneMapped:false}):null;
+  const waveScene=new Scene();if(waveMaterial)waveScene.add(new Mesh(quad,waveMaterial));
+  if(waveTarget){waveTarget.texture.internalFormat="RG16F";uniforms.tWaveField.value=waveTarget.texture;}
+  let waveWidth=1,waveHeight=1;
   let bloomEnabled = !mobile;
   const bloomA = mobile ? null : new WebGLRenderTarget(1,1,{type:UnsignedByteType,depthBuffer:false});
   const bloomB = bloomA?.clone() || null;
@@ -1354,6 +1366,8 @@ export function buildScene(
       target.setSize(Math.max(1, Math.round(width * dpr)), Math.max(1, Math.round(height * dpr)));
       bloomA?.setSize(Math.max(1,Math.round(width*dpr/2)),Math.max(1,Math.round(height*dpr/2)));
       bloomB?.setSize(Math.max(1,Math.round(width*dpr/2)),Math.max(1,Math.round(height*dpr/2)));
+      waveWidth=Math.max(1,Math.round(width*dpr/(mobile?6:4)));waveHeight=Math.max(1,Math.round(height*dpr/(mobile?6:4)));
+      waveTarget?.setSize(waveWidth,waveHeight);
       uniforms.uAspect.value = width / Math.max(1, height);
       uniforms.uViewport.value.set(width, height);
       uniforms.uDpr.value = dpr;
@@ -1377,6 +1391,27 @@ export function buildScene(
       }
       let measuring=false;
       if(timer&&!pending&&++timerFrame%8===0) {pending=gl.createQuery();if(pending){gl.beginQuery(timer.TIME_ELAPSED_EXT,pending);measuring=true;}}
+      const mix=uniforms.uWeatherMix.value;
+      const waveOn=!!waveTarget&&((mix<.999&&uniforms.uOutflow.value[0].x>.5)||(mix>.001&&uniforms.uOutflowB.value[0].x>.5));
+      uniforms.uWaveCached.value=waveOn?1:0;
+      if(waveOn&&waveTarget){
+        const aspect=uniforms.uAspect.value,radius=uniforms.uRadius.value;
+        const centre=uniforms.uCenter.value,parallax=uniforms.uParallax.value;
+        const reach=Math.max(mix<.999?uniforms.uOutflow.value[2].y:0,mix>.001?uniforms.uOutflowB.value[2].y:0);
+        // Four fade lengths plus the limb. Clip the bounding box to the view.
+        const extent=radius*(1.+4.*Math.max(.1,reach));
+        const x=centre.x+parallax.x*.25,y=centre.y+parallax.y*.25;
+        const left=Math.max(0,Math.min(1,(x-extent)/aspect*.5+.5));
+        const bottom=Math.max(0,Math.min(1,(y-extent)*.5+.5));
+        const right=Math.max(left+.0001,Math.min(1,(x+extent)/aspect*.5+.5));
+        const top=Math.max(bottom+.0001,Math.min(1,(y+extent)*.5+.5));
+        uniforms.uWaveRect.value.set(left,bottom,right-left,top-bottom);
+        // Scissor the fixed-size target instead of reallocating it when the
+        // song camera moves. Full texture coordinates retain exact projection.
+        waveTarget.scissor.set(Math.floor(left*waveWidth),Math.floor(bottom*waveHeight),Math.ceil((right-left)*waveWidth),Math.ceil((top-bottom)*waveHeight));
+        waveTarget.scissorTest=true;
+        renderer.setRenderTarget(waveTarget);renderer.render(waveScene,camera);
+      }
       renderer.setRenderTarget(target);
       renderer.setClearColor(PALETTE.bg, 1);
       renderer.clear();
@@ -1399,6 +1434,7 @@ export function buildScene(
     async compile() {
       await renderer.compileAsync(scene, camera);
       await renderer.compileAsync(post, camera);
+      if(waveMaterial)await renderer.compileAsync(waveScene,camera);
       if(!mobile)await renderer.compileAsync(bloomScene,camera);
     },
     dispose() {
@@ -1413,7 +1449,7 @@ export function buildScene(
       pointsMaterial.dispose();
       bodyMaterial.dispose();
       composite.dispose();
-      target.dispose();
+      target.dispose();waveTarget?.dispose();waveMaterial?.dispose();
       bloomA?.dispose();bloomB?.dispose();bloomMaterial.dispose();
       if(pending)gl.deleteQuery(pending);
     },

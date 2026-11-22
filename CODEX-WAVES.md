@@ -19,7 +19,9 @@ The board has weather badges and Lines/Rain/Mist editors; worksheet rows show th
 - Five focused authoring/timeline tests passed, including atomic last-good/revision/stale behavior and round-trip compilation with public stripping.
 - Full suite: 272 passed. Type checking: zero errors/warnings. Build: 33 pages, copy/metadata/CSP/link/accessibility/PWA checks passed. All 149 output storyboard JSON files were scanned: no weather fields.
 
-Part 1’s low-resolution field and budget gate are next. W0–W5, Julia/Mandelbrot, musical events, worked-example data and the default director are not implemented or approved at this checkpoint.
+Part 0 commit: `a0046cf`. Native audio playback was also checked: the saved exhale look reached its completed transition at 4.33 s of actual audio time, with panels hidden.
+
+Part 1 failed its performance gate; implementation stops before Parts 2–6. W0–W5, Julia/Mandelbrot, musical events, worked-example data and the default director are not implemented or approved at this checkpoint.
 
 ## Review tables
 
@@ -43,3 +45,33 @@ The following stages and worked progression remain planned. Review cells stay em
 | bass | | |
 | voicebutsame | | |
 | volumnedown | | |
+
+## Part 1 — measured, budget not met
+
+One RG16F target uses quarter physical resolution on desktop and sixth on phone. A fixed framebuffer is scissored to the annulus bounding box; contours remain full resolution. R/G retain both section endpoints. The field updates every rendered frame, is included in GPU timers, and adds no draw when lines are off. The cached shader compiles out analytic wave noise. Phones omit prism splitting. Unsupported float targets retain the analytic path. `?wave-field=analytic` selects the comparison.
+
+Three paired, interleaved rounds on Apple M1, 1527×851 CSS pixels, DPR 2 (3054×1702 framebuffer); fixed camera, seed, native time and quality. Each window lasted 2.5 s, discarding the first .75 s. Values below are medians of three paired GPU deltas against lines off. No captures ran during timing.
+
+| Preset | Analytic +ms | Cached +ms | Budget +ms |
+| --- | ---: | ---: | ---: |
+| exhale | 6.957 | 1.708 | 0.8 |
+| wake | 6.321 | 1.517 | 0.8 |
+| rivers | 7.564 | 1.304 | 0.8 |
+| prism | 8.730 | 1.471 | 0.8 |
+| interference | 8.191 | 1.188 | 0.8 |
+| interference-prism-max | 6.256 | 1.118 | 1.2 |
+| storm-interference-mist | 14.116 | 9.731 | 1.2 |
+
+All five ordinary wave presets miss +0.8 ms. The maximum-parameter interference test meets +1.2 ms, but that does not override the single-preset failures. The rain/mist combination also misses; rain was not moved into this field. Raw samples show timing variation, so these are review measurements, not a guarantee for other tracks or devices. [Final timings](artifacts/weather/field-cost-final-2026-11-21/summary.json). The earlier uniform-branch experiment was slower and is superseded.
+
+The plan explicitly requires a stop here. W0–W5, Julia/Mandelbrot, musical events, worked examples and the default director remain unimplemented. No later-stage clips are claimed.
+
+Possible next experiments: narrow the visible annulus and simplify full-resolution pulse/contour shading; test temporally amortized fields with careful seek/crossfade handling; or review a higher wave budget around +1.8 ms before considering fractals. Each needs new measurements; none is assumed approved.
+
+The cached-path luminance screen passed all three 12-second, 30 Hz cases at 1280×720, comparing every frame with the preceding ten. Maximum changed area at Δ linear Y > .10: storm-wall-max 0.017%, line-pulses-max 0.011%, combination-max 0.101%. Limit: 25%. This is sampled screening, not exhaustive certification. [Safety evidence](artifacts/weather/field-safety-2026-11-21/summary.json).
+
+Authoring audit: the seven original reviewed Outhere cards remain byte-identical. This task saved no song looks. Concurrent orchestration work has since added weather to nine private authoring files; those assignments are outside this implementation and were not changed here.
+
+### Final verification attempt (22 November 2026)
+
+The earlier Part 0 checks above passed before the environment changed. The final rerun could not validate the current working tree: `npm` is absent from PATH. Direct equivalents (`node scripts/test.mjs`, `node scripts/astro.mjs check`, `node scripts/astro.mjs build`) failed loading native dependencies (`sharp` code-signature/Team ID mismatch, and the rolldown binding). These are failed final checks, not passes. No dependency installation or signing changes were made. The measured field experiment remains proposed and is not performance-approved.
