@@ -21,8 +21,8 @@ import { setAnimationPaused, stageBridge } from "../../lib/stage-bridge";
 import {
   $playMode,
   $hudAwake,
+  wakeHud,
   bindPlayMode,
-  enterPlayMode,
   backToTrackList,
   featuredTrackId,
   playModeToggle,
@@ -135,22 +135,6 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
     document.addEventListener("astro:page-load", sync);
     return () => document.removeEventListener("astro:page-load", sync);
   }, []);
-  // Footer links may wrap or gain an install action; reserve their actual height.
-  useEffect(() => {
-    let observer: ResizeObserver | undefined;
-    const bind = () => {
-      observer?.disconnect();
-      const footer = document.querySelector<HTMLElement>(".site-footer");
-      if (!footer) return;
-      const measure = () => document.documentElement.style.setProperty("--footer-h", `${footer.getBoundingClientRect().height}px`);
-      observer = new ResizeObserver(measure);
-      observer.observe(footer);
-      measure();
-    };
-    bind();
-    document.addEventListener("astro:page-load", bind);
-    return () => { observer?.disconnect(); document.removeEventListener("astro:page-load", bind); };
-  }, []);
   const playMode = useStore($playMode);
   const hudAwake = useStore($hudAwake);
   const track = currentTrack();
@@ -196,7 +180,7 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
     if (!state.id) return;
     try {
       if (matchMedia("(hover: hover) and (pointer: fine)").matches && !localStorage.getItem("player-keyboard-hint")) {
-        toast("Space: play/pause · ←/→: seek · M: mute · F: focus", {
+        toast("Space: play/pause · ←/→: seek · M: mute", {
           id: "keyboard-hint",
         });
         localStorage.setItem("player-keyboard-hint", "true");
@@ -233,7 +217,7 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
       inert={!playMode}
     >
       {track && (
-        <OrbitPlayhead id={track.id} storyboardUrl={track.storyboardUrl} value={shown} max={duration} onPreview={setPreview} onCommit={seek} />
+        <OrbitPlayhead onWake={wakeHud} id={track.id} storyboardUrl={track.storyboardUrl} value={shown} max={duration} onPreview={setPreview} onCommit={seek} />
       )}
       <p class="focus-track-announcement sr-only" aria-live="polite">
         {track?.title ?? idleFeatured?.title ?? "rdeluna"}
@@ -273,7 +257,6 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
   const dockItem = track ?? (home ? idleFeatured : undefined);
   return <>
     {hud}
-    {track && !playMode && <button class="visual-view-toggle" onClick={() => enterPlayMode()} title="Show visuals · F" aria-controls="focus-mode">Visuals ↗</button>}
     <ToastHost />
     {dockItem && <Dock item={dockItem} active={!!track} state={state} inert={playMode} />}
   </>;

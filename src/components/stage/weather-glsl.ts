@@ -35,6 +35,12 @@ vec3 wetLines(vec2 d,float lit){
  float psi=atan(d.y,d.x)*winding/6.2831853+n*density*.32;
  derivative*=density*.32;
  derivative+=winding/6.2831853*vec2(-d.y,d.x)/max(.01,r*r);
+#ifdef WEATHER_VISIBLE
+ // Same cached field, distinct contour geometry: relaxed radial rings,
+ // a directional wake, flowing lower rivers, prism fringes, crossing fields.
+ if(mode<1.5){psi=(r+n*warp*.18)*density;derivative=normalize(d)*density+derivative*warp*.56;}
+ if(mode>2.5&&mode<3.5){psi=n*density*.65+d.y*density*.35;derivative=derivative*2.03+vec2(0.,density*.35);}
+#endif
  float gradient=length(derivative);
  float width=uOutflow[0].z;
  float line=wetContour(psi,width,gradient);
@@ -43,6 +49,9 @@ vec3 wetLines(vec2 d,float lit){
  // A single slow outward arrival wave; no beat-frequency full-field flashing.
  float arrival=exp(-pow((r-1.-uWeatherClock.z*.5)/.22,2.))*uWeatherClock.w;
  float mask=smoothstep(.998,1.015,r)*exp(-(r-1.)/max(.1,uOutflow[2].y));
+#ifdef WEATHER_VISIBLE
+ mask=smoothstep(.998,1.015,r)*exp(-(r-1.)/max(.1,uOutflow[2].y*1.45));
+#endif
  if(uWaveCached>.5)mask*=1.-smoothstep(3.5,4.,(r-1.)/max(.1,uOutflow[2].y));
  if(mode>1.5&&mode<2.5)mask*=smoothstep(-.3,.65,d.x/max(r,.01));
  if(mode>2.5&&mode<3.5)mask*=smoothstep(.15,.85,-d.y/max(r,.01));
@@ -60,7 +69,11 @@ vec3 wetLines(vec2 d,float lit){
  // Broad moving contours have a strict radiance ceiling. Bloom-strength
  // light is confined to a screen-space thin limb band, never a wide field.
  float peak=max(light.r,max(light.g,light.b));
+#ifdef WEATHER_VISIBLE
+ light*=min(1.,.12/max(.0001,peak));
+#else
  light*=min(1.,.025/max(.0001,peak));
+#endif
  float limbBand=exp(-pow((r-1.)*uRadius/.008,2.));
  return light+colour*mask*uOutflow[3].x*.9*limbBand;
 }
@@ -74,18 +87,30 @@ float wetStreak(vec2 p,vec2 velocity,float depth,float blur){
   vec2 id=cell+vec2(0.,float(j));float seed=wetHash(id);
   vec2 v=q-id-vec2(.15+.7*seed,.2+.6*wetHash(id+17.));
   float len=(.12+.5*uRainLab[1].x)*(.65+.5*length(velocity));
-  float x=exp(-pow(v.x/(.016+blur*.07),2.));
+  float strandWidth=.016;
+#ifdef WEATHER_VISIBLE
+  strandWidth=.045;
+#endif
+  float x=exp(-pow(v.x/(strandWidth+blur*.07),2.));
   float y=1.-smoothstep(len,len+.08,abs(v.y));
   rain+=x*y*step(seed,clamp(uRainLab[0].y,0.,1.));
  }
  return rain;
 }
 vec3 wetRain(vec2 p,vec2 d,float nearLayer,float mobile,float lit,vec2 parallax){
- float mode=uRainLab[0].x;if(mode<.5||mode>5.5&&mode<6.5||mode>6.5||mode>3.5&&mode<4.5)return vec3(0.);
+ float mode=uRainLab[0].x;
+#ifdef WEATHER_VISIBLE
+ if(mode<.5||mode>5.5&&mode<6.5||mode>3.5&&mode<4.5)return vec3(0.);
+#else
+ if(mode<.5||mode>5.5&&mode<6.5||mode>6.5||mode>3.5&&mode<4.5)return vec3(0.);
+#endif
  float t=uWeatherClock.x;
  vec2 velocity=vec2(uRainLab[0].z+.24*uRainLab[0].w*sin(t*.23+p.y),-1.)*(.2+uRainLab[1].y);
  if(mode>2.5&&mode<3.5){vec2 gravity=-normalize(d+vec2(.001));velocity=gravity*(.2+uRainLab[1].y)+vec2(-gravity.y,gravity.x)*.24;}
  float mask=1.,r=length(d);
+#ifdef WEATHER_VISIBLE
+ if(mode>6.5){velocity*=.12;mask*=smoothstep(.05,.8,-d.y)*exp(-abs(d.x)*.55);}
+#endif
  if(mode>1.5&&mode<2.5)mask=smoothstep(.6,1.,-d.y)*exp(-abs(d.x)*2.)*smoothstep(.98,1.05,r);
  if(mode>4.5&&mode<5.5){
   // A narrow storm band: the lit cloud never covers a quarter of the frame.
@@ -97,6 +122,9 @@ vec3 wetRain(vec2 p,vec2 d,float nearLayer,float mobile,float lit,vec2 parallax)
   if(mobile<.5)sum+=wetStreak(p+vec2(13.,7.)+parallax*.12,velocity,1.,.1)*uRainLab[1].w*.7;
  }else sum=wetStreak(p+vec2(31.,17.)+parallax*.35,velocity,1.8,uRainLab[2].x)*uRainLab[2].y;
  float lighting=mix(.5,.08+.92*lit,uRainLab[2].z)*(1.+uRainLab[3].z);
+#ifdef WEATHER_VISIBLE
+ if(nearLayer<.5)lighting=max(.7,lighting)*2.;
+#endif
  float flash=0.;
  if(mode>4.5&&mode<5.5){float wave=.5+.5*cos(t*6.2831853*uRainLab[3].x);flash=pow(wave,12.)*.10;}
  return uLookRoles[3]*sum*mask*(.16+flash)*lighting;
@@ -114,9 +142,23 @@ export const WEATHER_BODY = /* glsl */ `
   weather+=wetRain(p,d,0.,uMobile,exp(-abs(r-1.)*4.)*litSide,uParallax)*(1.-inside);
   if(uRainLab[0].x>5.5&&uRainLab[0].x<6.5){
    float ash=wetStreak(p+uParallax*.05,vec2(.15,.25),1.,.1);
-   weather+=uLookRoles[2]*ash*uRainLab[0].y*.09*(1.-inside)*exp(-abs(r-1.)*1.3);
+   float ashGain=.09,ashReach=1.3;
+#ifdef WEATHER_VISIBLE
+   ashGain=.28;ashReach=.45;
+#endif
+   weather+=uLookRoles[2]*ash*uRainLab[0].y*ashGain*(1.-inside)*exp(-abs(r-1.)*ashReach);
   }
+#ifdef WEATHER_VISIBLE
+  if(uRainLab[0].x>6.5){
+   float rings=wetContour((r+.08*sin(d.x*5.-uWeatherClock.x*.08))*9.,.012,9.);
+   float pool=smoothstep(.05,.8,-d.y)*smoothstep(1.,1.06,r)*exp(-abs(r-1.)*1.2);
+   weather+=uLookRoles[3]*rings*pool*uRainLab[0].y*.18*(1.-inside);
+  }
+  float weatherFloor=max(.7,uLook.z*uDim)/max(.001,.75+.25*uLook.z);
+  col+=weather*(1.-excl)*weatherFloor;opacity=1.;
+#else
   col+=weather*(1.-excl)*uDim;opacity=1.;
+#endif
  }
 `;
 export const WEATHER_COMPOSITE = /* glsl */ `
@@ -130,10 +172,14 @@ export const WEATHER_COMPOSITE = /* glsl */ `
    vec2 centre=vec2((seed-.5)*uAspect,.65-mod(wetHash(vec2(float(i),9.))+uWeatherClock.x*.013,1.3));
    vec2 delta=(screen-centre)/vec2(.035,.055)/uRainLab[3].y;
    float rr=dot(delta,delta),edge=1.-smoothstep(.55,1.,rr);
-   weatherRim+=exp(-pow((sqrt(rr)-.87)/.07,2.))*.006*uRainLab[0].y;
+   float rimGain=.006,refraction=.007;
+#ifdef WEATHER_VISIBLE
+   rimGain=.04;refraction=.028;
+#endif
+   weatherRim+=exp(-pow((sqrt(rr)-.87)/.07,2.))*rimGain*uRainLab[0].y;
    // A faint finite trail above a sliding drop.
    weatherRim+=exp(-delta.x*delta.x*35.)*smoothstep(.2,1.,delta.y)*(1.-smoothstep(1.,2.5,delta.y))*.001;
-   if(uMistLab.z<.5)weatherUV-=delta*edge*.007*uRainLab[3].y/vec2(uAspect,1.);
+   if(uMistLab.z<.5)weatherUV-=delta*edge*refraction*uRainLab[3].y/vec2(uAspect,1.);
   }
  }
 `;

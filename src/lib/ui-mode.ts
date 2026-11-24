@@ -17,6 +17,9 @@ import {
 export const $ui = atom<UIMode>("browse");
 export const $playMode = atom(false);
 export const $hudAwake = atom(false);
+// Temporarily keep listening in the default menu view. Retain the focus
+// implementation so it can return once the planet visuals are ready.
+export const FOCUS_MODE_ENABLED = false;
 export const STORYBOARD_AUTO = false;
 const FORM_FIELDS =
   "main input:not([type=range]):not([type=button]):not([type=hidden]),main textarea,main select";
@@ -27,9 +30,7 @@ export const STORY_SHOTS = [
 ] as const;
 let bound = false,
   sleepTimer = 0;
-let lastInput = 0,
-  lastExit = -Infinity,
-  shot = 0;
+let shot = 0;
 let restoreFocus: HTMLElement | null = null;
 let browseURL = '';
 export const featuredTrackId = () => initialTracks[0]?.id;
@@ -67,6 +68,7 @@ export function wakeHud() {
 }
 export function enterPlayMode() {
   if (
+    !FOCUS_MODE_ENABLED ||
     $playMode.get() ||
     document.querySelector("dialog[open]")
   )
@@ -100,8 +102,6 @@ export function exitPlayMode() {
   document.documentElement.classList.remove("hud-asleep");
   $playMode.set(false);
   $hudAwake.set(false);
-  lastExit = performance.now();
-  lastInput = lastExit;
   document
     .querySelectorAll<HTMLElement>("main,.rail,.topbar,.site-footer")
     .forEach((el) => (el.inert = false));
@@ -163,13 +163,11 @@ export function bindPlayMode() {
   if (bound) return;
   bound = true;
   bindReducedStoryCaptions();
-  lastInput = performance.now();
   syncMode();
   let down: { x: number; y: number; button: number; touch: boolean; hudAsleep: boolean; dockExpanded:boolean } | null = null;
   document.addEventListener(
     "pointerdown",
     (e) => {
-      lastInput = performance.now();
       down = { x: e.clientX, y: e.clientY, button: e.button, touch: e.pointerType === "touch", hudAsleep:$playMode.get()&&!$hudAwake.get(),dockExpanded:!!document.querySelector('.player-dock[data-expanded="true"]') };
     },
     { capture: true, passive: true },
@@ -213,7 +211,6 @@ export function bindPlayMode() {
     }
   });
   document.addEventListener("keydown", (e) => {
-    lastInput = performance.now();
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "Escape") {
       e.preventDefault();
@@ -227,13 +224,13 @@ export function bindPlayMode() {
     )
       return;
     if ($playMode.get()) {
-      if (e.key.toLowerCase() === "f" && !e.repeat) {
+      if (FOCUS_MODE_ENABLED && e.key.toLowerCase() === "f" && !e.repeat) {
         e.preventDefault();
         exitPlayMode();
       } else wakeHud();
       return;
     }
-    if (e.key.toLowerCase() === "f" && !e.repeat) {
+    if (FOCUS_MODE_ENABLED && e.key.toLowerCase() === "f" && !e.repeat) {
       e.preventDefault();
       enterPlayMode();
     }
@@ -241,13 +238,11 @@ export function bindPlayMode() {
   // Moving a pointer or using touch reveals the controls; focus mode only
   // ends through its exit control, Escape/F, navigation or a sky click.
   window.addEventListener("pointermove", () => {
-    lastInput=performance.now();
     document.documentElement.classList.remove("home-asleep");
     if($playMode.get())wakeHud();
   }, {passive:true});
   for(const name of ["wheel","touchstart"] as const)
     window.addEventListener(name,()=>{
-      lastInput=performance.now();
       if($playMode.get())wakeHud();
     },{passive:true});
   let previous = location.pathname;
@@ -268,7 +263,6 @@ export function bindPlayMode() {
       );
     pendingPrevious = null;
     syncMode();
-    lastInput = performance.now();
   });
   let wasPlaying = false;
   $player.subscribe((s) => {
@@ -278,9 +272,8 @@ export function bindPlayMode() {
     if (started && !document.hidden && !document.querySelector(`${FORM_FIELDS},[data-audio-preview]`)) enterPlayMode();
     if($playMode.get()&&!s.playing&&!s.pending)wakeHud();
   });
-  window.setInterval(() => document.documentElement.classList.toggle('home-asleep',
-    location.pathname==='/' && $player.get().playing && !$playMode.get()
-    && performance.now()-lastInput>=4000 && !document.querySelector(':focus-visible,dialog[open]')), 500);
+  // Keep the default menu visible throughout playback.
+  document.documentElement.classList.remove("home-asleep");
   bindSkyHint();
 }
 function bindSkyHint() {

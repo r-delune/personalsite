@@ -91,7 +91,7 @@ export const prerender = false;
 <script>
   import { SHOWN_STEPS, PASSES, stepsForPass, doneCount, SONG_STAGES, VISUAL_STAGES } from '../../scripts/studio-quality.mjs';
   type Project = { name: string; path: string; sha256:string; missing?: boolean; changedSinceScan?:boolean; confidence: string; review: boolean; locators: { name: string; beats: number }[] | null; aliases?: string[]; freshness?:{ newerCandidates:{path:string;modifiedAt:string;isBackup:boolean;reason:string}[] } };
-  type Track = { weatherCount?:number; id: string; title: string; status: string; notes: string; nextAction: string; albums: string[]; aliases: string[]; src: string; demo: string; version: string; project?: Project; projectProposal?: {path:string;reason:string;confidence:string}; projectVerification:{verified:boolean;confirmedAt:string|null};qualityChecks:Record<string,boolean>; locatorsDone: boolean; skipped?: boolean; parkedAt?: string; visualNotes?: string; songStage:string; visualStage:string; manualVisualStage:string; skipReason:string; gigStageAsked:boolean; siteStatus:string; publicId:number|null; localIds:string[]; selectedLocalId:string; duration:number; versionTags:string[]; versionClip:boolean; versionMissing:boolean; newRenderAt:string; setSavedAfterRender:boolean };
+  type Track = { weatherCount?:number; id: string; title: string; status: string; notes: string; nextAction: string; albums: string[]; aliases: string[]; src: string; demo: string; version: string; project?: Project; projectProposal?: {path:string;reason:string;confidence:string}; projectVerification:{verified:boolean;confirmedAt:string|null};qualityChecks:Record<string,boolean>; locatorsDone: boolean; skipped?: boolean; parkedAt?: string; visualNotes?: string; songStage:string; visualStage:string; manualVisualStage:string; skipReason:string; gigStageAsked:boolean; siteStatus:string; publicId:number|null; localIds:string[]; selectedLocalId:string; duration:number; versionTags:string[]; versionClip:boolean; versionMissing:boolean; newRenderAt:string; shortRender:{title:string;duration:number;fullTitle:string;fullDuration:number}|null; setSavedAfterRender:boolean };
   type State = { revision:number; token:string; tracks:Track[]; albums:Record<string,{trackIds:string[]}> };
   type SiteTrack = { id:number; localId?:string; title:string; duration:number; src:string; hidden:boolean; local:boolean; pending?:boolean; missing?:boolean; newer?:{localId:string;title:string;saved:number}|null };
   type Album = { name:string; year:string; artwork:string; href:string; archived:boolean; onSite:boolean; liveOnSite:boolean; changed:boolean; tracks:SiteTrack[] };
@@ -477,7 +477,7 @@ export const prerender = false;
     meta.textContent=bits.filter(Boolean).join(' · ');
     main.append(title,meta);
     const flags=el('span','flags');
-    const flag=(text:string,cls='')=>flags.append(el('span',`flag ${cls}`,text));
+    const flag=(text:string,cls='')=>{const f=el('span',`flag ${cls}`,text);flags.append(f);return f;};
     if(t){
       const note=siteNote(t);
       if(note==='comes off on publish'){
@@ -490,6 +490,8 @@ export const prerender = false;
       if(t.project?.missing)flag('set missing','flag-warn');else if(t.project?.changedSinceScan)flag('set changed','flag-warn');
       if(t.versionMissing)flag('file missing','flag-warn');
       if(t.versionClip)flag('clip','flag-warn');
+      if(t.shortRender){const f=flag(`newest render only ${time(t.shortRender.duration)}`,'flag-warn');
+        f.title=`${t.shortRender.title} is ${time(t.shortRender.duration)}, but the version in use (${t.shortRender.fullTitle}) is ${time(t.shortRender.fullDuration)}. Probably a partial export: the loop brace or a selection was on. Re-render the full song.`;}
       if(t.projectProposal)flag('suggested set','flag-new');
       if(t.skipped)flag('skipped','flag-undecided');
     }

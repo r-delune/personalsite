@@ -13,18 +13,6 @@
   .identity { min-height: 44px; }
   .rail, .topbar-right > .external-link { display: none; }
   .page-column { margin-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right)); }
-  /* Social links follow the content, leaving the bottom edge for playback. */
-  .site-footer,
-  body[data-section="home"] .site-footer {
-    position: relative;
-    inset: auto;
-    margin: 24px var(--page-gutter) 0;
-    padding-bottom: calc(112px + env(safe-area-inset-bottom));
-    justify-content: flex-start;
-  }
-  .footer-links,
-  body[data-section="home"] .footer-links { justify-content: flex-start; gap: 0 16px; }
-  .footer-links a { min-height: 44px; }
   body:not([data-section="home"]) main { padding-bottom: 24px; }
 
   .player.player-dock {

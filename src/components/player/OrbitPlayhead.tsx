@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { wakeHud } from "../../lib/ui-mode";
 
 /** D-086 superseded in part by Plan 24: keep the seeking contract, draw a
  * bottom-edge hairline. Keyboard and screen-reader seeking use the HUD range. */
 export default function FocusProgress(props: {
   id: string; storyboardUrl?: string | null; value: number; max: number;
+  onWake?: () => void;
   onPreview: (t: number | null) => void; onCommit: (t: number) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -26,15 +26,15 @@ export default function FocusProgress(props: {
   };
   const cancel = () => { dragging.current = false; setPreview(null); props.onPreview(null); };
   return <div ref={box} class="focus-progress" aria-hidden="true"
-    onPointerEnter={wakeHud}
+    onPointerEnter={() => props.onWake?.()}
     onPointerDown={event => {
       if (!props.max || event.button !== 0) return;
       event.currentTarget.setPointerCapture(event.pointerId);
-      dragging.current = true; wakeHud();
+      dragging.current = true; props.onWake?.();
       const t = fraction(event) * props.max; setPreview(t); props.onPreview(t);
     }}
     onPointerMove={event => {
-      wakeHud(); if (!dragging.current) return;
+      props.onWake?.(); if (!dragging.current) return;
       const t = fraction(event) * props.max; setPreview(t); props.onPreview(t);
     }}
     onPointerUp={event => { if (!dragging.current) return; const t = fraction(event) * props.max; cancel(); props.onCommit(t); }}

@@ -3,7 +3,7 @@ import { parseLocator } from './locators.mjs';
 export function normalizeAnchor(name) {
   const text = name.normalize('NFKC').trim();
   const { item } = parseLocator({ name: /^==(?:\s|$)/.test(text) ? text : `== ${text}` });
-  return item.name.toLowerCase();
+  return (item.name||text).toLowerCase();
 }
 
 // Duplicate locator names are ambiguous. Keep their cards visible for manual review.

@@ -170,8 +170,8 @@ test("tempo folds 40–260 BPM, stays bounded and defaults to 120", () => {
 });
 
 
-test("approved playing caps, finite entrance/release, seek suppression and tempo grid", () => {
-  assert.deepEqual([CAPS.drift,CAPS.rim,CAPS.sparkle,CAPS.density,CAPS.atmosphere], [.6,.4,.35,.25,.35]);
+test("plan 30 playing caps, finite entrance/release, seek suppression and tempo grid", () => {
+  assert.deepEqual([CAPS.drift,CAPS.rim,CAPS.sparkle,CAPS.density,CAPS.atmosphere], [.6,.6,.45,.4,.5]);
   const p = new PlayingPresence();
   p.step(.3, "playing");
   assert.equal(p.pulse, 1);

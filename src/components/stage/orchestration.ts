@@ -1,0 +1,40 @@
+import {FACES,faceId} from './faces.ts';
+export interface ScoreLook {stage:number;face:string;nextFace:string;strength:number;fold:number;lead:'key'|'air';fractal:'none'|'brief'|'soft'|'full';gesture:string}
+export function validScoreLook(v:unknown):v is ScoreLook{
+ const s=v as ScoreLook;return !!s&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<=5&&(FACES as readonly string[]).includes(s.face)&&(FACES as readonly string[]).includes(s.nextFace)&&Number.isFinite(s.strength)&&s.strength>=0&&s.strength<=1&&[0,3,5,6,8,12].includes(s.fold)&&['key','air'].includes(s.lead)&&['none','brief','soft','full'].includes(s.fractal)&&typeof s.gesture==='string'&&s.gesture.length<=2000&&Object.keys(s).every(k=>['stage','face','nextFace','strength','fold','lead','fractal','gesture'].includes(k));
+}
+export type FaceTimeline=number[][];
+/** A compact private projection: time, two face IDs, strength, fold, lead. */
+export function faceTimeline(rows:{at:number;look:ScoreLook}[]):FaceTimeline{return rows.map(({at,look})=>[at,faceId(look.face),faceId(look.nextFace),look.strength,look.fold,look.lead==='air'?1:0]);}
+export function sampleFaces(timeline:FaceTimeline,time:number,settle=false){
+ const i=timeline.findLastIndex(row=>row[0]<=time);if(i<0)return null;
+ const row=timeline[i],previous=timeline[Math.max(0,i-1)],f=settle?1:Math.max(0,Math.min(1,(time-row[0])/4)),mix=f*f*(3-2*f);
+ return {a:previous[2],b:row[2],mix,strength:previous[3]+(row[3]-previous[3])*mix,fold:row[4],lead:row[5]};
+}
+const KINDS=['arrival','drop','shift','turn','peak'],BANDS=['low','mid','high'],SOURCES=['manual','feed','score','chapter','suggested','auto','edited'],MOMENTS=['entry','build','breakdown'];
+const ACTS=['intro','rise','peak','release','outro'],CHARACTERS=['still','flowing','driving','bright','deep'];
+export function packMarkers(markers:any[]):any[][]{return markers.map(m=>[m.at,KINDS.indexOf(m.kind),m.strength,BANDS.indexOf(m.band),BANDS.indexOf(m.from),m.minor?1:0,SOURCES.indexOf(m.source),m.time,m.lead??null,m.moment?MOMENTS.indexOf(m.moment):null,m.confidence??null]);}
+export function unpackPrivateStory(story:any):any{
+ if(!story?.markersPacked&&!story?.sectionVisuals)return story;
+ const result={...story};
+ if(story.sectionVisuals){
+  if(!Array.isArray(story.sectionVisuals)||story.sectionVisuals.length!==story.sections?.length)throw Error('Invalid section visuals');
+  result.sections=story.sections.map((s:any,i:number)=>{
+   const row=story.sectionVisuals[i];if(!Array.isArray(row)||row.length>9||[[5,BANDS.length],[6,ACTS.length],[8,CHARACTERS.length]].some(([i,n])=>row[i]!=null&&(!Number.isInteger(row[i])||row[i]<0||row[i]>=n)))throw Error('Invalid section visual row');
+   return {...s,...(row[0]!=null?{look:Array.isArray(row[0])?{palette:row[0]}:row[0]}:{}),...(row[1]!=null?{surface:row[1]}:{}),...(row[2]!=null?{texture:row[2]}:{}),...(row[3]!=null?{signature:row[3]}:{}),...(row[4]!=null?{rain:row[4]}:{}),...(row[5]!=null?{dominant:BANDS[row[5]]}:{}),...(row[6]!=null?{act:ACTS[row[6]]}:{}),...(row[7]!=null?{rung:row[7]}:{}),...(row[8]!=null?{character:CHARACTERS[row[8]]}:{})};
+  });delete result.sectionVisuals;
+ }
+ if(story.markersPacked){result.markers=story.markersPacked.map((r:any[])=>({at:r[0],kind:KINDS[r[1]],strength:r[2],band:BANDS[r[3]],from:BANDS[r[4]],minor:r[5]===1,source:SOURCES[r[6]],time:r[7],...(r[8]!==null?{lead:r[8]}:{}),...(r[9]!==null?{moment:MOMENTS[r[9]]}:{}),...(r[10]!==null?{confidence:r[10]}:{})}));delete result.markersPacked;}
+ return result;
+}
+/** Lossless local transport only. Authoring keeps readable, named controls. */
+export function packSectionVisuals(story:any):any{
+ const result=structuredClone(story),rows:any[]=[];
+ for(const section of result.sections){
+  const look=section.look&&Object.keys(section.look).length===1?section.look.palette:section.look;
+  const row=[look??null,section.surface??null,section.texture??null,section.signature??null,section.rain??null,section.dominant===undefined?null:BANDS.indexOf(section.dominant),section.act===undefined?null:ACTS.indexOf(section.act),section.rung??null,section.character===undefined?null:CHARACTERS.indexOf(section.character)];
+  while(row.length&&row.at(-1)===null)row.pop();rows.push(row);
+  for(const key of ['look','surface','texture','signature','rain','dominant','act','rung','character'])delete section[key];
+ }
+ result.sectionVisuals=rows;return result;
+}

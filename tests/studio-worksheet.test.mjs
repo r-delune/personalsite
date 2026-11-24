@@ -49,7 +49,7 @@ test('quality gates are manual and working-set confirmation is tied to a fingerp
  const lib={revision:0,tracks:[track],albums:{},history:[]};
  assert.equal(Object.values(qualityFor(track)).filter(Boolean).length,0);
  updateWorksheet(lib,{revision:0,action:'edit',id:'a',expectedProjectSha256:track.project.sha256,patch:{qualityChecks:{groove:true,locators:true},projectVerified:true}});
- assert(qualityFor(track).groove);assert(qualityFor(track).locators);assert.equal(QUALITY_STEPS.length,15);
+ assert(qualityFor(track).groove);assert(qualityFor(track).locators);assert.equal(QUALITY_STEPS.length,16);
  assert(verificationFor(track).verified);assert(!verificationFor(track,false).verified);
  track.project.sha256='b'.repeat(64);assert(!verificationFor(track).verified);
  assert.throws(()=>updateWorksheet(lib,{revision:0,action:'edit',id:'a',patch:{qualityChecks:{invented:true}}}),/Invalid quality/);

@@ -26,6 +26,11 @@ test('saved timeline survives card compilation while public projection strips it
  const timeline=weatherTimeline({story:{sections},cards:doc.shotCards,majors:[]});const rebuilt=JSON.parse(JSON.stringify({sections,weather:timeline}));assert.equal(rebuilt.weather.find((w:{at:number})=>w.at===10).value.lines,'exhale');assert.equal(stripWeather(rebuilt).weather,undefined);assert.equal(doc.shotCards[0].weather.lines,'exhale');
  const prepared=prepareWeatherTimeline(timeline);assert.equal(sampleWeatherTimeline(prepared,12).mix,.5);assert.equal(sampleWeatherTimeline(prepared,12).to.line,'exhale');assert.equal(sampleWeatherTimeline(prepared,4).to.line,'off');assert.deepEqual(sampleWeatherTimeline(prepared,12),sampleWeatherTimeline(prepared,12));
 });
+test('a scrub settles saved weather immediately without changing the normal four-second transition',()=>{
+ const plan=prepareWeatherTimeline([{at:0,value:{...weather,rain:'veil'}},{at:20,value:{...weather,lines:'interference',rain:'off'}}]);
+ assert(sampleWeatherTimeline(plan,20.01).mix<.01);
+ const destination=sampleWeatherTimeline(plan,20.01,true);assert.equal(destination.mix,1);assert.equal(destination.to.line,'interference');assert.equal(destination.to.rain,'off');
+});
 test('atomic save enforces revisions, preserves last-good and marks analysis stale',async()=>{
  const root=await mkdtemp(join(tmpdir(),'weather-workbench-'));try{
  const file=join(root,'.local-tracks/authoring/song.json'),doc={shotCards:[card(0)]};await mkdir(join(root,'.local-tracks/authoring'),{recursive:true});await writeFile(file,JSON.stringify(doc));await writeFile(join(root,'.local-tracks/manifest.json'),JSON.stringify({entries:{abc:{storyboardStale:false}}}));

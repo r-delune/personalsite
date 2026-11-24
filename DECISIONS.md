@@ -150,6 +150,12 @@ Newest first. Each entry records the decision, who made it and why. Changing a *
 | D-114 | 2026-11-19 | **PROPOSED** — Keep continuous rain disabled after the visible-cohort prototype produced variable paired GPU results exceeding the +0.3 ms budget in one pair. | Plan 18 C4 stop condition | Prototype code reuses existing rain uniforms and geometry. Its current measurement does not approve enabling the motif. The report retains the data and options. |
 | D-115 | 2026-11-19 | **PROPOSED** — Use the existing transport for local album review, with native-audio tails at the handovers. Cache held-frame stills by recording, card and look recipe. | Plan 18 C7–C8 | All eight handovers were exercised with real recordings after seeks to their endings. Full-length listening, physical-phone review and actual Tailscale access checks remain to be completed. |
 
+## Faces prototype (19 November 2026)
+
+| ID | Date | Decision | Basis | Consequence |
+| --- | --- | --- | --- | --- |
+| D-116 | 2026-11-19 | **PROPOSED** — Add a local-only face shader prototype and shared analytic-gradient simplex noise. Keep original noise/curl and normal playback unchanged. | Plan 21 Phase 1 | Faces require an explicit development query. New noise and curl require separate flags until rendered evidence passes. No authored material is regenerated. |
+
 
 ## Rain and outflow lab (20 November 2026)
 
@@ -172,9 +178,41 @@ Newest first. Each entry records the decision, who made it and why. Changing a *
 | --- | --- | --- | --- | --- |
 | D-121 | 2026-11-20 | **PROPOSED — Brian’s review pending.** Keep analytic weather lab-only after the M1 cost measurements exceed the targets. Bound broad moving line radiance and confine bloom-strength light to a thin limb band; retain the initial failed luminance screen and corrected maximum-control results. | Plan 22 Parts 5–6 | CODEX-WEATHER.md contains the review table, private clips, paired costs and limits. Weather-off shader sources match the controlled baseline, but native pixel rerenders were not byte-identical even for the baseline repeat. Nothing is promoted into songs or deployed. |
 
+## First-impression continuation (20 November 2026)
+
+| ID | Date | Decision | Basis | Consequence |
+| --- | --- | --- | --- | --- |
+| D-122 | 2026-11-20 | **PROPOSED — verification incomplete.** Use native-time, seed-stable section light sweeps and rotation plus a quiet-rung sparkle floor. Infer bar-aligned spectral minors only into unowned gaps, preserving authored minors. | Plan 24 Part B | No new renderer passes. The selected-reference rerun and rendered safety/ceiling checks remain blocked by approval-service usage limits; the isolated GPU result exceeded +0.3 ms. Do not describe this part as accepted. |
+| D-123 | 2026-11-20 | **PROPOSED — Brian’s A/B review pending.** Add a runtime-only Outhere alternative behind opener=1, with a near-eclipse opening, development at 28 s, peak at 64 s, and dark-limb ending using existing effects. | Plan 24 Part C | Preserve source cards byte-for-byte and leave the album role untouched. The separate permanent hook/soft-peak proposal is unapplied. Exhale and new faces are not silently promoted. |
+
 
 ## Waves workbench (21 November 2026)
 
 | ID | Date | Decision | Basis | Consequence |
 | --- | --- | --- | --- | --- |
 | D-124 | 2026-11-21 | **PROPOSED — workbench implementation for review.** Store additive, validated weather snapshots on shot cards, with optimistic revisions, reviewed-card confirmation, fill-only bulk saves and last-good writes. Render saved looks only in development with seek-pure four-second field crossfades. | Plan 25 Part 0 | One song picker resolves explicit studio/public recording links. Private authoring is separate from the public storyboard projection; no wave ladder or fractals are enabled until the Part 1 cost gate passes. |
+
+## Vũ orchestration (21 November 2026)
+
+| ID | Date | Decision | Basis | Consequence |
+| --- | --- | --- | --- | --- |
+| D-125 | 2026-11-21 | **PROPOSED** — Treat plain locator names as majors; coalesce plain labels within eight seconds and nearby numerical/duplicate labels within four seconds. Keep strict explicit grammar and tempo-automation failures. | Plan 26 Part A | Raw labels become private notes. Ignore and report markers outside the selected recording rather than discarding every usable locator. Cloud Again stays at Brian's selected 5:07. |
+| D-126 | 2026-11-21 | **PROPOSED** — Keep strong boundaries and supplement long gaps using existing score-band changes, bar-snapped, with a sixteen-second floor. Persist manual subdivisions separately; later locators replace them. | Plan 26 Part A | Source audio and Ableton sets are read-only. Reviewed source cards remain byte-identical. |
+| D-127 | 2026-11-21 | **PROPOSED** — Score Vũ as one weather cycle, with rules 8–10, revision-bound preview/apply, draft-only cards, private face pins, and explicit unsupported-wave/fractal notices. | Plan 26 Parts B–C | No production projection or deployment. Missing performance approval is not inferred from the existence of score data. |
+| D-128 | 2026-11-21 | **PROPOSED — separate timing proposal requested by Brian.** Select the 56-second Outhere_DN2x_SAFECM261 recording and its matching set; keep the original 1:44 authoring document and seven reviewed cards intact. | Short-render clarification in this chat | New draft timings are separate; the Plan 26 1:44 table must be re-anchored and its discrepancies reported. |
+
+## Cloud Again rain and quiet brightness (22 November 2026)
+
+| ID | Date | Decision | Basis | Consequence |
+| --- | --- | --- | --- | --- |
+| D-129 | 2026-11-22 | **PROPOSED — implementation and visual review pending.** Set Cloud Again's opening veil to amount .6 / lit .2, then .4 / .2 through Motif 2; retain the rain-off instruction at 62.95s. Keep the orphan cards at 22, 124 and 190 seconds because they do not coincide with compiled section starts and therefore do not create weather segments. | Brian supplied Plan 28 | Use revision-checked authoring saves, last-good copies and the existing private rebuild. No rain shader change is authorized by this proposal. |
+| D-130 | 2026-11-22 | **PROPOSED — implementation and visual review pending.** Raise ARC_RUNGS light for rung 1 to .50 and rung 2 to .62; soften runtime exposure to .75+.25×arc-light. | Brian supplied Plan 28 | Rungs 3–5 and the energy modulation remain unchanged. Preserve the composite text ceiling. Capture full-album 1 Hz minima and paired stills, inspect the home index and dock, and repeat Roundy/Sa Pa peak screening. Brian runs checks before any commit; publish and deploy nothing. |
+| D-131 | 2026-11-22 | **PROPOSED — draft visual review pending.** Give each selected Vũ draft a validated authoring palette override and per-card palette/texture/world controls. Compile draft cards on both the private board and immutable local bundle paths. Use existing selectWorlds limits (35% coverage, one Earth passage, no repeated adjacent world); list substitutions. | Brian supplied Plan 29 | Cover extraction remains the fallback for tracks without overrides. Original reviewed/redo/source cards remain untouched. Large private timelines use a lossless indexed transport rather than dropping authored texture or colour to fit 6 KiB. |
+| D-132 | 2026-11-22 | **PROPOSED — scrub review pending.** Raise rung 1/2 chroma to .65/.85 and settle the selected section's palette/texture after a seek through the existing handoff, retaining ordinary native-time transitions and reviewed full-section builds. | Plan 29 | Capture every section, 30-second real scrub drags and before/after GPU samples on port 4358. No draft is promoted to production; Brian's checks precede commits. |
+
+## Visibility floor — plan 30 (23 November 2026)
+
+| ID | Date | Decision | Basis | Consequence |
+| --- | --- | --- | --- | --- |
+| D-133 | 2026-11-23 | **PROPOSED — Claude's implemented values retained; screen verification pending.** Supersede D-069/D-070 response caps and plan-28/29 rung light/chroma values in D-130/D-132. Retain the current base surface .42, rim .8, atmosphere .45, dust .42, idle colour .35 and exposure 1.35; CAPS rim .6, sparkle .45, density .4, atmosphere .5 and texture .35; rung light .70/.80/.88/.94/1 and chroma .85/.95/1/1/1, with Claude's current glint values unchanged. Exposure uses .85+.15×light. WEATHER_VISIBLE is enabled throughout development unless weather-visibility=0. | Brian's explicit Plan 30 instruction; Claude edited params.ts/runtime.ts directly | Preserve these values without retuning or applying patches/claude-30-visibility.patch. Plan 29 stops after the in-flight preset measurement. Brian's test/check/build result is required before the plan-26–29 commits; the two identified NumPy mix-ingest environment failures are recorded exceptions. Then perform only Plan 30's specified comparison, text/peak/GPU gates and floor regressions. No audio/ALS changes, publication or deployment. |
+| D-134 | 2026-11-24 | Enable authored section looks automatically in development when the loaded storyboard contains saved looks; retain explicit look=0/1 overrides. Show the desktop dock expand control at all times. | Brian reports missing controls and unchanged visuals in the normal home/menu view | Verified on Brian's port 4357: Kohnut Charm playback and seeking show saved visuals beside the index and behind the open navigation menu. Sometimes Rain++ Position moves from Motif 1 at 0:20 to Reveal 1 at 3:00 with changed palette and surface. Async seek feedback retains the requested section label. Production gating and D-133 values remain intact. Evidence: artifacts/plan30/playback-ui/. |

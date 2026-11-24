@@ -12,7 +12,7 @@ export function stopAlbumWatch() {
   stopWatch?.();
 }
 
-export async function watchAlbum(tracks: MediaItem[], crossfadeSeconds = 4) {
+export async function watchAlbum(tracks: MediaItem[], crossfadeSeconds = 4, windows?: {start:number;end:number;fade?:number}[]) {
   if (!import.meta.env.DEV || !tracks.length) return;
   stopAlbumWatch();
   tracks.forEach(registerDevMedia);
@@ -48,7 +48,7 @@ export async function watchAlbum(tracks: MediaItem[], crossfadeSeconds = 4) {
       cleanup();
   });
   stopWatch = stop;
-  await playTrack(tracks[0].id, 0, tracks[0].href);
+  await playTrack(tracks[0].id, windows?.[0]?.start??0, tracks[0].href);
   if (stopped) return;
   armed = true;
   if (!$player.get().playing) {
@@ -57,19 +57,22 @@ export async function watchAlbum(tracks: MediaItem[], crossfadeSeconds = 4) {
   }
   async function tick() {
     if (stopped) return;
-    const remaining = audio!.duration - audio!.currentTime;
-    if (index === tracks.length - 1 && audio!.ended) {
+    const remaining = (windows?.[index]?.end??audio!.duration) - audio!.currentTime;
+    const fadeSeconds=windows?.[index]?.fade??crossfadeSeconds;
+    if (index === tracks.length - 1 && (audio!.ended||remaining<=0)) {
       cleanup();
+      pause();
       return;
     }
     if (
       !transition &&
       audio!.readyState >= 3 &&
       remaining > 0 &&
-      remaining <= crossfadeSeconds &&
+      remaining <= Math.max(.05,fadeSeconds) &&
       index + 1 < tracks.length
     ) {
       transition = true;
+      if(fadeSeconds===0){index++;await playTrack(tracks[index].id,windows?.[index]?.start??0,tracks[index].href);transition=false;if(!stopped)frame=requestAnimationFrame(()=>void tick());return;}
       const previous = tracks[index],
         start = audio!.currentTime;
       tail = new Audio(previous.src);
@@ -86,7 +89,7 @@ export async function watchAlbum(tracks: MediaItem[], crossfadeSeconds = 4) {
         tail.volume = $player.get().volume;
         audio!.volume = 0;
         index++;
-        await playTrack(tracks[index].id, 0, tracks[index].href);
+        await playTrack(tracks[index].id, windows?.[index]?.start??0, tracks[index].href);
         if (stopped) {
           tail?.pause();
           return;
@@ -95,7 +98,7 @@ export async function watchAlbum(tracks: MediaItem[], crossfadeSeconds = 4) {
         const began = performance.now(),
           length = Math.max(
             0.25,
-            Math.min(crossfadeSeconds, tail.duration - tail.currentTime),
+            Math.min(fadeSeconds, tail.duration - tail.currentTime),
           );
         await new Promise<void>((resolve) => {
           const fade = () => {
@@ -140,4 +143,14 @@ export async function watchAlbum(tracks: MediaItem[], crossfadeSeconds = 4) {
     if (!stopped) frame = requestAnimationFrame(() => void tick());
   }
   frame = requestAnimationFrame(() => void tick());
+}
+
+/** 20s tail + 24s head - 4s overlap = 40s per join, then cut to next join. */
+export function watchHandovers(tracks:MediaItem[]){
+ const queue:MediaItem[]=[],windows:{start:number;end:number;fade:number}[]=[];
+ for(let i=0;i<tracks.length-1;i++){
+  queue.push(tracks[i],tracks[i+1]);
+  windows.push({start:Math.max(0,tracks[i].duration-20),end:tracks[i].duration,fade:4},{start:0,end:Math.min(24,tracks[i+1].duration),fade:0});
+ }
+ return watchAlbum(queue,4,windows);
 }

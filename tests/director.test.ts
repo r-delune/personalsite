@@ -89,7 +89,7 @@ test('persistent marker values are prepared once and match clock selection',()=>
 
 test('uniform adapter reserves beat-rim headroom inside both total gain limits',()=>{
   const frame=createDirectorFrame();frame.channels[1]=1;frame.budget=1;frame.act=1;
-  const uniforms=()=>({uTexture:{value:new Vector4()},uGesture:{value:new Vector4()},uWeather:{value:new Vector4()},uBeat:{value:new Vector4(0,0,1,1)},uRimGain:{value:1.4},uSparkle:{value:.22*1.35},uRadius:{value:1},uColour:{value:1},uMarker:{value:new Vector4()}} as unknown as StageUniforms);
-  const normal=uniforms();applyDirector(frame,normal,CAPS,1,1,false,false);assert.ok(normal.uRimGain.value+.12<=1.4+1e-6);
+  const uniforms=()=>({uTexture:{value:new Vector4()},uGesture:{value:new Vector4()},uWeather:{value:new Vector4()},uBeat:{value:new Vector4(0,0,1,1)},uRimGain:{value:1+CAPS.rim},uSparkle:{value:.22*(1+CAPS.sparkle)},uRadius:{value:1},uColour:{value:1},uMarker:{value:new Vector4()}} as unknown as StageUniforms);
+  const normal=uniforms();applyDirector(frame,normal,CAPS,1,1,false,false);assert.ok(normal.uRimGain.value+.12<=1+CAPS.rim+1e-6);
   const preview=uniforms();applyDirector(frame,preview,CAPS,1,1,false,true);assert.ok(preview.uRimGain.value+.12<=1.55+1e-6);
 });

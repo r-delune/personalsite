@@ -28,7 +28,7 @@ try{
   await page.routeWebSocket('**',s=>s.close());
   await page.route('**/data/storyboards/mix-roam-mix-2026.json',r=>r.fulfill({json:story}));
   if(score)await page.route('**/data/roam-mix-2026.*.score.json',r=>r.fulfill({json:score}));
-  await page.goto(`${labUrl}/lab?look=${process.argv.includes('--look=1')?'1':'0'}&mock=0&camera=fixed&seed=26&quality=1&inscriptions=1`);
+  await page.goto(`${labUrl}/lab?look=${process.argv.includes('--look=1')?'1':'0'}&curl=${process.argv.includes('--curl=1')?'1':'0'}&mock=0&camera=fixed&seed=26&quality=1&inscriptions=1`);
   await page.waitForFunction(()=>window.__lab?.controller?.continuityFrame);
   await page.evaluate(duration=>{const l=window.__lab;l.state.duration=duration;l.state.playing=false;l.state.phase='playing';l.writer.transport('playing',l.state.pos,duration);l.writer.ui('storyboard');},story.sections.at(-1).end);
   await page.evaluate(()=>window.__lab.controller.refreshMusicData());

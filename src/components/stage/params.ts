@@ -62,25 +62,25 @@ export interface SceneParams {
  */
 export const CAPS = {
   drift: 0.6,
-  rim: 0.4,
-  sparkle: 0.35,
-  density: 0.25,
-  atmosphere: 0.35,
-  atmosphereC: 0.35,
+  rim: 0.6,
+  sparkle: 0.45,
+  density: 0.4,
+  atmosphere: 0.5,
+  atmosphereC: 0.5,
   /** Ambient texture amplitude while playing (D-069). */
-  texture: 0.2,
+  texture: 0.35,
 } as const;
 
 const base: SceneParams = {
   driftSpeed: 0.03,
   spinSpeed: 0.009,
-  surfaceAlpha: 0.26,
-  rimAlpha: 0.62,
-  atmoIntensity: 0.3,
+  surfaceAlpha: 0.42,
+  rimAlpha: 0.8,
+  atmoIntensity: 0.45,
   atmoThickness: 0.035,
-  dustAlpha: 0.32,
+  dustAlpha: 0.42,
   sparkle: 0.22,
-  idleColour: 0,
+  idleColour: 0.35,
   breathDrift: 0.6,
   breathRim: 0.16,
   arcRim: 0.1,
@@ -95,7 +95,7 @@ const base: SceneParams = {
   ringTurnsPerItem: 0.35,
   grain: 0.012,
   vignette: 0.22,
-  exposure: 1.15,
+  exposure: 1.35,
 };
 
 export const VARIANTS: Record<
@@ -170,9 +170,9 @@ export function variantFromString(value: string | null | undefined): VariantId {
 
 /** Plan F provisional values, all light multipliers <= the existing baseline. */
 export const ARC_RUNGS = [
-  {light:.32,chroma:.4,stream:0,glints:.35,camera:1},
-  {light:.48,chroma:.7,stream:.22,glints:.5,camera:1},
-  {light:.65,chroma:1,stream:.45,glints:.7,camera:1},
-  {light:.82,chroma:1,stream:.7,glints:.85,camera:1.025},
+  {light:.70,chroma:.85,stream:0,glints:.45,camera:1},
+  {light:.80,chroma:.95,stream:.22,glints:.6,camera:1},
+  {light:.88,chroma:1,stream:.45,glints:.75,camera:1},
+  {light:.94,chroma:1,stream:.7,glints:.88,camera:1.025},
   {light:1,chroma:1,stream:1,glints:1,camera:1.045},
 ] as const;

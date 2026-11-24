@@ -15,14 +15,9 @@ export function bindAppNavigation() {
   const scopes = createTransitionCleanup();
   let finish = () => {};
   let activeTransition: ViewTransition | undefined;
-  let reveal = { finished: Promise.resolve<unknown>(undefined) };
   const routeClosedDialogs = new WeakSet<HTMLDialogElement>();
   // A fresh interaction takes priority over a decorative snapshot in flight.
   const interrupt = () => activeTransition?.skipTransition();
-  document.addEventListener("pointermove", interrupt, {
-    capture: true,
-    passive: true,
-  });
   document.addEventListener("pointerdown", interrupt, {
     capture: true,
     passive: true,
@@ -153,25 +148,8 @@ export function bindAppNavigation() {
     const event = raw as Swap;
     const currentFinish = finish;
     const transition = event.viewTransition;
-    const root = event.newDocument.documentElement;
-    const rows = Array.from(
-      event.newDocument.querySelectorAll<HTMLElement>("main [data-row]"),
-    )
-      .filter((row) => !row.parentElement?.closest("[data-row]"))
-      .slice(0, 6);
-    root.classList.add("route-enter");
-    rows.forEach((row, i) => row.setAttribute("data-route-row", String(i)));
-    scopes.add(() => {
-      root.classList.remove("route-enter");
-      // Astro copies root attributes; it does not move the incoming <html> node.
-      document.documentElement.classList.remove("route-enter");
-      rows.forEach((row) => row.removeAttribute("data-route-row"));
-    });
-    const currentReveal = { finished: Promise.resolve<unknown>(undefined) };
-    reveal = currentReveal;
     activeTransition = transition;
-    const complete = async () => {
-      await currentReveal.finished;
+    const complete = () => {
       currentFinish();
       if (activeTransition === transition) activeTransition = undefined;
     };
@@ -180,14 +158,6 @@ export function bindAppNavigation() {
   });
   document.addEventListener("astro:after-swap", () => {
     syncRail();
-    const animations = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        "main, main .page-title, main .route-body, main [data-route-row]",
-      ),
-    ).flatMap((element) => element.getAnimations());
-    reveal.finished = Promise.allSettled(
-      animations.map((animation) => animation.finished),
-    );
   });
   document.addEventListener("astro:page-load", () => {
     syncRail();

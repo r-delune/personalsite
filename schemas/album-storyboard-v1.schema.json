@@ -51,9 +51,15 @@
           "additionalProperties": {
             "type": "string",
             "minLength": 1
+          },
+          "propertyNames": {
+            "pattern": "^(?:[1-9]|10)$"
           }
         }
       }
+    },
+    "orchestration": {
+      "type": "object"
     }
   },
   "$defs": {

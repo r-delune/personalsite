@@ -1,0 +1,142 @@
+diff -ru a/src/components/stage/params.ts b/src/components/stage/params.ts
+--- a/src/components/stage/params.ts	2026-11-23 01:40:03.670000594 +0000
++++ b/src/components/stage/params.ts	2026-11-23 01:40:03.691000594 +0000
+@@ -62,25 +62,25 @@
+  */
+ export const CAPS = {
+   drift: 0.6,
+-  rim: 0.4,
+-  sparkle: 0.35,
+-  density: 0.25,
+-  atmosphere: 0.35,
+-  atmosphereC: 0.35,
++  rim: 0.6,
++  sparkle: 0.45,
++  density: 0.4,
++  atmosphere: 0.5,
++  atmosphereC: 0.5,
+   /** Ambient texture amplitude while playing (D-069). */
+-  texture: 0.2,
++  texture: 0.35,
+ } as const;
+ 
+ const base: SceneParams = {
+   driftSpeed: 0.03,
+   spinSpeed: 0.009,
+-  surfaceAlpha: 0.26,
+-  rimAlpha: 0.62,
+-  atmoIntensity: 0.3,
++  surfaceAlpha: 0.42,
++  rimAlpha: 0.8,
++  atmoIntensity: 0.45,
+   atmoThickness: 0.035,
+-  dustAlpha: 0.32,
++  dustAlpha: 0.42,
+   sparkle: 0.22,
+-  idleColour: 0,
++  idleColour: 0.35,
+   breathDrift: 0.6,
+   breathRim: 0.16,
+   arcRim: 0.1,
+@@ -95,7 +95,7 @@
+   ringTurnsPerItem: 0.35,
+   grain: 0.012,
+   vignette: 0.22,
+-  exposure: 1.15,
++  exposure: 1.35,
+ };
+ 
+ export const VARIANTS: Record<
+@@ -170,9 +170,9 @@
+ 
+ /** Plan F provisional values, all light multipliers <= the existing baseline. */
+ export const ARC_RUNGS = [
+-  {light:.50,chroma:.65,stream:0,glints:.35,camera:1},
+-  {light:.62,chroma:.85,stream:.22,glints:.5,camera:1},
+-  {light:.65,chroma:1,stream:.45,glints:.7,camera:1},
+-  {light:.82,chroma:1,stream:.7,glints:.85,camera:1.025},
++  {light:.70,chroma:.85,stream:0,glints:.45,camera:1},
++  {light:.80,chroma:.95,stream:.22,glints:.6,camera:1},
++  {light:.88,chroma:1,stream:.45,glints:.75,camera:1},
++  {light:.94,chroma:1,stream:.7,glints:.88,camera:1.025},
+   {light:1,chroma:1,stream:1,glints:1,camera:1.045},
+ ] as const;
+diff -ru a/src/components/stage/runtime.ts b/src/components/stage/runtime.ts
+--- a/src/components/stage/runtime.ts	2026-11-23 01:40:03.673000594 +0000
++++ b/src/components/stage/runtime.ts	2026-11-23 01:40:03.691000594 +0000
+@@ -650,7 +650,7 @@
+     const f=hitFrame,p=import.meta.env.DEV&&soloHitPlan&&performance.now()-soloHitAt<7000?1:directorPresence,r=reduced();
+     const s=f.strike*p,st=f.settle*p,inh=f.inhale*p,up=f.dir>0,down=f.dir<0;
+     tickFlash=Math.max(0,tickFlash-dt*4);
+-    built.composite.uniforms.uExposure.value=params.exposure*(1-.08*inh+(up?.16:down?.04:.08)*s-(down?.12*st:0)+.35*tickFlash)*(arcFrame.active?.75+.25*arcFrame.light:1);
++    built.composite.uniforms.uExposure.value=params.exposure*(1-.08*inh+(up?.16:down?.04:.08)*s-(down?.12*st:0)+.35*tickFlash)*(arcFrame.active?.85+.15*arcFrame.light:1);
+     const contribution=composition.transients;
+     contribution.hit=f;contribution.hitPresence=p;contribution.reduced=r;
+     contribution.rippleStrength=params.rippleStrength;contribution.rippleAngle=Math.atan2(-pose.cy,-pose.cx)-1.1;
+diff -ru a/src/components/stage/weather-glsl.ts b/src/components/stage/weather-glsl.ts
+--- a/src/components/stage/weather-glsl.ts	2026-11-23 01:40:03.677000594 +0000
++++ b/src/components/stage/weather-glsl.ts	2026-11-23 01:40:03.692000594 +0000
+@@ -60,7 +60,7 @@
+  // Broad moving contours have a strict radiance ceiling. Bloom-strength
+  // light is confined to a screen-space thin limb band, never a wide field.
+  float peak=max(light.r,max(light.g,light.b));
+- light*=min(1.,.025/max(.0001,peak));
++ light*=min(1.,.15/max(.0001,peak));
+  float limbBand=exp(-pow((r-1.)*uRadius/.008,2.));
+  return light+colour*mask*uOutflow[3].x*.9*limbBand;
+ }
+@@ -81,7 +81,9 @@
+  return rain;
+ }
+ vec3 wetRain(vec2 p,vec2 d,float nearLayer,float mobile,float lit,vec2 parallax){
+- float mode=uRainLab[0].x;if(mode<.5||mode>5.5&&mode<6.5||mode>6.5||mode>3.5&&mode<4.5)return vec3(0.);
++ float mode=uRainLab[0].x;if(mode<.5||mode>5.5&&mode<6.5||mode>3.5&&mode<4.5)return vec3(0.);
++ // after-rain (7): sparse, slow last drops behind its mist.
++ float afterRain=mode>6.5?.35:1.;
+  float t=uWeatherClock.x;
+  vec2 velocity=vec2(uRainLab[0].z+.24*uRainLab[0].w*sin(t*.23+p.y),-1.)*(.2+uRainLab[1].y);
+  if(mode>2.5&&mode<3.5){vec2 gravity=-normalize(d+vec2(.001));velocity=gravity*(.2+uRainLab[1].y)+vec2(-gravity.y,gravity.x)*.24;}
+@@ -96,16 +98,17 @@
+   sum=wetStreak(p+parallax*.04,velocity,.65,0.)*uRainLab[1].z*.55;
+   if(mobile<.5)sum+=wetStreak(p+vec2(13.,7.)+parallax*.12,velocity,1.,.1)*uRainLab[1].w*.7;
+  }else sum=wetStreak(p+vec2(31.,17.)+parallax*.35,velocity,1.8,uRainLab[2].x)*uRainLab[2].y;
+- float lighting=mix(.5,.08+.92*lit,uRainLab[2].z)*(1.+uRainLab[3].z);
++ // Even floor so rain reads behind the globe, not only at the limb.
++ float lighting=max(.45,mix(.5,.08+.92*lit,uRainLab[2].z))*(1.+uRainLab[3].z);
+  float flash=0.;
+  if(mode>4.5&&mode<5.5){float wave=.5+.5*cos(t*6.2831853*uRainLab[3].x);flash=pow(wave,12.)*.10;}
+- return uLookRoles[3]*sum*mask*(.16+flash)*lighting;
++ return uLookRoles[3]*sum*mask*(.4+flash)*lighting*afterRain;
+ }
+ vec3 wetMist(vec2 d,float lit){
+  float r=length(d);if(uMistLab.x<.001||r<1.)return vec3(0.);
+  float n=faceFbm(vec4(d*2.+vec2(0.,-uWeatherClock.x*.025),uWeatherClock.x*.02,8.),2.,.48,2.13);
+  float mask=exp(-(r-1.)*4.)*smoothstep(.99,1.06,r)*(.5+.5*n);
+- return uLookRoles[3]*mask*uMistLab.x*(.025+.045*lit);
++ return uLookRoles[3]*mask*uMistLab.x*(.09+.12*lit);
+ }
+ `;
+ export const WEATHER_BODY = /* glsl */ `
+@@ -114,7 +117,7 @@
+   weather+=wetRain(p,d,0.,uMobile,exp(-abs(r-1.)*4.)*litSide,uParallax)*(1.-inside);
+   if(uRainLab[0].x>5.5&&uRainLab[0].x<6.5){
+    float ash=wetStreak(p+uParallax*.05,vec2(.15,.25),1.,.1);
+-   weather+=uLookRoles[2]*ash*uRainLab[0].y*.09*(1.-inside)*exp(-abs(r-1.)*1.3);
++   weather+=uLookRoles[2]*ash*uRainLab[0].y*.3*(1.-inside)*exp(-abs(r-1.)*1.3);
+   }
+   col+=weather*(1.-excl)*uDim;opacity=1.;
+  }
+@@ -130,10 +133,10 @@
+    vec2 centre=vec2((seed-.5)*uAspect,.65-mod(wetHash(vec2(float(i),9.))+uWeatherClock.x*.013,1.3));
+    vec2 delta=(screen-centre)/vec2(.035,.055)/uRainLab[3].y;
+    float rr=dot(delta,delta),edge=1.-smoothstep(.55,1.,rr);
+-   weatherRim+=exp(-pow((sqrt(rr)-.87)/.07,2.))*.006*uRainLab[0].y;
++   weatherRim+=exp(-pow((sqrt(rr)-.87)/.07,2.))*.03*uRainLab[0].y;
+    // A faint finite trail above a sliding drop.
+-   weatherRim+=exp(-delta.x*delta.x*35.)*smoothstep(.2,1.,delta.y)*(1.-smoothstep(1.,2.5,delta.y))*.001;
+-   if(uMistLab.z<.5)weatherUV-=delta*edge*.007*uRainLab[3].y/vec2(uAspect,1.);
++   weatherRim+=exp(-delta.x*delta.x*35.)*smoothstep(.2,1.,delta.y)*(1.-smoothstep(1.,2.5,delta.y))*.006;
++   if(uMistLab.z<.5)weatherUV-=delta*edge*.018*uRainLab[3].y/vec2(uAspect,1.);
+   }
+  }
+ `;

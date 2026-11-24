@@ -3,7 +3,7 @@ import { applyShotCards, cardPlacements } from './album-storyboard.mjs';
 import {resolveStructure,applyArcLadder} from './arc-ladder.mjs';
 import surfaceMap from '../inputs/surface-worlds.json' with {type:'json'};
 import {selectWorlds,validSurfaceOverrides} from './surface-worlds.mjs';
-import {compileAuthoring} from './track-authoring.mjs';
+import {compileAuthoring,validateAuthoring} from './track-authoring.mjs';
 import { scoreSections } from './director-score.mjs';
 import signatureMap from '../inputs/signatures.json' with {type:'json'};
 import { isSignature } from '../src/components/stage/signatures.ts';
@@ -121,15 +121,16 @@ function scoreMean(score, start, end) {
  * @param {any} item
  * @param {any} score
  * @param {string[]} palette
- * @param {{cues?: object|null, layers?: object|null, authoring?: any, albumTrack?: any, signature?:any, refinedHits?:any, surfaceLog?:any, surfaceSummary?:any, surfaceWorlds?:any, evidenceLog?:any}} [options]
+ * @param {{cues?: object|null, layers?: object|null, authoring?: any, albumTrack?: any, signature?:any, refinedHits?:any, surfaceLog?:any, surfaceSummary?:any, surfaceWorlds?:any, sectionPlan?:any, evidenceLog?:any}} [options]
  */
 export function makeStoryboard(item, score, palette, options = {}) {
+  if(options.authoring?.palette){validateAuthoring(options.authoring);palette=[...options.authoring.palette];}
   const {cues = null, layers = null}=options;
   const duration=item.duration;
   const locatorStructure=resolveStructure(item,options);
   if(locatorStructure)item={...item,boundariesSec:locatorStructure.majors.map(m=>m.t),boundariesSource:"locators"};
   let cardPoints=null;
-  if(options.authoring?.cardsOnly&&!cues&&options.authoring.shotCards?.length){
+  if(options.authoring?.cardsOnly&&!locatorStructure&&!options.sectionPlan&&!options.authoring.sectionPlan&&!cues&&options.authoring.shotCards?.length){
     const boundaries=cardPlacements(options.authoring.shotCards,locatorStructure?.majors??[],duration).filter(row=>row.active).map(row=>row.t);
     cardPoints=boundaries;
     item={...item,boundariesSec:boundaries,boundariesSource:'manual'};
@@ -140,8 +141,8 @@ export function makeStoryboard(item, score, palette, options = {}) {
   const mixMood=item.id?.startsWith("mix:")?resolveMixMood(item):null;
   let selected=cues?cues.markers.map(m=>({time:m.at,at:m.at,source:m.source,minor:false,kind:m.kind,strength:m.strength})).sort((a,b)=>a.at-b.at):locatorStructure?locatorStructure.majors.filter(m=>m.t>0).map(m=>({time:m.t,source:'feed',minor:false})):markerPoints(item,scored);
   if(mixMood&&cues)selected=[...selected,...markerPoints(item,scored).filter(m=>m.source==='chapter'&&!selected.some(c=>c.time===m.time)).map(m=>({...m,at:m.time}))].sort((a,b)=>a.time-b.time);
-  const points=cardPoints??(locatorStructure?locatorStructure.majors.map(m=>m.t):mixMood?(item.tracklist||[]).filter(c=>!c.suggested).map(c=>c.at):cues?selected.map(m=>m.at):selected.length?selected.filter(m=>!m.minor).map(m=>m.time):[duration/4,duration/2,duration*3/4]);
-  const clean=[0,...[...new Set(points.filter(n=>Number.isFinite(n)&&n>0&&n<duration))].sort((a,b)=>a-b),duration];
+  const points=(options.sectionPlan??options.authoring?.sectionPlan)?.starts.map(s=>s.at)??cardPoints??(locatorStructure?locatorStructure.majors.map(m=>m.t):mixMood?(item.tracklist||[]).filter(c=>!c.suggested).map(c=>c.at):cues?selected.map(m=>m.at):selected.length?selected.filter(m=>!m.minor).map(m=>m.time):[duration/4,duration/2,duration*3/4]);
+  const clean=[0,...[...new Set(points.filter(n=>Number.isFinite(n)&&n>0&&n<duration-.01))].sort((a,b)=>a-b),duration];
   const sections=[]; const shots=[]; let previous=-1; const poseCounts=[0,0,0,0,0];
   const {bpm,beatStartAtSec:origin,beatSource}=preferredBeat(item,layers);
   const bar=bpm?240/bpm:0;
@@ -201,7 +202,7 @@ export function makeStoryboard(item, score, palette, options = {}) {
   // Reviewed authoring composes before the additive ladder; it owns its sections.
   const authored=options.authoring&&!cues?compileAuthoring(options.authoring,result,score):result;
   applyArcLadder(authored,scored,locatorStructure,cues?'reviewed':locatorStructure?'locators':'inferred',cues?null:options.albumTrack);
-  if(options.authoring?.shotCards&&!cues)applyShotCards(authored,options.authoring.shotCards,locatorStructure?.majors ?? options.authoring.anchors?.map(anchor=>({name:anchor.name,t:anchor.seconds})) ?? [],options.albumTrack);
+  if(options.authoring?.shotCards&&!cues)applyShotCards(authored,options.authoring.shotCards,locatorStructure?.majors ?? options.authoring.anchors?.map(anchor=>({name:anchor.name,t:anchor.seconds})) ?? options.authoring.sectionPlan?.starts.filter(s=>s.source==='locators').map(s=>({name:s.label,t:s.at})) ?? [],options.albumTrack);
   if(cues?.signature!==undefined)authored.arc.signatureOverride=true;
   if(cues?.markers.some(m=>m.kind==='peak'))delete authored.arc.peakInferred;
   if(authored!==result) {
@@ -228,7 +229,9 @@ export function makeStoryboard(item, score, palette, options = {}) {
     if(section.act==='rise')delete section.act;
     if(!section.texture&&section.character===(section.energy<.3?'still':'flowing'))delete section.character;
   }
-  for(let i=result.sections.length-1;i>=0&&Buffer.byteLength(JSON.stringify(result))+1>=6144;i--)delete result.sections[i].texture;
+  for(let i=result.sections.length-1;i>=0&&Buffer.byteLength(JSON.stringify(result))+1>=6144;i--){
+    if(!options.authoring?.shotCards?.some(c=>c.texture&&Math.abs(c.anchor.fallbackT-result.sections[i].start)<.01))delete result.sections[i].texture;
+  }
   // Keep the established compiler shape for its un-authored JS callers.
   return /** @type {Omit<typeof result,"sections"> & import("../src/components/stage/storyboard.ts").Storyboard & {arc: import("../src/components/stage/arc-ladder.ts").ArcPlan}} */(result);
 }

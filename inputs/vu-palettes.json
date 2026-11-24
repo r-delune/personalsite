@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "status": "draft",
+  "tracks": {
+    "site:188754103": {"palette": ["#b9d9d3", "#e3bd83"], "reason": "Pale open air and a warm dry limb; hand over into coast."},
+    "roam:1073": {"palette": ["#64b7aa", "#dabc77"], "reason": "Turquoise coast and sunlit sand; settle before cloud."},
+    "site:188666117": {"palette": ["#889eb7", "#c1b5a6"], "reason": "Steel cloud and muted warm light; cool toward the rain motif."},
+    "site:188631895": {"palette": ["#67a7b8", "#9fa9ce"], "reason": "Rain blue with a light violet companion; keep the title motif airy."},
+    "site:188666104": {"palette": ["#d29c63", "#9e725c"], "reason": "Compact rhythmic copper and warm earth before the wet night city."},
+    "roam:726": {"palette": ["#827bae", "#d480a1"], "reason": "Night-city indigo and reflected rose light; dark handover."},
+    "roam:982": {"palette": ["#79b4ab", "#b1c4a1"], "reason": "Soft jade aftermath and sage air for the drift after the midpoint."},
+    "roam:229": {"palette": ["#d59e6c", "#cc7862"], "reason": "Heat and embers lift toward the closer."},
+    "draft:cf7edf2db44c": {"palette": ["#d3bd7e", "#6fb8c3"], "reason": "Bright gold and storm cyan recap the warm/cool album arc; the largest peak, then exhale."}
+  }
+}

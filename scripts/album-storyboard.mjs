@@ -1,3 +1,7 @@
+import {validScoreLook,unpackPrivateStory} from '../src/components/stage/orchestration.ts';
+import {validPalette} from './section-visuals.mjs';
+import {selectWorlds,validSurface} from './surface-worlds.mjs';
+import {planSections,actLabels} from './section-plan.mjs';
 import {validWeatherCard} from '../src/components/stage/weather-cards.ts';
 import {
   readFile,
@@ -31,6 +35,10 @@ const fail = (message) => {
   throw Object.assign(Error(message), { status: 400 });
 };
 export function validateCard(card) {
+  if(card?.palette!==undefined&&!validPalette(card.palette))fail('Invalid section palette');
+  if(card?.surface!==undefined&&!validSurface(card.surface))fail('Invalid section surface');
+  if(card?.texture!==undefined&&(!Array.isArray(card.texture)||card.texture.length!==5||card.texture.some(v=>!Number.isFinite(v)||v<0||v>1)))fail('Invalid section texture');
+  if(card?.orchestration!==undefined&&!validScoreLook(card.orchestration))fail("Invalid orchestration look");
   if(card?.weather!==undefined&&!validWeatherCard(card.weather))fail("Invalid weather look");
   if (
     !card ||
@@ -41,7 +49,7 @@ export function validateCard(card) {
       (typeof card.anchor.locator !== "string" ||
         !card.anchor.locator.trim())) ||
     !CARD_STATUSES.includes(card.status) ||
-    !["locators", "inferred"].includes(card.source) ||
+    !["locators", "inferred", "inferred-split", "manual", "score"].includes(card.source) ||
     (card.source === "locators" && !card.anchor.locator) ||
     typeof card.signature !== "boolean" ||
     !["auto", "off"].includes(card.rain) ||
@@ -75,7 +83,9 @@ export function validateCard(card) {
   )
     fail("Choose an existing cover tone");
   const allowed = [
-      "weather",
+    "palette", "surface", "texture",
+    "orchestration",
+    "weather",
     "anchor",
     "rung",
     "character",
@@ -134,7 +144,7 @@ export function validateAlbum(album) {
   if (
     Object.entries(album.album.ruleOverrides).some(
       ([key, reason]) =>
-        !/^[1-5]$/.test(key) || typeof reason !== "string" || !reason.trim(),
+        !/^(?:[1-9]|10)$/.test(key) || typeof reason !== "string" || !reason.trim(),
     )
   )
     fail("Album rule overrides need a reason");
@@ -187,7 +197,12 @@ export function applyShotCards(story, cards, majors = [], settings = null) {
     section.signature = card.signature;
     section.rain = card.rain;
     if (card.paletteEmphasis) section.paletteEmphasis = card.paletteEmphasis;
+    if (card.palette) section.look = {...section.look,palette:[...card.palette]};
+    if (card.texture) section.texture = [...card.texture];
   }
+  const worlds={};
+  for(const {card,t,active} of placements){if(!active||!card.surface)continue;const index=story.sections.findIndex(s=>Math.abs(s.start-t)<.01);if(index>=0)worlds[index]=card.surface;}
+  if(Object.keys(worlds).length)selectWorlds(story,null,story.title,worlds);
   if (settings) {
     const peak = story.sections.find(
       (section) =>
@@ -333,6 +348,11 @@ export function proposeCards({
       },
       rung: section.rung,
       character: section.character || "flowing",
+      ...(old?.card.weather ? {weather:structuredClone(old.card.weather)} : {}),
+      ...(old?.card.orchestration ? {orchestration:structuredClone(old.card.orchestration)} : {}),
+      ...(old?.card.palette ? {palette:structuredClone(old.card.palette)} : {}),
+      ...(old?.card.surface ? {surface:structuredClone(old.card.surface)} : {}),
+      ...(old?.card.texture ? {texture:structuredClone(old.card.texture)} : {}),
       ...(old?.card.paletteEmphasis
         ? { paletteEmphasis: old.card.paletteEmphasis }
         : {}),
@@ -408,7 +428,7 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
       Math.abs(score.duration - selected.duration) > 2
     )
       fail(`Stale selected-version analysis for ${tune.title}`);
-    const automatic = await readJSON(join(bundle, "storyboard.json"));
+    const automatic = unpackPrivateStory(await readJSON(join(bundle, "storyboard.json")));
     const found =
       documents.find(({ doc }) => doc.track?.id === selected.localId) ||
       documents.find(({ doc }) => doc.track?.stableId === id);
@@ -449,7 +469,9 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
         ((marker.beats - origin) * 60) /
         (inspection.bpm || authoring?.bpm || 120),
     }));
-    const locatorReport = parseLocators(locators, selected.duration);
+    const inRange=locators.filter(marker=>Number.isFinite(marker.t)&&marker.t>=0&&marker.t<selected.duration-.01);
+    const locatorReport = parseLocators(inRange, selected.duration);
+    for(const marker of locators.filter(marker=>!inRange.includes(marker)))locatorReport.warnings.push(`Outside selected render: ${marker.name} at ${marker.t.toFixed(2)}s`);
     if (inspection.errors?.length)
       locatorReport.errors.push(...inspection.errors);
     const structure = locatorReport.errors.length
@@ -462,6 +484,7 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
         ? authoring
         : null;
     const settings = album.tracks[id];
+    const sectionPlan=reviewed?null:planSections(automatic.sections,score,inspection.bpm||automatic.bpm,structure?.majors||[],authoring?.sectionPlan);
     const story = makeStoryboard(
       {
         id: selected.localId,
@@ -470,7 +493,9 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
         duration: selected.duration,
         bpm: inspection.bpm || reviewed?.bpm,
         structure,
-        boundariesSec: structure
+        boundariesSec: sectionPlan
+          ? sectionPlan.starts.map(section=>section.at)
+          : structure
           ? structure.majors.map((major) => major.t)
           : reviewed
             ? reviewed.anchors.map((anchor) => anchor.seconds)
@@ -478,8 +503,10 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
       },
       score,
       palette,
-      { authoring: reviewed, albumTrack: settings },
+      { authoring: reviewed??(authoring?.cardsOnly?authoring:null), albumTrack: settings, sectionPlan },
     );
+    const labels=actLabels(story.sections.map(section=>section.start),selected.duration);
+    story.sections.forEach((section,i)=>{const planned=sectionPlan?.starts.find(s=>Math.abs(s.at-section.start)<.01),major=structure?.majors.find(m=>Math.abs(m.t-section.start)<.01);section.label=major?.name||reviewed?.anchors.find(a=>Math.abs(a.seconds-section.start)<.01)?.name||planned?.label||labels[i];section.source=planned?.source||(reviewed?'reviewed':'detected');section.note=major?.name||planned?.note||'';});
     const cards = authoring?.shotCards || tune.shotCards || [];
     const doc = authoring || {
       version: 1,
@@ -503,6 +530,7 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
       selected,
       project: tune.project,
       settings,
+      orchestration:album.orchestration?.tracks?.[id],
       duration: selected.duration,
       palette,
       score,
@@ -517,6 +545,7 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
         })) ||
         [],
       locatorReport,
+      sectionPlan,
       cards,
       doc,
       file: found?.file || join(directory, `${id.replace(":", "-")}.json`),

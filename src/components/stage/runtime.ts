@@ -1,5 +1,10 @@
+import {unpackWeather} from './weather-cards.ts';
+import {unpackPrivateStory,sampleFaces,type FaceTimeline} from './orchestration.ts';
 import {prepareWeatherTimeline,sampleWeatherTimeline,type WeatherTimeline} from './weather-timeline.ts';
+import {inferMinors} from '../../../scripts/infer-minors.mjs';
+import {prepareLife,sampleLife,openerStory,openerLight,type LifePlan} from './first-impression.ts';
 import { createWeatherDrive } from "./weather-drive.ts";
+import { faceId } from "./faces.ts";
 import {LOOK_RINGS,prepareLookRoles,sampleLookRoles,lookFraming} from './look-pass.ts';
 import {arcAt,createArcFrame} from './arc-ladder.ts';
 import {prepareEmber,emberAt,emberColour,createEmberFrame,type EmberPlan} from './ember.ts';
@@ -94,6 +99,8 @@ export interface StageController {
   previewWeather(settings:unknown):void;
   weatherBeat():void;
   playWeatherLooks(enabled:boolean):void;
+  previewLife(enabled:boolean):void;
+  previewFaces(settings:Record<string,string>):void;
   reviewLook(enabled:boolean):void;
   continuityReference(view:{width:number;height:number;cx:number;cy:number;radius:number}):number[];
   continuityVertex(source:string|null):void;
@@ -148,7 +155,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   let renderer: import("three").WebGLRenderer;
   const weatherLab=import.meta.env.DEV && (location.pathname==='/lab/weather'||location.pathname==='/lab'&&query.get('weather-lab')==='1');
   const weatherDrive=import.meta.env.DEV?createWeatherDrive():null;
-  let savedWeather:WeatherTimeline=[],watchWeather=!weatherLab;
+  let savedWeather:WeatherTimeline=[],savedFaces:FaceTimeline=[],watchWeather=!weatherLab;
   const weatherPhone=weatherLab&&query.get('phone')==='1';
   const mobile = weatherPhone||matchMedia("(max-width: 767px)").matches;
   try {
@@ -164,7 +171,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     renderer.outputColorSpace = three.SRGBColorSpace;
     renderer.toneMapping = three.ACESFilmicToneMapping;
     renderer.autoClear = false;
-    built = buildScene(renderer, { mobile, seed: DEFAULT_SEED, flow: query.get('flow')==='1', weather:import.meta.env.DEV,weatherField:query.get('wave-field')!=='analytic' });
+    built = buildScene(renderer, { mobile, seed: DEFAULT_SEED, flow: query.get('flow')==='1', weather:import.meta.env.DEV,weatherField:query.get('wave-field')!=='analytic',weatherVisibility:query.get('weather-visibility')!=='0' });
   } catch (error) {
     host.dataset.renderer = "poster";
     console.warn("Ambient scene using static fallback.", error);
@@ -185,6 +192,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   let flarePlan:FlarePlan=null;const flareA=new Float32Array(48),flareB=new Float32Array(48);
   const ringVariant=query.get('rings')==='a'?1:query.get('rings')==='b'?2:query.get('rings')==='c'?3:0;
   const lookTarget={x:0,y:0,radius:1},lookCamera={scale:1,x:0},lookBasePose={cx:0,cy:0,r:1,calm:1};
+  let lifeEnabled=query.get('life')!=='0';const lifeFrame={angle:0,spin:0};let lifePlan:LifePlan|null=null;
   let rolePlan:ReturnType<typeof prepareLookRoles>|null=null,releaseLight=DEFAULT_LIGHT_Z,releaseAzimuth=.94,releaseSide=.5;
   host.dataset.look=lookEnabled?'1':'0';
   document.documentElement.dataset.look=lookEnabled?'1':'0';
@@ -194,13 +202,14 @@ async function start(options: StageOptions): Promise<StageController | null> {
   let motionTimeline:MotionTimeline|null=null;
   let outgoingPlanVersion=0, outgoingTime=0, renderedTime=0;
   const nativeFeatures={energy:0,low:0,mid:0,high:0,playing:1};
-  let reconstruct=false;
+  let reconstruct=false,seekLookSection=-1;
   const presentationClock=()=>isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)&&bridge.getSnapshot().itemId?bridge.getSnapshot().positionSec*1000:performance.now();
   function requestHandoff(){outgoing.capture();outgoingTime=renderedTime;outgoingPlanVersion=planVersion;handoff.request();}
   function prepareMotion(){
     const s=bridge.getSnapshot(),candidate=bridge.getScoreWindow(0,s.durationSec??0);
     const score=candidate&&scoreMatchesDuration(candidate.duration,s.durationSec)?candidate:null;
     motionTimeline=s.durationSec?prepareMotionTimeline(s.durationSec,score?.data.energy??null,score?.rateHz??4,params,directorPlan,hitPlan,score?.data):null;
+    if(lifeEnabled&&story?.arc&&story.arc.source!=='reviewed'&&score){const minors=inferMinors(story,score);if(minors.length){story.arc.minors=[...story.arc.minors,...minors].sort((a,b)=>a-b);story.arc.minorSources=[...(story.arc.minorSources??[]),...minors.map(at=>({at,source:'inferred' as const}))].slice(0,12);}}
     emberPlan=prepareEmber(score?.data.energy,score?.rateHz??4,score?.data.low);
     flowPlan=flowEnabled?prepareFlow(emberPlan,s.durationSec??0,ladderEnabled?story:null):null;
     flarePlan=flaresEnabled?prepareFlares(story as FlareStory,s.durationSec??0,{level:emberPlan?.level??null,rateHz:emberPlan?.rateHz,tripMax:flareTripMax,tripOverride:flareTrip,bpm:story?.bpm??bridge.getItemMeta()?.bpm,beatStart:story?.beatStartAtSec??bridge.getItemMeta()?.beatStartAtSec}):null;
@@ -325,7 +334,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const request = ++storyRequest;
     const sameItem=storyItem===id;
     storyItem = id;
-    if(!sameItem){story=null;directorPlan=null;signaturePlan=null;hitPlan=null;}
+    if(!sameItem){story=null;directorPlan=null;signaturePlan=null;hitPlan=null;seekLookSection=-1;}
     captionKey = ""; markerHit=null; suppressUntil=-1;
     instrumentLayers=null;
     if (!id) return;
@@ -350,14 +359,16 @@ async function start(options: StageOptions): Promise<StageController | null> {
           ? `/__local-tracks/data/${id.slice(6)}/storyboard.json`
           : `/data/storyboards/${id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`);
         const r = await fetch(storyURL,{cache:import.meta.env.DEV?'no-store':'default'});
-        const json: unknown = r.ok ? await r.json() : null;
+        const json: unknown = r.ok ? unpackPrivateStory(await r.json()) : null;
         data = validStoryboard(json) ? json : null;
       } catch { data = null; }
       storyCache.set(id, data);
     }
+    if(data&&lifeEnabled)data=structuredClone(data);
     if(import.meta.env.DEV&&weatherDrive&&!id.startsWith('mix:')){
-      try{const r=await fetch(`/__lab/weather-workbench?id=${encodeURIComponent(id)}&story=1`,{cache:'no-store'});const json=r.ok?await r.json():null;if(request===storyRequest)savedWeather=prepareWeatherTimeline(validStoryboard(json)&&(!itemDuration||Math.abs(json.sections.at(-1)!.end-itemDuration)<.05)?json.weather??[]:[]);}catch{if(request===storyRequest)savedWeather=[];}
+      try{const r=await fetch(`/__lab/weather-workbench?id=${encodeURIComponent(id)}&story=1`,{cache:'no-store'});const json=r.ok?unpackPrivateStory(await r.json()):null;if(request===storyRequest){const valid=validStoryboard(json)&&(!itemDuration||Math.abs(json.sections.at(-1)!.end-itemDuration)<.05);savedWeather=prepareWeatherTimeline(valid?(json.weatherPacked?unpackWeather(json.weatherPacked):json.weather??[]):[]);savedFaces=valid?json.faceScore??[]:[];if(valid)data=json;}}catch{if(request===storyRequest){savedWeather=[];savedFaces=[];}}
     }
+    data=openerStory(data,query.get('opener')==='1');
     if(data) { try { await prepareJourney(data); } catch { data=null; } }
     const layers=await pendingLayers;
     if (destroyed || request !== storyRequest) return;
@@ -365,6 +376,13 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(bridge.getSnapshot().positionSec>0)requestHandoff();
     layerEnvelopes.seek(bridge.getSnapshot().positionSec);
     story = data;
+    // Saved development looks must play on the normal home URL too.
+    // Keep explicit comparison overrides and production review gating intact.
+    if(import.meta.env.DEV&&!query.has('look')){
+      lookEnabled=!!story?.sections.some(section=>section.look);
+      host.dataset.look=document.documentElement.dataset.look=lookEnabled?'1':'0';
+    }
+    if(story&&bridge.getSnapshot().positionSec>0)seekLookSection=storyboardAt(story,bridge.getSnapshot().positionSec).section;
     reconstruct=true;
     planVersion++;journal?.event(JUMP_EVENTS.load);
     if(arcStrip){
@@ -375,6 +393,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       }
     }
     sectionLooks=story?prepareSectionLooks(story,ladderEnabled):null;
+    lifePlan=prepareLife(story);
     rolePlan=story?prepareLookRoles(story,query.get('colour')==='alternate'):null;
     const releaseSeed=hashString(bridge.getItemMeta()?.releaseKey??story?.title??id??'idle')/4294967295;
     releaseSide=releaseSeed;
@@ -637,7 +656,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const f=hitFrame,p=import.meta.env.DEV&&soloHitPlan&&performance.now()-soloHitAt<7000?1:directorPresence,r=reduced();
     const s=f.strike*p,st=f.settle*p,inh=f.inhale*p,up=f.dir>0,down=f.dir<0;
     tickFlash=Math.max(0,tickFlash-dt*4);
-    built.composite.uniforms.uExposure.value=params.exposure*(1-.08*inh+(up?.16:down?.04:.08)*s-(down?.12*st:0)+.35*tickFlash)*(arcFrame.active?.5+.5*arcFrame.light:1);
+    built.composite.uniforms.uExposure.value=params.exposure*(1-.08*inh+(up?.16:down?.04:.08)*s-(down?.12*st:0)+.35*tickFlash)*(arcFrame.active?.85+.15*arcFrame.light:1);
     const contribution=composition.transients;
     contribution.hit=f;contribution.hitPresence=p;contribution.reduced=r;
     contribution.rippleStrength=params.rippleStrength;contribution.rippleAngle=Math.atan2(-pose.cy,-pose.cx)-1.1;
@@ -670,10 +689,13 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const storyMode = isListeningSurface(snap.ui,snap.route);
     if (storyMode && snap.itemId !== storyItem) void loadStory(snap.itemId,false,snap.ui==='storyboard');
     arcAt(storyMode?story:null,snap.positionSec,arcFrame,ladderEnabled);
-    const sectionLook=storyMode&&story&&storyItem===snap.itemId&&sectionLooks?sectionLookAt(sectionLooks,snap.positionSec,sectionLookFrame):null;
+    const settledSection=story?storyboardAt(story,snap.positionSec).section:-1;
+    if(seekLookSection!==settledSection)seekLookSection=-1;
+    const sectionLook=storyMode&&story&&storyItem===snap.itemId&&sectionLooks?sectionLookAt(sectionLooks,snap.positionSec,sectionLookFrame,seekLookSection>=0):null;
     const directing=directorEnabled&&storyMode&&!!directorPlan;
     if(directing)directorAt(directorPlan!,snap.positionSec,reduced(),directorFrame,directorSuppressedAt);
     else {directorFrame.surface.fill(0);directorFrame.texture.fill(0);directorFrame.channels.fill(0);directorFrame.hero=-1;directorFrame.budget=0;}
+    if(directing&&seekLookSection>=0)directorFrame.texture.set(directorPlan!.textures[seekLookSection]);
     const soloActive=import.meta.env.DEV&&soloAt>=0&&now-soloAt<(previewSeconds(soloKind)+.7)*1000&&soloKind>=0;
     const signatureSoloActive=import.meta.env.DEV&&signatureSolo!==null&&signatureSolo!=='none'&&now-signatureSoloAt<12000;
     if(signatureSoloActive){
@@ -957,7 +979,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const tintStrength = smooth.scalar("bandStrength", enteringBand === u.uBandTint.value.x ? 1 : 0, dt, .18);
     if (tintStrength < .03) u.uBandTint.value.x = enteringBand;
     u.uBandTint.value.set(u.uBandTint.value.x, tintStrength * (enteringBand ? .65*shiftEnvelope*(1-visualDrop)*env.colour*(journey?Math.min(1,(amount ?? 0)*4):1) : 0),0,0);
-    u.uSpin.value = spin;
+    sampleLife(lifeEnabled?lifePlan:null,snap.positionSec,reduced(),lifeFrame);
+    u.uSpin.value = spin+lifeFrame.spin;
     u.uDrift.value = drift;
     u.uTwinkle.value = twinkle;
     u.uDisturb.value = disturb;
@@ -994,13 +1017,15 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uSeedPhase.value.set(seedPhase.x, seedPhase.y, seedPhase.z);
     // Sun upper right, slightly behind: a terminator crosses the visible limb
     // and the side nearest the content stays dark.
-    const la = lookEnabled?releaseAzimuth:Math.atan2(0.68, 0.5);
+    const la = (lookEnabled?releaseAzimuth:Math.atan2(0.68, 0.5))+lifeFrame.angle*.35;
     if (!reduced()) lightZ = approach(lightZ, moonTarget, dt, 2);
     eclipseAt(eclipseEnabled&&lookEnabled?eclipsePlan:null,snap.positionSec,reduced(),eclipseFrame);
     u.uEclipse.value.set(eclipseFrame.amount,eclipseFrame.bead);
     // Eclipse swings the key light behind the globe (z → -.93) along the same azimuth.
     const z0=lookEnabled?releaseLight:lightZ,ez=eclipseFrame.amount*eclipseFrame.amount*(3-2*eclipseFrame.amount);
-    const z=z0+(-.93-z0)*ez,xy = Math.sqrt(Math.max(0,1 - z * z));
+    const movingZ=Math.cos(Math.acos(Math.max(-1,Math.min(1,z0)))+lifeFrame.angle);
+    const zBase=movingZ+(-.93-movingZ)*ez;
+    const z=query.get('opener')==='1'&&story?.title.trim().toLowerCase()==='outhere'?openerLight(snap.positionSec,zBase):zBase,xy = Math.sqrt(Math.max(0,1 - z * z));
     u.uLightDir.value.set(Math.cos(la) * xy, Math.sin(la) * xy, z);
     // ~8 px of depth at the near layer, ~2 px on the planet
     parallax.x = approach(parallax.x, parallax.tx, dt, 0.9);
@@ -1029,7 +1054,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const textEdge=Math.max(0,Math.min(1,textAge/.6,(textEnd-textAge)/.6));
     composition.transients.textCalm=inscriptionActive?textEdge*textEdge*(3-2*textEdge)*u.uInscriptionFade.value:0;
     composition.persistent.authoredPalette=sectionLook?storyPalette:null;
-    composition.persistent.fixedCamera=fixedCamera;
+    // Home keeps its menu framing while the full music-driven effects run.
+    composition.persistent.fixedCamera=fixedCamera||(snap.route==='home'&&snap.ui!=='storyboard');
     composition.persistent.cx=homePose.cx;composition.persistent.cy=homePose.cy;composition.persistent.radius=homePose.r;
     if(!env.hold||reduced()) {
       const f=directorFrame.surface;
@@ -1134,10 +1160,26 @@ async function start(options: StageOptions): Promise<StageController | null> {
   let moonX=-1,moonY=-1,moonR=-1;
   const rootStyle=document.documentElement.style;
   function commitControls(dt:number){
+    const scoreFace=import.meta.env.DEV&&(watchWeather||weatherLab)?sampleFaces(savedFaces,bridge.getSnapshot().positionSec,seekLookSection>=0):null;
+    const enabled=import.meta.env.DEV && query.has('face') && query.get('face')!=='off';
+    u.uFaceEnabled.value=enabled?1:0;
+    u.uFaceNoise.value=import.meta.env.DEV&&query.get('noise')==='1'?1:0;
+    u.uCurlEnabled.value=import.meta.env.DEV&&query.get('curl')==='1'?1:0;
+    if(enabled){
+      u.uFace.value.set(faceId(query.get('face')),faceId(query.get('face-b')??query.get('face')),Math.max(0,Math.min(1,Number(query.get('face-mix')??0))),Math.max(0,Math.min(1,Number(query.get('strength')??.7))));
+      u.uFaceMod.value.set(Number(query.get('fold'))||0,Math.max(0,Math.min(1,Number(query.get('warp')??.3))),0,Math.max(0,Math.min(1,Number(query.get('glow')??.3))));
+      u.uFaceParams.value.set(Math.max(.3,Math.min(5,Number(query.get('scale')??2))),Math.max(0,Math.min(2,Number(query.get('speed')??1))),Math.max(0,Math.min(1,Number(query.get('depth')??.5))),Math.max(0,Math.min(1,Number(query.get('intensity')??.5))));
+      u.uFaceClock.value=reduced()?0:u.uFlow.value;
+    }
+    if(scoreFace&&!query.has('face')){
+      u.uFaceEnabled.value=1;u.uFace.value.set(scoreFace.a,scoreFace.b,reduced()?1:scoreFace.mix,scoreFace.strength);
+      u.uFaceMod.value.set(scoreFace.fold,.3,scoreFace.lead===1?.35:-.35,.3);u.uFaceParams.value.set(2,1,.5,.5);u.uFaceClock.value=reduced()?0:bridge.getSnapshot().positionSec*.12;
+    }
     const p=composition.phases;
     p.spin=u.uSpin.value;p.drift=u.uDrift.value;p.twinkle=u.uTwinkle.value;p.flow=u.uFlow.value;p.pulse=u.uPulse.value;p.life=u.uLifeTime.value;p.orbit=u.uOrbit.value;
+    composition.lifeFloor=lifeEnabled&&!reduced();
     composeControls(u,renderU,composition,controlsDraft.copy);
-    if(weatherLab&&!watchWeather&&!fixedCamera){renderU.uCenter.value.set(mobile?0:.45,mobile?.4:.06);renderU.uRadius.value=mobile?Math.min(.65,renderU.uAspect.value*.72):.65;}
+    if(weatherLab&&!document.body.classList.contains('watching')&&!fixedCamera){renderU.uCenter.value.set(mobile?0:.45,mobile?.4:.06);renderU.uRadius.value=mobile?Math.min(.65,renderU.uAspect.value*.72):.65;}
     if(weatherLab&&!bridge.getSnapshot().itemId)renderU.uLook.value.set(1,1,1,3);
     const cx=renderU.uCenter.value.x,cy=renderU.uCenter.value.y,radius=renderU.uRadius.value,px=renderU.uParallax.value.x,py=renderU.uParallax.value.y;
     const held=handoff.holdOld;handoff.step(dt);if(handoff.holdOld)outgoing.copy();renderU.uPathFade.value=handoff.alpha;
@@ -1155,7 +1197,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       const weatherMusic={time:snap.positionSec,playing:snap.phase==='playing',energy:f.energy,low:f.low,mid:f.mid,high:f.high,build:sectionLookFrame.build,breakdown:!!story?.sections[sectionLookFrame.index]?.break,marker:renderU.uMarker.value.y>.1?1:0,beat:renderU.uBeat.value.w};
       renderU.uWeatherMix.value=0;
       if(watchWeather){
-        const sample=sampleWeatherTimeline(savedWeather,snap.positionSec);
+        const sample=sampleWeatherTimeline(savedWeather,snap.positionSec,seekLookSection>=0);
         weatherSecond.uLightDir.value.copy(renderU.uLightDir.value);weatherSecond.uEclipse.value.copy(renderU.uEclipse.value);
         weatherDrive.configure(reduced()?sample.to:sample.from);weatherDrive.frame(renderU,dt,reduced(),mobile,weatherMusic);
         weatherLightA.copy(renderU.uLightDir.value);weatherEclipseA.copy(renderU.uEclipse.value);
@@ -1359,6 +1401,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       journal?.event(JUMP_EVENTS.seek);
       requestHandoff();
       reconstruct=true;
+      seekLookSection=story?storyboardAt(story,s.positionSec).section:-1;
       cameraTransition=-1;
       inscriptions.seek(s.positionSec);
       presence.seek();
@@ -1377,7 +1420,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }),
     bridge.subscribe("itemchange", (s) => {
       journal?.event(JUMP_EVENTS.item);
-      requestHandoff();motionTimeline=null;savedWeather=[];storyRequest++;
+      requestHandoff();motionTimeline=null;savedWeather=[];savedFaces=[];storyRequest++;
       surfaceExitMood.copy(u.uSurfaceMood.value);surfaceExitShape.copy(u.uSurfaceShape.value);surfaceExit=.8;surfaceWaiting=false;surfaceResumeAt=-1;
       inscriptions.cancel();
       presence.reset();
@@ -1535,6 +1578,14 @@ async function start(options: StageOptions): Promise<StageController | null> {
     previewWeather(settings){if(weatherDrive){weatherDrive.configure(settings);if(reduced())renderNow();else schedule();}},
     playWeatherLooks(enabled){if(import.meta.env.DEV){if(watchWeather===enabled)return;requestHandoff();watchWeather=enabled;if(reduced())renderNow();else schedule();}},
     weatherBeat(){weatherDrive?.tap();if(reduced())renderNow();else schedule();},
+    previewLife(enabled){if(import.meta.env.DEV){lifeEnabled=enabled;requestHandoff();if(reduced())renderNow();else schedule();}},
+    previewFaces(settings){
+      if(!import.meta.env.DEV)return;
+      for(const key of ['face','face-b','face-mix','strength','scale','speed','depth','intensity','fold','warp','glow','noise','curl']){
+        if(settings[key]!==undefined)query.set(key,settings[key]);
+      }
+      if(reduced())renderNow();else schedule();
+    },
     reviewLook(enabled){
       if(!import.meta.env.DEV)throw Error('Development-only look comparison');
       lookEnabled=enabled;host.dataset.look=document.documentElement.dataset.look=enabled?'1':'0';

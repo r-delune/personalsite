@@ -1,0 +1,47 @@
+---
+import Sky from './sky.astro';
+import { FACES } from '../components/stage/faces';
+---
+<Sky />
+<section class="face-controls" aria-label="Face gallery">
+  <h1>Face gallery</h1>
+  <p>Phase 1 · experimental · local only</p>
+  <form method="get">
+    <input type="hidden" name="look" value="1" />
+    <label>Face A <select name="face">{FACES.map(face => <option>{face}</option>)}</select></label>
+    <label>Face B <select name="face-b">{FACES.map(face => <option>{face}</option>)}</select></label>
+    {[
+      ['face-mix','Mix',0,1,.01,0],['strength','Strength',0,1,.01,.7],
+      ['scale','Scale',.3,5,.1,2],['speed','Speed',0,2,.05,1],
+      ['glow','Glow',0,1,.01,.3],['warp','Warp',0,1,.01,.3],
+      ['depth','Depth',0,1,.01,.5],['intensity','Intensity',0,1,.01,.5],
+    ].map(([name,label,min,max,step,value]) => <label>{label}<input name={String(name)} type="number" min={min} max={max} step={step} value={value} /></label>)}
+    <label>Mandala <select name="fold">{[0,3,5,6,8,12].map(n => <option value={n}>{n || 'Off'}</option>)}</select></label>
+    <label>Terrain <select name="noise"><option value="0">Original</option><option value="1">Simplex candidate</option></select></label>
+    <label>Curl <select name="curl"><option value="0">Original</option><option value="1">Simplex candidate</option></select></label>
+    <button>Apply preview</button>
+  </form>
+  <p>Choose music in the Sky panel. Depth is reserved for the director phase. Bloom remains disabled.</p>
+</section>
+<style>
+.face-controls{position:fixed;left:16px;top:16px;max-height:calc(100vh - 32px);overflow:auto;width:260px;padding:16px;box-sizing:border-box;background:#10131aee;border:1px solid #ffffff22;border-radius:6px;font:14px/1.5 system-ui;color:#ccd5e0}
+h1{font-size:20px;margin:0}p{font-size:13px;color:#aab5c4}form{display:grid;gap:8px}label{display:flex;justify-content:space-between;gap:10px;align-items:center}select,input,button{font:inherit;color:inherit;background:#1c2430;border:1px solid #ffffff33;padding:5px;min-width:0}input{width:80px}select{max-width:155px}button{cursor:pointer;margin-top:6px}
+@media(max-width:700px){.face-controls{top:auto;bottom:12px;max-height:40vh;width:calc(100vw - 32px)}}
+</style>
+<script>
+import type { StageController } from '../components/stage/runtime';
+const form=document.querySelector<HTMLFormElement>('.face-controls form')!;
+form.addEventListener('submit',event=>{
+ const sky=(window as unknown as {__sky?:{controller:StageController}}).__sky;
+ if(!sky?.controller)return;
+ event.preventDefault();
+ const values=Object.fromEntries(new FormData(form).entries()) as Record<string,string>;
+ sky.controller.previewFaces(values);
+ const url=new URL(location.href);for(const [key,value] of Object.entries(values))url.searchParams.set(key,value);
+ history.replaceState(null,'',url);
+});
+const query=new URLSearchParams(location.search);
+for(const input of document.querySelectorAll<HTMLInputElement|HTMLSelectElement>('.face-controls [name]')){
+ const value=query.get(input.name);if(value!==null)input.value=value;
+}
+</script>

@@ -37,13 +37,43 @@ export async function saveWeatherAuthoring(row,input,root=process.cwd()){
   if(input.revision!==storyboardDigest(doc))fail('Song changed elsewhere. Reload before saving.',409);
   const edited=editWeatherCards(doc,row.story.sections,input,row.majors);
   if(!edited.changes.length)return {revision:storyboardDigest(doc),changes:[],stale:false};
-  const {weatherTimeline}=await import('./weather-workbench.mjs');
-  if(Buffer.byteLength(JSON.stringify({...row.story,weather:weatherTimeline({...row,cards:edited.doc.shotCards})}))>6144)fail('Weather storyboard exceeds 6 KiB. Reduce overrides.');
+  const {privateWeatherStory}=await import('./weather-workbench.mjs');
+  if(Buffer.byteLength(JSON.stringify(privateWeatherStory({...row,cards:edited.doc.shotCards})))>6144)fail('Weather storyboard exceeds 6 KiB. Reduce overrides.');
   await atomicStoryboardWrite(row.file,edited.doc);
   const manifestFile=join(root,'.local-tracks/manifest.json');let manifest;try{manifest=await read(manifestFile);}catch(e){if(e.code!=='ENOENT')throw e;}
   const local=row.selected?.localId?.slice(6);if(local&&manifest?.entries[local]){manifest.entries[local].storyboardStale=true;await atomicStoryboardWrite(manifestFile,manifest);}
   const libraryFile=join(root,'.local-tracks/studio/library.json');let library;try{library=await read(libraryFile);}catch(e){if(e.code!=='ENOENT')throw e;}
   const tune=library?.tracks?.find(t=>t.id===row.id);if(tune){tune.shotCards=edited.doc.shotCards;tune.storyboardStale=true;const {saveLibrary}=await import('./studio-library.mjs');await saveLibrary(library,root);}
   return {revision:storyboardDigest(edited.doc),changes:edited.changes,stale:true};
+ });
+}
+
+export async function saveSectionEdit(row,input,root=process.cwd()){
+ return withStoryboardWrite(root,async()=>{
+  const doc=await read(row.file);
+  if(input.revision!==storyboardDigest(doc))fail('Song changed elsewhere. Reload before editing.',409);
+  if(!doc.cardsOnly)fail('Reviewed source timing is protected. Make a separate proposal.');
+  const {editSectionPlan}=await import('./section-plan.mjs');
+  const plan=row.sectionPlan??{version:1,locatorDigest:JSON.stringify(row.majors.map(m=>[m.t,m.name])),starts:row.story.sections.map(s=>({at:s.start,source:s.source||'detected',label:s.label||'',note:s.note||''}))};
+  const oldStart=plan.starts[input.index]?.at;
+  const placed=cardPlacements(doc.shotCards||[],row.majors,row.duration),merged=placed.find(p=>p.active&&Math.abs(p.t-oldStart)<.01)?.card;
+  if(input.operation==='merge'&&merged&&merged.status!=='draft')fail('This card is reviewed. Keep it unchanged.');
+  const sectionPlan=editSectionPlan(plan,{action:input.operation,time:input.time,index:input.index},row.duration,row.story.bpm);
+  let cards=structuredClone(doc.shotCards||[]);
+  if(input.operation==='split'){
+   const added=sectionPlan.starts.find(s=>!plan.starts.some(p=>p.at===s.at));
+   const previous=placed.filter(p=>p.active&&p.t<added.at).sort((a,b)=>a.t-b.t).at(-1)?.card;
+   const inherited=previous?structuredClone(previous):{signature:false,rain:'auto',note:''};
+   inherited.anchor={fallbackT:added.at};inherited.status='draft';inherited.source='manual';inherited.signature=false;inherited.updatedAt=new Date().toISOString();
+   if(inherited.weather){inherited.weather.mist=!inherited.weather.mist;if(inherited.weather.mist)inherited.weather.overrides.mist=.25;else delete inherited.weather.overrides.mist;}
+   if(inherited.orchestration)inherited.orchestration.lead=inherited.orchestration.lead==='key'?'air':'key';
+   else inherited.rung=Math.max(1,Math.min(5,(inherited.rung||2)+(inherited.rung===5?-1:1)));
+   validateCard(inherited);cards.push(inherited);
+  }else if(merged)cards=cards.filter((_,i)=>i!==doc.shotCards.indexOf(merged));
+  await atomicStoryboardWrite(row.file,{...doc,sectionPlan,shotCards:cards,weatherStale:true});
+  const manifestFile=join(root,'.local-tracks/manifest.json'),manifest=await read(manifestFile);
+  const entry=manifest.entries[row.selected.localId.slice(6)];if(entry){entry.storyboardStale=true;await atomicStoryboardWrite(manifestFile,manifest);}
+  const {readLibrary,saveLibrary}=await import('./studio-library.mjs');const library=await readLibrary(root),tune=library.tracks.find(t=>t.id===row.id);if(tune){tune.shotCards=cards;tune.storyboardStale=true;await saveLibrary(library,root);}
+  return {ok:true,sectionPlan};
  });
 }

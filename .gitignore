@@ -57,7 +57,13 @@ playwright-report/
 # Private album storyboard stills and review sheets.
 /artifacts/storyboard/
 
+# Private face-gallery rendered evidence.
+/artifacts/faces/
+
 # Private weather choices and rendered review media.
 /inputs/weather-presets.json
 /inputs/weather-presets.json.tmp
 /artifacts/weather/
+
+# Local first-impression comparisons include private music.
+/artifacts/first-impression/

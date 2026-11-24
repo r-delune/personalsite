@@ -1,10 +1,11 @@
-# Ableton locator convention v1
+# Ableton locator convention v2 — PROPOSED (Plan 26)
 
-Names are case-insensitive. Everything after `#` is a comment. Working names without a recognised prefix are ignored and reported; they do not need cleaning up.
+Names are case-insensitive. Everything after `#` is a comment. Plain working names are major boundaries and retain their words as section labels and private score notes. Plain names less than eight seconds apart merge to the later name. Duplicate labels and pure numbers within four seconds of another major are discarded. Explicit prefixed majors keep the existing strict validation. Unknown @ directives are ignored.
 
 | Name | Meaning |
 |---|---|
-| `== Intro` | Major boundary |
+| `Intro`, `rain comes in` | Major boundary, no renaming needed |
+| `== Intro` | Explicit major boundary |
 | `== Drop 4` | Major with intensity 1–5 |
 | `== Breakdown BREAK` | Break, rung 1 |
 | `== Drop 5 PEAK` | Major containing the single peak |
@@ -31,7 +32,7 @@ Minor times snap to the nearest beat, merge within two seconds of majors, and ha
 
 ## Checklist
 
-1. Mark downbeat majors with `== name`.
+1. Name downbeat majors in plain words (or use `== name` for explicit grammar).
 2. Mark PEAK exactly once.
 3. Put BREAK on break majors.
 4. Optionally mark `~` entries/harmony changes.

@@ -76,6 +76,7 @@ export function stageLab() {
       "astro:config:setup": ({ command, injectRoute }) => {
         if (command !== "dev") return;
         injectRoute({ pattern: "/lab/weather", entrypoint: "./src/lab/weather.astro" });
+        injectRoute({ pattern: "/lab/faces", entrypoint: "./src/lab/faces.astro" });
         injectRoute({ pattern: "/lab", entrypoint: "./src/lab/lab.astro" });
         // /sky was started but never finished; only register it once the page exists.
         if (existsSync("src/lab/sky.astro")) injectRoute({ pattern: "/sky", entrypoint: "./src/lab/sky.astro" });
@@ -84,9 +85,16 @@ export function stageLab() {
       "astro:server:setup": ({ server }) => {
         server.middlewares.use(async (req, res, next) => {
           const url = new URL(req.url || "/", "http://dev.local");
+          if (/^\/lab\/faces(?:\/|$)/.test(url.pathname) && (
+            process.env.PHONE_DEV_SERVER === '1' || req.headers['x-phone-gateway'] ||
+            req.headers.forwarded || req.headers['x-forwarded-host'] ||
+            !/^(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/.test(req.headers.host || '') ||
+            !['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
+          )) {res.statusCode=403;return res.end('Face gallery is only available on your Mac.');}
           if ((/^\/lab\/weather(?:\/|$)/.test(url.pathname)||url.pathname.startsWith('/__lab/weather-'))&&!weatherLocal(req)){res.statusCode=403;return res.end('Weather lab is only available on your Mac.');}
           try {
-            if(url.pathname.startsWith('/__lab/weather-'))return await weatherPresets(req,res);
+            if(url.pathname==='/__lab/weather-workbench')return await weatherWorkbench(req,res,url);
+            if(url.pathname==='/__lab/weather-presets')return await weatherPresets(req,res);
             if (req.method === "GET" && url.pathname === "/__lab/audio") {
               const target = new URL(url.searchParams.get("u") || "");
               if (target.protocol !== "https:" || !AUDIO_HOSTS.has(target.hostname)) {

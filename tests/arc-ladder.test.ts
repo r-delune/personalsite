@@ -18,7 +18,7 @@ test('validation blocks duplicate peaks, invalid ranges/spacing and warns withou
   assert.ok(parse([[0,'PEAK'],[10,'== Drop PEAK']]).errors.length);
   assert.ok(parse([[10,'== A'],[13,'== B']]).errors.length);
   assert.equal(parse([[0,'== A BREAK'],[10,'== B'],[11,'~ merge']]).warnings.length,4);
-  assert.equal(parse([[0,'working']]).structure,null);
+  assert.deepEqual(parse([[0,'working']]).structure?.majors,[{t:0,name:'working'}]);
   assert.throws(()=>validateStructure({...structure,peak:170},160));
 });
 test('feed structure owns exact majors, peak, break, intensity, beat-committed minor cap',()=>{

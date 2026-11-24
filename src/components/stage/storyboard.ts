@@ -1,4 +1,5 @@
-import {validWeatherCard,type WeatherCard} from './weather-cards.ts';
+import {validPackedWeather,validWeatherCard,type WeatherCard} from './weather-cards.ts';
+import {unpackPrivateStory} from './orchestration.ts';
 import {validArc, type ArcPlan} from './arc-ladder.ts';
 import { isMixMood, type MixMood } from "./moods.ts";
 import { isSignature, type Signature } from './signatures.ts';
@@ -21,6 +22,8 @@ export interface Marker {
   lead?: number;
 }
 export interface Storyboard {
+  faceScore?:number[][];
+  weatherPacked?:number[][];
   weather?: {at:number;value:WeatherCard|null}[];
   version: 1;
   arc?:ArcPlan;
@@ -51,7 +54,10 @@ export interface Storyboard {
 export const validHits = (h: unknown, duration: number) => h===undefined || (Array.isArray(h) && h.length<=64 && h.every((x:any,i:number,a:any[])=>Array.isArray(x)&&x.length===6&&x.every(Number.isFinite)
   &&x[0]>0&&x[0]<duration&&(i===0||x[0]>a[i-1][0])&&x[1]>=0&&x[1]<=1&&[-1,0,1].includes(x[2])&&x[3]>=0&&x[3]<=1&&x[4]>=0&&x[4]<=2&&(x[5]===0||x[5]===1)));
 export function validStoryboard(value: unknown): value is Storyboard {
+  try{value=unpackPrivateStory(value);}catch{return false;}
   const s=value as Storyboard;
+  if(s?.weatherPacked!==undefined&&!validPackedWeather(s.weatherPacked))return false;
+  if(s?.faceScore!==undefined&&(!Array.isArray(s.faceScore)||s.faceScore.length>64||s.faceScore.some((r,i)=>r.length!==6||r.some(n=>!Number.isFinite(n))||r[0]<0||i>0&&r[0]<=s.faceScore![i-1][0]||r[1]<0||r[1]>9||r[2]<0||r[2]>9||r[3]<0||r[3]>1||![0,3,5,6,8,12].includes(r[4])||![0,1].includes(r[5]))))return false;
   if(s?.weather!==undefined&&(!Array.isArray(s.weather)||s.weather.length>64||s.weather.some((w,i)=>!Number.isFinite(w.at)||w.at<0||(i>0&&w.at<=s.weather![i-1].at)||w.value!==null&&!validWeatherCard(w.value))))return false;
   if(Array.isArray(s?.sections)&&s.sections.some(x=>x.look!==undefined&&!validSectionLook(x.look)))return false;
   if(Array.isArray(s?.sections)&&(!validArc(s.arc,s.sections.at(-1)?.end??0)||s.sections.some(x=>x.rung!==undefined&&(!Number.isInteger(x.rung)||x.rung<1||x.rung>5)||x.break!==undefined&&typeof x.break!=='boolean')))return false;

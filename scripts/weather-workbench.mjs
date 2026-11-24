@@ -1,8 +1,11 @@
+import {difference} from './vu-orchestration.mjs';
+import {actLabels} from './section-plan.mjs';
 import {readFile,readdir,stat} from 'node:fs/promises';
 import {join} from 'node:path';
-import {loadAlbumBoard,storyboardDigest,cardPlacements,atomicStoryboardWrite,withStoryboardWrite} from './album-storyboard.mjs';
-import {settingsFromCard} from '../src/components/stage/weather-cards.ts';
-import {saveWeatherAuthoring} from './weather-authoring.mjs';
+import {loadAlbumBoard,storyboardDigest,cardPlacements,atomicStoryboardWrite,withStoryboardWrite,applyShotCards} from './album-storyboard.mjs';
+import {packMarkers,faceTimeline,packSectionVisuals} from '../src/components/stage/orchestration.ts';
+import {packWeather,settingsFromCard} from '../src/components/stage/weather-cards.ts';
+import {saveWeatherAuthoring,saveSectionEdit} from './weather-authoring.mjs';
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
 const optional=async(p,fallback)=>{try{return await read(p);}catch(e){if(e.code!=='ENOENT')throw e;return fallback;}};
 export async function weatherCatalogue(root=process.cwd()){
@@ -31,23 +34,61 @@ export async function weatherRow(id,root=process.cwd()){
  const files=(await readdir(directory)).filter(n=>n.endsWith('.json')&&!n.startsWith('album-'));let found;
  for(const name of files){const doc=await read(join(directory,name));if(doc.track?.stableId===item.id||selected&&doc.track?.id===selected.localId){found={file:join(directory,name),doc};break;}}
  const doc=found?.doc??{version:1,cardsOnly:true,track:{id:selected?.localId??item.id,stableId:item.id,slug:item.id.replace(':','-'),duration:media.duration},source:{...(selected?.sha256?{masterSha256:selected.sha256}:{})},shotCards:[]};
- return {id:item.id,title:item.title,selected,story,score,media,doc,cards:doc.shotCards||[],majors:doc.anchors?.map(a=>({name:a.name,t:a.seconds}))||[],file:found?.file??join(directory,`${item.id.replace(':','-')}.json`)};
+ return {id:item.id,title:item.title,selected,duration:media.duration,story,score,media,doc,cards:doc.shotCards||[],majors:doc.anchors?.map(a=>({name:a.name,t:a.seconds}))||[],file:found?.file??join(directory,`${item.id.replace(':','-')}.json`)};
 }
 export function weatherTimeline(row){
  const placements=cardPlacements(row.cards,row.majors,row.story.sections.at(-1).end);
  const timeline=[];let previous=null;for(const s of row.story.sections){const value=placements.find(p=>p.active&&Math.abs(p.t-s.start)<.01)?.card.weather??null;if(JSON.stringify(settingsFromCard(value))!==JSON.stringify(settingsFromCard(previous)))timeline.push({at:s.start,value});previous=value;}return timeline;
 }
+export function privateWeatherStory(row){
+ const base=structuredClone(row.story),peak=cardPlacements(row.cards,row.majors,row.duration??base.sections.at(-1).end).find(p=>p.active&&p.card.signature);
+ if(peak&&row.structure?.peak==null){base.peakAt=peak.t;if(base.arc)base.arc.peak=peak.t;}
+ const story=applyShotCards(base,row.cards,row.majors,row.settings);
+ for(const section of story.sections){delete section.label;delete section.note;delete section.source;}
+ const events=[];let previousEvent=-Infinity;
+ for(const entry of row.orchestration?.rows||[]){
+  if(!entry.gesture||events.length>=8)continue;
+  const listed=entry.gesture.match(/(\d+):(\d+)/),expected=listed?Number(listed[1])*60+Number(listed[2]):entry.at;
+  const at=row.doc.sourceTiming?expected*(row.duration/row.doc.sourceTiming.duration):expected;
+  if(at<0||at>=row.duration||at-previousEvent<20)continue;
+  const build=/build|inhale|acceleration/.test(entry.gesture.toLowerCase());
+  events.push({time:at,at,source:'edited',minor:false,kind:build?'turn':'arrival',strength:row.settings?.peak==='full'?.65:.4,band:'low',from:'low',...(build?{lead:7}:{})});previousEvent=at;
+ }
+ if(events.length){story.markers=[...(story.markers||[]),...events.filter(e=>!story.markers?.some(m=>Math.abs(m.at-e.at)<2))].sort((a,b)=>a.at-b.at);}
+ const weather=weatherTimeline(row).map(entry=>({...entry,value:entry.value?{...entry.value,look:null}:null}));
+ const faces=faceTimeline(cardPlacements(row.cards,row.majors,row.duration??row.media?.duration??story.sections.at(-1).end).filter(p=>p.active&&p.card.orchestration).sort((a,b)=>a.t-b.t).map(p=>({at:p.t,look:p.card.orchestration})));
+ if(weather.length)story.weatherPacked=packWeather(weather);if(faces.length)story.faceScore=faces;
+ // Diagnostic provenance and raw locator text stay in authoring/the board.
+ if(story.arc)delete story.arc.minorSources;
+ const compact=JSON.parse(JSON.stringify(story,(_key,value)=>typeof value==='number'?Math.round(value*1000)/1000:value));
+ // Same optional-field budget policy as the normal generator. Never thin
+ // sections, saved weather, face pins, or structural arrivals to meet the cap.
+ for(let i=compact.sections.length-1;i>=0&&Buffer.byteLength(JSON.stringify(compact))>6144;i--){
+  if(!row.cards.some(c=>c.texture&&Math.abs(c.anchor.fallbackT-compact.sections[i].start)<.01))delete compact.sections[i].texture;
+ }
+ // These are the renderer defaults; omit only redundant flags, retaining
+ // explicit authored colours, texture recipes and surface worlds.
+ for(const section of compact.sections){if(section.rain==='auto')delete section.rain;}
+ while(Buffer.byteLength(JSON.stringify(compact))>6144){
+  let index=-1;compact.markers?.forEach((m,i)=>{if((m.minor||m.moment)&&(index<0||m.strength<compact.markers[index].strength))index=i;});
+  if(index<0)break;compact.markers.splice(index,1);
+ }
+ if(Buffer.byteLength(JSON.stringify(compact))>6144&&compact.markers){compact.markersPacked=packMarkers(compact.markers);delete compact.markers;}
+ return Buffer.byteLength(JSON.stringify(compact))>6144?packSectionVisuals(compact):compact;
+}
 export function weatherView(row){
  const media=row.media??{id:row.selected.localId,kind:'track',title:row.title,artist:row.story.artist,duration:row.duration,src:`/__local-tracks/audio/${row.selected.localId.slice(6)}`,scoreUrl:`/__local-tracks/data/${row.selected.localId.slice(6)}/score.json`,artwork:'/artwork/optimized/vu.webp',href:'/unreleased'};
- const timeline=weatherTimeline(row);return {id:row.id,title:row.title,media:{...media,storyboardUrl:`/__lab/weather-workbench?id=${encodeURIComponent(row.id)}&story=1`},revision:storyboardDigest(row.doc),sections:row.story.sections.map((s,i)=>({...s,label:row.majors.find(m=>Math.abs(m.t-s.start)<.01)?.name||`Section ${i+1}`,weather:timeline.findLast(w=>w.at<=s.start)?.value??null,reviewed:row.cards.some(c=>c.status==='looks-right'&&Math.abs(c.anchor.fallbackT-s.start)<.01)}))};
+ const placements=cardPlacements(row.cards,row.majors,row.duration??media.duration),sectionCards=row.story.sections.map(s=>placements.find(p=>p.active&&Math.abs(p.t-s.start)<.01)?.card);
+ const timeline=weatherTimeline(row);return {id:row.id,title:row.title,media:{...media,storyboardUrl:`/__lab/weather-workbench?id=${encodeURIComponent(row.id)}&story=1`},revision:storyboardDigest(row.doc),sections:row.story.sections.map((s,i)=>({...s,sameAsPrevious:i>0&&difference(sectionCards[i-1],sectionCards[i])<2,orchestration:row.cards.find(c=>Math.abs(c.anchor.fallbackT-s.start)<.01)?.orchestration,label:s.label||row.majors.find(m=>Math.abs(m.t-s.start)<.01)?.name||actLabels(row.story.sections.map(s=>s.start),media.duration)[i],source:s.source,note:s.note,weather:timeline.findLast(w=>w.at<=s.start)?.value??null,reviewed:row.cards.some(c=>c.status==='looks-right'&&Math.abs(c.anchor.fallbackT-s.start)<.01)}))};
 }
 export async function weatherWorkbench(req,res,url,root=process.cwd()){
  res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');
  if(req.method==='GET'){
+  if(url.searchParams.has('album'))return res.end(JSON.stringify({media:(await loadAlbumBoard(root)).rows.map(row=>weatherView(row).media)}));
   if(!url.searchParams.has('id'))return res.end(JSON.stringify({songs:await weatherCatalogue(root)}));
   const row=await weatherRow(url.searchParams.get('id'),root);
   if(url.searchParams.get('story')==='1'){
-   const timeline=weatherTimeline(row),story=timeline.length?{...row.story,weather:timeline}:row.story;if(Buffer.byteLength(JSON.stringify(story))>6144)throw Object.assign(Error('Weather storyboard exceeds 6 KiB. Reduce overrides.'),{status:422});
+   const story=privateWeatherStory(row);if(Buffer.byteLength(JSON.stringify(story))>6144)throw Object.assign(Error('Weather storyboard exceeds 6 KiB. Reduce overrides.'),{status:422});
    return res.end(JSON.stringify(story));
   }
   return res.end(JSON.stringify(weatherView(row)));
@@ -55,7 +96,10 @@ export async function weatherWorkbench(req,res,url,root=process.cwd()){
  if(req.method!=='POST'){res.statusCode=405;return res.end('{}');}
  if(req.headers.origin!==`http://${req.headers.host}`||!req.headers['content-type']?.startsWith('application/json')){res.statusCode=403;return res.end('{}');}
  let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>32768){res.statusCode=413;return res.end('{}');}}
- const input=JSON.parse(raw),row=await weatherRow(input.id,root);
+ const input=JSON.parse(raw);
+ if(input.action==='album-score'){const {albumScore}=await import('./vu-orchestration.mjs');return res.end(JSON.stringify(await albumScore({root,apply:input.apply===true,revision:input.revision})));}
+ const row=await weatherRow(input.id,root);
+ if(input.action==='section-edit')return res.end(JSON.stringify(await saveSectionEdit(row,input,root)));
  if(input.action==='save')return res.end(JSON.stringify(await saveWeatherAuthoring(row,input,root)));
  if(input.action==='rebuild'){
   // Existing generator, selected song only, no draft regeneration or source-card edits.
@@ -64,7 +108,7 @@ export async function weatherWorkbench(req,res,url,root=process.cwd()){
    const fresh=await optional(row.file,row.doc);if(storyboardDigest(fresh)!==storyboardDigest(row.doc))throw Object.assign(Error('Song changed elsewhere. Reload before rebuilding.'),{status:409});
    const manifestFile=join(root,'.local-tracks/manifest.json'),manifest=await read(manifestFile),local=row.selected?.localId?.slice(6);if(local&&manifest.entries[local]?.sourceSha256!==row.score.sourceSha256)throw Object.assign(Error('Selected analysis changed. Reload before rebuilding.'),{status:409});
    if(local){const entry=manifest.entries[local],file=join(root,'.local-tracks/data',entry.key,'storyboard.json');
-    const story=makeStoryboard({id:row.selected.localId,title:row.title,artist:row.story.artist,duration:row.duration,bpm:row.story.bpm,boundariesSec:row.story.sections.map(s=>s.start)},row.score,row.story.palette,{authoring:row.doc,albumTrack:row.settings});
+    const story=makeStoryboard({id:row.selected.localId,title:row.title,artist:row.story.artist,duration:row.duration,bpm:row.story.bpm,structure:row.structure,boundariesSec:row.story.sections.map(s=>s.start)},row.score,row.story.palette,{authoring:row.doc,sectionPlan:row.sectionPlan,albumTrack:row.settings});
     const {writeAnalysisBundle}=await import('./track-authoring.mjs');const key=storyboardDigest({previous:entry.key,authoring:row.doc,generator:'weather-workbench-v1'});const peaks=await read(join(root,'.local-tracks/data',entry.key,'peaks.json'));await writeAnalysisBundle(join(root,'.local-tracks'),key,{score:row.score,storyboard:story,peaks});entry.key=key;entry.storyboardStale=false;await atomicStoryboardWrite(manifestFile,manifest);
    }else{const story=makeStoryboard(row.media,row.score,row.story.palette,{authoring:row.doc});await atomicStoryboardWrite(join(root,'.local-tracks/weather-compiled',`${row.media.id}.json`),story);}
    await atomicStoryboardWrite(row.file,{...row.doc,weatherStale:false});

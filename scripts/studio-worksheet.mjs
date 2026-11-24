@@ -132,6 +132,15 @@ export function worksheetStore(root = process.cwd()) {
       } catch { project = { ...project, missing: true }; } }
       const selectedEntry = track.versions?.find(version => version.localId === selected?.localId);
       const newestRenderAt = Math.max(0, ...(track.versions || []).filter(version => !version.missing).map(version => version.mtimeMs || 0));
+      // A newest render under two minutes when the version in use is longer is almost
+      // always a partial export (loop brace on or a time selection when rendering).
+      const present = (track.versions || []).filter(version => !version.missing && version.duration > 0);
+      const newestVersion = present.reduce((a, b) => ((b.mtimeMs || 0) > (a?.mtimeMs || 0) ? b : a), null);
+      const inUse = present.find(version => version.localId === track.selectedVersion?.localId && version !== newestVersion)
+        || present.filter(version => version !== newestVersion).reduce((a, b) => ((b.mtimeMs || 0) > (a?.mtimeMs || 0) ? b : a), null);
+      const longestVersion = inUse;
+      const shortRender = newestVersion && inUse && newestVersion.duration < 120 && inUse.duration >= 120
+        ? { title: newestVersion.title, duration: newestVersion.duration, fullTitle: longestVersion.title, fullDuration: longestVersion.duration } : null;
       const lastVersionChange = library.history.findLast(entry => entry.id === track.id && entry.action === 'version:auto');
       const src = local ? `/__local-tracks/audio/${local.localId.slice(6)}` : original?.r2_url || '';
       const demo = local ? `/unreleased?track=${encodeURIComponent(local.localId)}&demo=1&returnTo=%2Fworksheet` : original ? `/music/${albumSlug(original.album)}?track=${original.id}&demo=1&returnTo=%2Fworksheet` : '';
@@ -145,7 +154,7 @@ export function worksheetStore(root = process.cwd()) {
         duration: local?.duration || original?.duration_seconds || 0,
         versionTags: selectedEntry?.tags || (selected ? renderName(selected.localTitle || selected.title || '').tags : []),
         versionClip: !!selectedEntry?.clip, versionMissing: !!selected && !local,
-        newestRenderAt, newRenderAt: lastVersionChange?.at || '',
+        newestRenderAt, newRenderAt: lastVersionChange?.at || '', shortRender,
         setSavedAfterRender: !!project && !project.missing && newestRenderAt > 0 && project.mtimeMs > newestRenderAt };
     }));
     return { revision: library.revision, tracks, albums: library.albums };

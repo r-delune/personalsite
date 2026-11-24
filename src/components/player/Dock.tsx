@@ -6,7 +6,6 @@ import { DIE } from '../../lib/shuffle';
 import { chapterAt } from '../../lib/tracklist.mjs';
 import { playerDisclosure } from '../../lib/player-disclosure';
 import { time } from '../../lib/format';
-import { togglePlayMode } from '../../lib/ui-mode';
 
 /** Typography first; the audio engine continues to own every transport action. */
 export default function Dock({ item, active, state, inert }: {
@@ -86,7 +85,6 @@ export default function Dock({ item, active, state, inert }: {
         </>}
         <span class="dock-times">{time(shown)} / {time(duration)}</span>
         <a href={item.href} aria-label={item.kind === 'mix' ? 'View mix' : 'View release'}>{item.kind === 'mix' ? 'Mix' : 'Release'} ↗</a>
-        <button class="focus-btn" onClick={togglePlayMode} aria-label="Open full-screen player" title="Full-screen player · F" aria-expanded={inert} aria-controls="focus-mode">Full-screen ↗</button>
       </div>
 
     </div>

@@ -1563,29 +1563,6 @@ html[data-ui="storyboard"] .toast-host {
 :root { --page-gutter: 88px; --dock-bottom: calc(12px + env(safe-area-inset-bottom)); }
 .topbar { padding-inline: var(--page-gutter); }
 .rail { left: var(--page-gutter); }
-.site-footer,
-body[data-section="home"] .site-footer {
-  position: fixed; left: var(--page-gutter); right: var(--page-gutter);
-  bottom: var(--dock-bottom); margin: 0; padding: 0; min-height: 44px;
-  border: 0; justify-content: flex-end; z-index: 15; color: var(--fg-muted);
-  font-size: 10px; line-height: 14px;
-}
-.footer-links, body[data-section="home"] .footer-links { flex-wrap: wrap; justify-content: flex-end; gap: 0 16px; }
-.footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
-.footer-copyright { color: var(--fg-muted); }
-/* Every page that scrolls: the footer sits at the end of the page, under the content column,
-   instead of floating over it. Only the home page keeps the fixed footer line. */
-body:not([data-section="home"]) .site-footer {
-  position: relative; left: auto; right: auto; bottom: auto;
-  margin: 0 var(--page-gutter) calc(var(--dock-bottom) + 64px);
-  padding-top: 16px; border-top: 1px solid #ffffff12; justify-content: flex-start;
-}
-body:not([data-section="home"]) .site-footer .footer-links { justify-content: flex-start; }
-@media (min-width: 768px) {
-  body:not([data-section="home"]) .site-footer {
-    margin-left: clamp(185px, 18.6vw, 310px); margin-right: clamp(32px, 6vw, 120px); max-width: 1120px;
-  }
-}
 .player.player-dock {
   position: fixed; left: var(--page-gutter); right: auto; bottom: var(--dock-bottom);
   width: min(360px, calc(48vw - var(--page-gutter))); min-height: 44px;
@@ -1605,7 +1582,7 @@ body:not([data-section="home"]) .site-footer .footer-links { justify-content: fl
 .dock-secondary, .dock-elapsed, .dock-times { font: 10px 'Geist Mono Variable', monospace; font-variant-numeric: tabular-nums; color: var(--fg-muted); }
 .dock-secondary { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .dock-elapsed { margin-left: auto; }
-.player-dock .dock-toggle { display: none; min-width: 44px; }
+.player-dock .dock-toggle { display: block; min-width: 44px; }
 .dock-hairline { position: absolute; left: 0; right: 0; bottom: 4px; height: 1px; background: color-mix(in srgb, var(--fg) 30%, transparent); overflow: hidden; }
 .dock-hairline > span { display: block; height: 1px; background: color-mix(in srgb, var(--fg) 70%, transparent); transform-origin: left; }
 .dock-details { position: absolute; bottom: calc(100% + 24px); left: 0; width: 100%; opacity: 0; transform: translateY(3px); visibility: hidden; pointer-events: none; transition: opacity 300ms ease-out, transform 300ms ease-out, visibility 0s 300ms; }
@@ -1632,9 +1609,6 @@ html[data-ui="storyboard"] .player-dock { opacity: 0; pointer-events: none; }
 @media (max-width: 480px) {
   :root { --page-gutter: 16px; }
   .player.player-dock { width: auto; right: var(--page-gutter); bottom: calc(68px + env(safe-area-inset-bottom)); }
-  .site-footer, body[data-section="home"] .site-footer { bottom: calc(12px + env(safe-area-inset-bottom)); min-height: 44px; }
-  .footer-links, body[data-section="home"] .footer-links { justify-content: flex-start; gap: 0 14px; }
-  .footer-links a { min-height: 22px; }
   .player-dock .dock-toggle { display: block; }
   .dock-play { max-width: 66%; }
 }
@@ -1659,12 +1633,7 @@ body:not([data-section="home"]) main { padding-bottom: calc(80px + env(safe-area
 html[data-ui="storyboard"] .story-caption { opacity: 0; visibility: hidden; }
 .dock-actions { flex-wrap: wrap; }
 
-@media (max-width: 480px) {
-  .footer-links a { min-height: 44px; }
-  .player.player-dock { bottom: calc(var(--footer-h, 44px) + 24px + env(safe-area-inset-bottom)); }
-  html { scroll-padding-bottom: calc(var(--footer-h, 44px) + 84px + env(safe-area-inset-bottom)); }
-  body:not([data-section="home"]) main { padding-bottom: calc(var(--footer-h, 44px) + 84px + env(safe-area-inset-bottom)); }
-}
+
 
 @media (hover: none), (pointer: coarse) {
   .player-dock .dock-scrub { height: 44px; bottom: 44px; }

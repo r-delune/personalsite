@@ -1,0 +1,66 @@
+/* One layout for footer links, independent of the player and legacy page CSS.
+   The ID keeps route-specific legacy rules from changing the shell geometry. */
+#site-footer {
+  position: relative;
+  inset: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 44px;
+  margin: 0 clamp(32px, 6vw, 120px) calc(var(--dock-bottom) + 64px) clamp(185px, 18.6vw, 310px);
+  padding: 16px 0 0;
+  max-width: 1120px;
+  border: 0;
+  border-top: 1px solid #ffffff12;
+  z-index: 15;
+  color: var(--fg-muted);
+  font-size: 10px;
+  line-height: 14px;
+}
+#site-footer .footer-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin: 0;
+  gap: 0 16px;
+}
+#site-footer a,
+#site-footer .text-control {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+body[data-section="home"] #site-footer {
+  position: fixed;
+  inset: auto var(--page-gutter) var(--dock-bottom) auto;
+  max-width: calc(100vw - 2 * var(--page-gutter) - 392px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+body[data-section="home"] #site-footer .footer-links { justify-content: flex-end; }
+/* Keep links above the dock when both no longer fit on a single line. */
+@media (min-width: 768px) and (max-width: 1100px) {
+  body[data-section="home"] #site-footer {
+    left: var(--page-gutter);
+    bottom: calc(var(--dock-bottom) + 56px);
+    max-width: none;
+  }
+}
+@media (max-width: 767px), (max-width: 1023px) and (pointer: coarse), (max-height: 500px) and (pointer: coarse) {
+  #site-footer,
+  body[data-section="home"] #site-footer {
+    position: relative;
+    inset: auto;
+    max-width: none;
+    margin: 24px max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+    padding: 16px 0 calc(112px + env(safe-area-inset-bottom));
+    justify-content: flex-start;
+  }
+  body[data-section="home"] #site-footer .footer-links { justify-content: flex-start; }
+}
+/* The writing workspace owns its own bottom bar. */
+body:has(.writing-desk) #site-footer,
+body:has(.writing-home) #site-footer { display: none; }
+@media print { #site-footer { display: none; } }

@@ -87,7 +87,10 @@
     "source": {
       "enum": [
         "locators",
-        "inferred"
+        "inferred",
+        "inferred-split",
+        "manual",
+        "score"
       ]
     },
     "updatedAt": {
@@ -97,6 +100,167 @@
     "overrideReason": {
       "type": "string",
       "maxLength": 8000
+    },
+    "weather": {
+      "type": "object",
+      "required": [
+        "look",
+        "lines",
+        "rain",
+        "mist",
+        "overrides"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "look": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 80
+        },
+        "lines": {
+          "enum": [
+            "off",
+            "exhale",
+            "wake",
+            "rivers",
+            "prism",
+            "interference"
+          ]
+        },
+        "rain": {
+          "enum": [
+            "off",
+            "veil",
+            "weeping",
+            "falling-in",
+            "lens-drops",
+            "storm-wall",
+            "ash",
+            "after-rain"
+          ]
+        },
+        "mist": {
+          "type": "boolean"
+        },
+        "overrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "orchestration": {
+      "type": "object",
+      "required": [
+        "stage",
+        "face",
+        "nextFace",
+        "strength",
+        "fold",
+        "lead",
+        "fractal",
+        "gesture"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "face": {
+          "type": "string"
+        },
+        "nextFace": {
+          "type": "string"
+        },
+        "strength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "fold": {
+          "enum": [
+            0,
+            3,
+            5,
+            6,
+            8,
+            12
+          ]
+        },
+        "lead": {
+          "enum": [
+            "key",
+            "air"
+          ]
+        },
+        "fractal": {
+          "enum": [
+            "none",
+            "brief",
+            "soft",
+            "full"
+          ]
+        },
+        "gesture": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
+    },
+    "palette": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "string",
+        "pattern": "^#[a-fA-F0-9]{6}$"
+      }
+    },
+    "texture": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    },
+    "surface": {
+      "type": "array",
+      "minItems": 5,
+      "maxItems": 5,
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        },
+        {
+          "type": "number",
+          "minimum": 0
+        },
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10
+        }
+      ]
     }
   },
   "if": {

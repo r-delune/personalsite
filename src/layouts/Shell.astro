@@ -17,6 +17,7 @@ import "../styles/pwa.css";
 import "../styles/listening.css";
 import "../components/player/player.css";
 import "../styles/mobile.css";
+import "../styles/footer.css";
 import { pwaEnabled } from "../pwa/policy.mjs";
 interface Props {
   title?: string;
@@ -95,7 +96,7 @@ if (import.meta.env.DEV) {
     if (seen.has(track.id)) continue;
     seen.add(track.id);
     const analysis = publishedMedia.find(item => item.id === track.id);
-    pageMedia.push({ ...track, kind: "track", peaksUrl: track.peaksUrl || analysis?.peaksUrl || null, scoreUrl: track.scoreUrl || analysis?.scoreUrl || null,
+    pageMedia.push({ ...track, kind: "track", peaksUrl: track.peaksUrl || analysis?.peaksUrl || null, scoreUrl: track.scoreUrl || (analysis && 'scoreUrl' in analysis && typeof analysis.scoreUrl === 'string' ? analysis.scoreUrl : null),
       tracklist: [], boundariesSec: track.boundariesSec || analysis?.boundariesSec || [], bpm: track.bpm ?? analysis?.bpm ?? null, beatStartAtSec: track.beatStartAtSec ?? analysis?.beatStartAtSec ?? null,
       albums: albums.filter(a => a.tracks.some(t => t.id === track.id)).map(a => ({ href: `/music/${a.slug}`, artist: a.artist, artwork: a.artwork, trackIds: a.tracks.map(t => t.id) })),
     } as any);
@@ -142,7 +143,7 @@ if (import.meta.env.DEV) {
     <title>{title}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {import.meta.env.DEV && <script is:inline type="module" src="/src/lib/dev-cache-reset.ts?writing-v2"></script>}
-    <ClientRouter fallback="swap" />
+    <ClientRouter />
   </head>
   <body data-section={section} data-preview={isPreview ? "true" : undefined}>
     <a href="#main" class="skip-link">
@@ -225,10 +226,10 @@ if (import.meta.env.DEV) {
         <button class="motion-toggle text-control" aria-pressed="false">Pause background motion</button>
       </div>
     </dialog>
-    <main id="main" tabindex="-1" transition:name="content">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
-    <footer data-stage-exclude class="site-footer">
+    <footer id="site-footer" data-stage-exclude class="site-footer">
       <div class="footer-links">
         <span class="footer-copyright">© {new Date().getFullYear()}</span>
         <a href="/about#work">CV</a>
@@ -249,7 +250,7 @@ if (import.meta.env.DEV) {
       type="application/json"
       set:html={JSON.stringify(pageMedia).replaceAll("<", "\\u003c")}
     />
-    <Player home={section === "home"} client:load transition:persist="player" transition:name="player" />
+    <Player home={section === "home"} client:load transition:persist="player" transition:persist-props transition:name="player" />
     <script>
       import { bindPlayback, playTrack, getMedia, $player } from "../lib/player";
       import { bindAppNavigation } from "../lib/navigation";

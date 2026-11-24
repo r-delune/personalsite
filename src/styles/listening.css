@@ -53,8 +53,6 @@ html[data-ui="storyboard"].hud-asleep * {
 
 /* Home leaves the sky open; navigation stays available during listening. */
 .home-sky { min-height: 100svh; }
-body[data-section="home"] .site-footer { position: absolute; bottom: 0; left: 32px; right: 32px; margin: 0; padding: 10px 0; border: 0; }
-body[data-section="home"] .site-footer { bottom: var(--player-h); }
 body[data-section="home"] .stage-shade { opacity: 0; }
 html.home-asleep:not([data-ui="storyboard"]) .home-overlay { opacity: .35; }
 html.home-asleep:not([data-ui="storyboard"]) .rail,
@@ -64,7 +62,6 @@ html.home-asleep .rail:has(:focus-visible),
 html.home-asleep .topbar:has(:focus-visible) { opacity: 1; }
 @media(max-width:767px) {
   body[data-section="home"] .footer-links { margin-top: 0; gap: 0 14px; }
-  body[data-section="home"] .site-footer { left: 24px; right: 24px; gap: 8px; padding: 8px 0; }
 }
 
 /* ============================================================ sky hint */

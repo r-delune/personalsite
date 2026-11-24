@@ -1,4 +1,6 @@
 import { validateCard } from './album-storyboard.mjs';
+import {validPalette} from './section-visuals.mjs';
+import {packSectionVisuals,packMarkers} from '../src/components/stage/orchestration.ts';
 import {validateStructure,parseLocators} from './locators.mjs';
 // Versioned tools; all real masters, projects and reviewed mappings stay local.
 import {readFile,readdir,mkdir,writeFile,rename,rm} from 'node:fs/promises';
@@ -10,6 +12,8 @@ export const digest=value=>createHash('sha256').update(typeof value==='string'||
 const finite=x=>Number.isFinite(x);
 export function validateAuthoring(a){
   const fail=message=>{throw Error(`Invalid track authoring: ${message}`);};
+  if(a?.palette!==undefined&&!validPalette(a.palette))fail('palette');
+  if(a?.paletteStatus!==undefined&&a.paletteStatus!=='draft')fail('palette status');
   if(a?.version!==1||!(a.cardsOnly?/^(?:local:[a-f0-9]{24}|site:[0-9]+)$/:/^local:[a-f0-9]{24}$/).test(a.track?.id)||!/^[a-z0-9_-]+$/.test(a.track?.slug)||!finite(a.track.duration)||a.track.duration<=0)fail('track identity/version');
   if(!a.cardsOnly&&(!/^[a-f0-9]{64}$/.test(a.source?.masterSha256)||!/^[a-f0-9]{64}$/.test(a.source?.projectSha256)))fail('source hashes');
   if(a.shotCards !== undefined){if(!Array.isArray(a.shotCards))fail('shot cards');a.shotCards.forEach(validateCard);}
@@ -122,6 +126,13 @@ export function reimportAuthoring(a,incoming,projectSha256){
 /** Publish a complete immutable bundle, then let the caller atomically switch
  * the manifest. A failed write never changes the serving entry. */
 export async function writeAnalysisBundle(cache,key,files){
+  if(files.storyboard){
+    let story=files.storyboard;
+    if(Buffer.byteLength(JSON.stringify(story))+1>6144&&story.markers){story={...story,markersPacked:packMarkers(story.markers)};delete story.markers;}
+    if(Buffer.byteLength(JSON.stringify(story))+1>6144)story=packSectionVisuals(story);
+    if(Buffer.byteLength(JSON.stringify(story))+1>6144)throw Error('Local storyboard exceeds 6 KiB; no bundle written');
+    files={...files,storyboard:story};
+  }
   const root=join(cache,'data');await mkdir(root,{recursive:true});
   const staging=join(root,`.staging-${randomUUID()}`),output=join(root,key);await mkdir(staging);
   try{

@@ -1,4 +1,3 @@
-import { FACE_NOISE_GLSL } from "./face-noise.ts";
 // The one scene (D-014): a lit particle moon with a terminator, a thin
 // atmosphere, three parallax depths of dust and (variant B) a debris ring,
 // shot through one lens (ACES + sRGB, grain, vignette, dither).
@@ -33,8 +32,11 @@ import { MAX_EXCLUSIONS, PALETTE } from "./params.ts";
 import { createMotionReadback } from './motion-readback.ts';
 import { FLOW_GLSL, flowVolume } from './flow.ts';
 
-import {WAVE_FIELD_FRAGMENT} from "./wave-field";
+import { FACE_NOISE_GLSL } from "./face-noise.ts";
 import { WEATHER_TRANSITION_GLSL as WEATHER_GLSL, WEATHER_TRANSITION_BODY as WEATHER_BODY, WEATHER_TRANSITION_COMPOSITE as WEATHER_COMPOSITE, WEATHER_TRANSITION_FRONT as WEATHER_FRONT } from "./weather-transition-glsl.ts";
+import {WAVE_FIELD_FRAGMENT} from "./wave-field";
+import { FACES_GLSL } from "./faces.ts";
+
 const linear = (hex: string) => new Color(hex); // three converts sRGB hex → linear
 
 
@@ -62,6 +64,13 @@ function makeUniforms(mobile: boolean, flow = false) {
     uSurfaceAlpha: { value: 0.2 },
     uRimAlpha: { value: 0.6 },
     uRimGain: { value: 1 },
+    uFace: { value: new Vector4(0,0,0,0) },
+    uFaceMod: { value: new Vector4(0,.3,0,0) },
+    uFaceParams: { value: new Vector4(2,1,0,.5) },
+    uFaceClock: { value: 0 },
+    uFaceEnabled: { value: 0 },
+    uFaceNoise: { value: 0 },
+    uCurlEnabled: { value: 0 },
     uFaceGlow: { value: new Vector2(0, 0) },
     // Two packed uniforms per group: settings and a shared clock/drive. Off by default.
     uOutflow: { value: Array.from({length:4},()=>new Vector4()) },
@@ -176,6 +185,8 @@ uniform vec4 uFlare; // Plan H flares: grains on, trip, strength, hot spots on
 uniform vec4 uFlareA[12]; // per burst slot: age (-99 idle), life, limb angle, energy
 uniform vec4 uFlareB[12]; // per burst slot: eject, branch depth, heavy, seed
 uniform vec3 uLookRoles[4]; // deep, body, key, air; prepared in OKLab on item load
+${FACE_NOISE_GLSL}
+${FACES_GLSL}
 uniform vec4 uExcl[${MAX_EXCLUSIONS}];
 uniform int uExclCount;
 vec2 toCss(vec2 p){
@@ -234,6 +245,7 @@ vec2 earthGeography(vec3 ground) {
 `;
 
 const POINTS_VERTEX = /* glsl */ `
+#define FACE_OCTAVES 1.
 ${COMMON}
 ${SURFACE_GLSL}
 attribute float aOrder;
@@ -326,6 +338,7 @@ float limbWave(float ang){
 // Analytic curl of four incommensurate Fourier-noise potentials.
 // div(curl(A))=0: stream/fold motion, no per-point CPU work or texture fetch.
 vec3 curlField(vec3 p){
+  if(uCurlEnabled>.5)return simplexCurl(p);
   return cross(vec3(.7,1.3,-.9),vec3(.2,.8,.4))*cos(dot(p,vec3(.7,1.3,-.9)))
     + cross(vec3(-1.7,.6,1.1),vec3(.7,-.3,.2))*cos(dot(p,vec3(-1.7,.6,1.1))+1.8)*.55
     + cross(vec3(2.9,-2.1,.8),vec3(.1,.4,-.8))*cos(dot(p,vec3(2.9,-2.1,.8))+4.1)*.22
@@ -353,7 +366,8 @@ void main(){
     p = vec3(ca * p.x + sa * p.z, p.y, -sa * p.x + ca * p.z);
     float ct = cos(.38), st = sin(.38);
     p.yz = vec2(ct * p.y - st * p.z, st * p.y + ct * p.z);
-    coverage *= smoothstep(-.04,.04,p.z);
+    float xray=uFaceEnabled*uFace.w*mix(step(8.5,uFace.x),step(8.5,uFace.y),uFace.z)*(1.-uMobile);
+    coverage *= mix(smoothstep(-.04,.04,p.z),mix(.08,.3,smoothstep(-.04,.04,p.z)),xray);
     if(coverage<.0005) {hide();return;}
     // Tangential wind vanishes at the silhouette; all added motion shares
     // the exclusion field so text never gets a new moving highlight.
@@ -486,6 +500,11 @@ void main(){
       float thin=pow(limb,12.)*day;
       alpha+=thin*uRimAlpha*.25;
       size=mix(.65+aSeed.z*.45,1.6+aSeed.z*.6,glints)*mix(.7,1.,uMobile);
+    }
+    if(uFaceEnabled>.5){
+      vec4 paint=faceLight(materialPosition,day,uMobile,uSeedPhase,uBands*uMotion,uBeat*uMotion);
+      col+=paint.rgb*(1.-excl)*uLook.z*.7;
+      alpha*=1.+paint.a*.35*(1.-excl);
     }
   } else if (kind < 3.5) {
     // ---- dust in three parallax depths, orbiting the moon
@@ -788,9 +807,10 @@ void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }
 
 // Body (opaque, occludes far dust) + atmosphere (additive), premultiplied.
 const BODY_FRAGMENT = /* glsl */ `
+#define FACE_OCTAVES 1.
 ${COMMON}
 ${SURFACE_GLSL}
-uniform float uColourFront,uParticleMode;
+uniform float uColourFront,uParticleMode,uMobile;
 uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight, uSpin;
 uniform vec3 uSeedPhase;
 uniform vec2 uParallax;
@@ -832,7 +852,7 @@ void main(){
     vec3 ground=n;
     ground.yz=mat2(cos(.38),-sin(.38),sin(.38),cos(.38))*ground.yz;
     ground.xz=mat2(cos(uSpin),sin(uSpin),-sin(uSpin),cos(uSpin))*ground.xz;
-    float h=terrainFbm(ground*5.+uSeedPhase);
+    float h=uFaceNoise>.5 ? .5+.5*simplex3D(ground*5.+uSeedPhase).w : terrainFbm(ground*5.+uSeedPhase);
     vec3 sx=dFdx(n), sy=dFdy(n);
     vec3 rx=cross(sy,n), ry=cross(n,sx);
     float det=dot(sx,rx);
@@ -900,6 +920,15 @@ void main(){
       body+=uMoon*(.003+(.018+.055*maria)*relief)*mix(1.,.42,excl);
       float face=smoothstep(0.,.65,n.z);
       body+=mix(uAccent,uAccent2,h)*uSectionLook.z*.10*face*(.3+.7*maria)*(1.-excl);
+    }
+    if(uFaceEnabled>.5){
+      // Reuse existing terrain height for body relief; only the point canvas
+      // evaluates evolving 4D noise. No duplicate per-fragment noise workload.
+      vec4 paint=faceComposite(ground*uFaceParams.x,(h-.5)*2.,uFaceClock*uFaceParams.y,day,uBands*uMotion);
+      body+=paint.rgb*.12*(1.-excl)*uLook.z;
+      float xray=uFace.w*mix(step(8.5,uFace.x),step(8.5,uFace.y),uFace.z)*(1.-uMobile);
+      body*=1.-.8*xray;
+      body+=uLookRoles[2]*exp(-dot(d,d)*12.)*.025*xray*(1.-excl);
     }
     // Amber light on the near face, textured by the terrain already sampled
     // above. No extra noise, geometry, bloom pass or audio analysis.
@@ -1132,7 +1161,7 @@ export interface BuiltScene {
 
 export function buildScene(
   renderer: WebGLRenderer,
-  opts: { mobile: boolean; seed: number; flow?: boolean; weather?: boolean; weatherField?: boolean },
+  opts: { mobile: boolean; seed: number; flow?: boolean; weather?: boolean; weatherField?: boolean; weatherVisibility?:boolean },
 ): BuiltScene {
   const { mobile } = opts;
   let s = opts.seed >>> 0 || 19;
@@ -1145,7 +1174,7 @@ export function buildScene(
     renderer.extensions.has("EXT_color_buffer_float") ||
     renderer.extensions.has("EXT_color_buffer_half_float");
   const cachedWaves=!!opts.weather&&opts.weatherField!==false&&canFloat;
-  const weatherGLSL=(cachedWaves?"#define WAVE_FIELD 1\n":"")+(BODY_FRAGMENT.includes("vec4 simplex3D")?"":FACE_NOISE_GLSL)+WEATHER_GLSL;
+  const weatherGLSL=(opts.weatherVisibility?"#define WEATHER_VISIBLE 1\n":"")+(cachedWaves?"#define WAVE_FIELD 1\n":"")+(BODY_FRAGMENT.includes("vec4 simplex3D")?"":FACE_NOISE_GLSL)+WEATHER_GLSL;
   let earthRequested=false,earthGeneration=0;const earthCallbacks:(()=>void)[]=[];
   function releaseEarth(){earthCallbacks.length=0;earthGeneration++;earthRequested=false;uniforms.uEarthReady.value=0;uniforms.uEarthMap.value.dispose();}
   function ensureEarth(onReady?:()=>void){

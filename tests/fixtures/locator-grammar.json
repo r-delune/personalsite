@@ -70,7 +70,7 @@
   {
     "input": "working label",
     "expected": {
-      "kind": "ignored",
+      "kind": "major",
       "name": "working label"
     }
   },
@@ -168,5 +168,20 @@
   {
     "input": "@sig other",
     "error": true
+  },
+  {
+    "input": "rain comes in",
+    "expected": {
+      "kind": "major",
+      "name": "rain comes in"
+    }
+  },
+  {
+    "input": "BREAK",
+    "expected": {
+      "kind": "major",
+      "name": "BREAK",
+      "break": true
+    }
   }
 ]

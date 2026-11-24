@@ -2,9 +2,9 @@ import type {Storyboard} from './storyboard.ts';
 import type {StageUniforms} from './scene.ts';
 import {ARC_RUNGS} from './params.ts';
 import {commitCurve} from './section-hits.ts';
-export interface ArcPlan {source:'locators'|'inferred'|'reviewed';shape:string;peak:number;peakInferred?:boolean;signatureOverride?:boolean;minors:number[];energy?:string;temperature?:string}
+export interface ArcPlan {source:'locators'|'inferred'|'reviewed';shape:string;peak:number;peakInferred?:boolean;signatureOverride?:boolean;minors:number[];minorSources?:{at:number;source:'inferred'}[];energy?:string;temperature?:string}
 export function validArc(a:any,duration:number) {
-  return a===undefined||!!a&&['locators','inferred','reviewed'].includes(a.source)&&['rise-fall','slow-build','two-peak','plateau','fade'].includes(a.shape)&&(a.signatureOverride===undefined||typeof a.signatureOverride==='boolean')&&(a.peakInferred===undefined||typeof a.peakInferred==='boolean')&&Number.isFinite(a.peak)&&a.peak>=0&&a.peak<duration&&Array.isArray(a.minors)&&a.minors.length<=200&&a.minors.every((t:number,i:number)=>Number.isFinite(t)&&t>=0&&t<duration&&(i===0||t-a.minors[i-1]>=4-1e-6))&&['energy','temperature'].every(k=>a[k]===undefined||typeof a[k]==='string'&&/^[0-9a-f]{2,96}$/.test(a[k]));
+  return a===undefined||!!a&&(a.minorSources===undefined||Array.isArray(a.minorSources)&&a.minorSources.length<=12&&a.minorSources.every((m:any)=>m.source==='inferred'&&a.minors?.includes(m.at)))&&['locators','inferred','reviewed'].includes(a.source)&&['rise-fall','slow-build','two-peak','plateau','fade'].includes(a.shape)&&(a.signatureOverride===undefined||typeof a.signatureOverride==='boolean')&&(a.peakInferred===undefined||typeof a.peakInferred==='boolean')&&Number.isFinite(a.peak)&&a.peak>=0&&a.peak<duration&&Array.isArray(a.minors)&&a.minors.length<=200&&a.minors.every((t:number,i:number)=>Number.isFinite(t)&&t>=0&&t<duration&&(i===0||t-a.minors[i-1]>=4-1e-6))&&['energy','temperature'].every(k=>a[k]===undefined||typeof a[k]==='string'&&/^[0-9a-f]{2,96}$/.test(a[k]));
 }
 export const createArcFrame=()=>({active:false,rung:1,light:1,chroma:1,glints:1,camera:1,stream:0,temperature:.5,minor:0,breakAmount:0});
 export type ArcFrame=ReturnType<typeof createArcFrame>;
@@ -32,10 +32,10 @@ export function arcAt(story:Storyboard|null,t:number,out:ArcFrame,enabled=true) 
   return out;
 }
 /** Light/palette-only contribution. Does not write positional phases or membership. */
-export function applyArcLight(out:StageUniforms,a:ArcFrame) {
+export function applyArcLight(out:StageUniforms,a:ArcFrame,lifeFloor=false) {
   if(!a.active)return;
   out.uSurfaceAlpha.value*=a.light;out.uDustAlpha.value*=a.light;out.uRimAlpha.value*=a.light;
-  out.uAtmoIntensity.value*=a.light;out.uSparkle.value*=a.glints;out.uColour.value*=a.chroma;
+  out.uAtmoIntensity.value*=a.light;out.uSparkle.value*=lifeFloor?Math.max(.55,a.glints):a.glints;out.uColour.value*=a.chroma;
   // Rotate weights between cover tones; never invent a hue or change particle paths.
   const orientation=out.uAccent2.value.b-out.uAccent2.value.r>=out.uAccent.value.b-out.uAccent.value.r?1:-1;
   const weight=Math.max(0,Math.min(1,.5+orientation*(a.temperature-.5)*.35+a.minor*.12));

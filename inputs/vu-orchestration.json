@@ -1,0 +1,839 @@
+{
+  "version": 1,
+  "status": "draft",
+  "source": "score",
+  "story": "One weather cycle over one planet: dry world, rivers and coast, clouds, rain, storm, wet night city, aftermath, heat and embers, recap and exhale.",
+  "cloudAgain": "5:07 selected by Brian",
+  "tracks": {
+    "site:188754103": {
+      "title": "Outhere",
+      "family": "exhale",
+      "maxStage": 5,
+      "faces": [
+        "terrain",
+        "veins"
+      ],
+      "ending": "exhale",
+      "fractal": "brief",
+      "target": 7,
+      "status": "draft",
+      "source": "score",
+      "rows": [
+        {
+          "label": "Out there",
+          "at": 0,
+          "lines": "W0: near-eclipse silhouette, a few lines breathing at the limb from the first second",
+          "weather": "off · mist only at ending",
+          "face": "Dark disc, glowing limb",
+          "rung": "2",
+          "gesture": "—"
+        },
+        {
+          "label": "growing",
+          "at": 8,
+          "lines": "W1: one new line per bar peels off and drifts out; arrival wave at 8 s",
+          "weather": "off · mist only at ending",
+          "face": "Light rises, terminator sweeps on",
+          "rung": "2",
+          "gesture": "—"
+        },
+        {
+          "label": "whistles",
+          "at": 16,
+          "lines": "W2 → W3: lines start to bend and flow; whistles (high band) split them into prism fringes; at ~28 s a slow inhale/exhale",
+          "weather": "off · mist only at ending",
+          "face": "Fine glints follow the whistles",
+          "rung": "3",
+          "gesture": "At 28 s `c` leaves 0: first scallops appear at the limb"
+        },
+        {
+          "label": "sun beauty",
+          "at": 39.95674793956044,
+          "lines": "W3 → W4: warm exhale flow behind the lit planet; petals grow as `c` travels the cardioid",
+          "weather": "off · mist only at ending",
+          "face": "Full warm light (authored palette), camera eases in",
+          "rung": "3",
+          "gesture": "Julia petals, external rays faint"
+        },
+        {
+          "label": "bass",
+          "at": 64,
+          "lines": "W5: on the bass arrival the wavefront goes out and the petals snap to the `c` of the zoom",
+          "weather": "off · mist only at ending",
+          "face": "**Mandelbrot moment**: the face opens into a zoom, ×2 every 2 bars",
+          "rung": "4",
+          "gesture": "Bass advances band phase"
+        },
+        {
+          "label": "voicebutsame",
+          "at": 80,
+          "lines": "W5 held, interference: the noise family and the Julia family cross and shimmer",
+          "weather": "off · mist only at ending",
+          "face": "Zoom slows and closes back into terrain with a fractal trace on it",
+          "rung": "3",
+          "gesture": "`c` steps once (the \"same voice\", different shape)"
+        },
+        {
+          "label": "volumnedown",
+          "at": 96,
+          "lines": "Exhale: lines relax to circles and drift away",
+          "weather": "off · mist only at ending",
+          "face": "Planet dims to silhouette",
+          "rung": "2",
+          "gesture": "`c` returns to 0"
+        }
+      ],
+      "sourceText": "**1 · Outhere (1:44, authored sections).** Use the plan 25 Part 5 table as written. Album additions: no rain anywhere (the world before the rain), mist rises only under `volumnedown`, and the final state (silhouette, relaxed circles, `c` back to 0) is what Kohnut Charm picks up. If Brian keeps Outhere as overture instead of hook, drop the bass Mandelbrot moment and use W4 petals; the fractal slot then moves to Kohnut Charm's peak."
+    },
+    "roam:1073": {
+      "title": "Kohnut Charm",
+      "family": "rivers",
+      "maxStage": 3,
+      "faces": [
+        "veins",
+        "contours"
+      ],
+      "ending": "light-return",
+      "fractal": "none",
+      "target": 7,
+      "status": "draft",
+      "source": "score",
+      "rows": [
+        {
+          "label": "Motif 1",
+          "at": 0,
+          "lines": "Rivers W0, ring hugging the limb",
+          "weather": "off · off",
+          "face": "Terrain, faint veins on the dark side",
+          "rung": "2",
+          "gesture": "—"
+        },
+        {
+          "label": "Motif 2",
+          "at": 39,
+          "lines": "W1, a line peels off every bar",
+          "weather": "off · off",
+          "face": "Veins grow (tier 1, low)",
+          "rung": "2",
+          "gesture": "0:39 first wavefront"
+        },
+        {
+          "label": "Develop 1",
+          "at": 78,
+          "lines": "W2, lines bend and flow",
+          "weather": "off · light",
+          "face": "Veins brighter, lead tone key",
+          "rung": "3",
+          "gesture": "—"
+        },
+        {
+          "label": "Develop 2",
+          "at": 118,
+          "lines": "W2 → W3, rivers off the edge: face veins carry past the limb",
+          "weather": "off · light",
+          "face": "Veins + river glow",
+          "rung": "3",
+          "gesture": "1:58 arrival wave"
+        },
+        {
+          "label": "Reveal 1",
+          "at": 172,
+          "lines": "W3 inhale: lines contract, pulses speed up",
+          "weather": "off · off",
+          "face": "Veins → contours (coastline iso-lines), noise-mask spread",
+          "rung": "4",
+          "gesture": "build lead into the peak"
+        },
+        {
+          "label": "PEAK",
+          "at": 217,
+          "lines": "W3 current, restrained prism split",
+          "weather": "off · off",
+          "face": "Contours + veins, full",
+          "rung": "5",
+          "gesture": "river signature full, arrival wave"
+        },
+        {
+          "label": "Return",
+          "at": 260,
+          "lines": "Lines relax, no silhouette",
+          "weather": "veil fades in for the last 20 s · off",
+          "face": "Contours held at half strength",
+          "rung": "2",
+          "gesture": "4:46 first drops catch the limb"
+        }
+      ],
+      "sourceText": "**2 · Kohnut Charm (5:07).** Slow-build, full peak, river signature."
+    },
+    "site:188666117": {
+      "title": "Cloud Again",
+      "family": "interference",
+      "maxStage": 3,
+      "faces": [
+        "bands",
+        "vortex"
+      ],
+      "ending": "darken",
+      "fractal": "none",
+      "target": 7,
+      "status": "draft",
+      "source": "score",
+      "rows": [
+        {
+          "label": "Motif 1",
+          "at": 0,
+          "lines": "W0 ring",
+          "weather": "veil fades out over 15 s · low",
+          "face": "Terrain",
+          "rung": "2",
+          "gesture": "—"
+        },
+        {
+          "label": "Motif 2",
+          "at": 22,
+          "lines": "W1 interference, second family at 0.2",
+          "weather": "off · rising",
+          "face": "Bands begin (tier 1)",
+          "rung": "2",
+          "gesture": "0:22 first wavefront"
+        },
+        {
+          "label": "Develop 1",
+          "at": 63,
+          "lines": "W2, second family 0.4",
+          "weather": "off · medium",
+          "face": "Bands shear with the mid band, lead tone air",
+          "rung": "3",
+          "gesture": "—"
+        },
+        {
+          "label": "Develop 2",
+          "at": 124,
+          "lines": "W2 inhale, light dims while the face strengthens (clouds darken)",
+          "weather": "off · medium",
+          "face": "Bands thicken",
+          "rung": "3",
+          "gesture": "build lead"
+        },
+        {
+          "label": "PEAK",
+          "at": 190,
+          "lines": "W3 interference shimmer",
+          "weather": "off · medium",
+          "face": "Vortex: a storm eye forms at the lit centre",
+          "rung": "4",
+          "gesture": "corona at reduced strength"
+        },
+        {
+          "label": "Return 1",
+          "at": 230,
+          "lines": "Lines slow and thin",
+          "weather": "off · heavy",
+          "face": "Vortex at half strength, still turning",
+          "rung": "3",
+          "gesture": "—"
+        },
+        {
+          "label": "Return 2",
+          "at": 270,
+          "lines": "Lines relax",
+          "weather": "veil starts for the last 20 s, lit on the limb · heavy",
+          "face": "Bands, dimming",
+          "rung": "2",
+          "gesture": "4:48 first drops"
+        }
+      ],
+      "sourceText": "**3 · Cloud Again (5:07 safe version; re-time if Brian picks the 7:13).** Rise-fall, soft peak, corona."
+    },
+    "site:188631895": {
+      "title": "Sometimes Rain++",
+      "family": "wake",
+      "maxStage": 5,
+      "faces": [
+        "ripples"
+      ],
+      "ending": "mist",
+      "fractal": "soft",
+      "target": 6,
+      "status": "draft",
+      "source": "score",
+      "rows": [
+        {
+          "label": "Motif: traces",
+          "at": 0,
+          "lines": "W0 → W1: a few broad, widely spaced lines, evolving almost imperceptibly",
+          "weather": "Sparse veil catching the limb",
+          "face": "Dimly lit, readable planet",
+          "rung": "2",
+          "gesture": ""
+        },
+        {
+          "label": "Develop: a current forms",
+          "at": 35,
+          "lines": "W2 → W3: lines lean into a wake; bends deepen over the whole section; occasional light along them; density restrained",
+          "weather": "Veil",
+          "face": "—",
+          "rung": "3",
+          "gesture": ""
+        },
+        {
+          "label": "Develop: geological memory",
+          "at": 86,
+          "lines": "W3: slow; outer lines read as continuing the surface's river paths past the limb (approximate: the lab only joins them with limb glow)",
+          "weather": "A little heavier",
+          "face": "Faint river markings on the surface",
+          "rung": "3",
+          "gesture": ""
+        },
+        {
+          "label": "Reveal begins: hidden structure",
+          "at": 133,
+          "lines": "W4 in **one region** near the limb: scallops appear in the existing curves, not yet recognisable",
+          "weather": "Veil",
+          "face": "Most of the frame stays dark",
+          "rung": "4",
+          "gesture": ""
+        },
+        {
+          "label": "Reveal: the structure",
+          "at": 167,
+          "lines": "W5 in that region: the fractal becomes recognisable, one slow continuous zoom; globe stays the anchor; restrained prism fringe on selected edges only",
+          "weather": "**Fine rain keeps falling through it**, lit where it crosses fractal edges",
+          "face": "Fractal and contours share colour and motion",
+          "rung": "4",
+          "gesture": ""
+        },
+        {
+          "label": "Return transformed: exhale",
+          "at": 230,
+          "lines": "Fractal dissolves back into simpler flowing lines; lines open all round; they keep drifting after the music ends",
+          "weather": "Rain thins into mist",
+          "face": "Planet turns toward silhouette",
+          "rung": "2",
+          "gesture": ""
+        }
+      ],
+      "sourceText": "**4 · Sometimes Rain++ (4:32).** Use the plan 25 5b table and its six gestures as written (its times already match the detected boundaries 0:35, 1:26, 2:13, 2:47). Album additions: face is **ripples** throughout (rain landing on water), with sources launched by section hits, and **surface hits** if plan 22 kept them. The reveal runs at soft strength so Sa Pa's fractal stays the biggest. Ending: rain thins to mist but a light veil carries into Roundy."
+    },
+    "site:188666104": {
+      "title": "Roundy DN",
+      "family": "prism",
+      "maxStage": 3,
+      "faces": [
+        "cells"
+      ],
+      "ending": "storm-passes",
+      "fractal": "none",
+      "target": 6,
+      "status": "draft",
+      "source": "score",
+      "rows": [
+        {
+          "label": "Motif 1",
+          "at": 0,
+          "lines": "Prism W1, thin silver fringes",
+          "weather": "veil from Rain++, thinning · off",
+          "face": "Terrain",
+          "rung": "2",
+          "gesture": "—"
+        },
+        {
+          "label": "Motif 2",
+          "at": 49,
+          "lines": "W2, line phase steps on beats",
+          "weather": "light veil · off",
+          "face": "Cells begin, breathing on the kick",
+          "rung": "3",
+          "gesture": "0:49 wavefront"
+        },
+        {
+          "label": "Develop 1",
+          "at": 89,
+          "lines": "W2 → W3, pulses run outward on bars",
+          "weather": "off · off",
+          "face": "Cells, edges glowing",
+          "rung": "3",
+          "gesture": "—"
+        },
+        {
+          "label": "Develop 2",
+          "at": 129,
+          "lines": "W3 inhale",
+          "weather": "storm wall gathers at the frame edge, low · off",
+          "face": "Cells split ×2 across the build",
+          "rung": "4",
+          "gesture": "build lead"
+        },
+        {
+          "label": "PEAK",
+          "at": 165,
+          "lines": "W3 full prism",
+          "weather": "storm wall sweeps, lightning inside the cloud layer · off",
+          "face": "Cells + mandala (6-fold, slow, beat-locked)",
+          "rung": "4",
+          "gesture": "storm at reduced strength"
+        },
+        {
+          "label": "Return",
+          "at": 200,
+          "lines": "Lines relax",
+          "weather": "storm wall passes off frame · low",
+          "face": "Cells hold, mandala unfolds",
+          "rung": "2",
+          "gesture": "3:40 last lightning far away"
+        }
+      ],
+      "sourceText": "**5 · Roundy (3:57, mono palette).** Compact and rhythmic, soft peak, storm."
+    },
+    "roam:726": {
+      "title": "Eve",
+      "family": "wake",
+      "maxStage": 4,
+      "faces": [
+        "night-lights",
+        "iridescence",
+        "x-ray"
+      ],
+      "ending": "exhale",
+      "fractal": "none",
+      "target": 9,
+      "status": "draft",
+      "source": "score",
+      "rows": [
+        {
+          "label": "Motif 1",
+          "at": 0,
+          "lines": "off",
+          "weather": "lens drops, a few, slow · off",
+          "face": "Terrain, night side turned to camera",
+          "rung": "1",
+          "gesture": "—"
+        },
+        {
+          "label": "Motif 2",
+          "at": 48,
+          "lines": "Wake W1, light trails on one side",
+          "weather": "lens drops · off",
+          "face": "Night lights appear (warm clusters)",
+          "rung": "2",
+          "gesture": "0:48 wavefront"
+        },
+        {
+          "label": "Develop 1",
+          "at": 90,
+          "lines": "W2",
+          "weather": "lens drops + veil behind · off",
+          "face": "Night lights densify, twinkle on the hi-hats",
+          "rung": "2",
+          "gesture": "—"
+        },
+        {
+          "label": "Develop 2",
+          "at": 132,
+          "lines": "W2 → W3, pulses along the trails",
+          "weather": "veil · off",
+          "face": "Night lights + faint veins between them (streets)",
+          "rung": "3",
+          "gesture": "2:12 arrival wave"
+        },
+        {
+          "label": "Develop 3",
+          "at": 165,
+          "lines": "W3, trails brighten",
+          "weather": "lens drops, more · off",
+          "face": "Lead tone rotates key → air",
+          "rung": "3",
+          "gesture": "—"
+        },
+        {
+          "label": "Build",
+          "at": 199,
+          "lines": "W3 inhale",
+          "weather": "veil heavier · off",
+          "face": "Iridescence spreads by noise mask from the lit centre",
+          "rung": "4",
+          "gesture": "build lead"
+        },
+        {
+          "label": "PEAK",
+          "at": 231,
+          "lines": "W4 petals on the trails (no fractal)",
+          "weather": "lens drops catch the neon · off",
+          "face": "Iridescence full (neon oil slick)",
+          "rung": "5",
+          "gesture": "corona full, arrival wave"
+        },
+        {
+          "label": "After",
+          "at": 263,
+          "lines": "W4 held, slower",
+          "weather": "veil · low",
+          "face": "X-ray: the planet goes translucent, core glow",
+          "rung": "3",
+          "gesture": "—"
+        },
+        {
+          "label": "Exhale",
+          "at": 320,
+          "lines": "Exhale all round",
+          "weather": "rain stops · low",
+          "face": "X-ray dims, silhouette",
+          "rung": "2",
+          "gesture": "5:50 last light leaves the limb"
+        }
+      ],
+      "sourceText": "**6 · Eve (Seoul) (6:00).** Night-city midpoint, full peak, corona, Exhale ending."
+    },
+    "roam:982": {
+      "title": "Atlya",
+      "family": "rivers",
+      "maxStage": 3,
+      "faces": [
+        "x-ray",
+        "veins"
+      ],
+      "ending": "light-return",
+      "fractal": "none",
+      "target": 10,
+      "status": "draft",
+      "source": "score",
+      "rows": [
+        {
+          "label": "Motif 1",
+          "at": 0,
+          "lines": "off",
+          "weather": "after the rain · heavy",
+          "face": "X-ray glow inside the dark disc",
+          "rung": "1",
+          "gesture": "—"
+        },
+        {
+          "label": "Motif 2",
+          "at": 45,
+          "lines": "Rivers W0",
+          "weather": "after the rain · heavy",
+          "face": "X-ray, terminator sweeps on",
+          "rung": "2",
+          "gesture": "—"
+        },
+        {
+          "label": "Develop 1",
+          "at": 91,
+          "lines": "W1",
+          "weather": "weeping (planet drips into space) · medium",
+          "face": "Terrain returns through the X-ray",
+          "rung": "2",
+          "gesture": "1:31 wavefront"
+        },
+        {
+          "label": "Develop 2",
+          "at": 137,
+          "lines": "W2",
+          "weather": "weeping · medium",
+          "face": "Veins (tier 1)",
+          "rung": "2",
+          "gesture": "—"
+        },
+        {
+          "label": "Develop 3",
+          "at": 183,
+          "lines": "W2, lead tone air",
+          "weather": "off · medium",
+          "face": "Veins, lead tone air",
+          "rung": "3",
+          "gesture": "—"
+        },
+        {
+          "label": "Reveal 1",
+          "at": 229,
+          "lines": "W3 rivers off the edge",
+          "weather": "weeping, light · low",
+          "face": "Veins + river glow",
+          "rung": "3",
+          "gesture": "build lead"
+        },
+        {
+          "label": "PEAK",
+          "at": 274,
+          "lines": "W3, long slow pulses",
+          "weather": "off · low",
+          "face": "Veins full, X-ray core returns faint",
+          "rung": "4",
+          "gesture": "river at reduced strength"
+        },
+        {
+          "label": "After",
+          "at": 320,
+          "lines": "W3 slower",
+          "weather": "off · medium",
+          "face": "Veins at 0.6",
+          "rung": "3",
+          "gesture": "—"
+        },
+        {
+          "label": "Return 1",
+          "at": 367,
+          "lines": "W2",
+          "weather": "after the rain · medium",
+          "face": "Veins dim, X-ray edge",
+          "rung": "2",
+          "gesture": "6:07 wavefront"
+        },
+        {
+          "label": "Return 2",
+          "at": 398,
+          "lines": "Lines relax",
+          "weather": "mist clears · low",
+          "face": "Terrain with traces of veins",
+          "rung": "2",
+          "gesture": "6:55 first ember on the lower limb"
+        }
+      ],
+      "sourceText": "**7 · Atlya (7:09).** Drift after the midpoint, soft peak, river. The quietest stretch of the album, but never still: weather does the moving."
+    },
+    "roam:229": {
+      "title": "AiMB",
+      "family": "prism",
+      "maxStage": 4,
+      "faces": [
+        "contours"
+      ],
+      "ending": "inhale",
+      "fractal": "none",
+      "target": 6,
+      "status": "draft",
+      "source": "score",
+      "rows": [
+        {
+          "label": "Motif 1",
+          "at": 0,
+          "lines": "Prism W1, warm",
+          "weather": "embers, sparse · off",
+          "face": "Terrain",
+          "rung": "2",
+          "gesture": "—"
+        },
+        {
+          "label": "Motif 2",
+          "at": 34,
+          "lines": "W2",
+          "weather": "embers · off",
+          "face": "Contours begin, scrolling upward",
+          "rung": "2",
+          "gesture": "0:34 wavefront"
+        },
+        {
+          "label": "Develop",
+          "at": 76,
+          "lines": "W2 → W3",
+          "weather": "embers, more · off",
+          "face": "Contours + second offset field (moiré)",
+          "rung": "3",
+          "gesture": "—"
+        },
+        {
+          "label": "Build",
+          "at": 118,
+          "lines": "W3 inhale",
+          "weather": "embers rise faster · off",
+          "face": "Contours tighten",
+          "rung": "4",
+          "gesture": "build lead"
+        },
+        {
+          "label": "PEAK",
+          "at": 160,
+          "lines": "W4 petals, warm prism",
+          "weather": "embers burst then settle · off",
+          "face": "Contours full",
+          "rung": "4",
+          "gesture": "storm at reduced strength"
+        },
+        {
+          "label": "Lift",
+          "at": 202,
+          "lines": "Inhale again: lines contract toward the planet",
+          "weather": "embers thicken · off",
+          "face": "Contours hold",
+          "rung": "3",
+          "gesture": "3:52 long inhale into Sa Pa"
+        }
+      ],
+      "sourceText": "**8 · AiMB (4:11).** Lift before the close, soft peak, storm. The only track that ends higher than it starts."
+    },
+    "draft:cf7edf2db44c": {
+      "title": "Sa Pa",
+      "family": "recap",
+      "maxStage": 5,
+      "faces": [
+        "ripples",
+        "cells",
+        "vortex"
+      ],
+      "ending": "exhale",
+      "fractal": "full",
+      "target": 11,
+      "status": "draft",
+      "source": "score",
+      "rows": [
+        {
+          "label": "Motif 1",
+          "at": 0,
+          "lines": "Exhale-style ring, W0 (callback to Outhere)",
+          "weather": "veil · off",
+          "face": "Terrain",
+          "rung": "2",
+          "gesture": "—"
+        },
+        {
+          "label": "Motif 2",
+          "at": 42,
+          "lines": "Rivers W1 (Kohnut)",
+          "weather": "veil · off",
+          "face": "Veins",
+          "rung": "2",
+          "gesture": "0:42 wavefront"
+        },
+        {
+          "label": "Develop 1",
+          "at": 83,
+          "lines": "Interference W2 (Cloud Again)",
+          "weather": "veil · medium",
+          "face": "Bands",
+          "rung": "3",
+          "gesture": "—"
+        },
+        {
+          "label": "Develop 2",
+          "at": 125,
+          "lines": "Wake W2 (Rain++)",
+          "weather": "falling in · low",
+          "face": "Ripples",
+          "rung": "3",
+          "gesture": "2:05 arrival wave"
+        },
+        {
+          "label": "Develop 3",
+          "at": 165,
+          "lines": "Prism W3 (Roundy, AiMB)",
+          "weather": "falling in · low",
+          "face": "Cells",
+          "rung": "3",
+          "gesture": "—"
+        },
+        {
+          "label": "Build",
+          "at": 205,
+          "lines": "W3 inhale, all families thin together",
+          "weather": "falling in, heavier · off",
+          "face": "Cells split, noise-mask front glowing",
+          "rung": "4",
+          "gesture": "build lead"
+        },
+        {
+          "label": "Reveal",
+          "at": 245,
+          "lines": "W4 petals, c travelling the cardioid",
+          "weather": "storm wall gathers · off",
+          "face": "Vortex",
+          "rung": "4",
+          "gesture": "4:05 first scallops"
+        },
+        {
+          "label": "PEAK",
+          "at": 284,
+          "lines": "W5 full: Julia field + external rays",
+          "weather": "storm wall + lightning, then the rain signature",
+          "face": "Mandelbrot moment on the face, full zoom; vortex + mandala around it",
+          "rung": "5",
+          "gesture": "rain signature full, arrival wave, push into the zoom"
+        },
+        {
+          "label": "After",
+          "at": 325,
+          "lines": "W5 held, zoom closing into terrain",
+          "weather": "after the rain · medium",
+          "face": "Vortex + mandala at 0.6",
+          "rung": "3",
+          "gesture": "—"
+        },
+        {
+          "label": "Return",
+          "at": 365,
+          "lines": "W4 → W3, lines open all round",
+          "weather": "after the rain · heavy",
+          "face": "Deepest face held at reduced strength",
+          "rung": "3",
+          "gesture": "6:25 one last wavefront"
+        },
+        {
+          "label": "Exhale",
+          "at": 410,
+          "lines": "Exhale, lines drift away and keep drifting after the music ends",
+          "weather": "rain recedes · fades",
+          "face": "Silhouette, c back to 0",
+          "rung": "2 → 1",
+          "gesture": "7:20 the limb goes out last"
+        }
+      ],
+      "sourceText": "**9 · Sa Pa (7:33).** Closer and the album's biggest moment. Out there intensity (plan 21). Full peak, rain signature as a callback, the full fractal, Exhale ending. Every element of the album returns once, in album order. Its detected boundary at 4:44 is the peak."
+    }
+  },
+  "handovers": [
+    {
+      "from": "site:188754103",
+      "to": "roam:1073",
+      "note": "Silhouette and relaxed circular lines become Kohnut's W0 ring. Veins stay faintly lit on the dark side",
+      "windowSeconds": 20
+    },
+    {
+      "from": "roam:1073",
+      "to": "site:188666117",
+      "note": "Veil rain from Kohnut's last 20 s fades out as Cloud Again's mist comes up. Clouds before rain",
+      "windowSeconds": 20
+    },
+    {
+      "from": "site:188666117",
+      "to": "site:188631895",
+      "note": "Key light low, near silhouette, veil already falling. Rain++ opens in the same veil",
+      "windowSeconds": 20
+    },
+    {
+      "from": "site:188631895",
+      "to": "site:188666104",
+      "note": "Rain thins but doesn't stop. Palette crossfades to Roundy's mono",
+      "windowSeconds": 20
+    },
+    {
+      "from": "site:188666104",
+      "to": "roam:726",
+      "note": "Storm passes, lines relax. Eve opens dark with lens drops already on the glass",
+      "windowSeconds": 20
+    },
+    {
+      "from": "roam:726",
+      "to": "roam:982",
+      "note": "Exhale into silhouette. Atlya opens in after-the-rain mist, X-ray glow inside the dark disc",
+      "windowSeconds": 20
+    },
+    {
+      "from": "roam:982",
+      "to": "roam:229",
+      "note": "Mist clears, first embers rise from the lower limb",
+      "windowSeconds": 20
+    },
+    {
+      "from": "roam:229",
+      "to": "draft:cf7edf2db44c",
+      "note": "Embers and contracted lines (inhale) release into Sa Pa's first veil. The only handover that rises",
+      "windowSeconds": 20
+    }
+  ],
+  "availability": {
+    "waveLadder": false,
+    "fractal": false,
+    "surfaceHits": false,
+    "reviewedKills": {},
+    "note": "Plan 25 cost gate and kept/kill review incomplete. No substitution is approval."
+  }
+}

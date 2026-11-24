@@ -1,5 +1,6 @@
 ---
 export const prerender = false;
+import {orchestrationWarnings} from "../../scripts/vu-orchestration.mjs";
 import {LINE_PRESETS,RAIN_PRESETS} from '../components/stage/weather';
 import {weatherBadge} from '../components/stage/weather-cards';
 import type { StorySection } from "../components/stage/storyboard";
@@ -20,6 +21,7 @@ const warnings = enforceAlbumRules(
   board.album,
   structuredClone(board.rows),
 ).warnings;
+warnings.push(...orchestrationWarnings(board.album,board.rows));
 if (!board.rainVerified)
   warnings.push({
     rule: 5,
@@ -73,12 +75,13 @@ const media = tracks.map((row) => ({
   duration: row.duration,
   href: "/lab/storyboard?album=vu",
   artwork: "/artwork/optimized/vu.webp",
-  storyboardUrl: `/__local-tracks/storyboard/media/${row.selected.localId.slice(6)}`,
+  storyboardUrl: `/__lab/weather-workbench?id=${encodeURIComponent(row.id)}&story=1`,
   scoreUrl: `/__local-tracks/data/${row.selected.localId.slice(6)}/score.json`,
 }));
 ---
 
 <Shell title="Vũ storyboard" section="music" noindex>
+  <dialog id="score-dialog"><h2>Album score dry run</h2><pre id="score-report"></pre><p>Wave stages and fractal await the Plan 25 performance gate.</p><button id="score-apply">Apply draft looks</button><button id="score-close">Cancel</button></dialog>
   <div class="board page-column inner-page" data-stage-exclude>
     <header>
       <div>
@@ -90,6 +93,8 @@ const media = tracks.map((row) => ({
       </div>
       <div class="actions">
         <button id="watch-album">Watch the album</button>
+        <button id="watch-handovers">Watch the 8 handovers</button>
+        <button id="score-preview">Apply album score…</button>
         <button id="stop-album" hidden>
           Stop album
         </button>
@@ -397,7 +402,7 @@ const media = tracks.map((row) => ({
 <script>
   import { registerDevMedia, $player } from "../lib/player";
   import { enterPlayMode } from "../lib/ui-mode";
-  import { watchAlbum, stopAlbumWatch } from "../lib/album-watch";
+  import { watchAlbum, watchHandovers, stopAlbumWatch } from "../lib/album-watch";
   function initBoard() {
     const feedback = document.getElementById("board-feedback");
     if (!feedback || feedback.dataset.initialized) return;
@@ -519,6 +524,13 @@ const media = tracks.map((row) => ({
         feedback.textContent = (error as Error).message;
       }
     });
+    document.getElementById('watch-handovers')!.addEventListener('click',async()=>{try{await watchHandovers(catalogue);stop.hidden=false;enterPlayMode();}catch(error){feedback.textContent=(error as Error).message;}});
+    let scoreRevision='';
+    document.getElementById('score-preview')!.addEventListener('click',async()=>{
+      try{const response=await fetch('/__lab/weather-workbench',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'album-score'})});const report=await response.json();if(!response.ok)throw Error(report.error);scoreRevision=report.revision;document.getElementById('score-report')!.textContent=report.tracks.map((t:{title:string;changes:unknown[]})=>`${t.title}: ${t.changes.length} draft sections`).join('\n')+'\n\n'+report.warnings.map((w:{rule:number;message:string})=>`Rule ${w.rule}: ${w.message}`).join('\n');(document.getElementById('score-dialog') as HTMLDialogElement).showModal();}catch(error){feedback.textContent=(error as Error).message;}
+    });
+    document.getElementById('score-close')!.addEventListener('click',()=>(document.getElementById('score-dialog') as HTMLDialogElement).close());
+    document.getElementById('score-apply')!.addEventListener('click',async()=>{try{const response=await fetch('/__lab/weather-workbench',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'album-score',apply:true,revision:scoreRevision})});const result=await response.json();if(!response.ok)throw Error(result.error);location.reload();}catch(error){feedback.textContent=(error as Error).message;}});
     stop.addEventListener("click", () => {
       stopAlbumWatch();
       stop.hidden = true;

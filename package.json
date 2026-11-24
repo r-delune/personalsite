@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "probe:stillness": "node --experimental-strip-types scripts/probe-stillness.mjs",
     "local:analyze": "node scripts/analyze-local-tracks.mjs",
     "catalogue:sync": "node scripts/sync-showcase.mjs",
     "dev": "node scripts/dev.mjs",

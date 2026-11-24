@@ -1,3 +1,4 @@
+import {inferMinors} from './infer-minors.mjs';
 import {parseLocators,validateStructure} from './locators.mjs';
 export function resolveStructure(item,options) {
   if(options.cues)return null;
@@ -53,6 +54,8 @@ export function applyArcLadder(story,score,structure,source='inferred', albumTra
   story.peakAt=peak;
   if(!albumTrack&&structure?.sig!=null)story.signature=structure.sig;
   story.arc={source,shape,peak,minors,...(structure?.sig!=null||albumTrack?{signatureOverride:true}:{}),...(structure?.peak==null?{peakInferred:true}:{}),...curves(score,duration)};
+  const inferred=source==='reviewed'?[]:inferMinors(story,score);
+  if(inferred.length){story.arc.minors=[...story.arc.minors,...inferred].sort((a,b)=>a-b);story.arc.minorSources=inferred.map(at=>({at,source:'inferred'}));}
   return story;
 }
 /** @param {any} story @param {{cap: number}|null} [albumTrack] */

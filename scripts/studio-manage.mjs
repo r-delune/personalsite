@@ -15,6 +15,9 @@ const apply = args.includes('--apply');
 const heldRenders = new Set(args.filter(arg => arg.startsWith('--hold=')).map(arg => arg.slice(7)));
 const feed = JSON.parse(await readFile('src/content/showcase.json', 'utf8'));
 const library = await readLibrary();
+const originalLibrary=structuredClone(library);
+const onlyArg=args.find(arg=>arg.startsWith('--only='));
+const only=onlyArg?new Set(onlyArg.slice(7).split(',')):null;
 for (const path of library.heldRenders || []) heldRenders.add(path);
 const resolveTrack = text => {
   const matches = library.tracks.filter(track => track.id === text || track.title.toLowerCase() === text.toLowerCase());
@@ -99,6 +102,7 @@ if (command === 'refresh') {
   }
   const store = studioStore();
   for (const item of library.tracks) {
+    if(only&&!only.has(item.id))continue;
     for (const version of item.versions) version.missing = !discovered.has(version.localId);
     const previous = item.selectedVersion;
     const current = item.versions.find(version => version.localId === previous?.localId && !version.missing);
@@ -149,11 +153,20 @@ if (command === 'refresh') {
     if (apply) item.selectedVersion = selection;
     for (const version of item.versions) version.selected = version.localId === (apply ? chosen.localId : item.selectedVersion?.localId);
   }
-  if (apply) {library.heldRenders = [...heldRenders].sort(); await saveLibrary(library);}
+  if (apply) {if(only)library.tracks=originalLibrary.tracks.map(track=>only.has(track.id)?library.tracks.find(t=>t.id===track.id):track);library.heldRenders = [...heldRenders].sort(); await saveLibrary(library);}
   report.albums = draftAlbumReport(library, feed);
   await mkdir('.local-tracks/studio', { recursive: true });
   await writeFile('.local-tracks/studio/match-report.json', JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify({ apply, recordings: report.recordings, publishedVersions: report.selected, unchanged: report.unchanged.length, ambiguous: report.ambiguous, masterTunes: library.tracks.length, albums: report.albums }, null, 2));
+} else if (command === 'select-version') {
+  const [id,relativePath]=args,track=resolveTrack(id);
+  const directory=process.env.LOCAL_TRACKS_DIR||loadEnv('development',root,'LOCAL_TRACKS_DIR').LOCAL_TRACKS_DIR;
+  const index=await indexLocalTracks(directory),local=index.tracks.find(t=>index.files.get(t.id.slice(6)).path.slice(directory.length+1)===relativePath);
+  if(!local)throw Error('Recording path not found in the local index.');
+  const source=index.files.get(local.id.slice(6)).path,info=await stat(source),sha256=createHash('sha256').update(await readFile(source)).digest('hex');
+  const next={localId:local.id,title:local.title,localTitle:local.title,relativePath,sourcePath:source,bytes:info.size,mtimeMs:info.mtimeMs,duration:local.duration,sha256,selectedAt:new Date().toISOString(),pendingResync:true};
+  console.log(JSON.stringify({apply,id:track.id,previous:track.selectedVersion,next},null,2));
+  if(apply){library.history.push({at:new Date().toISOString(),action:'version:explicit',id:track.id,previous:track.selectedVersion,next});track.selectedVersion=next;if(!track.versions.some(v=>v.localId===next.localId))track.versions.push(next);await saveLibrary(library);}
 } else if (command === 'projects') {
   const { stdout } = await run('python3', ['scripts/studio-projects.py'], { maxBuffer: 16 * 1024 * 1024 });
   for (const item of JSON.parse(stdout)) {
@@ -179,8 +192,9 @@ if (command === 'refresh') {
   track.project = { path: actual, name: basename(actual, '.als'), identity: `${info.dev}:${info.ino}`, bytes: info.size, mtimeMs: info.mtimeMs,
     sha256: createHash('sha256').update(await readFile(actual)).digest('hex'), confidence: 'User association', reason, locators, review: false,
     aliases: [...new Set([...(previous?.aliases || []), ...(previous ? [previous.name] : []), basename(actual, '.als')])] };
-  library.history.push({ at: new Date().toISOString(), action: 'project:set', id: track.id, previous: previous || null, next: track.project });
-  await saveLibrary(library);
+  const change={ at:new Date().toISOString(), action:'project:set', id:track.id, previous:previous||null, next:track.project };
+  console.log(JSON.stringify({apply:!args.includes('--dry-run'),...change},null,2));
+  if(!args.includes('--dry-run')){library.history.push(change);await saveLibrary(library);}
 } else if (command === 'note' || command === 'next' || command === 'project-name') {
   const [id, text] = args; if (typeof text !== 'string') throw new Error('Provide the note or name');
   const track = resolveTrack(id);
