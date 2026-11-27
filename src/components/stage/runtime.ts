@@ -914,9 +914,12 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }
 
     // ---- uniforms
+    // The compositor also uses this pose for idle home, without a journey.
+    // Refresh it every frame so first paint and viewport changes use the
+    // responsive home radius rather than the scratch pose's default of 1.
+    poseFor('home',width/Math.max(1,height),homePose);
     let framing=pose;
     if(journey&&!reduced()) {
-      poseFor('home',width/Math.max(1,height),homePose);
       framing=journeyPose(homePose,cameraJourney,cameraDrop,journey.ending,musicalPose);
       // Preserve the long journey reveal while allowing each section's
       // selected view to steer it; a whisper barely moves the camera.
@@ -936,7 +939,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       framing = cameraBlend;
       if (elapsed >= 1) cameraTransition = -1;
     }
-    if(fixedCamera){poseFor('home',width/Math.max(1,height),homePose);framing=homePose;}
+    if(fixedCamera)framing=homePose;
     u.uCenter.value.set(framing.cx + (!fixedCamera && !reduced() && structure ? Math.sin(markerAngle*.7)*.07*(1-(journey?.ending ?? 0)) : 0), framing.cy);
     u.uRadius.value = framing.r * (fixedCamera || reduced() || journey ? 1 : markerScale);
     u.uJourney.value.set(amount ?? 0,peakBloom,amount===null?0:(1/3+2/3*amount)*c,journey?1:0);
