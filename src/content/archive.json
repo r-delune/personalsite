@@ -1,17 +1,19 @@
 [
   {
+    "name": "Skeldale Dog Boarding",
+    "year": "2026",
+    "kind": "Client website · Astro",
+    "summary": "A website for a small dog-boarding kennels in Co. Kildare, with rates, availability and enquiries in one place.",
+    "repo": "https://skeldaledogboarding.ie",
+    "image": "/images/projects/skeldale.webp",
+    "fit": "contain"
+  },
+  {
     "name": "Landed",
     "year": "2025",
     "kind": "Web · Vue",
     "summary": "One front end deployed as several sites, each with its own content and assets.",
     "repo": "https://github.com/r-delune/landed"
-  },
-  {
-    "name": "Handpan helper",
-    "year": "2023",
-    "kind": "Music tool · Vue",
-    "summary": "Helps handpan beginners find the harmonic chords available on their instrument.",
-    "repo": "https://github.com/r-delune/handpanhelper"
   },
   {
     "name": "Dreamio",
@@ -24,17 +26,8 @@
     "name": "Sirona",
     "year": "2022",
     "kind": "Web app · Angular",
-    "summary": "A mood and fitness tracker I was commissioned to build for a student project.",
+    "summary": "A mood and fitness tracker built for a student project.",
     "repo": "https://github.com/r-delune/Sirona"
-  },
-  {
-    "name": "Wagerr",
-    "year": "2019",
-    "kind": "Blockchain · C++",
-    "summary": "Experiments on Wagerr Core, the C++ blockchain behind a decentralised betting platform, building on my professional work with the project.",
-    "repo": "https://github.com/r-delune/wagerr",
-    "image": "/images/projects/wagerr.webp",
-    "fit": "contain"
   },
   {
     "name": "Breath apps for GroovTube",
@@ -66,5 +59,12 @@
     "summary": "Turns realtime data into MIDI, so a live feed can play instruments in Ableton.",
     "repo": "https://github.com/r-delune/RTSoundInstallation",
     "also": "https://github.com/r-delune/WAVES"
+  },
+  {
+    "name": "Handpan helper",
+    "year": "2023",
+    "kind": "Music tool · Vue",
+    "summary": "Helps handpan beginners find the harmonic chords available on their instrument.",
+    "repo": "https://github.com/r-delune/handpanhelper"
   }
 ]

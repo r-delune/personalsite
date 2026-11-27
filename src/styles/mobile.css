@@ -16,15 +16,16 @@
   body:not([data-section="home"]) main { padding-bottom: 24px; }
 
   .player.player-dock {
-    left: max(12px, env(safe-area-inset-left));
-    right: max(12px, env(safe-area-inset-right));
+    left: max(16px, env(safe-area-inset-left));
+    right: max(16px, env(safe-area-inset-right));
     bottom: calc(12px + env(safe-area-inset-bottom));
     width: auto;
-    padding: 8px 12px;
-    border: 1px solid #ffffff20;
-    border-radius: 14px;
-    background: rgb(12 15 20 / 94%);
-    box-shadow: 0 8px 32px #0006;
+    padding: 6px 0;
+    border: 0;
+    border-top: 1px solid #ffffff20;
+    border-radius: 0;
+    background: linear-gradient(0deg, rgb(6 9 12 / 96%), rgb(6 9 12 / 80%));
+    box-shadow: none;
     font-size: 12px;
     text-shadow: none;
     /* Expansion grows upward while the main transport stays under the thumb. */
@@ -44,24 +45,20 @@
   .dock-elapsed { font-size: 10px; padding-inline: 6px; }
   .player-dock .dock-shuffle,
   .player-dock .dock-toggle { display: grid; place-items: center; min-width: 44px; min-height: 44px; flex-shrink: 0; }
-  .player-dock button { border-radius: 8px; touch-action: manipulation; }
+  .player-dock button { border-radius: 0; touch-action: manipulation; }
   .player-dock button:active { background: #ffffff12; color: var(--fg); }
   .player-dock button:disabled { opacity: .3; cursor: default; }
-  .player-dock[data-expanded="true"] { padding-top: 112px; }
-  .player-dock .dock-details { left: 12px; right: 12px; top: 8px; bottom: auto; width: auto; }
+  .player-dock[data-expanded="true"] { padding-top: 64px; }
+  .player-dock .dock-details { left: 0; right: 0; top: 4px; bottom: auto; width: auto; }
   .dock-actions { gap: 0 4px; flex-wrap: nowrap; }
-  .dock-actions .dock-times { position: absolute; top: 44px; right: 4px; font-size: 10px; }
+  .dock-actions .dock-times { position: static; margin-left: auto; margin-right: 8px; font-size: 10px; }
   .dock-actions > button:not(.focus-btn) { font-size: 24px; }
   .dock-actions a { padding-inline: 8px; font-size: 11px; }
   .dock-actions .focus-btn { padding-inline: 8px; font-size: 11px; }
-  .player-dock .dock-scrub { left: 16px; right: 16px; bottom: 64px; height: 44px; }
-  .dock-scrub input { height: 44px; touch-action: pan-y; }
-  .dock-scrub .dock-hairline { bottom: 21px; height: 2px; overflow: visible; }
-  .dock-scrub .dock-hairline > span { height: 2px; }
-  .dock-scrub .dock-hairline::before {
-    content: ""; position: absolute; left: var(--dock-progress, 0%); top: -4px;
-    width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--fg);
-  }
+  .player-dock .dock-scrub { left: 16px; right: 16px; bottom: 48px; height: 24px; }
+  .dock-scrub input { height: 24px; touch-action: pan-y; }
+  .dock-scrub .dock-hairline { bottom: 12px; height: 1px; overflow: hidden; }
+  .dock-scrub .dock-hairline > span { height: 1px; }
   .player-dock > .dock-line { position: relative; }
   #mobile-menu {
     top: max(12px, env(safe-area-inset-top));

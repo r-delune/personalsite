@@ -4,7 +4,7 @@ slug: fhir-preflight
 summary: Checking health data before integration, with AI explanations that are governed.
 kind: Health data · AI governance
 status: In progress
-order: 10
+order: 90
 stack: [Python, FastAPI, HL7 FHIR validator, vLLM, Qwen3, Modal, Docker]
 links:
   - label: Code on GitHub ↗

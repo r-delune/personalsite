@@ -1,0 +1,48 @@
+[
+ {
+  "name": "CommPAL",
+  "kind": "Health-tech · AI decision support",
+  "summary": "AI decision support for palliative-care triage and nurse caseload planning. Spun out as Karenua.",
+  "image": "/images/projects/commpal.webp",
+  "fit": "contain",
+  "href": "https://rdelune.dev/portfolio/commpal/"
+ },
+ {
+  "name": "MyUSE",
+  "kind": "Health-tech · Harm reduction",
+  "summary": "A digital harm-reduction service used by more than 10,000 university students.",
+  "image": "/images/projects/myuse.webp",
+  "fit": "contain",
+  "href": "https://rdelune.dev/portfolio/myuse/"
+ },
+ {
+  "name": "AudioRhoon",
+  "year": "2017 – 2018",
+  "kind": "Assistive technology · iOS",
+  "summary": "Led more than ten iOS apps for assistive technology used by people with severe disabilities, from breathing trainers to music and games.",
+  "image": "/images/projects/audiorhoon.webp",
+  "href": "https://rdelune.dev/portfolio/audiorhoon/"
+ },
+ {
+  "name": "QuickMinutes",
+  "year": "2018 – 2019",
+  "kind": "Commercial SaaS",
+  "summary": "Helped rebuild QuickMinutes 2.0 at Techsquad with Vue, Vuetify and Laravel, including Stellar blockchain work and the migration of its production systems.",
+  "image": "/images/projects/quickminutes.webp"
+ },
+ {
+  "name": "Wagerr",
+  "year": "2018 – 2019",
+  "kind": "Blockchain · Python",
+  "summary": "A Python oracle node that turned sports betting data into compact transactions on the Wagerr blockchain.",
+  "image": "/images/projects/wagerr.webp",
+  "fit": "contain",
+  "href": "/projects/wagerr"
+ },
+ {
+  "name": "Rocudo",
+  "year": "2015 – 2017",
+  "kind": "Web · Mobile · Web Audio",
+  "summary": "Built client products combining web, mobile and Web Audio, and the device integrations behind them."
+ }
+]

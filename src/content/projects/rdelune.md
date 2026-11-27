@@ -4,7 +4,10 @@ slug: rdelune
 summary: Engineering, privacy and AI governance for founders and product teams.
 kind: Independent practice
 status: Since 2026
-order: 50
+group: professional
+order: 60
+cover: ./rdelune.webp
+coverAlt: The rdelune card, engineering and compliance for software teams
 links:
   - label: Visit rdelune ↗
     href: https://rdelune.dev

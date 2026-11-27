@@ -37,7 +37,7 @@ const descriptions: Record<string, string> = {
   projects: "Things Brían Diolún is building and exploring across software, privacy and music.",
   about: "About Brían Diolún: musician, DJ as Roam, and software consultant at rdelune.",
 };
-const { title = "rdeluna by rdelune · Brían Diolún", section = "home", description = descriptions[section] || descriptions.home, image = "/social/default.png", noindex = false, article, redirectTo } = Astro.props;
+const { title = "Brían Diolún · rdeluna", section = "home", description = descriptions[section] || descriptions.home, image = "/social/default.png", noindex = false, article, redirectTo } = Astro.props;
 // Astro.site can come through empty (e.g. a dev server started before the
 // config changed); fall back to the same production origin the config uses.
 const siteBase = Astro.site ?? new URL(siteOrigin(import.meta.env.PUBLIC_SITE_URL || undefined));
@@ -151,8 +151,8 @@ if (import.meta.env.DEV) {
     </a>
     <Stage />
     <header class="topbar">
-      <a href="/" class="identity" aria-label="rdeluna by rdelune home">
-        <span>rdeluna</span><span class="identity-descriptor">by rdelune</span>
+      <a href="/" class="identity" aria-label="Brían Diolún home">
+        <span>Brían Diolún</span><span class="identity-descriptor">rdeluna</span>
       </a>
       <div class="topbar-right">
         <a

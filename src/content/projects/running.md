@@ -4,7 +4,10 @@ slug: running
 summary: Mountain ultras, working towards my first 100-mile race in 2027.
 kind: Trail running
 status: "Next: 100 miles, 2027"
+group: running
 order: 60
+cover: ./running.webp
+coverAlt: Brían running through the finish flags at Vietnam Mountain Marathon, rice terraces behind
 links:
   - label: ITRA runner profile ↗
     href: https://itra.run/RunnerSpace/dillon.brian.4195938

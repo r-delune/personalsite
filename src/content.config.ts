@@ -23,7 +23,7 @@ const projects = defineCollection({
     summary: z.string(),
     kind: z.string(),
     status: z.string().optional(),
-    group: z.enum(["now", "before"]).default("now"),
+    group: z.enum(["now", "before", "professional", "running"]).default("now"),
     order: z.number().default(100),
     year: z.string().optional(),
     role: z.string().optional(),

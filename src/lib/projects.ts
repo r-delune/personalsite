@@ -9,6 +9,8 @@ export async function projectList() {
     .sort((a, b) => a.data.order - b.data.order || a.data.title.localeCompare(b.data.title));
   return {
     now: all.filter((p) => p.data.group === "now"),
+    professional: all.filter((p) => p.data.group === "professional"),
+    running: all.filter((p) => p.data.group === "running"),
     before: all.filter((p) => p.data.group === "before"),
     pages: all.filter((p) => !p.data.external),
   };

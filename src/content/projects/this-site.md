@@ -1,12 +1,12 @@
 ---
-title: This site
+title: rdeluna
 slug: this-site
 summary: A home for my music, and an experiment of its own.
 kind: Audiovisual website
 status: Ongoing
 cover: ./this-site.webp
 coverAlt: The site's particle globe at rest on the home page
-order: 30
+order: 10
 stack: [Astro, TypeScript, three.js, Web Audio, Cloudflare]
 links:
   - label: Code on GitHub ↗
@@ -18,3 +18,5 @@ links:
 My releases and DJ mixes in one listening space. The visuals follow each track’s structure, building through its sections and turning at the moments I mark in the arrangement, so every song gets its own arc.
 
 The music comes straight from Roam Studio: when I publish an album there, it appears here with its artwork and running order.
+
+I’m also building a Hermes-based agent that updates the visuals over time, so the sky can keep changing alongside the music.

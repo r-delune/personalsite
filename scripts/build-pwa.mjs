@@ -19,7 +19,7 @@ export async function buildPWA(directory, { enabled, preview = false } = {}) {
   }
   const manifest = {
     id: "/",
-    name: "rdeluna by rdelune",
+    name: "Brían Diolún · rdeluna",
     short_name: "rdeluna",
     start_url: "/",
     scope: "/",
