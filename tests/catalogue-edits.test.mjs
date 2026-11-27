@@ -244,3 +244,17 @@ test("albums carry a short description that publishes and survives a reset", asy
   assert.equal(state.albums.find((a) => a.name === "Old").description, "");
   assert.throws(() => applyCatalogueEdits(feed, { version: 1, albumOrder: [], albums: { Old: { description: 5 } } }), /not valid/);
 });
+
+test('album playback format persists, participates in pending changes, and survives reset', async (t) => {
+  const { editor, root } = fixture(t);
+  let state = await editor.state();
+  assert.equal(state.albums.find(a => a.name === 'Old').experience, 'audio');
+  state = await editor.change({revision:state.revision, action:'experience', album:'Old', experience:'audiovisual'});
+  assert.equal(state.albums.find(a => a.name === 'Old').experience, 'audiovisual');
+  assert.equal(state.albums.find(a => a.name === 'Old').changed, true);
+  const saved=JSON.parse(readFileSync(join(root,'inputs/catalogue-edits.json'),'utf8'));
+  assert.equal(saved.albums.Old.experience,'audiovisual');
+  state=await editor.change({revision:state.revision,action:'reset',album:'Old'});
+  assert.equal(state.albums.find(a => a.name === 'Old').experience,'audiovisual');
+  await assert.rejects(editor.change({revision:state.revision,action:'experience',album:'Old',experience:'invalid'}));
+});

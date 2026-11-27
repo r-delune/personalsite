@@ -43,3 +43,13 @@ test("shared-song playback keeps the selected album's artwork, artist and author
   assert.deepEqual(albumQueue(tracks[0], media, versions).map(t => t.id), ["1", "2"]);
   assert.equal(versions.get("2|/music/b"), item);
 });
+
+test('a shared track follows the playback format of its selected album', () => {
+  const audio={href:'/music/audio',artwork:'/a.webp',artist:'A',trackIds:['shared'],experience:'audio' as const};
+  const visual={...audio,href:'/music/vu',experience:'audiovisual' as const};
+  const track={id:'shared',...audio,albums:[audio,visual]};
+  const versions=albumVersions([track]);
+  assert.equal(versions.get('shared|/music/vu')?.experience,'audiovisual');
+  assert.equal(versions.get('shared|/music/audio')?.experience,'audio');
+  assert.equal(albumQueue(versions.get('shared|/music/vu')!,new Map([['shared',track]]),versions)[0].experience,'audiovisual');
+});

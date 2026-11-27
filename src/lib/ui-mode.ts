@@ -17,9 +17,8 @@ import {
 export const $ui = atom<UIMode>("browse");
 export const $playMode = atom(false);
 export const $hudAwake = atom(false);
-// Temporarily keep listening in the default menu view. Retain the focus
-// implementation so it can return once the planet visuals are ready.
-export const FOCUS_MODE_ENABLED = false;
+// Authored audiovisual albums open in focus; ordinary albums keep browsing.
+export const FOCUS_MODE_ENABLED = true;
 export const STORYBOARD_AUTO = false;
 const FORM_FIELDS =
   "main input:not([type=range]):not([type=button]):not([type=hidden]),main textarea,main select";
@@ -264,12 +263,15 @@ export function bindPlayMode() {
     pendingPrevious = null;
     syncMode();
   });
-  let wasPlaying = false;
+  let wasPlaying = false, previousContext = "";
   $player.subscribe((s) => {
     const started = s.playing && !wasPlaying;
     wasPlaying = s.playing;
     syncMode();
-    if (started && !document.hidden && !document.querySelector(`${FORM_FIELDS},[data-audio-preview]`)) enterPlayMode();
+    const context=`${currentTrack()?.href}|${currentTrack()?.experience}`;
+    if (context!==previousContext && $playMode.get() && currentTrack()?.experience === "audio") exitPlayMode();
+    previousContext=context;
+    if (started && currentTrack()?.experience === "audiovisual" && !document.hidden && !document.querySelector(`${FORM_FIELDS},[data-audio-preview]`)) enterPlayMode();
     if($playMode.get()&&!s.playing&&!s.pending)wakeHud();
   });
   // Keep the default menu visible throughout playback.

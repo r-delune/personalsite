@@ -1,6 +1,8 @@
 // Pure catalogue edits (no file access), shared by the site and the build checks.
 // A short line or two about an album, shown on its Music page.
 export const DESCRIPTION_MAX = 400;
+// Vũ already has an authored experience; all other albums start as audio.
+export const albumExperience = (name, edits) => edits?.albums?.[name]?.experience ?? (name === 'Vũ' ? 'audiovisual' : 'audio');
 export const emptyEdits = () => ({ version: 1, albumOrder: [], albums: {} });
 
 // Ids for local recordings added on /albums sit far above Roam Studio's ids.
@@ -32,6 +34,7 @@ export function validEdits(edits) {
       (album.held === undefined || (Array.isArray(album.held) && album.held.every(Number.isInteger))) &&
       (album.added === undefined || (Array.isArray(album.added) && album.added.every(validAdded))) &&
       (album.archived === undefined || typeof album.archived === "boolean") &&
+      (album.experience === undefined || ["audio", "audiovisual"].includes(album.experience)) &&
       (album.description === undefined || (typeof album.description === "string" && album.description.length <= DESCRIPTION_MAX)),
   );
 }

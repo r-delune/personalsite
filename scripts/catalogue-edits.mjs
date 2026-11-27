@@ -14,7 +14,7 @@ import { dirname, basename } from "node:path";
 import { family } from "./studio-library.mjs";
 import { execFileSync } from "node:child_process";
 
-import { applyCatalogueEdits, validEdits, emptyEdits, localTrackId, siteState, DESCRIPTION_MAX } from "./catalogue-apply.mjs";
+import { applyCatalogueEdits, validEdits, emptyEdits, localTrackId, siteState, DESCRIPTION_MAX, albumExperience } from "./catalogue-apply.mjs";
 export { applyCatalogueEdits, validEdits, emptyEdits };
 export const EDITS_PATH = "inputs/catalogue-edits.json";
 const fail = (status, message) => {
@@ -189,6 +189,7 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
       tracks: visibleIds(feed, source, name),
       archived: !!source.albums[name]?.archived,
       description: source.albums[name]?.description || "",
+      experience: albumExperience(name, source),
     });
     const published = new Map(feed.albums.flatMap((album) => album.tracks.map((track) => [track.id, { ...track, album: album.name }])));
     const addedById = new Map(Object.values(edits.albums).flatMap((album) => (album.added || []).map((entry) => [entry.id, entry])));
@@ -233,6 +234,7 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
         artwork: `/artwork/optimized/${slug(name)}.webp`,
         href: `/music/${slug(name)}`,
         description: now.description,
+        experience: now.experience,
         archived: now.archived,
         // On the site = not archived and at least one track showing (an album with none drops off).
         onSite: !now.archived && now.tracks.length > 0,
@@ -411,6 +413,11 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
       entry(input.album).archived = input.action === "archive";
       if (input.action === "archive" && feed.albums.every((x) => x.name === input.album || edits.albums[x.name]?.archived))
         fail(422, "Keep at least one album on the site.");
+    } else if (input.action === "experience") {
+      album(input.album);
+      if (!["audio", "audiovisual"].includes(input.experience)) fail(422, "Choose audio or audiovisual.");
+      entry(input.album).experience = input.experience;
+      action = `experience:${input.album}`;
     } else if (input.action === "describe") {
       album(input.album);
       const text = String(input.description ?? "").replace(/\s+/g, " ").trim();
@@ -421,8 +428,9 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
       album(input.album);
       // Reset clears running-order changes. The description stays.
       const description = edits.albums[input.album]?.description;
+      const experience = edits.albums[input.album]?.experience;
       delete edits.albums[input.album];
-      if (description) edits.albums[input.album] = { description };
+      if (description || experience) edits.albums[input.album] = { ...(description ? { description } : {}), ...(experience ? { experience } : {}) };
     } else fail(400, "Unknown change.");
     for (const name of Object.keys(edits.albums)) tidy(name);
     save(edits, previous, action);

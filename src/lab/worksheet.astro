@@ -68,6 +68,12 @@ export const prerender = false;
   <input id="add-find" type="search" placeholder="Find a tune or recording…" />
   <ol id="add-list" class="add-list"></ol>
 </dialog>
+<dialog id="choose-album" aria-labelledby="choose-album-heading">
+  <div class="editor-heading"><h2 id="choose-album-heading">Add to album</h2><form method="dialog"><button>Close</button></form></div>
+  <p class="hint">Adds to the album’s draft. Nothing goes live until you publish.</p>
+  <ol id="choose-album-list" class="add-list"></ol>
+  <p id="choose-album-feedback" role="status"></p>
+</dialog>
 <dialog id="project-review" aria-labelledby="review-heading">
   <form method="dialog"><div class="editor-heading"><h2 id="review-heading"></h2><button autofocus>Close</button></div></form>
   <div id="review-options"></div>
@@ -97,7 +103,7 @@ export const prerender = false;
   type Track = { weatherCount?:number; id: string; title: string; status: string; notes: string; nextAction: string; albums: string[]; aliases: string[]; src: string; demo: string; version: string; project?: Project; projectProposal?: {path:string;reason:string;confidence:string}; projectVerification:{verified:boolean;confirmedAt:string|null};qualityChecks:Record<string,boolean>; locatorsDone: boolean; skipped?: boolean; parkedAt?: string; visualNotes?: string; songStage:string; visualStage:string; manualVisualStage:string; skipReason:string; gigStageAsked:boolean; siteStatus:string; publicId:number|null; localIds:string[]; selectedLocalId:string; duration:number; versionTags:string[]; versionClip:boolean; versionMissing:boolean; newRenderAt:string; shortRender:{title:string;duration:number;fullTitle:string;fullDuration:number}|null; setSavedAfterRender:boolean };
   type State = { revision:number; token:string; tracks:Track[]; albums:Record<string,{trackIds:string[]}> };
   type SiteTrack = { id:number; localId?:string; title:string; duration:number; src:string; hidden:boolean; local:boolean; pending?:boolean; missing?:boolean; newer?:{localId:string;title:string;saved:number}|null };
-  type Album = { name:string; year:string; artwork:string; href:string; archived:boolean; onSite:boolean; liveOnSite:boolean; changed:boolean; description:string; tracks:SiteTrack[] };
+  type Album = { name:string; year:string; artwork:string; href:string; archived:boolean; onSite:boolean; liveOnSite:boolean; changed:boolean; description:string; experience:"audio"|"audiovisual"; tracks:SiteTrack[] };
   type Albums = { revision:string; site:Record<string,{draft:string[];live:string[]}>; albums:Album[]; orderChanged:boolean; pendingUploads:number; canUndo:boolean; publish?:{state:string;step?:string;error?:string}; pool?:{ local:{localId:string;title:string;duration:number;src:string}[] } };
   type Row = { kind:'tune'; track:Track; site?:SiteTrack } | { kind:'site'; site:SiteTrack };
 
@@ -233,11 +239,18 @@ export const prerender = false;
   function rowSrc(r:Row){return r.kind==='tune'?(r.site?.src||r.track.src):r.site.src;}
   function rowTitle(r:Row){return r.kind==='tune'?r.track.title:r.site.title;}
   function rowId(r:Row){return r.kind==='tune'?r.track.id:`site:${r.site.id}`;}
-  function listen(from:Row){
+  function watchExperience(name:string,start='all'){
+    audio.pause();
+    const returnTo=`/worksheet?album=${encodeURIComponent(name)}`;
+    location.assign(`/?${new URLSearchParams({'watch-album':name,start,returnTo})}`);
+  }
+  function listen(from:Row, preview=false){
+    if(!preview&&albumOf(current)?.experience==='audiovisual')return watchExperience(current,rowId(from));
     playQueue=list.filter(r=>rowSrc(r)).map(r=>({title:rowTitle(r),src:rowSrc(r),id:rowId(r)}));
     void playAt(playQueue.findIndex(q=>q.id===rowId(from)));
   }
   function playAlbum(name:string){
+    if(albumOf(name)?.experience==='audiovisual')return watchExperience(name);
     playQueue=running(name).filter(s=>s.src).map(s=>{const t=state.tracks.find(t=>isTune(t)(s));return {title:s.title,src:s.src,id:t?t.id:`site:${s.id}`};});
     void playAt(0);
   }
@@ -336,14 +349,22 @@ export const prerender = false;
   }
   function renderAlbumHead(){
     const head=$('album-head');head.replaceChildren();
-    if(!current){head.append(el('h2','',`All tunes`));return;}
+    if(!current){head.append(el('h2','',`All tunes`),el('p','hint','Find a tune, then choose Add to album…. On small screens, open the tune first.'));return;}
     if(current==='__none'){head.append(el('h2','','Not on an album'),el('p','hint','Recordings in your studio library that are on no album. Put one on an album with + Add tunes on that album, or mark it Private.'));return;}
     const a=albumOf(current);
     const img=el('img','head-cover');img.alt='';if(a)img.src=a.artwork;
     const text=el('div','head-text');
     const total=running(current).reduce((s,t)=>s+(t.duration||0),0);
     text.append(el('h2','',current),el('span','hint',[a?.year,`${running(current).length} tunes on site`,total?`${Math.round(total/60)} min`:''].filter(Boolean).join(' · ')));
-    if(a)text.append(describeBox(a));
+    if(a){
+      text.append(describeBox(a));
+      const label=el('label','experience-label','Playback '), mode=el('select');
+      mode.setAttribute('aria-label',`${a.name}: playback format`);
+      mode.add(new Option('Audio album','audio'));mode.add(new Option('Audiovisual experience','audiovisual'));mode.value=a.experience;
+      mode.addEventListener('change',()=>void albumChange({action:'experience',album:a.name,experience:mode.value}).then(()=>{render();status.textContent='Playback format saved. Publish to update Music.';}).catch(e=>{status.textContent=errorText(e);}));
+      label.append(mode);text.append(label);
+      if(a.name==='Vũ'&&a.experience==='audiovisual'){const board=el('a','','Open storyboard ↗');board.href='/lab/storyboard?album=vu';text.append(board);}
+    }
     const actions=el('div','head-actions');
     if(a){
       const empty=!a.archived&&!a.onSite;
@@ -354,7 +375,7 @@ export const prerender = false;
         ()=>void albumChange({action:a.archived?'restore':'archive',album:a.name}).then(render).catch(e=>{status.textContent=errorText(e);}),
         {cls:a.archived?'accent':'',title:a.archived?'Put the album back on the site when you publish':'Take the album off the site when you publish'}));
       actions.append(
-        button('▶ Play album',()=>playAlbum(a.name),{disabled:!running(a.name).length}),
+        button(a.experience==='audiovisual'?'▶ Play experience':'▶ Play album',()=>playAlbum(a.name),{disabled:!running(a.name).length}),
         button('+ Add tunes',()=>openAdd(a.name)),
       );
       const link=el('a','',`Preview on Music ↗`) as HTMLAnchorElement;link.href=a.href;link.target='_blank';actions.append(link);
@@ -487,7 +508,7 @@ export const prerender = false;
         void albumChange({action:'order-tracks',album:current,ids}).then(render).catch(err=>{status.textContent=errorText(err);});});
     }
     const src=rowSrc(r);
-    const play=button('▶',()=>listen(r),{cls:'play',title:'Listen',disabled:!src});
+    const play=button('▶',()=>listen(r),{cls:'play',title:albumOf(current)?.experience==='audiovisual'?'Play with visuals':'Listen',disabled:!src});
     const main=el('div','main');
     const title=el('span','title',rowTitle(r));
     if(r.kind==='tune'&&r.track.weatherCount){const badge=el('small','weather-badge',` · weather ${r.track.weatherCount}`);title.append(badge);}
@@ -531,6 +552,7 @@ export const prerender = false;
       line.append(siteButtons(t),stageSelects(t),dots(t));
       const acts=el('div','acts');
       acts.append(
+        button('Add to album…',()=>chooseAlbum(t),{disabled:!albumsState||(!t.publicId&&!t.selectedLocalId)}),
         button('Set',()=>void openSet(t.id),{title:`Open in Ableton: ${t.project?.name||'no set linked'}`,disabled:!t.project||!!t.project.missing}),
         button('Done ↓',()=>void mutate('edit',{id:t.id,patch:{parkedAt:new Date().toISOString()}}).then(()=>{frozen=null;render();}),{cls:'done',title:'Finished this pass: send it to the back (d)'}),
       );
@@ -576,7 +598,7 @@ export const prerender = false;
     if(t.setSavedAfterRender)line('Set saved after the newest render.');
     if(t.skipped&&t.skipReason)line(`Skipped: ${t.skipReason}`);
     const acts=el('div','info-acts');
-    acts.append(button('Details & names…',()=>editor(t)));
+    acts.append(button('Details & names…',()=>editor(t)),button('Add to album…',()=>chooseAlbum(t),{disabled:!albumsState||(!t.publicId&&!t.selectedLocalId)}),button('Preview audio',()=>listen({kind:'tune',track:t,site:s},true),{disabled:!t.src&&!s?.src}));
     if(t.projectProposal||t.project?.freshness?.newerCandidates.length)acts.append(button(t.projectProposal?'Review suggested set':'Review set candidates',()=>reviewProject(t),{cls:'accent'}));
     acts.append(button('Visuals ↗',()=>{audio.pause();if(t.demo)location.assign(t.demo);},{disabled:!t.demo}));
     if(t.albums.includes('Vũ')||current==='Vũ'){const a=el('a','',`Storyboard ↗`) as HTMLAnchorElement;a.href=`/lab/storyboard?album=vu#${t.id}`;acts.append(a);}
@@ -594,6 +616,26 @@ export const prerender = false;
   }
 
   // ---------- add tunes to an album
+  async function addTune(t:Track,name:string){
+    const value=decided(t)==='name'?'name':'site';
+    await albumChange(t.publicId?{action:'add-track',album:name,id:t.publicId}:{action:'add-local',album:name,localId:t.selectedLocalId});
+    await albumChange({action:'set-site',state:value==='name'?'name-only':'published',id:t.publicId||undefined,localIds:t.localIds});
+    if(t.siteStatus!==value)await mutate('edit',{id:t.id,patch:{siteStatus:value}});
+    render();status.textContent=`${t.title} added to ${name}. Publish when ready.`;
+  }
+  function chooseAlbum(t:Track){
+    const dialog=$<HTMLDialogElement>('choose-album'), feedback=$('choose-album-feedback');
+    $('choose-album-heading').textContent=`Add ${t.title} to an album`;feedback.textContent='';
+    $('choose-album-list').replaceChildren(...(albumsState?.albums||[]).map(a=>{
+      const li=el('li'), on=running(a.name).some(isTune(t));
+      const add=button(on?'Already added':'Add',async()=>{
+        add.disabled=true;feedback.textContent='Adding…';
+        try{await addTune(t,a.name);dialog.close();}catch(e){feedback.textContent=errorText(e);add.disabled=false;}
+      },{disabled:on});
+      li.append(el('span','',a.name),el('small','',a.archived?'Off site':''),add);return li;
+    }));
+    dialog.showModal();
+  }
   let addAlbum='';
   function openAdd(name:string){addAlbum=name;$('add-heading').textContent=`Add tunes to ${name}`;$<HTMLInputElement>('add-find').value='';renderAdd();$<HTMLDialogElement>('add-tunes').showModal();}
   function renderAdd(){
@@ -607,12 +649,7 @@ export const prerender = false;
       const li=el('li');
       li.append(el('span','',t.title),el('small','',[time(t.duration),t.version,siteOf(t).draft.join(', ')].filter(Boolean).join(' · ')),button('Add',async()=>{
         try{
-          // Put it on this album and publish it (a Name only tune stays Name only).
-          const value=decided(t)==='name'?'name':'site';
-          await albumChange(t.publicId?{action:'add-track',album:addAlbum,id:t.publicId}:{action:'add-local',album:addAlbum,localId:t.selectedLocalId});
-          await albumChange({action:'set-site',state:value==='name'?'name-only':'published',id:t.publicId||undefined,localIds:t.localIds});
-          if(t.siteStatus!==value)await mutate('edit',{id:t.id,patch:{siteStatus:value}});
-          status.textContent=`${t.title} added to ${addAlbum}.`;renderAdd();render();
+          await addTune(t,addAlbum);renderAdd();
         }catch(e){status.textContent=errorText(e);}
       }));
       return li;

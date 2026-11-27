@@ -3,7 +3,7 @@ prepareMixes();
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { projectShowcase } from "./showcase.mjs";
-import { applyCatalogueEdits, emptyEdits } from "./catalogue-apply.mjs";
+import { applyCatalogueEdits, emptyEdits, albumExperience } from "./catalogue-apply.mjs";
 // Only tunes published on the worksheet reach the player bundle: tunes not
 // published, private, held or listed by name only never ship their audio.
 const catalogueEdits = existsSync("inputs/catalogue-edits.json")
@@ -95,8 +95,10 @@ for (const album of feed.albums) {
       duration: track.duration_seconds || 0,
       artwork: `/artwork/optimized/${slug(album.name)}.webp`,
       href: `/music/${slug(album.name)}`,
+      experience: albumExperience(album.name, catalogueEdits),
       albums: feed.albums.filter((a) => a.tracks.some((t) => t.id === track.id)).map((a) => ({
         href: `/music/${slug(a.name)}`,
+        experience: albumExperience(a.name, catalogueEdits),
         artwork: `/artwork/optimized/${slug(a.name)}.webp`,
         artist: a.artist_name || "",
         trackIds: a.tracks.filter((t) => !t.name_only && t.r2_url).map((t) => String(t.id)),

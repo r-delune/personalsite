@@ -5,6 +5,8 @@ The dev bar takes you between the main tools; it is absent from production build
 
 - Working on a tune: **Worksheet** (`/worksheet`). Open a row for its checklist.
 - Working on an album: choose it in Worksheet to arrange tunes and check publication choices.
+- Adding a tune from All tunes: find it, choose **Add to album…**, then **Add** beside the destination. On small screens, open the tune to find the action. You can also choose the album first and use **+ Add tunes**. These change the draft; publish when ready.
+- Album playback: choose **Audio album** or **Audiovisual experience** in its header. Vũ defaults to audiovisual. **Play experience** follows the draft running order with authored visuals; **Preview audio** in a tune's details stays in the worksheet. Playback format reaches Music when you publish.
 - Linking straight to an album: `/worksheet?album=vu` (use the album's slug).
 - Linking straight to a checklist: `/worksheet?tune=<tune-id>`.
 - Listening from a tune: `/worksheet?play=<tune-id>`.

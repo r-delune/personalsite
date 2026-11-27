@@ -9,6 +9,7 @@ import { bindStageBridge, stageWriter } from "./stage-bridge";
 import { pickShuffle, rollFace } from "./shuffle";
 export interface MediaItem {
   storyboardUrl?:string;
+  experience?: "audio" | "audiovisual";
   builds?: { start:number; end:number; label:string }[];
   albums?: AlbumMembership[];
   tracklist?: Chapter[];
@@ -29,7 +30,7 @@ export interface MediaItem {
   href: string;
 }
 const media = new Map<string, MediaItem>(
-  initialTracks.map((t) => [t.id, { ...t, kind: "track" }]),
+  initialTracks.map((t) => [t.id, { ...t, kind: "track" } as MediaItem]),
 );
 const versions = albumVersions<MediaItem>([...media.values()]);
 let activeAlbumHref = "";

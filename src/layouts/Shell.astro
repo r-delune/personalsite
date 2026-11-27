@@ -99,7 +99,7 @@ if (import.meta.env.DEV) {
     const analysis = publishedMedia.find(item => item.id === track.id);
     pageMedia.push({ ...track, kind: "track", peaksUrl: track.peaksUrl || analysis?.peaksUrl || null, scoreUrl: track.scoreUrl || (analysis && 'scoreUrl' in analysis && typeof analysis.scoreUrl === 'string' ? analysis.scoreUrl : null),
       tracklist: [], boundariesSec: track.boundariesSec || analysis?.boundariesSec || [], bpm: track.bpm ?? analysis?.bpm ?? null, beatStartAtSec: track.beatStartAtSec ?? analysis?.beatStartAtSec ?? null,
-      albums: albums.filter(a => a.tracks.some(t => t.id === track.id)).map(a => ({ href: `/music/${a.slug}`, artist: a.artist, artwork: a.artwork, trackIds: a.tracks.map(t => t.id) })),
+      albums: albums.filter(a => a.tracks.some(t => t.id === track.id)).map(a => ({ href: `/music/${a.slug}`, experience: a.experience, artist: a.artist, artwork: a.artwork, trackIds: a.tracks.map(t => t.id) })),
     } as any);
   }
 }
@@ -254,7 +254,7 @@ if (import.meta.env.DEV) {
     />
     <Player home={section === "home"} client:load transition:persist="player" transition:persist-props transition:name="player" />
     <script>
-      import { bindPlayback, playTrack, getMedia, $player } from "../lib/player";
+      import { bindPlayback, playTrack, getMedia, registerDevMedia, $player } from "../lib/player";
       import { bindAppNavigation } from "../lib/navigation";
       import { bindPWA } from "../lib/pwa";
       import { bindPlayMode, enterPlayMode } from "../lib/ui-mode";
@@ -263,10 +263,45 @@ if (import.meta.env.DEV) {
       bindAppNavigation();
       bindPWA();
 
-      function requestedDemo() {
+      async function requestedDemo() {
         if (!import.meta.env.DEV || location.pathname === '/unreleased') return;
         const params = new URLSearchParams(location.search), id = params.get('track');
         const marker = document.getElementById('media-catalogue');
+        const experience=params.get('watch-album');
+        if(marker&&experience&&!marker.dataset.demoStarted){
+          marker.dataset.demoStarted='1';
+          try{
+            const island=document.querySelector('astro-island[component-url*="/player/Player"]');
+            if(island?.hasAttribute('ssr'))await new Promise<void>(resolve=>island.addEventListener('astro:hydrate',()=>resolve(),{once:true}));
+            const response=await fetch(`/__lab/weather-workbench?album=${encodeURIComponent(experience)}`);
+            if(!response.ok)throw Error('Could not load this album experience.');
+            const {media}=await response.json();
+            if(!marker.isConnected)return;
+            const start=params.get('start');
+            const index=!start||start==='all'?0:media.findIndex((track:{id:string;reviewId:string})=>track.id===start||track.reviewId===start);
+            if(index<0)throw Error('This tune is not in the album experience.');
+            const {watchAlbum}=await import('../lib/album-watch');
+            await watchAlbum(media.slice(index),0);
+            enterPlayMode();
+          }catch(error){const {toast}=await import('../lib/toast');toast((error as Error).message,{tone:'error'});}
+          return;
+        }
+        const song=params.get('weather-song');
+        if(marker&&song&&params.get('demo')==='1'&&!marker.dataset.demoStarted){
+          marker.dataset.demoStarted='1';
+          try{
+            const island=document.querySelector('astro-island[component-url*="/player/Player"]');
+            if(island?.hasAttribute('ssr'))await new Promise<void>(resolve=>island.addEventListener('astro:hydrate',()=>resolve(),{once:true}));
+            const response=await fetch(`/__lab/weather-workbench?id=${encodeURIComponent(song)}`);
+            if(!response.ok)throw Error('Could not load this visual preview.');
+            const {media}=await response.json();
+            if(!marker.isConnected)return;
+            registerDevMedia({...media,experience:'audiovisual'});
+            await playTrack(media.id,Math.max(0,Number(params.get('t'))||0));
+            if($player.get().playing)enterPlayMode();
+          }catch(error){const {toast}=await import('../lib/toast');toast((error as Error).message,{tone:'error'});}
+          return;
+        }
         if (marker && id && params.get('demo') === '1' && getMedia(id) && !marker.dataset.demoStarted) {
           marker.dataset.demoStarted = '1';
           void playTrack(id).then(() => { if ($player.get().id === id && $player.get().playing) enterPlayMode(); });

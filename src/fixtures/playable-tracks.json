@@ -21,9 +21,11 @@
     "duration": 250.671,
     "artwork": "/artwork/optimized/back-to-sleep.webp",
     "href": "/music/back-to-sleep",
+    "experience": "audio",
     "albums": [
       {
         "href": "/music/back-to-sleep",
+        "experience": "audio",
         "artwork": "/artwork/optimized/back-to-sleep.webp",
         "artist": "Brían Diolún",
         "trackIds": [
@@ -32,6 +34,7 @@
       },
       {
         "href": "/music/key-earl34",
+        "experience": "audio",
         "artwork": "/artwork/optimized/key-earl34.webp",
         "artist": "ROAM",
         "trackIds": [
@@ -64,9 +67,11 @@
     "duration": 157.5183673469388,
     "artwork": "/artwork/optimized/grunglor-paripus.webp",
     "href": "/music/grunglor-paripus",
+    "experience": "audio",
     "albums": [
       {
         "href": "/music/grunglor-paripus",
+        "experience": "audio",
         "artwork": "/artwork/optimized/grunglor-paripus.webp",
         "artist": "Brían Diolún",
         "trackIds": [
@@ -106,9 +111,11 @@
     "duration": 341.315875,
     "artwork": "/artwork/optimized/grunglor-paripus.webp",
     "href": "/music/grunglor-paripus",
+    "experience": "audio",
     "albums": [
       {
         "href": "/music/grunglor-paripus",
+        "experience": "audio",
         "artwork": "/artwork/optimized/grunglor-paripus.webp",
         "artist": "Brían Diolún",
         "trackIds": [
@@ -141,9 +148,11 @@
     "duration": 141.7404081632653,
     "artwork": "/artwork/optimized/grunglor-paripus.webp",
     "href": "/music/grunglor-paripus",
+    "experience": "audio",
     "albums": [
       {
         "href": "/music/grunglor-paripus",
+        "experience": "audio",
         "artwork": "/artwork/optimized/grunglor-paripus.webp",
         "artist": "Brían Diolún",
         "trackIds": [
@@ -182,9 +191,11 @@
     "duration": 262.191,
     "artwork": "/artwork/optimized/grunglor-paripus.webp",
     "href": "/music/grunglor-paripus",
+    "experience": "audio",
     "albums": [
       {
         "href": "/music/grunglor-paripus",
+        "experience": "audio",
         "artwork": "/artwork/optimized/grunglor-paripus.webp",
         "artist": "Brían Diolún",
         "trackIds": [
@@ -213,9 +224,11 @@
     "duration": 56.241625,
     "artwork": "/artwork/optimized/grunglor-paripus.webp",
     "href": "/music/grunglor-paripus",
+    "experience": "audio",
     "albums": [
       {
         "href": "/music/grunglor-paripus",
+        "experience": "audio",
         "artwork": "/artwork/optimized/grunglor-paripus.webp",
         "artist": "Brían Diolún",
         "trackIds": [
@@ -248,9 +261,11 @@
     "duration": 133.32895,
     "artwork": "/artwork/optimized/key-earl34.webp",
     "href": "/music/key-earl34",
+    "experience": "audio",
     "albums": [
       {
         "href": "/music/key-earl34",
+        "experience": "audio",
         "artwork": "/artwork/optimized/key-earl34.webp",
         "artist": "ROAM",
         "trackIds": [
@@ -281,9 +296,11 @@
     "duration": 166.2,
     "artwork": "/artwork/optimized/key-earl34.webp",
     "href": "/music/key-earl34",
+    "experience": "audio",
     "albums": [
       {
         "href": "/music/key-earl34",
+        "experience": "audio",
         "artwork": "/artwork/optimized/key-earl34.webp",
         "artist": "ROAM",
         "trackIds": [
@@ -316,9 +333,11 @@
     "duration": 127.50365,
     "artwork": "/artwork/optimized/key-earl34.webp",
     "href": "/music/key-earl34",
+    "experience": "audio",
     "albums": [
       {
         "href": "/music/key-earl34",
+        "experience": "audio",
         "artwork": "/artwork/optimized/key-earl34.webp",
         "artist": "ROAM",
         "trackIds": [
@@ -353,9 +372,11 @@
     "duration": 155.115075,
     "artwork": "/artwork/optimized/key-earl34.webp",
     "href": "/music/key-earl34",
+    "experience": "audio",
     "albums": [
       {
         "href": "/music/key-earl34",
+        "experience": "audio",
         "artwork": "/artwork/optimized/key-earl34.webp",
         "artist": "ROAM",
         "trackIds": [
@@ -382,9 +403,11 @@
     "duration": 243.565675,
     "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
     "href": "/music/raindrop-window-vol-1",
+    "experience": "audio",
     "albums": [
       {
         "href": "/music/raindrop-window-vol-1",
+        "experience": "audio",
         "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
         "artist": "Brían Diolún",
         "trackIds": [
@@ -420,9 +443,11 @@
     "duration": 212.009775,
     "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
     "href": "/music/raindrop-window-vol-1",
+    "experience": "audio",
     "albums": [
       {
         "href": "/music/raindrop-window-vol-1",
+        "experience": "audio",
         "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
         "artist": "Brían Diolún",
         "trackIds": [
@@ -457,9 +482,11 @@
     "duration": 195.082425,
     "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
     "href": "/music/raindrop-window-vol-1",
+    "experience": "audio",
     "albums": [
       {
         "href": "/music/raindrop-window-vol-1",
+        "experience": "audio",
         "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
         "artist": "Brían Diolún",
         "trackIds": [
@@ -498,9 +525,11 @@
     "duration": 445.176,
     "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
     "href": "/music/raindrop-window-vol-1",
+    "experience": "audio",
     "albums": [
       {
         "href": "/music/raindrop-window-vol-1",
+        "experience": "audio",
         "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
         "artist": "Brían Diolún",
         "trackIds": [
@@ -533,9 +562,11 @@
     "duration": 155.42855,
     "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
     "href": "/music/raindrop-window-vol-1",
+    "experience": "audio",
     "albums": [
       {
         "href": "/music/raindrop-window-vol-1",
+        "experience": "audio",
         "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
         "artist": "Brían Diolún",
         "trackIds": [
@@ -562,9 +593,11 @@
     "duration": 104.01955,
     "artwork": "/artwork/optimized/vu.webp",
     "href": "/music/vu",
+    "experience": "audiovisual",
     "albums": [
       {
         "href": "/music/vu",
+        "experience": "audiovisual",
         "artwork": "/artwork/optimized/vu.webp",
         "artist": "santaram",
         "trackIds": [
@@ -594,9 +627,11 @@
     "duration": 306.8865,
     "artwork": "/artwork/optimized/vu.webp",
     "href": "/music/vu",
+    "experience": "audiovisual",
     "albums": [
       {
         "href": "/music/vu",
+        "experience": "audiovisual",
         "artwork": "/artwork/optimized/vu.webp",
         "artist": "santaram",
         "trackIds": [
@@ -626,9 +661,11 @@
     "duration": 306.8865,
     "artwork": "/artwork/optimized/vu.webp",
     "href": "/music/vu",
+    "experience": "audiovisual",
     "albums": [
       {
         "href": "/music/vu",
+        "experience": "audiovisual",
         "artwork": "/artwork/optimized/vu.webp",
         "artist": "santaram",
         "trackIds": [
@@ -658,9 +695,11 @@
     "duration": 271.777925,
     "artwork": "/artwork/optimized/vu.webp",
     "href": "/music/vu",
+    "experience": "audiovisual",
     "albums": [
       {
         "href": "/music/vu",
+        "experience": "audiovisual",
         "artwork": "/artwork/optimized/vu.webp",
         "artist": "santaram",
         "trackIds": [
@@ -690,9 +729,11 @@
     "duration": 237.1918,
     "artwork": "/artwork/optimized/vu.webp",
     "href": "/music/vu",
+    "experience": "audiovisual",
     "albums": [
       {
         "href": "/music/vu",
+        "experience": "audiovisual",
         "artwork": "/artwork/optimized/vu.webp",
         "artist": "santaram",
         "trackIds": [
@@ -722,9 +763,11 @@
     "duration": 360.01955,
     "artwork": "/artwork/optimized/vu.webp",
     "href": "/music/vu",
+    "experience": "audiovisual",
     "albums": [
       {
         "href": "/music/vu",
+        "experience": "audiovisual",
         "artwork": "/artwork/optimized/vu.webp",
         "artist": "santaram",
         "trackIds": [
@@ -754,9 +797,11 @@
     "duration": 429.087325,
     "artwork": "/artwork/optimized/vu.webp",
     "href": "/music/vu",
+    "experience": "audiovisual",
     "albums": [
       {
         "href": "/music/vu",
+        "experience": "audiovisual",
         "artwork": "/artwork/optimized/vu.webp",
         "artist": "santaram",
         "trackIds": [
@@ -786,9 +831,11 @@
     "duration": 250.9061,
     "artwork": "/artwork/optimized/vu.webp",
     "href": "/music/vu",
+    "experience": "audiovisual",
     "albums": [
       {
         "href": "/music/vu",
+        "experience": "audiovisual",
         "artwork": "/artwork/optimized/vu.webp",
         "artist": "santaram",
         "trackIds": [
@@ -818,9 +865,11 @@
     "duration": 453.32895,
     "artwork": "/artwork/optimized/vu.webp",
     "href": "/music/vu",
+    "experience": "audiovisual",
     "albums": [
       {
         "href": "/music/vu",
+        "experience": "audiovisual",
         "artwork": "/artwork/optimized/vu.webp",
         "artist": "santaram",
         "trackIds": [

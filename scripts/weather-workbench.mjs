@@ -1,3 +1,6 @@
+import {applyCatalogueEdits,albumExperience} from './catalogue-apply.mjs';
+import {privateFeed} from './studio-library.mjs';
+import {albumSlug} from './showcase.mjs';
 import {difference} from './vu-orchestration.mjs';
 import {actLabels} from './section-plan.mjs';
 import {readFile,readdir,stat} from 'node:fs/promises';
@@ -84,7 +87,18 @@ export function weatherView(row){
 export async function weatherWorkbench(req,res,url,root=process.cwd()){
  res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');
  if(req.method==='GET'){
-  if(url.searchParams.has('album'))return res.end(JSON.stringify({media:(await loadAlbumBoard(root)).rows.map(row=>weatherView(row).media)}));
+  if(url.searchParams.has('album')){
+   const requested=url.searchParams.get('album');
+   const edits=await read(join(root,'inputs/catalogue-edits.json'));
+   const feed=applyCatalogueEdits(await privateFeed(await read(join(root,'src/content/showcase.json')),root),edits,{dev:true});
+   const album=feed.albums.find(a=>a.name===requested||albumSlug(a.name)===requested);
+   if(!album)throw Object.assign(Error('Album not found or has no playable tracks.'),{status:404});
+   const media=await Promise.all(album.tracks.filter(t=>!t.name_only&&t.r2_url).map(async t=>{
+    const row=await weatherRow(`site:${t.id}`,root);
+    return {...weatherView(row).media,reviewId:row.id,href:`/music/${albumSlug(album.name)}`,experience:albumExperience(album.name,edits)};
+   }));
+   return res.end(JSON.stringify({media}));
+  }
   if(!url.searchParams.has('id'))return res.end(JSON.stringify({songs:await weatherCatalogue(root)}));
   const row=await weatherRow(url.searchParams.get('id'),root);
   if(url.searchParams.get('story')==='1'){

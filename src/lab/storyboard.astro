@@ -75,6 +75,7 @@ const media = tracks.map((row) => ({
   duration: row.duration,
   href: "/lab/storyboard?album=vu",
   artwork: "/artwork/optimized/vu.webp",
+  experience: "audiovisual",
   storyboardUrl: `/__lab/weather-workbench?id=${encodeURIComponent(row.id)}&story=1`,
   scoreUrl: `/__local-tracks/data/${row.selected.localId.slice(6)}/score.json`,
 }));
@@ -219,7 +220,7 @@ const media = tracks.map((row) => ({
               const still = sheet?.stills.find(
                 (cell: any) => cell.index === index && cell.key,
               );
-              const link = `/unreleased?${new URLSearchParams({ track: track.selected.localId, demo: "1", t: String(t), returnTo: `/lab/storyboard?album=vu#${track.id}` })}`;
+              const link = `/?${new URLSearchParams({ "weather-song": track.id, demo: "1", t: String(t), returnTo: `/lab/storyboard?album=vu#${track.id}` })}`;
               const section = track.story.sections.find(
                 (s: StorySection) => t >= s.start && t < s.end,
               );

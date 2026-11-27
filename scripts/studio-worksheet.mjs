@@ -143,7 +143,7 @@ export function worksheetStore(root = process.cwd()) {
         ? { title: newestVersion.title, duration: newestVersion.duration, fullTitle: longestVersion.title, fullDuration: longestVersion.duration } : null;
       const lastVersionChange = library.history.findLast(entry => entry.id === track.id && entry.action === 'version:auto');
       const src = local ? `/__local-tracks/audio/${local.localId.slice(6)}` : original?.r2_url || '';
-      const demo = local ? `/unreleased?track=${encodeURIComponent(local.localId)}&demo=1&returnTo=%2Fworksheet` : original ? `/music/${albumSlug(original.album)}?track=${original.id}&demo=1&returnTo=%2Fworksheet` : '';
+      const demo = local ? `/?weather-song=${encodeURIComponent(track.id)}&demo=1&returnTo=%2Fworksheet` : original ? `/music/${albumSlug(original.album)}?track=${original.id}&demo=1&returnTo=%2Fworksheet` : '';
       return { weatherCount:(track.shotCards||[]).filter(card=>card.weather).length, id: track.id, title: track.title, aliases: track.aliases || [], status: track.status || '', nextAction: track.nextAction || '', notes: track.notes || '', locatorsDone: !!track.locatorsDone, skipped: !!track.skipped, parkedAt: track.parkedAt || '', visualNotes: track.visualNotes || '',
         songStage: track.songStage || 'Sketch', visualStage: worksheetVisual(track), manualVisualStage: track.visualStage || 'None',
         skipReason: track.skipReason || '', skippedAt: track.skippedAt || '', gigStageAsked: !!track.gigStageAsked,
