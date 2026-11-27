@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
+const DevBar = import.meta.env.DEV ? (await import('../lab/DevBar.astro')).default : null;
 import Stage from "../components/stage/Stage.astro";
 import Player from "../components/player/Player";
 import Icon from "../components/Icon.astro";
@@ -146,6 +147,7 @@ if (import.meta.env.DEV) {
     <ClientRouter />
   </head>
   <body data-section={section} data-preview={isPreview ? "true" : undefined}>
+    {DevBar && <DevBar />}
     <a href="#main" class="skip-link">
       Skip to content
     </a>

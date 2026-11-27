@@ -497,7 +497,7 @@ const DEV_MANIFEST = {
   name: "rdeluna studio (local)",
   short_name: "Studio",
   description: "Your personal site's local studio: albums, writing, local recordings.",
-  start_url: "/albums",
+  start_url: "/worksheet",
   scope: "/",
   display: "standalone",
   background_color: "#0b0c0e",
@@ -508,9 +508,9 @@ const DEV_MANIFEST = {
     { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
   ],
   shortcuts: [
-    { name: "Albums", url: "/albums" },
+    { name: "Albums", url: "/worksheet" },
     { name: "Writing", url: "/writing?edit=1" },
-    { name: "Local recordings", url: "/unreleased" },
+    { name: "Local recordings", url: "/worksheet" },
     { name: "Worksheet", url: "/worksheet" },
   ],
 };

@@ -1,4 +1,5 @@
 ---
+import DevBar from './DevBar.astro';
 // Dev-only stage lab. Injected at /lab by ./integration.mjs during `astro dev`
 // only; it is not under src/pages, so production builds never contain it.
 import "./lab.css";
@@ -13,6 +14,7 @@ import "./lab.css";
     <title>Stage lab</title>
   </head>
   <body>
+    <DevBar />
     <div id="stage" class="stage"><canvas></canvas></div>
     <div id="lab"></div>
     <script>

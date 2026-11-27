@@ -1,4 +1,5 @@
 ---
+import DevBar from './DevBar.astro';
 // Dev-only cue editor. Injected at /cues by ./integration.mjs during
 // `astro dev` only; production builds never contain it.
 ---
@@ -27,7 +28,7 @@
       button.primary { background: rgba(169,197,229,.18); border-color: rgba(169,197,229,.45); }
       input[type=range] { accent-color: var(--accent); width: 100%; }
 
-      .songs { position: fixed; top: 14px; left: 14px; bottom: 274px; width: 220px; overflow: auto; padding: 8px; box-sizing: border-box; }
+      .songs { position: fixed; top: 58px; left: 14px; bottom: 274px; width: 220px; overflow: auto; padding: 8px; box-sizing: border-box; }
       .songs h2 { margin: 4px 6px 8px; font-size: 11px; letter-spacing: .08em; opacity: .5; font-weight: 400; }
       .songs button { all: unset; box-sizing: border-box; display: flex; justify-content: space-between; gap: 6px;
         width: 100%; padding: 5px 6px; cursor: pointer; border-radius: 6px; }
@@ -36,7 +37,7 @@
       .songs .tag { opacity: .55; font-size: 10px; }
       .songs .tag.edited { color: var(--arrival); opacity: .9; }
 
-      .inspector { position: fixed; top: 14px; right: 14px; width: 260px; padding: 12px; box-sizing: border-box;
+      .inspector { position: fixed; top: 58px; right: 14px; width: 260px; padding: 12px; box-sizing: border-box;
         display: flex; flex-direction: column; gap: 9px; max-height: calc(100dvh - 290px); overflow-y: auto; }
       .inspector h1 { margin: 0; font-size: 14px; font-weight: 500; color: #fff; }
       .inspector .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
@@ -57,12 +58,13 @@
       .timeline canvas { flex: 1; width: 100%; min-height: 0; cursor: crosshair; display: block; }
       .legend { display: flex; gap: 12px; color: var(--dim); }
       .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
-      .keys { position: fixed; left: 248px; top: 16px; color: var(--dim); max-width: 46vw; }
+      .keys { position: fixed; left: 248px; top: 60px; color: var(--dim); max-width: 46vw; }
       body.ui-hidden .glass, body.ui-hidden .keys { opacity: 0; pointer-events: none; }
       .glass, .keys { transition: opacity .3s ease; }
     </style>
   </head>
   <body>
+    <DevBar />
     <div id="stage" class="stage" aria-hidden="true"><canvas></canvas></div>
     <div id="cues"></div>
     <script>

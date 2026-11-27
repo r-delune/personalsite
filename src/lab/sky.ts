@@ -55,7 +55,7 @@ function applyMode() {
 const root = document.getElementById("sky")!;
 const panel = el("section", { class: "sky-panel", "aria-label": "Sky controls" });
 const head = el("div", { class: "sky-head" });
-head.append(el("strong", {}, "Sky"), el("a", { href: "/" }, "← site"));
+head.append(el("strong", {}, "Sky"));
 const now = el("div", { class: "sky-now" }, "Pick a song");
 const progress = el("div", { class: "sky-progress", title: "Click to seek" });
 const progressBar = el("b");

@@ -1,10 +1,12 @@
 ---
+import DevBar from './DevBar.astro';
 export const prerender = false;
 ---
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><meta name="robots" content="noindex,nofollow" /><title>Session desk</title></head>
 <body>
+<DevBar />
 <div class="desk">
   <aside class="side">
     <header class="side-head"><h1>Session desk</h1><span class="private">PRIVATE · this Mac</span></header>
@@ -89,6 +91,7 @@ export const prerender = false;
   <form method="dialog"><h2 id="skip-track-title">Skip tune</h2><label>Reason (optional) <input id="skip-reason" /></label><button value="skip">Skip</button> <button value="cancel">Cancel</button></form>
 </dialog>
 <script>
+  import { worksheetTarget } from './dev-navigation.mjs';
   import { SHOWN_STEPS, PASSES, stepsForPass, doneCount, SONG_STAGES, VISUAL_STAGES } from '../../scripts/studio-quality.mjs';
   type Project = { name: string; path: string; sha256:string; missing?: boolean; changedSinceScan?:boolean; confidence: string; review: boolean; locators: { name: string; beats: number }[] | null; aliases?: string[]; freshness?:{ newerCandidates:{path:string;modifiedAt:string;isBackup:boolean;reason:string}[] } };
   type Track = { weatherCount?:number; id: string; title: string; status: string; notes: string; nextAction: string; albums: string[]; aliases: string[]; src: string; demo: string; version: string; project?: Project; projectProposal?: {path:string;reason:string;confidence:string}; projectVerification:{verified:boolean;confirmedAt:string|null};qualityChecks:Record<string,boolean>; locatorsDone: boolean; skipped?: boolean; parkedAt?: string; visualNotes?: string; songStage:string; visualStage:string; manualVisualStage:string; skipReason:string; gigStageAsked:boolean; siteStatus:string; publicId:number|null; localIds:string[]; selectedLocalId:string; duration:number; versionTags:string[]; versionClip:boolean; versionMissing:boolean; newRenderAt:string; shortRender:{title:string;duration:number;fullTitle:string;fullDuration:number}|null; setSavedAfterRender:boolean };
@@ -342,6 +345,7 @@ export const prerender = false;
   function visible():Row[]{
     const steps=checkFilter.value?SHOWN_STEPS.filter(s=>s.id===checkFilter.value):passSteps();
     const keep=(t:Track)=>{
+      if(t.id===openId)return true;
       if(completionFilter.value==='skipped'?!t.skipped:t.skipped)return false;
       if(siteFilter.value==='pending'&&!pending(t))return false;
       if(siteFilter.value==='undecided'&&decided(t))return false;
@@ -665,7 +669,16 @@ export const prerender = false;
   $('publish').addEventListener('click',async()=>{try{const next=await albumsCall('/__albums/publish',{});albumsState=next;render();void refreshAlbums().then(render);}catch(e){$('publish-job').textContent=errorText(e);}});
   window.addEventListener('pagehide',()=>audio.pause());
   if(current&&current!=='__none')order.value='album';
-  void load().then(()=>{const id=new URLSearchParams(location.search).get('play');const r=list.find(x=>rowId(x)===id);if(r)listen(r);}).catch(e=>{status.textContent=errorText(e);});
+  void load().then(()=>{
+    const names=albumsState?.albums.map(a=>a.name)||Object.keys(state.albums);
+    const target=worksheetTarget(new URLSearchParams(location.search),names,state.tracks,current);
+    current=target.album;openId=target.tune;
+    if(current&&current!=='__none')order.value='album';
+    if(openId){completionFilter.value='';siteFilter.value='';checkFilter.value='';songFilter.value='';visualFilter.value='';find.value='';}
+    reorder();
+    if(openId){cursor=list.findIndex(r=>rowId(r)===openId);if(cursor<0)cursor=0;render();rows.querySelector<HTMLElement>('li.is-open')?.scrollIntoView({block:'nearest'});}
+    const r=list.find(x=>rowId(x)===target.play);if(r)listen(r);
+  }).catch(e=>{status.textContent=errorText(e);});
 </script>
 <style is:global>
   *{box-sizing:border-box}
@@ -679,7 +692,7 @@ export const prerender = false;
   kbd{font:11px ui-monospace,monospace;border:1px solid #3c4856;border-radius:3px;padding:0 4px;background:#1a212a}
 
   .desk{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
-  .side{position:sticky;top:0;height:100vh;overflow:auto;border-right:1px solid #26303b;padding:14px 12px;display:flex;flex-direction:column;gap:12px;background:#0d1115}
+  .side{position:sticky;top:44px;height:calc(100vh - 44px);overflow:auto;border-right:1px solid #26303b;padding:14px 12px;display:flex;flex-direction:column;gap:12px;background:#0d1115}
   .side-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.side-head h1{font-size:18px;margin:0}
   .totals{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
   .total{display:flex;flex-direction:column;align-items:flex-start;padding:5px 7px;border-radius:6px;background:#161d25;border-color:#26303b}

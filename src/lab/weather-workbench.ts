@@ -97,7 +97,7 @@ function hide(value:boolean){if(!value&&watching&&view){settings=settingsFromCar
 $('show-controls').onclick=()=>hide(false);addEventListener('keydown',event=>{if(event.key.toLowerCase()==='h'&&!(event.target as Element).closest('input,select,textarea'))hide(!document.body.classList.contains('watching'));});
 $('watch').onclick=async()=>{if(!view)return;watching=true;controller?.playWeatherLooks(true);await controller?.refreshMusicData();await playTrack(view.media.id,$<HTMLSelectElement>('watch-from').value==='section'?Math.max(0,view.sections[index].start-4):0);hide(true);};
 $('rebuild').onclick=async()=>{if(!view)return;try{feedback.textContent='Rebuilding…';await call({action:'rebuild',id:view.id});await load(view.id,true);await controller?.refreshMusicData();feedback.textContent='Storyboard rebuilt. Saved looks retained.';}catch(error){show(error);}};
-$('unreleased').onclick=event=>{if(!view){event.preventDefault();return;}sessionStorage.setItem('weather-open-song',JSON.stringify(view.media));$<HTMLAnchorElement>('unreleased').href=`/unreleased?weather-song=${encodeURIComponent(view.id)}`;};
+$('unreleased').onclick=event=>{if(!view){event.preventDefault();return;}$<HTMLAnchorElement>('unreleased').href=`/worksheet?tune=${encodeURIComponent(view.id)}`;};
 $('how').onclick=()=>$<HTMLDialogElement>('guide').showModal();$('close-guide').onclick=()=>$<HTMLDialogElement>('guide').close();
 
 async function sectionEdit(operation:'split'|'merge'){

@@ -23,6 +23,7 @@ const result = spawnSync(
     "tests/track-authoring.test.ts",
     "tests/journey.test.ts",
     "tests/navigation.test.ts",
+    "tests/dev-navigation.test.mjs",
     "tests/showcase.test.ts",
     "tests/local-tracks.test.ts",
     "tests/studio-versions.test.mjs",

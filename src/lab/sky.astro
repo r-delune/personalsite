@@ -1,4 +1,5 @@
 ---
+import DevBar from './DevBar.astro';
 // Dev-only background viewer. Injected at /sky by ./integration.mjs during
 // `astro dev` only; production builds never contain it.
 ---
@@ -15,8 +16,8 @@
         font: 13px/1.45 ui-monospace, "SF Mono", Menlo, monospace; }
       #stage { position: fixed; inset: 0; }
       #stage canvas { width: 100%; height: 100%; display: block; }
-      .sky-panel { position: fixed; top: 16px; right: 16px; width: min(340px, calc(100vw - 32px));
-        max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding: 14px;
+      .sky-panel { position: fixed; top: 60px; right: 16px; width: min(340px, calc(100vw - 32px));
+        max-height: calc(100vh - 76px); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding: 14px;
         box-sizing: border-box; background: rgba(14, 15, 18, .72); backdrop-filter: blur(14px) saturate(1.2);
         border: 1px solid rgba(255, 255, 255, .08); border-radius: 14px;
         transition: opacity .35s ease, transform .35s ease; }
@@ -52,6 +53,7 @@
     </style>
   </head>
   <body>
+    <DevBar />
     <div id="stage" class="stage" aria-hidden="true"><canvas></canvas></div>
     <div id="sky"></div>
     <p class="sky-hint">Space play/pause · ←/→ previous/next · H hide panel · F full screen</p>

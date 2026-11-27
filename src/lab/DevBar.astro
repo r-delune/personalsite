@@ -1,0 +1,19 @@
+---
+import { devLinks, oldToolLinks, currentDevLink } from './dev-navigation.mjs';
+const current = currentDevLink(Astro.url.pathname);
+---
+{import.meta.env.DEV && current && <>
+  <link rel="stylesheet" href="/src/lab/dev-bar.css" />
+  <div class="dev-bar-space" aria-hidden="true"></div>
+  <nav class="dev-bar" aria-label="Development tools" data-stage-exclude>
+    <div class="dev-bar-links">
+      {devLinks.map(([label, href]) => <a href={href} aria-current={current === href ? 'page' : undefined} data-astro-reload>{label}</a>)}
+    </div>
+    <details class="dev-bar-old">
+      <summary class:list={{ 'is-current': oldToolLinks.some(([, href]) => href === current) }}>Old tools</summary>
+      <div class="dev-bar-menu">
+        {oldToolLinks.map(([label, href]) => <a href={href} aria-current={current === href ? 'page' : undefined} data-astro-reload>{label}</a>)}
+      </div>
+    </details>
+  </nav>
+</>}

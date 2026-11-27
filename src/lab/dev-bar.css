@@ -1,0 +1,12 @@
+body:has(.dev-bar) .topbar{top:44px}
+  body:has(.dev-bar) .menu-dialog{margin-top:44px}
+  .dev-bar-space{height:44px}
+  .dev-bar{position:fixed;inset:0 0 auto;z-index:10000;display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px;margin:0;padding:0 12px;box-sizing:border-box;background:#101820;color:#dfe8f2;border-bottom:1px solid #3c4856;font:13px/1.4 system-ui,sans-serif;letter-spacing:normal;text-transform:none}
+  .dev-bar-links{display:flex;align-items:center;gap:4px;overflow-x:auto;min-width:0}
+  .dev-bar a{display:block;padding:6px;color:#b8cce2;text-decoration:none;white-space:nowrap;border-radius:3px}
+  .dev-bar a:hover,.dev-bar a[aria-current=page],.dev-bar .is-current{background:#2a3e51;color:#fff}
+  .dev-bar a:focus-visible,.dev-bar summary:focus-visible{outline:2px solid #b8d9fa;outline-offset:-2px}
+  .dev-bar-old{position:relative;flex-shrink:0;margin:0}
+  .dev-bar summary{cursor:pointer;padding:6px;font:inherit;white-space:nowrap}
+  .dev-bar-menu{position:absolute;right:0;top:100%;min-width:145px;padding:6px;background:#101820;border:1px solid #3c4856;border-radius:4px}
+  @media(max-width:480px){.dev-bar{padding:0 4px;gap:2px;font-size:12px}.dev-bar a{padding:6px 4px}}
