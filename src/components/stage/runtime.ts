@@ -1,4 +1,5 @@
 import {unpackWeather} from './weather-cards.ts';
+import {createRainFrame,particleRainAt} from './particle-weather.ts';
 import {unpackPrivateStory,sampleFaces,type FaceTimeline} from './orchestration.ts';
 import {prepareWeatherTimeline,sampleWeatherTimeline,type WeatherTimeline} from './weather-timeline.ts';
 import {inferMinors} from '../../../scripts/infer-minors.mjs';
@@ -304,6 +305,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   let soloKind=-1,soloAt=-1,soloCharacter:Character|null=null;
   let signaturePlan:SignaturePlan|null=null,signatureBuild=true;
   const signatureFrame=createSignatureFrame();
+  const particleRainFrame=createRainFrame();
   let signatureSolo:Signature|null=import.meta.env.DEV&&isSignature(query.get('signature'))?query.get('signature') as Signature:null;
   let signatureSoloAt=performance.now();
   const signaturePreview:SignaturePlan={kind:'rain',strength:1,at:4,lead:4};
@@ -706,6 +708,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }else signatureAt(directing&&signatureSolo!=='none'?signaturePlan:null,snap.positionSec,signatureFrame,reduced(),directorSuppressedAt,signatureBuild);
     if(arcFrame.active&&!signatureSoloActive&&peakFired&&peakEventAt<0)signatureFrame.amount=0;
     if(!signatureSoloActive&&directing)rainTextureAt(story,snap.positionSec,signatureFrame,reduced(),governor.quality,query.get('rain')!=='0');
+    particleRainAt(storyMode?story:null,snap.positionSec,particleRainFrame,reduced(),import.meta.env.DEV&&query.get('rain')!=='0'&&(story?.title.toLowerCase()!=='cloud again'||query.get('rain')==='particles'));
     if(soloActive)previewDirector(soloKind,(now-soloAt)/1000,directorFrame);
     if(import.meta.env.DEV&&soloCharacter)for(let i=0;i<5;i++)directorFrame.texture[i]=TEXTURES[soloCharacter][i];
     if(import.meta.env.DEV&&soloHitPlan&&now-soloHitAt<7000)hitAt(soloHitPlan,(now-soloHitAt)/1000,reduced(),hitFrame);
@@ -1095,6 +1098,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     // Flares is the peak signature when on: the same dust cohort can't also be the storm.
     if(flaresEnabled&&lookEnabled&&flarePlan)u.uStorm.value.x=0;
     u.uStormTempo.value=story?.bpm&&story.bpm>0?story.bpm:120;
+    u.uParticleRain.value.set(particleRainFrame.amount,particleRainFrame.wind,particleRainFrame.age,particleRainFrame.leaving);
+    u.uRainClock.value=particleRainFrame.clock;
 
     // Filter the complete continuous output, including transitions between
     // journey/browse branches and data that arrives after playback starts.

@@ -6,6 +6,7 @@ Newest first. Each entry records the decision, who made it and why. Changing a *
 
 | ID | Date | Decision | Basis | Consequence |
 | --- | --- | --- | --- | --- |
+| D-137 | 2026-11-27 | **PROPOSED — visual review pending.** Reserve a stable share of allocated dust for continuous rain while retaining the peak signature's share. Use native-time membership transitions, a shared column path and derivative simplex wind. | Plan 31 Part B / plan 32 Part 4 | M1 paired rain costs meet the revised +.8/+1.2 ms budgets. Six sampled production-shader continuity cases have zero flags. No geometry, pass or particle-count increase; reduced motion disables rain. |
 | D-135 | 2026-11-27 | **PROPOSED — checks pending.** Use Worksheet as the dev hub, with a shared dev-only menu, album/checklist deep links and temporary 302 redirects from the retired editors. | Plan 32 Part 2, starting after completed Part 1 | Keep editor files for at least one week; remove only the unreferenced lab projects page. Preserve publication state and authoring data. |
 | D-136 | 2026-11-27 | **PROPOSED — checks pending.** Archive plans 16–30 and completed reports, repair references and add HOW-TO-USE.md. | Plan 32 Part 3 | Plans 31–32 stay at the root while unfinished; `_to_delete/` stays untouched. Stop after Part 3, then resume particle rain only after Brian's checks pass. |
 

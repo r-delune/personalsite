@@ -141,6 +141,8 @@ function makeUniforms(mobile: boolean, flow = false) {
     // Signature envelope, column spread, direction (-1 = rain), clock age.
     uStorm: { value: new Vector4(0,0,0,0) },
     uStormTempo: { value: 120 },
+    uParticleRain: { value: new Vector4(0,0,0,-1) },
+    uRainClock: { value: 0 },
     uMarker: { value: new Vector4(0,0,0,0) },
     uInstruments: { value: new Vector4(0,0,0,0) },
     // air, brightness, layer presence × playback coupling, reserved
@@ -266,6 +268,8 @@ uniform float uFlow, uPulse, uWave;
 uniform vec4 uTexture, uGesture, uWeather;
 uniform vec4 uStorm;
 uniform float uStormTempo;
+uniform vec4 uParticleRain;
+uniform float uRainClock;
 uniform vec4 uBeat, uBands, uMarker, uJourney, uInstruments, uLayerTexture;
 uniform float uCullDensity,uCullDustDensity,uLifeTime,uParticleMode;
 uniform vec4 uQualityFade,uBandTint;
@@ -321,6 +325,7 @@ varying vec3 vColor;
 // Point footprint in device px: core radius, edge softness, glow share.
 varying vec3 vShape;
 varying float vHalf;
+varying vec3 vDrop;
 void hide(){ gl_Position = vec4(2., 2., 2., 1.); gl_PointSize = 0.; vAlpha = 0.; }
 float ripple(float ang){
   if (uRipple.x < 0.) return 0.;
@@ -345,6 +350,7 @@ vec3 curlField(vec3 p){
     + cross(vec3(-3.6,1.7,2.4),vec3(.6,.2,.3))*cos(dot(p,vec3(-3.6,1.7,2.4))+2.7)*.1;
 }
 void main(){
+  vDrop=vec3(0.);
   float kind = aSeed.w;
   // Mix independent seed components: density culling must not select a
   // shared lifecycle phase or bias the visible field toward short periods.
@@ -614,6 +620,9 @@ void main(){
     // body; mid grains use the same soft disc mask as the debris ring.
     float signatureSeed=fract(aSeed.x*37.17+aSeed.y*19.3);
     float cohort=kind<1.5?step(signatureSeed,.45):kind<2.5?step(signatureSeed,.18):uMobile*step(signatureSeed,.18);
+    // Dedicated stable shares leave the original signature available on top.
+    bool rainGrain=signatureSeed>=.5&&signatureSeed<.76;
+    bool weatherOwned=false;
     bool flaring=false;
     if(cohort>.5 && !glyphOwned && uFlare.x>.5 && kind>1.5 && kind<2.5) {
       // Plan H Flares (stop 1): prominences open into branching ejections. A grain belongs to
@@ -667,29 +676,58 @@ void main(){
           soft=.2*uDpr;glow=.18;
         }
       }
-    } else if(cohort>.5 && !glyphOwned) {
-      float rain=step(uStorm.z,-.5);
-      float blend=smoothstep(0.,.6,uStorm.x);
+    } else if((cohort>.5||rainGrain) && !glyphOwned) {
+      float rain=rainGrain?1.:step(uStorm.z,-.5);
+      float amount=rainGrain?uParticleRain.x:uStorm.x;
+      // Foreground drops are a small desktop-only share at heavy amounts.
+      if(rainGrain&&kind>2.5)amount=max(0.,amount-.65)*2.*(1.-uMobile);
+      float blend=smoothstep(0.,.6,amount);
       // The climax ramp can change amount at 2.4/s. A .48-wide handoff
       // leaves .096/2.4 = 40 ms of exact zero, covering a 30 Hz sample.
-      float threshold=.24+.22*signatureSeed/(kind<1.5?.45:.18);
-      float membership=clamp((uStorm.x-threshold)/.48+.5,0.,1.);
+      float threshold=rainGrain?.24+.22*(signatureSeed-.5)/.26:.24+.22*signatureSeed/(kind<1.5?.45:.18);
+      float membership=clamp((amount-threshold)/.48+.5,0.,1.);
       coverage*=smoothstep(.2,1.,abs(2.*membership-1.));
       if(membership>.5) {
+      weatherOwned=true;
+      float clock=rainGrain?uRainClock:uStorm.w;
       float radius=1.06+1.1*sqrt(aSeed.x);
-      float theta=aSeed.y*6.2831853+uSeedPhase.x+uStorm.w*6.2831853*uStormTempo/480.*(.7+.6*aSeed.z)/radius*mix(1.,.6,rain);
+      float theta=aSeed.y*6.2831853+uSeedPhase.x+clock*6.2831853*uStormTempo/480.*(.7+.6*aSeed.z)/radius*mix(1.,.6,rain);
       float fall=.10*mix(1.,.65,rain)*(.6+.8*aSeed.z);
-      float cycle=fract(aSeed.z+uStorm.w*fall);
-      float height=mix(.08,4.8,uStorm.y);
+      if(rainGrain)fall*=kind<1.5?.75:kind<2.5?1.2:1.8;
+      float cycle=fract(aSeed.z+clock*fall);
+      float height=rainGrain?4.8:mix(.08,4.8,uStorm.y);
       float y=(.5-cycle)*height;
       if(rain<.5 && aSeed.y<.5)y=-y;
       vec3 column=vec3(radius*sin(theta),y,radius*cos(theta));
       column.yz=mat2(cos(.38),sin(.38),-sin(.38),cos(.38))*column.yz;
-      vec2 target=uCenter+column.xy*uRadius+uParallax*.25;
+      vec2 dropVelocity=vec2(0.,-height*fall);
+      float rainPatch=1.;
+      if(rainGrain){
+        // Analytic simplex derivatives form a divergence-free 2D curl slice.
+        // Sample a seed-stable world column; no velocity integration or reset.
+        vec3 field=vec3(radius*sin(theta),radius*cos(theta),clock*.075)+uSeedPhase;
+        vec4 noise=simplex3D(field*.7);
+        vec2 curl=vec2(noise.y,-noise.x)*.2;
+        float wind=uParticleRain.y*(.35+.65*uBands.y);
+        float gust=exp(-uParticleRain.z/3.)*.3;
+        column.xy+=(curl+vec2(.22+gust,.03))*wind;
+        column.x+=(.5-cycle)*(.25+wind*.7)*(aSeed.y-.2);
+        dropVelocity.x=-(.25+wind*.7)*(aSeed.y-.2)*fall+noise.z*wind*.015;
+        rainPatch=.35+.65*smoothstep(-.4,.4,noise.w);
+        float front=(uParticleRain.z/12.)*5.-2.5;
+        float arrived=smoothstep(column.x-.45,column.x+.45,front+noise.w*.6);
+        // A few seed-stable heavy drops precede the shower front.
+        coverage*=max(arrived,step(.97,aSeed.z)*smoothstep(0.,2.,uParticleRain.z)*.22);
+        if(uParticleRain.w>=0.){
+          float birthAge=cycle/fall;
+          coverage*=1.-smoothstep(birthAge-.3,birthAge+.3,uParticleRain.w);
+        }
+      }
+      vec2 target=uCenter+column.xy*uRadius+uParallax*(rainGrain?(kind<1.5?.12:kind<2.5?.4:.85):.25);
       float calm=1.-exclusion(toCss(target));
       pos=target;
       // Rain stays entirely behind; storm/river occasionally cross the face.
-      float behind=max(rain,1.-smoothstep(-.08,.08,column.z));
+      float behind=rainGrain?(kind>2.5?0.:1.):max(rain,1.-smoothstep(-.08,.08,column.z));
       vec2 disc=(pos-uCenter-uParallax*.25)/uRadius;
       float occlusion=mix(1.,smoothstep(.96,1.04,length(disc)),behind);
       float ends=smoothstep(.02,.08,cycle)*(1.-smoothstep(.92,.98,cycle));
@@ -699,9 +737,19 @@ void main(){
       soft=mix(soft,mix(.1,.35,1.-behind),blend);
       vec3 cool=uAccent.b-uAccent.r>uAccent2.b-uAccent2.r?uAccent:uAccent2;
       col=mix(col,mix(uMoon*.85,cool,.25),blend*.35);
+      if(rainGrain){
+        float limb=exp(-pow((length(disc)-1.06)/.22,2.));
+        float key=.35+.65*max(0.,dot(normalize(column.xy),normalize(uLightDir.xy)));
+        alpha*=rainPatch*(.35+.65*uBands.w)*(.12+limb*1.4)*key;
+        alpha*=1.+uBands.z*step(.96,aSeed.y)*.25;
+        if(kind>2.5){alpha*=.35;size*=1.6;soft=1.2;}
+        // Screen-velocity capsule. Phone tier retains cheaper soft points.
+        vec2 velocity=vec2(dropVelocity.x,-dropVelocity.y);
+        vDrop=vec3(normalize(velocity+vec2(.0001)),(1.-uMobile)*clamp(length(dropVelocity)*5.,.5,2.));
+      }
       }
     }
-    if(aSeed.z<.58&&!glyphOwned&&!flaring) {
+    if(aSeed.z<.58&&!glyphOwned&&!flaring&&!weatherOwned) {
       // Membership changes light, never mixes two trajectories. A zero-light
       // interval surrounds the selector and both ends of the wrapped path.
       float threshold=.04+.92*aSeed.z/.58;
@@ -779,7 +827,8 @@ void main(){
   float rr = max(r, .8);
   vAlpha *= (r * r) / (rr * rr);
   vShape = vec3(rr, .75 + soft, glow);
-  float reach = rr + .75 + soft + (glow > 0. ? rr * 2.5 : 0.);
+  vDrop.z*=uDpr;
+  float reach = rr + .75 + soft + (glow > 0. ? rr * 2.5 : 0.)+vDrop.z;
   gl_PointSize = 2. * reach + 1.;
   vHalf = .5 * gl_PointSize;
 }
@@ -790,8 +839,11 @@ varying float vAlpha;
 varying vec3 vColor;
 varying vec3 vShape;
 varying float vHalf;
+varying vec3 vDrop;
 void main(){
-  float dpx = length(gl_PointCoord - .5) * 2. * vHalf; // distance in device px
+  vec2 footprint=(gl_PointCoord-.5)*2.*vHalf;
+  float along=clamp(dot(footprint,vDrop.xy),-vDrop.z,vDrop.z);
+  float dpx=length(footprint-vDrop.xy*along); // oriented soft capsule, device px
   float core = 1. - smoothstep(vShape.x - vShape.y, vShape.x + vShape.y, dpx);
   float halo = vShape.z > 0. ? exp(-dpx * dpx / (vShape.x * vShape.x * 4.)) : 0.;
   float a = (core * (1. - vShape.z) + halo * vShape.z) * vAlpha;
