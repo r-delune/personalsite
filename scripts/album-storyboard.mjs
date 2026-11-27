@@ -686,6 +686,7 @@ export async function storyboardLookHash(root = process.cwd()) {
     "signatures.ts",
     "particle-weather.ts",
     "particle-light.ts",
+    "face-noise.ts",
     "arc-ladder.ts",
     "params.ts",
     "surface-colour.ts",

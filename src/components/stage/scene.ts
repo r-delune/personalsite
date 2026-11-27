@@ -685,7 +685,7 @@ void main(){
       float rain=rainGrain?1.:step(uStorm.z,-.5);
       float amount=rainGrain?uParticleRain.x:uStorm.x;
       // Foreground drops are a small desktop-only share at heavy amounts.
-      if(rainGrain&&kind>2.5)amount=max(0.,amount-.65)*2.*(1.-uMobile);
+      if(rainGrain&&kind>2.5)amount=signatureSeed<.52?max(0.,amount-.65)*2.*(1.-uMobile):0.;
       float blend=smoothstep(0.,.6,amount);
       // The climax ramp can change amount at 2.4/s. A .48-wide handoff
       // leaves .096/2.4 = 40 ms of exact zero, covering a 30 Hz sample.
@@ -712,7 +712,7 @@ void main(){
         // Analytic simplex derivatives form a divergence-free 2D curl slice.
         // Sample a seed-stable world column; no velocity integration or reset.
         vec3 field=vec3(radius*sin(theta),radius*cos(theta),clock*.075)+uSeedPhase;
-        vec4 noise=simplex3D(field*.7);
+        vec4 noise=particleNoise(field*.7);
         vec2 curl=vec2(noise.y,-noise.x)*.2;
         float wind=uParticleRain.y*(.35+.65*uBands.y);
         float gust=exp(-uParticleRain.z/3.)*.3;
@@ -723,7 +723,7 @@ void main(){
         float nextTheta=theta+.03*angularSpeed,nextCycle=fract(aSeed.z+(clock+.03)*fall);
         vec3 future=vec3(radius*sin(nextTheta),(.5-nextCycle)*height,radius*cos(nextTheta));
         future.yz=mat2(cos(.38),sin(.38),-sin(.38),cos(.38))*future.yz;
-        vec4 nextNoise=simplex3D((vec3(radius*sin(nextTheta),radius*cos(nextTheta),(clock+.03)*.075)+uSeedPhase)*.7);
+        vec4 nextNoise=particleNoise((vec3(radius*sin(nextTheta),radius*cos(nextTheta),(clock+.03)*.075)+uSeedPhase)*.7);
         future.xy+=(vec2(nextNoise.y,-nextNoise.x)*.2+vec2(.22+exp(-(uParticleRain.z+.03)/3.)*.3,.03))*wind;
         future.x+=(.5-nextCycle)*(.25+wind*.7)*(aSeed.y-.2);
         dropVelocity=(future.xy-column.xy)/.03;
@@ -766,17 +766,18 @@ void main(){
     // Backlit wind owns a disjoint, stable share of the existing dust pool.
     if(signatureSeed>=.76&&!glyphOwned&&!flaring){
       float amount=max(uSolar.x,max(uSolar.y,uSolar.z));
-      if(kind>2.5)amount=max(0.,amount-.65)*2.*(1.-uMobile);
+      if(kind>2.5)amount=signatureSeed<.78?max(0.,amount-.65)*2.*(1.-uMobile):0.;
       float threshold=.24+.22*(signatureSeed-.76)/.24;
       float membership=clamp((amount-threshold)/.48+.5,0.,1.);
       coverage*=smoothstep(.2,1.,abs(2.*membership-1.));
       if(membership>.5){
         weatherOwned=true;
         float clock=uSolar.w;
-        float cycle=fract(aSeed.z+clock*(.025+.02*aSeed.x)*(kind<1.5?.7:kind<2.5?1.:1.4));
+        // uFlow is the existing native-time integral of musical drift speed.
+        float cycle=fract(aSeed.z+(.5*clock+.5*uFlow)*(.025+.02*aSeed.x)*(kind<1.5?.7:kind<2.5?1.:1.4));
         float distance_=cycle*2.5;
         float phi=aSeed.y*6.2831853+uSeedPhase.y;
-        vec4 noise=simplex3D(vec3(cos(phi)*1.3,sin(phi)*1.3,clock*.04)+uSeedPhase);
+        vec4 noise=particleNoise(vec3(cos(phi)*1.3,sin(phi)*1.3,clock*.04)+uSeedPhase);
         vec2 curl=vec2(noise.y,-noise.x)*.15;
         // Ray bundles keep stable seed angles; noise sways and folds the fans.
         float bundle=.5+.5*cos(phi*9.+noise.w*1.8+clock*.025);
@@ -791,10 +792,17 @@ void main(){
         coverage*=occlusion*ends*(1.-exclusion(toCss(pos)));
         float limb=exp(-distance_*1.7);
         alpha=uDustAlpha*(.5+1.6*uSolarLight)*(.4+.6*uBands.w)*limb;
+        // Reuse the section-arrival ripple and its existing cooldown. Light
+        // crosses the wind as one bounded wave; grain positions never change.
+        if(uRipple.x>=0.&&uRipple.x<uRipple.w){
+          float front=uRipple.x/uRipple.w*2.5;
+          float wave=exp(-pow((distance_-front)/.2,2.))*sin(uRipple.x/uRipple.w*3.14159265)*uRipple.z;
+          alpha*=1.+.2*wave;
+        }
         alpha*=mix(1.,.25+.75*pow(bundle,3.),uSolar.z)*(1.+uBands.z*step(.94,aSeed.x)*.2);
         col=mix(uMoon*.7,uLookRoles[3],.5);
         size=kind<1.5?.7:kind<2.5?1.15:2.4;
-        soft=kind>2.5?1.3:.2;glow=.08;
+        soft=kind>2.5?1.3:.2;glow=kind>2.5?.08:0.;
         if(kind>2.5){
           // A narrow foreground fan crosses the disc, larger and dimmer.
           pos=uCenter+(fan*.55+vec2(-.6,0.))*uRadius+uParallax*depth;

@@ -6,7 +6,7 @@ vec4 faceHash(vec4 p){
  p+=dot(p,p.wzxy+33.33);
  return fract((p.xxyz+p.yzzw)*p.zywx)*2.-1.;
 }
-vec4 simplex3D(vec3 p){
+vec4 simplexKernel3D(vec3 p,float support){
  vec3 i=floor(p+dot(p,vec3(1./3.)));
  vec3 x=p-i+dot(i,vec3(1./6.));
  vec3 g=step(x.yzx,x),l=1.-g;
@@ -16,11 +16,16 @@ vec4 simplex3D(vec3 p){
   vec3 c=k==0?vec3(0.):k==1?a:k==2?b:vec3(1.);
   vec3 v=x-c+float(k)/6.;
   vec3 grad=normalize(faceHash(vec4(i+c,17.)).xyz+vec3(.0001));
-  float t=max(0.,.6-dot(v,v)),d=dot(grad,v),t2=t*t,t3=t2*t;
+  float t=max(0.,support-dot(v,v)),d=dot(grad,v),t2=t*t,t3=t2*t;
   sum+=vec4(t2*t2*grad-8.*t3*d*v,t2*t2*d);
  }
  return sum*32.;
 }
+// Keep the original face field unchanged. Weather uses compact .5 support:
+// unused simplex corners have reached zero before the stencil changes, so
+// the derivative curl stays continuous at cell boundaries.
+vec4 simplex3D(vec3 p){return simplexKernel3D(p,.6);}
+vec4 particleNoise(vec3 p){return simplexKernel3D(p,.5)*2.;}
 float simplex4D(vec4 p,out vec4 derivative){
  const float F=.30901699437494745,G=.1381966011250105;
  vec4 i=floor(p+dot(p,vec4(F))),x=p-i+dot(i,vec4(G));
