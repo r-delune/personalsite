@@ -26,8 +26,17 @@ No particle allocations, additional geometry or draw calls were added. Streak ra
 
 Checks: 298/298 tests, Astro check zero errors/warnings (29 hints), production build passed with metadata/CSP/links/accessibility/PWA validation. Logs: `/tmp/plan31-{tests,check,build}.log`.
 
-## Work still in progress
+## Part C — Cloud Again A/B checkpoint
 
-Cloud Again A/B is gated by `?rain=particles`; its opening uses the existing .6 card, changes to .4 at 31.48 s, and leaves from 62.95 s. No protected cards were edited. The continuous state is separate from the historical `rainTexture` motif.
+Cloud Again A/B is gated by `?rain=particles`; absent that flag, the continuous candidate is off. Its existing opening card uses amount .6, wind .25 and a twelve-second arrival. It changes to .4 at 31.48 s and leaves from 62.95 s through the twelve-second tail. Later authored rain at 260.18 s is retained. Cloud Again's saved lines are off, with no protected-card conflict. No source card was rewritten to implement the A/B.
 
-Part D, workbench controls, clips, photosensitivity screening and final review evidence follow before the Part 4 stop.
+Open `/lab/weather?song=site%3A188666117&rain=particles` on port 4357. The continuous state remains separate from the historical `rainTexture` motif.
+
+| Window | Desktop baseline / particles | Phone baseline / particles |
+| --- | --- | --- |
+| Arrival, 0:00–0:45 | [Current](artifacts/plan31/particles/cloud-arrival-current-desktop.mp4) / [Particles](artifacts/plan31/particles/cloud-arrival-particles-desktop.mp4) | [Current](artifacts/plan31/particles/cloud-arrival-current-phone.mp4) / [Particles](artifacts/plan31/particles/cloud-arrival-particles-phone.mp4) |
+| Leaving, 0:55–1:15 | [Current](artifacts/plan31/particles/cloud-leaving-current-desktop.mp4) / [Particles](artifacts/plan31/particles/cloud-leaving-particles-desktop.mp4) | [Current](artifacts/plan31/particles/cloud-leaving-current-phone.mp4) / [Particles](artifacts/plan31/particles/cloud-leaving-particles-phone.mp4) |
+
+These are exact native-clock offline captures at 30 fps with matched selected-recording audio. [ffprobe verification](artifacts/plan31/particles/media-verification.json) confirms frame counts, durations, frame rate and an audio stream. They do not establish realtime physical-phone performance.
+
+Part D implementation is included in the concurrent checkpoint `5fc10e3`; its final cost evidence and report follow before the plan 32 Part 4 stop. The GPU gate is currently unpassed, not approved by the earlier B-only measurements above.
