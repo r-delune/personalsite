@@ -1,75 +1,553 @@
 [
   {
     "peaksUrl": null,
-    "boundariesSec": [],
-    "boundariesSource": null,
-    "bpm": null,
+    "boundariesSec": [
+      37,
+      53,
+      75,
+      96,
+      132,
+      171,
+      197,
+      216
+    ],
+    "boundariesSource": "detected",
+    "bpm": 180,
     "beatStartAtSec": null,
-    "id": "9708621938833",
-    "title": "Outhere",
-    "artist": "roam",
-    "src": "https://audio.rdelune.dev/site-tracks/6b3fd5fdc50a3598.mp3",
-    "duration": 56.0065,
-    "artwork": "/artwork/optimized/dream-returner.webp",
-    "href": "/music/dream-returner",
+    "id": "188736474",
+    "title": "Damit",
+    "artist": "Brían Diolún",
+    "src": "https://audio.rdelune.dev/renders/188736474/damit_dbn.mp3?v=20260528T141855439481Z",
+    "duration": 250.671,
+    "artwork": "/artwork/optimized/back-to-sleep.webp",
+    "href": "/music/back-to-sleep",
     "albums": [
       {
-        "href": "/music/dream-returner",
-        "artwork": "/artwork/optimized/dream-returner.webp",
-        "artist": "roam",
+        "href": "/music/back-to-sleep",
+        "artwork": "/artwork/optimized/back-to-sleep.webp",
+        "artist": "Brían Diolún",
         "trackIds": [
-          "9708621938833"
+          "188736474"
         ]
       },
       {
-        "href": "/music/suas-anseo",
-        "artwork": "/artwork/optimized/suas-anseo.webp",
-        "artist": "stirros",
+        "href": "/music/key-earl34",
+        "artwork": "/artwork/optimized/key-earl34.webp",
+        "artist": "ROAM",
         "trackIds": [
-          "9708621938833"
+          "188736474",
+          "188631900",
+          "454",
+          "188473529",
+          "188473513"
         ]
       }
-    ]
+    ],
+    "scoreUrl": "/data/tracks/188736474.score.json"
+  },
+  {
+    "peaksUrl": null,
+    "boundariesSec": [
+      19,
+      32,
+      53,
+      73,
+      105
+    ],
+    "boundariesSource": "detected",
+    "bpm": null,
+    "beatStartAtSec": null,
+    "id": "405",
+    "title": "Grso",
+    "artist": "Brían Diolún",
+    "src": "https://audio.rdelune.dev/renders/405/gRso.mp3?v=20240517T205854637431Z",
+    "duration": 157.5183673469388,
+    "artwork": "/artwork/optimized/grunglor-paripus.webp",
+    "href": "/music/grunglor-paripus",
+    "albums": [
+      {
+        "href": "/music/grunglor-paripus",
+        "artwork": "/artwork/optimized/grunglor-paripus.webp",
+        "artist": "Brían Diolún",
+        "trackIds": [
+          "405",
+          "188665978",
+          "187",
+          "259",
+          "188526121"
+        ]
+      }
+    ],
+    "scoreUrl": "/data/tracks/405.score.json"
+  },
+  {
+    "peaksUrl": null,
+    "boundariesSec": [
+      25,
+      37,
+      50,
+      75,
+      125,
+      137,
+      157,
+      179,
+      199,
+      217,
+      254,
+      305
+    ],
+    "boundariesSource": "detected",
+    "bpm": 154,
+    "beatStartAtSec": null,
+    "id": "188665978",
+    "title": "Slow Cloud",
+    "artist": "Brían Diolún",
+    "src": "https://audio.rdelune.dev/renders/188665978/slow_cloud_dn.mp3?v=20260511T083951258869Z",
+    "duration": 341.315875,
+    "artwork": "/artwork/optimized/grunglor-paripus.webp",
+    "href": "/music/grunglor-paripus",
+    "albums": [
+      {
+        "href": "/music/grunglor-paripus",
+        "artwork": "/artwork/optimized/grunglor-paripus.webp",
+        "artist": "Brían Diolún",
+        "trackIds": [
+          "405",
+          "188665978",
+          "187",
+          "259",
+          "188526121"
+        ]
+      }
+    ],
+    "scoreUrl": "/data/tracks/188665978.score.json"
+  },
+  {
+    "peaksUrl": null,
+    "boundariesSec": [
+      47,
+      67,
+      83,
+      98,
+      114
+    ],
+    "boundariesSource": "detected",
+    "bpm": 86,
+    "beatStartAtSec": null,
+    "id": "187",
+    "title": "Porchrr",
+    "artist": "Brían Diolún",
+    "src": "https://audio.rdelune.dev/renders/187/porchrr.mp3?v=20250719T085813346944Z",
+    "duration": 141.7404081632653,
+    "artwork": "/artwork/optimized/grunglor-paripus.webp",
+    "href": "/music/grunglor-paripus",
+    "albums": [
+      {
+        "href": "/music/grunglor-paripus",
+        "artwork": "/artwork/optimized/grunglor-paripus.webp",
+        "artist": "Brían Diolún",
+        "trackIds": [
+          "405",
+          "188665978",
+          "187",
+          "259",
+          "188526121"
+        ]
+      }
+    ],
+    "scoreUrl": "/data/tracks/187.score.json"
+  },
+  {
+    "peaksUrl": null,
+    "boundariesSec": [
+      24,
+      40,
+      55,
+      72,
+      96,
+      112,
+      128,
+      144,
+      166,
+      199,
+      231
+    ],
+    "boundariesSource": "detected",
+    "bpm": 120,
+    "beatStartAtSec": null,
+    "id": "259",
+    "title": "Pause",
+    "artist": "Brían Diolún",
+    "src": "https://audio.rdelune.dev/renders/259/Pause.mp3?v=20220108T174315Z",
+    "duration": 262.191,
+    "artwork": "/artwork/optimized/grunglor-paripus.webp",
+    "href": "/music/grunglor-paripus",
+    "albums": [
+      {
+        "href": "/music/grunglor-paripus",
+        "artwork": "/artwork/optimized/grunglor-paripus.webp",
+        "artist": "Brían Diolún",
+        "trackIds": [
+          "405",
+          "188665978",
+          "187",
+          "259",
+          "188526121"
+        ]
+      }
+    ],
+    "scoreUrl": "/data/tracks/259.score.json"
+  },
+  {
+    "peaksUrl": null,
+    "boundariesSec": [
+      33
+    ],
+    "boundariesSource": "detected",
+    "bpm": 70,
+    "beatStartAtSec": null,
+    "id": "188526121",
+    "title": "Helf",
+    "artist": "Brían Diolún",
+    "src": "https://audio.rdelune.dev/renders/188526121/helf_end.mp3?v=20251010T141857070000Z",
+    "duration": 56.241625,
+    "artwork": "/artwork/optimized/grunglor-paripus.webp",
+    "href": "/music/grunglor-paripus",
+    "albums": [
+      {
+        "href": "/music/grunglor-paripus",
+        "artwork": "/artwork/optimized/grunglor-paripus.webp",
+        "artist": "Brían Diolún",
+        "trackIds": [
+          "405",
+          "188665978",
+          "187",
+          "259",
+          "188526121"
+        ]
+      }
+    ],
+    "scoreUrl": "/data/tracks/188526121.score.json"
+  },
+  {
+    "peaksUrl": null,
+    "boundariesSec": [
+      14,
+      53,
+      66,
+      97,
+      118
+    ],
+    "boundariesSource": "detected",
+    "bpm": 135,
+    "beatStartAtSec": null,
+    "id": "188631900",
+    "title": "Fern",
+    "artist": "ROAM",
+    "src": "https://audio.rdelune.dev/renders/188631900/Fern.mp3?v=20260501T075825613958Z",
+    "duration": 133.32895,
+    "artwork": "/artwork/optimized/key-earl34.webp",
+    "href": "/music/key-earl34",
+    "albums": [
+      {
+        "href": "/music/key-earl34",
+        "artwork": "/artwork/optimized/key-earl34.webp",
+        "artist": "ROAM",
+        "trackIds": [
+          "188736474",
+          "188631900",
+          "454",
+          "188473529",
+          "188473513"
+        ]
+      }
+    ],
+    "scoreUrl": "/data/tracks/188631900.score.json"
+  },
+  {
+    "peaksUrl": null,
+    "boundariesSec": [
+      29,
+      86,
+      134
+    ],
+    "boundariesSource": "detected",
+    "bpm": 100,
+    "beatStartAtSec": null,
+    "id": "454",
+    "title": "Pc2 Adapter",
+    "artist": "ROAM",
+    "src": "https://audio.rdelune.dev/renders/454/pc2_adapter.mp3?v=20250729T093034214761Z",
+    "duration": 166.2,
+    "artwork": "/artwork/optimized/key-earl34.webp",
+    "href": "/music/key-earl34",
+    "albums": [
+      {
+        "href": "/music/key-earl34",
+        "artwork": "/artwork/optimized/key-earl34.webp",
+        "artist": "ROAM",
+        "trackIds": [
+          "188736474",
+          "188631900",
+          "454",
+          "188473529",
+          "188473513"
+        ]
+      }
+    ],
+    "scoreUrl": "/data/tracks/454.score.json"
+  },
+  {
+    "peaksUrl": null,
+    "boundariesSec": [
+      38,
+      53,
+      68,
+      98,
+      113
+    ],
+    "boundariesSource": "detected",
+    "bpm": 128,
+    "beatStartAtSec": null,
+    "id": "188473529",
+    "title": "Remembersweetness",
+    "artist": "ROAM",
+    "src": "https://audio.rdelune.dev/renders/188473529/remembersweetness.mp3?v=20260331T024535945695Z",
+    "duration": 127.50365,
+    "artwork": "/artwork/optimized/key-earl34.webp",
+    "href": "/music/key-earl34",
+    "albums": [
+      {
+        "href": "/music/key-earl34",
+        "artwork": "/artwork/optimized/key-earl34.webp",
+        "artist": "ROAM",
+        "trackIds": [
+          "188736474",
+          "188631900",
+          "454",
+          "188473529",
+          "188473513"
+        ]
+      }
+    ],
+    "scoreUrl": "/data/tracks/188473529.score.json"
+  },
+  {
+    "peaksUrl": null,
+    "boundariesSec": [
+      13,
+      32,
+      61,
+      82,
+      100,
+      119,
+      139
+    ],
+    "boundariesSource": "detected",
+    "bpm": 94,
+    "beatStartAtSec": null,
+    "id": "188473513",
+    "title": "Long Beer",
+    "artist": "ROAM",
+    "src": "https://audio.rdelune.dev/renders/188473513/Roam_RECOVERED_longbeer.mp3?v=20260331T024049818631Z",
+    "duration": 155.115075,
+    "artwork": "/artwork/optimized/key-earl34.webp",
+    "href": "/music/key-earl34",
+    "albums": [
+      {
+        "href": "/music/key-earl34",
+        "artwork": "/artwork/optimized/key-earl34.webp",
+        "artist": "ROAM",
+        "trackIds": [
+          "188736474",
+          "188631900",
+          "454",
+          "188473529",
+          "188473513"
+        ]
+      }
+    ],
+    "scoreUrl": "/data/tracks/188473513.score.json"
   },
   {
     "peaksUrl": null,
     "boundariesSec": [],
     "boundariesSource": null,
-    "bpm": null,
+    "bpm": 135,
     "beatStartAtSec": null,
-    "id": "9500055061378",
-    "title": "Sometimes Rain++",
-    "artist": "relier",
-    "src": "https://audio.rdelune.dev/site-tracks/e8204ffe00b11c3d.mp3",
-    "duration": 271.777925,
-    "artwork": "/artwork/optimized/unda-wu-wu.webp",
-    "href": "/music/unda-wu-wu",
+    "id": "188648801",
+    "title": "Tinntinnabulation",
+    "artist": "Brían Diolún",
+    "src": "https://audio.rdelune.dev/renders/188648801/tinntinnabulation.mp3?v=20260508T024917245920Z",
+    "duration": 243.565675,
+    "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
+    "href": "/music/raindrop-window-vol-1",
     "albums": [
       {
-        "href": "/music/unda-wu-wu",
-        "artwork": "/artwork/optimized/unda-wu-wu.webp",
-        "artist": "relier",
+        "href": "/music/raindrop-window-vol-1",
+        "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
+        "artist": "Brían Diolún",
         "trackIds": [
-          "9500055061378"
-        ]
-      },
-      {
-        "href": "/music/vu",
-        "artwork": "/artwork/optimized/vu.webp",
-        "artist": "santaram",
-        "trackIds": [
-          "9383544102614",
-          "10076979798871",
-          "9580248832944",
-          "9500055061378",
-          "9624320903672",
-          "9276615577115",
-          "9061311138812",
-          "9046386123130",
-          "9513162118908"
+          "188648801",
+          "188664861",
+          "188664860",
+          "188648374",
+          "188664863"
         ]
       }
-    ]
+    ],
+    "scoreUrl": "/data/tracks/188648801.score.json"
+  },
+  {
+    "peaksUrl": null,
+    "boundariesSec": [
+      18,
+      51,
+      64,
+      83,
+      96,
+      112,
+      128,
+      147
+    ],
+    "boundariesSource": "detected",
+    "bpm": 120,
+    "beatStartAtSec": null,
+    "id": "188664861",
+    "title": "Rain",
+    "artist": "Brían Diolún",
+    "src": "https://audio.rdelune.dev/renders/188664861/rain_dn.mp3?v=20260508T030350817719Z",
+    "duration": 212.009775,
+    "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
+    "href": "/music/raindrop-window-vol-1",
+    "albums": [
+      {
+        "href": "/music/raindrop-window-vol-1",
+        "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
+        "artist": "Brían Diolún",
+        "trackIds": [
+          "188648801",
+          "188664861",
+          "188664860",
+          "188648374",
+          "188664863"
+        ]
+      }
+    ],
+    "scoreUrl": "/data/tracks/188664861.score.json"
+  },
+  {
+    "peaksUrl": null,
+    "boundariesSec": [
+      43,
+      71,
+      90,
+      104,
+      137,
+      149,
+      173
+    ],
+    "boundariesSource": "detected",
+    "bpm": 135,
+    "beatStartAtSec": null,
+    "id": "188664860",
+    "title": "Monkstown",
+    "artist": "Brían Diolún",
+    "src": "https://audio.rdelune.dev/renders/188664860/monkstown_dn.mp3?v=20260508T025825332544Z",
+    "duration": 195.082425,
+    "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
+    "href": "/music/raindrop-window-vol-1",
+    "albums": [
+      {
+        "href": "/music/raindrop-window-vol-1",
+        "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
+        "artist": "Brían Diolún",
+        "trackIds": [
+          "188648801",
+          "188664861",
+          "188664860",
+          "188648374",
+          "188664863"
+        ]
+      }
+    ],
+    "scoreUrl": "/data/tracks/188664860.score.json"
+  },
+  {
+    "peaksUrl": null,
+    "boundariesSec": [
+      22,
+      117,
+      136,
+      156,
+      182,
+      208,
+      234,
+      259,
+      285,
+      344,
+      363
+    ],
+    "boundariesSource": "detected",
+    "bpm": 148,
+    "beatStartAtSec": null,
+    "id": "188648374",
+    "title": "Circle",
+    "artist": "Brían Diolún",
+    "src": "https://audio.rdelune.dev/renders/188648374/Circle.mp3?v=20260506T044533048516Z",
+    "duration": 445.176,
+    "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
+    "href": "/music/raindrop-window-vol-1",
+    "albums": [
+      {
+        "href": "/music/raindrop-window-vol-1",
+        "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
+        "artist": "Brían Diolún",
+        "trackIds": [
+          "188648801",
+          "188664861",
+          "188664860",
+          "188648374",
+          "188664863"
+        ]
+      }
+    ],
+    "scoreUrl": "/data/tracks/188648374.score.json"
+  },
+  {
+    "peaksUrl": null,
+    "boundariesSec": [
+      23,
+      41,
+      60,
+      124,
+      137
+    ],
+    "boundariesSource": "detected",
+    "bpm": 105,
+    "beatStartAtSec": null,
+    "id": "188664863",
+    "title": "Untitledalice",
+    "artist": "Brían Diolún",
+    "src": "https://audio.rdelune.dev/renders/188664863/UntitledAlice_dn.mp3?v=20260508T033347404859Z",
+    "duration": 155.42855,
+    "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
+    "href": "/music/raindrop-window-vol-1",
+    "albums": [
+      {
+        "href": "/music/raindrop-window-vol-1",
+        "artwork": "/artwork/optimized/raindrop-window-vol-1.webp",
+        "artist": "Brían Diolún",
+        "trackIds": [
+          "188648801",
+          "188664861",
+          "188664860",
+          "188648374",
+          "188664863"
+        ]
+      }
+    ],
+    "scoreUrl": "/data/tracks/188664863.score.json"
   },
   {
     "peaksUrl": null,
@@ -146,6 +624,38 @@
     "artist": "santaram",
     "src": "https://audio.rdelune.dev/site-tracks/a842c5b36cf76f3f.mp3",
     "duration": 306.8865,
+    "artwork": "/artwork/optimized/vu.webp",
+    "href": "/music/vu",
+    "albums": [
+      {
+        "href": "/music/vu",
+        "artwork": "/artwork/optimized/vu.webp",
+        "artist": "santaram",
+        "trackIds": [
+          "9383544102614",
+          "10076979798871",
+          "9580248832944",
+          "9500055061378",
+          "9624320903672",
+          "9276615577115",
+          "9061311138812",
+          "9046386123130",
+          "9513162118908"
+        ]
+      }
+    ]
+  },
+  {
+    "peaksUrl": null,
+    "boundariesSec": [],
+    "boundariesSource": null,
+    "bpm": null,
+    "beatStartAtSec": null,
+    "id": "9500055061378",
+    "title": "Sometimes Rain++",
+    "artist": "santaram",
+    "src": "https://audio.rdelune.dev/site-tracks/e8204ffe00b11c3d.mp3",
+    "duration": 271.777925,
     "artwork": "/artwork/optimized/vu.webp",
     "href": "/music/vu",
     "albums": [

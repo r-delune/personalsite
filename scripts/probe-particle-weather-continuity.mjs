@@ -16,7 +16,10 @@ try{
    const l=window.__lab,frames=[];let ids;
    for(let frame=0;frame<Math.ceil(seconds*fps);frame++){
     l.state.pos=start+frame/fps;l.writer.transport('playing',l.state.pos,l.state.duration);
-    const sample=l.controller.continuityFrame({dt:1/fps,render:false,uniforms:{uSectionLook:[0,0,0,0],uStorm:[0,0,0,0]}});ids??=sample.ids;
+    const solar=seconds===28||start===259;
+    const ease=n=>{n=Math.max(0,Math.min(1,n));return n*n*(3-2*n);};
+    const amount=seconds===28?.85*ease((frame/fps)/16):.85*(1-ease((frame/fps-2)/12));
+    const sample=l.controller.continuityFrame({dt:1/fps,render:false,uniforms:{uSectionLook:[0,0,0,0],uStorm:[0,0,0,0],...(solar?{uSolar:[amount,amount*.8,amount*.7,l.state.pos],uSolarLight:amount}:{})}});ids??=sample.ids;
     const bytes=new Uint8Array(new Float32Array(sample.pixels).buffer);
     frames.push({time:l.state.pos,dt:1/fps,hit:sample.hit,camera:sample.camera,pixels:btoa(String.fromCharCode(...bytes))});
     if(frame%90===0)await new Promise(resolve=>setTimeout(resolve,0));
@@ -29,5 +32,5 @@ try{
   console.log(scenario.name,fps,result.flags.length,result.velocityFlags.length);await writeFile(`${out}/continuity.json`,JSON.stringify(report,null,2));
  }
  report.errors.push(...h.errors);await h.context.close();
-}finally{await browser.close();await writeFile(`${out}/continuity.json`,JSON.stringify(report,null,2));}
+}catch(error){report.errors.push(String(error));throw error;}finally{await browser.close();await writeFile(`${out}/continuity.json`,JSON.stringify(report,null,2));}
 if(report.errors.length||report.cases.some(c=>c.flags||c.velocityFlags))process.exitCode=1;

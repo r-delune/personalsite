@@ -19,7 +19,7 @@
   "name": "AudioRhoon",
   "year": "2017 – 2018",
   "kind": "Assistive technology · iOS",
-  "summary": "Led more than ten iOS apps for assistive technology used by people with severe disabilities, from breathing trainers to music and games.",
+  "summary": "Led more than ten iOS apps for assistive technology used by people with severe disabilities, from breathing games and trainers for the GroovTube breath controller to music apps.",
   "image": "/images/projects/audiorhoon.webp",
   "href": "https://rdelune.dev/portfolio/audiorhoon/"
  },
@@ -43,6 +43,7 @@
   "name": "Rocudo",
   "year": "2015 – 2017",
   "kind": "Web · Mobile · Web Audio",
-  "summary": "Built client products combining web, mobile and Web Audio, and the device integrations behind them."
+  "summary": "Greenfield web and iOS projects, including a Web Audio library for live jamming and an Irish grammar learning app.",
+  "href": "/projects/rocudo"
  }
 ]

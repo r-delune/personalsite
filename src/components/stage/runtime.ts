@@ -1,5 +1,6 @@
 import {unpackWeather} from './weather-cards.ts';
 import {createRainFrame,particleRainAt} from './particle-weather.ts';
+import {createSolarFrame,particleLightAt} from './particle-light.ts';
 import {unpackPrivateStory,sampleFaces,type FaceTimeline} from './orchestration.ts';
 import {prepareWeatherTimeline,sampleWeatherTimeline,type WeatherTimeline} from './weather-timeline.ts';
 import {inferMinors} from '../../../scripts/infer-minors.mjs';
@@ -98,6 +99,7 @@ export interface StageStats {
   frames: number;
 }
 export interface StageController {
+  previewParticles(value:Pick<import('./storyboard.ts').StorySection,'rain'|'backlight'|'wind'|'rays'>):void;
   previewWeather(settings:unknown):void;
   weatherBeat():void;
   playWeatherLooks(enabled:boolean):void;
@@ -306,6 +308,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
   let signaturePlan:SignaturePlan|null=null,signatureBuild=true;
   const signatureFrame=createSignatureFrame();
   const particleRainFrame=createRainFrame();
+  const solarFrame=createSolarFrame();
+  let particlePreview:Storyboard|null=null;
   let signatureSolo:Signature|null=import.meta.env.DEV&&isSignature(query.get('signature'))?query.get('signature') as Signature:null;
   let signatureSoloAt=performance.now();
   const signaturePreview:SignaturePlan={kind:'rain',strength:1,at:4,lead:4};
@@ -336,6 +340,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const loadStory = async (id: string | null, refresh = false, presentTitle = false) => {
     const request = ++storyRequest;
     const sameItem=storyItem===id;
+    if(!sameItem)particlePreview=null;
     storyItem = id;
     if(!sameItem){story=null;directorPlan=null;signaturePlan=null;hitPlan=null;seekLookSection=-1;}
     captionKey = ""; markerHit=null; suppressUntil=-1;
@@ -708,7 +713,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }else signatureAt(directing&&signatureSolo!=='none'?signaturePlan:null,snap.positionSec,signatureFrame,reduced(),directorSuppressedAt,signatureBuild);
     if(arcFrame.active&&!signatureSoloActive&&peakFired&&peakEventAt<0)signatureFrame.amount=0;
     if(!signatureSoloActive&&directing)rainTextureAt(story,snap.positionSec,signatureFrame,reduced(),governor.quality,query.get('rain')!=='0');
-    particleRainAt(storyMode?story:null,snap.positionSec,particleRainFrame,reduced(),import.meta.env.DEV&&query.get('rain')!=='0'&&(story?.title.toLowerCase()!=='cloud again'||query.get('rain')==='particles'));
+    particleRainAt(storyMode?(particlePreview??story):null,snap.positionSec,particleRainFrame,reduced(),import.meta.env.DEV&&query.get('rain')!=='0'&&(!!particlePreview||story?.title.toLowerCase()!=='cloud again'||query.get('rain')==='particles'));
+    particleLightAt(storyMode?(particlePreview??story):null,snap.positionSec,solarFrame,reduced(),Number(query.get('intensity')??.5),features.energy,import.meta.env.DEV&&query.get('solar')!=='0');
     if(soloActive)previewDirector(soloKind,(now-soloAt)/1000,directorFrame);
     if(import.meta.env.DEV&&soloCharacter)for(let i=0;i<5;i++)directorFrame.texture[i]=TEXTURES[soloCharacter][i];
     if(import.meta.env.DEV&&soloHitPlan&&now-soloHitAt<7000)hitAt(soloHitPlan,(now-soloHitAt)/1000,reduced(),hitFrame);
@@ -1100,6 +1106,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uStormTempo.value=story?.bpm&&story.bpm>0?story.bpm:120;
     u.uParticleRain.value.set(particleRainFrame.amount,particleRainFrame.wind,particleRainFrame.age,particleRainFrame.leaving);
     u.uRainClock.value=particleRainFrame.clock;
+    u.uRainMusic.value=particleRainFrame.music*(.4+.6*features.energy)*(1+.15*Math.max(0,sectionLookFrame.build));
+    u.uSolar.value.set(solarFrame.amount,solarFrame.wind,mobile?0:solarFrame.rays,solarFrame.clock);
+    u.uSolarLight.value=solarFrame.light;
 
     // Filter the complete continuous output, including transitions between
     // journey/browse branches and data that arrives after playback starts.
@@ -1591,7 +1600,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
   return {
     previewWeather(settings){if(weatherDrive){weatherDrive.configure(settings);if(reduced())renderNow();else schedule();}},
-    playWeatherLooks(enabled){if(import.meta.env.DEV){if(watchWeather===enabled)return;requestHandoff();watchWeather=enabled;if(reduced())renderNow();else schedule();}},
+    previewParticles(value){if(import.meta.env.DEV&&story){requestHandoff();const time=bridge.getSnapshot().positionSec;particlePreview={...story,sections:story.sections.map(s=>time>=s.start&&time<s.end?{...s,...value}:s)};if(reduced())renderNow();else schedule();}},
+    playWeatherLooks(enabled){if(import.meta.env.DEV){const previewChanged=enabled&&!!particlePreview;if(enabled)particlePreview=null;if(watchWeather===enabled&&!previewChanged)return;requestHandoff();watchWeather=enabled;if(reduced())renderNow();else schedule();}},
     weatherBeat(){weatherDrive?.tap();if(reduced())renderNow();else schedule();},
     previewLife(enabled){if(import.meta.env.DEV){lifeEnabled=enabled;requestHandoff();if(reduced())renderNow();else schedule();}},
     previewFaces(settings){

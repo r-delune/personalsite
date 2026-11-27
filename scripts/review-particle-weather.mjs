@@ -18,6 +18,6 @@ try{
   const file=`${out}/cloud-${time}.png`;await writeFile(file,Buffer.from(png,'base64'));report.stills.push({time,file});
  }
  report.errors.push(...h.errors);await h.context.close();
-}finally{await browser.close();await writeFile(`${out}/smoke.json`,JSON.stringify(report,null,2));}
+}catch(error){report.errors.push(String(error));throw error;}finally{await browser.close();await writeFile(`${out}/smoke.json`,JSON.stringify(report,null,2));}
 if(report.errors.length)throw Error(report.errors.join('\n'));
 console.log(JSON.stringify(report));

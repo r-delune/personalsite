@@ -3,13 +3,28 @@ import {bindPlayback,registerDevMedia,playTrack,pause,seek,$player,type MediaIte
 import {stageWriter} from '../lib/stage-bridge';
 import {weatherDefaults,weatherSettings,selectWeatherPreset,type WeatherSettings} from '../components/stage/weather';
 import {cardFromWeather,settingsFromCard,weatherBadge,type WeatherCard} from '../components/stage/weather-cards';
+import type {ParticleRain} from '../components/stage/particle-weather';
+import type {ParticleLight} from '../components/stage/particle-light';
 type Song={id:string;title:string;vu:number;available:boolean};
-type Section={start:number;end:number;label:string;weather:WeatherCard|null;reviewed:boolean;orchestration?:{stage:number;nextFace:string};sameAsPrevious?:boolean;source?:string;note?:string};
+type Section=ParticleLight&{rain?:ParticleRain|'auto'|'off';start:number;end:number;label:string;weather:WeatherCard|null;reviewed:boolean;orchestration?:{stage:number;nextFace:string};sameAsPrevious?:boolean;source?:string;note?:string};
 type View={id:string;title:string;revision:string;media:MediaItem;sections:Section[]};
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const feedback=$('feedback'),songMenu=$<HTMLSelectElement>('song');
 let songs:Song[]=[],view:View|null=null,index=0,controller:StageController|null=null,watching=true,loadSerial=0;
 let settings:WeatherSettings={...weatherDefaults(),drive:'track',palette:'track'},looks:{name:string;settings:WeatherSettings}[]=[];
+let particleDirty=false;
+function particleValues(){
+ const light:ParticleLight={};
+ for(const key of ['backlight','wind','rays'] as const){const auto=document.querySelector<HTMLInputElement>(`[data-particle-auto=${key}]`)!;const slider=document.querySelector<HTMLInputElement>(`[data-particle=${key}]`)!;slider.disabled=auto.checked;if(!auto.checked)light[key]=Number(slider.value);}
+ return{rain:{amount:Number($<HTMLInputElement>('particle-amount').value),wind:Number($<HTMLInputElement>('particle-rain-wind').value),arrive:$<HTMLInputElement>('particle-arrive').checked},...light};
+}
+function particleInputs(){
+ const section=view?.sections[index];particleDirty=false;
+ const rain=typeof section?.rain==='object'?section.rain:{amount:0,wind:.25,arrive:true};
+ $<HTMLInputElement>('particle-amount').value=String(rain.amount);$<HTMLInputElement>('particle-rain-wind').value=String(rain.wind);$<HTMLInputElement>('particle-arrive').checked=rain.arrive;
+ for(const key of ['backlight','wind','rays'] as const){const value=section?.[key];const auto=document.querySelector<HTMLInputElement>(`[data-particle-auto=${key}]`)!;const slider=document.querySelector<HTMLInputElement>(`[data-particle=${key}]`)!;auto.checked=value===undefined;slider.value=String(value??.5);slider.disabled=auto.checked;}
+}
+for(const control of document.querySelectorAll<HTMLInputElement>('#particle-controls input'))control.addEventListener('input',()=>{if(!view)return;particleDirty=true;watching=false;controller?.previewParticles(particleValues());feedback.textContent='Particle preview. Save to a draft section to keep it.';});
 const mmss=(s:number)=>`${Math.floor(Math.max(0,s)/60)}:${String(Math.floor(Math.max(0,s)%60)).padStart(2,'0')}`;
 async function call(input?:unknown,id?:string){
  const response=await fetch('/__lab/weather-workbench'+(id?`?id=${encodeURIComponent(id)}`:''),input?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)}:{cache:'no-store'});
@@ -36,6 +51,7 @@ $<HTMLInputElement>('fake').onchange=()=>{settings.drive=$<HTMLInputElement>('fa
 $<HTMLSelectElement>('palette').onchange=()=>{settings.palette=$<HTMLSelectElement>('palette').value;manual();};
 $('tap').onclick=()=>controller?.weatherBeat();
 function sections(){
+ particleInputs();
  const box=$('sections');box.replaceChildren();if(!view)return;
  view.sections.forEach((section,i)=>{
   const button=document.createElement('button');button.type='button';button.setAttribute('aria-pressed',String(i===index));button.textContent=`${mmss(section.start)} · ${section.label}`;
@@ -83,7 +99,7 @@ $player.subscribe(player=>{
 async function save(scope:'section'|'remaining'|'clear',confirmReviewed=false){
  if(!view)return;const id=view.id;
  try{
-  const result=await call({action:'save',id,revision:view.revision,index,scope,weather:cardFromWeather(settings,$<HTMLInputElement>('look-name').value.trim()||null),confirmReviewed});
+  const result=await call({action:'save',id,revision:view.revision,index,scope,weather:cardFromWeather(settings,$<HTMLInputElement>('look-name').value.trim()||null),confirmReviewed,...(particleDirty&&scope!=='clear'?{particles:particleValues()}:{})});
   if(result.changes.length){feedback.textContent='Saved. Updating the preview…';try{await call({action:'rebuild',id});}catch(error){await load(id,true);throw Error(`Saved, but the preview could not rebuild: ${error instanceof Error?error.message:String(error)}. Use Retry rebuild.`);}}
   await load(id,true);await controller?.refreshMusicData();if(result.changes.length&&view)await position(view.sections[index].start+.05);
   feedback.textContent=result.changes.length?`Saved and rebuilt ${result.changes.length} section${result.changes.length===1?'':'s'}. Preview is up to date.`:'No eligible sections changed.';

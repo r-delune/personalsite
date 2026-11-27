@@ -14,7 +14,7 @@ import { dirname, basename } from "node:path";
 import { family } from "./studio-library.mjs";
 import { execFileSync } from "node:child_process";
 
-import { applyCatalogueEdits, validEdits, emptyEdits, localTrackId, siteState } from "./catalogue-apply.mjs";
+import { applyCatalogueEdits, validEdits, emptyEdits, localTrackId, siteState, DESCRIPTION_MAX } from "./catalogue-apply.mjs";
 export { applyCatalogueEdits, validEdits, emptyEdits };
 export const EDITS_PATH = "inputs/catalogue-edits.json";
 const fail = (status, message) => {
@@ -188,6 +188,7 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
     const view = (name, source) => ({
       tracks: visibleIds(feed, source, name),
       archived: !!source.albums[name]?.archived,
+      description: source.albums[name]?.description || "",
     });
     const published = new Map(feed.albums.flatMap((album) => album.tracks.map((track) => [track.id, { ...track, album: album.name }])));
     const addedById = new Map(Object.values(edits.albums).flatMap((album) => (album.added || []).map((entry) => [entry.id, entry])));
@@ -231,6 +232,7 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
         year: album.release_date || "",
         artwork: `/artwork/optimized/${slug(name)}.webp`,
         href: `/music/${slug(name)}`,
+        description: now.description,
         archived: now.archived,
         // On the site = not archived and at least one track showing (an album with none drops off).
         onSite: !now.archived && now.tracks.length > 0,
@@ -294,6 +296,7 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
       if (value.added && !value.added.length) delete value.added;
       if (value.held && !value.held.length) delete value.held;
       if (!value.archived) delete value.archived;
+      if (!value.description) delete value.description;
       if (!Object.keys(value).length) delete edits.albums[name];
     };
     let action = input.action;
@@ -408,9 +411,18 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
       entry(input.album).archived = input.action === "archive";
       if (input.action === "archive" && feed.albums.every((x) => x.name === input.album || edits.albums[x.name]?.archived))
         fail(422, "Keep at least one album on the site.");
+    } else if (input.action === "describe") {
+      album(input.album);
+      const text = String(input.description ?? "").replace(/\s+/g, " ").trim();
+      if (text.length > DESCRIPTION_MAX) fail(422, `Keep the description under ${DESCRIPTION_MAX} characters.`);
+      entry(input.album).description = text;
+      action = `describe:${input.album}`;
     } else if (input.action === "reset") {
       album(input.album);
+      // Reset clears running-order changes. The description stays.
+      const description = edits.albums[input.album]?.description;
       delete edits.albums[input.album];
+      if (description) edits.albums[input.album] = { description };
     } else fail(400, "Unknown change.");
     for (const name of Object.keys(edits.albums)) tidy(name);
     save(edits, previous, action);

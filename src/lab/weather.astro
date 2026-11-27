@@ -22,6 +22,16 @@ const sliders=(keys:string[])=>keys.map(key=>{const [value,min,max,step]=WEATHER
 <fieldset><legend>Lines</legend><div class="presets">{LINE_PRESETS.map(x=><button data-line={x} type="button" aria-pressed="false">{x}</button>)}</div><details><summary>Fine tune lines</summary>{sliders(groups.line).map(s=><label title={s.hint}>{s.label}<input data-control={s.key} type="range" min={s.min} max={s.max} step={s.step} value={s.value}/><output data-value={s.key}>{s.value}</output></label>)}</details></fieldset>
 <fieldset><legend>Rain</legend><div class="presets">{RAIN_PRESETS.map(x=><button data-rain={x} type="button" aria-pressed="false">{x.replaceAll('-',' ')}</button>)}</div><details><summary>Fine tune rain</summary>{sliders(groups.rain).map(s=><label title={s.hint}>{s.label}<input data-control={s.key} type="range" min={s.min} max={s.max} step={s.step} value={s.value}/><output data-value={s.key}>{s.value}</output></label>)}</details></fieldset>
 <fieldset><legend>Mist</legend><div class="row"><button data-mist="off">Off</button><button data-mist="on">On</button></div><details><summary>Fine tune mist</summary>{sliders(groups.mist).map(s=><label title="Mist amount: how much haze rises from the limb.">{s.label}<input data-control={s.key} type="range" min={s.min} max={s.max} step={s.step} value={s.value}/><output data-value={s.key}>{s.value}</output></label>)}</details></fieldset>
+<fieldset id="particle-controls"><legend>Particles</legend>
+<label>Rain amount<input id="particle-amount" type="range" min="0" max="1" step=".01" value="0" /></label>
+<label>Rain wind<input id="particle-rain-wind" type="range" min="0" max="1" step=".01" value=".25" /></label>
+<label>Shower arrives<input id="particle-arrive" type="checkbox" checked /></label>
+{[['backlight','Light behind planet'],['wind','Solar wind'],['rays','Particle rays']].map(([key,label])=><div>
+  <label>{label}<input data-particle={key} type="range" min="0" max="1" step=".01" value="0" disabled /></label>
+  <label>Automatic<input data-particle-auto={key} type="checkbox" checked /></label>
+</div>)}
+<p class="hint">Preview here, then save to a draft section. Cloud Again rain uses ?rain=particles while under review.</p>
+</fieldset>
 <details><summary>Music response</summary>{sliders(groups.mapping).map(s=><label title={s.hint}>{s.label}<input data-control={s.key} type="range" min={s.min} max={s.max} step={s.step} value={s.value}/><output data-value={s.key}>{s.value}</output></label>)}</details>
 <details><summary>Test without music</summary><label><input id="fake" type="checkbox"/>Animate without music</label>{sliders(groups.test).map(s=><label>{s.label}<input data-control={s.key} type="range" min={s.min} max={s.max} step={s.step} value={s.value}/><output data-value={s.key}>{s.value}</output></label>)}<label>Test palette<select id="palette"><option value="track">Song palette</option><option value="outhere">Outhere</option><option value="roundy-dn">Roundy DN · mono</option><option value="sometimes-rain">Sometimes Rain++</option><option value="sa-pa">Sa Pa</option></select></label><button id="tap">Send an arrival wave</button></details>
 </section>

@@ -143,6 +143,9 @@ function makeUniforms(mobile: boolean, flow = false) {
     uStormTempo: { value: 120 },
     uParticleRain: { value: new Vector4(0,0,0,-1) },
     uRainClock: { value: 0 },
+    uRainMusic: { value: 1 },
+    uSolar: { value: new Vector4(0,0,0,0) },
+    uSolarLight: { value: 0 },
     uMarker: { value: new Vector4(0,0,0,0) },
     uInstruments: { value: new Vector4(0,0,0,0) },
     // air, brightness, layer presence × playback coupling, reserved
@@ -183,6 +186,8 @@ uniform vec4 uLook; // enabled, ring variant (1/2/3), light, rung
 uniform vec4 uEmber; // Plan H ember: amount, level, breath, warmth
 uniform vec3 uEmberColour; // warm role colour, prepared on the CPU
 uniform vec2 uEclipse; // Plan H eclipse: amount, bead
+uniform vec4 uSolar;
+uniform float uSolarLight;
 uniform vec4 uFlare; // Plan H flares: grains on, trip, strength, hot spots on
 uniform vec4 uFlareA[12]; // per burst slot: age (-99 idle), life, limb angle, energy
 uniform vec4 uFlareB[12]; // per burst slot: eject, branch depth, heavy, seed
@@ -269,7 +274,7 @@ uniform vec4 uTexture, uGesture, uWeather;
 uniform vec4 uStorm;
 uniform float uStormTempo;
 uniform vec4 uParticleRain;
-uniform float uRainClock;
+uniform float uRainClock, uRainMusic;
 uniform vec4 uBeat, uBands, uMarker, uJourney, uInstruments, uLayerTexture;
 uniform float uCullDensity,uCullDustDensity,uLifeTime,uParticleMode;
 uniform vec4 uQualityFade,uBandTint;
@@ -691,7 +696,8 @@ void main(){
       weatherOwned=true;
       float clock=rainGrain?uRainClock:uStorm.w;
       float radius=1.06+1.1*sqrt(aSeed.x);
-      float theta=aSeed.y*6.2831853+uSeedPhase.x+clock*6.2831853*uStormTempo/480.*(.7+.6*aSeed.z)/radius*mix(1.,.6,rain);
+      float angularSpeed=rainGrain?.015:6.2831853*uStormTempo/480.*(.7+.6*aSeed.z)/radius*mix(1.,.6,rain);
+      float theta=aSeed.y*6.2831853+uSeedPhase.x+clock*angularSpeed;
       float fall=.10*mix(1.,.65,rain)*(.6+.8*aSeed.z);
       if(rainGrain)fall*=kind<1.5?.75:kind<2.5?1.2:1.8;
       float cycle=fract(aSeed.z+clock*fall);
@@ -712,7 +718,15 @@ void main(){
         float gust=exp(-uParticleRain.z/3.)*.3;
         column.xy+=(curl+vec2(.22+gust,.03))*wind;
         column.x+=(.5-cycle)*(.25+wind*.7)*(aSeed.y-.2);
-        dropVelocity.x=-(.25+wind*.7)*(aSeed.y-.2)*fall+noise.z*wind*.015;
+        // A forward sample uses this exact path, including the curl and tilt,
+        // so each capsule follows its projected velocity rather than a preset angle.
+        float nextTheta=theta+.03*angularSpeed,nextCycle=fract(aSeed.z+(clock+.03)*fall);
+        vec3 future=vec3(radius*sin(nextTheta),(.5-nextCycle)*height,radius*cos(nextTheta));
+        future.yz=mat2(cos(.38),sin(.38),-sin(.38),cos(.38))*future.yz;
+        vec4 nextNoise=simplex3D((vec3(radius*sin(nextTheta),radius*cos(nextTheta),(clock+.03)*.075)+uSeedPhase)*.7);
+        future.xy+=(vec2(nextNoise.y,-nextNoise.x)*.2+vec2(.22+exp(-(uParticleRain.z+.03)/3.)*.3,.03))*wind;
+        future.x+=(.5-nextCycle)*(.25+wind*.7)*(aSeed.y-.2);
+        dropVelocity=(future.xy-column.xy)/.03;
         rainPatch=.35+.65*smoothstep(-.4,.4,noise.w);
         float front=(uParticleRain.z/12.)*5.-2.5;
         float arrived=smoothstep(column.x-.45,column.x+.45,front+noise.w*.6);
@@ -740,13 +754,53 @@ void main(){
       if(rainGrain){
         float limb=exp(-pow((length(disc)-1.06)/.22,2.));
         float key=.35+.65*max(0.,dot(normalize(column.xy),normalize(uLightDir.xy)));
-        alpha*=rainPatch*(.35+.65*uBands.w)*(.12+limb*1.4)*key;
+        alpha*=rainPatch*uRainMusic*(.12+limb*1.4)*key;
         alpha*=1.+uBands.z*step(.96,aSeed.y)*.25;
         if(kind>2.5){alpha*=.35;size*=1.6;soft=1.2;}
         // Screen-velocity capsule. Phone tier retains cheaper soft points.
         vec2 velocity=vec2(dropVelocity.x,-dropVelocity.y);
         vDrop=vec3(normalize(velocity+vec2(.0001)),(1.-uMobile)*clamp(length(dropVelocity)*5.,.5,2.));
       }
+      }
+    }
+    // Backlit wind owns a disjoint, stable share of the existing dust pool.
+    if(signatureSeed>=.76&&!glyphOwned&&!flaring){
+      float amount=max(uSolar.x,max(uSolar.y,uSolar.z));
+      if(kind>2.5)amount=max(0.,amount-.65)*2.*(1.-uMobile);
+      float threshold=.24+.22*(signatureSeed-.76)/.24;
+      float membership=clamp((amount-threshold)/.48+.5,0.,1.);
+      coverage*=smoothstep(.2,1.,abs(2.*membership-1.));
+      if(membership>.5){
+        weatherOwned=true;
+        float clock=uSolar.w;
+        float cycle=fract(aSeed.z+clock*(.025+.02*aSeed.x)*(kind<1.5?.7:kind<2.5?1.:1.4));
+        float distance_=cycle*2.5;
+        float phi=aSeed.y*6.2831853+uSeedPhase.y;
+        vec4 noise=simplex3D(vec3(cos(phi)*1.3,sin(phi)*1.3,clock*.04)+uSeedPhase);
+        vec2 curl=vec2(noise.y,-noise.x)*.15;
+        // Ray bundles keep stable seed angles; noise sways and folds the fans.
+        float bundle=.5+.5*cos(phi*9.+noise.w*1.8+clock*.025);
+        float angle=phi+curl.x*uSolar.y*distance_+.04*sin(clock*.035+aSeed.x*9.);
+        vec2 fan=vec2(cos(angle),sin(angle))*(1.02+distance_);
+        fan+=curl*uSolar.y*distance_;
+        float depth=kind<1.5?.12:kind<2.5?.4:.85;
+        pos=uCenter+fan*uRadius+uParallax*depth;
+        vec2 disc=(pos-uCenter-uParallax*.25)/uRadius;
+        float occlusion=kind>2.5?1.:smoothstep(.97,1.04,length(disc));
+        float ends=smoothstep(.015,.07,cycle)*(1.-smoothstep(.90,.98,cycle));
+        coverage*=occlusion*ends*(1.-exclusion(toCss(pos)));
+        float limb=exp(-distance_*1.7);
+        alpha=uDustAlpha*(.5+1.6*uSolarLight)*(.4+.6*uBands.w)*limb;
+        alpha*=mix(1.,.25+.75*pow(bundle,3.),uSolar.z)*(1.+uBands.z*step(.94,aSeed.x)*.2);
+        col=mix(uMoon*.7,uLookRoles[3],.5);
+        size=kind<1.5?.7:kind<2.5?1.15:2.4;
+        soft=kind>2.5?1.3:.2;glow=.08;
+        if(kind>2.5){
+          // A narrow foreground fan crosses the disc, larger and dimmer.
+          pos=uCenter+(fan*.55+vec2(-.6,0.))*uRadius+uParallax*depth;
+          alpha*=.25;
+          coverage*=1.-exclusion(toCss(pos));
+        }
       }
     }
     if(aSeed.z<.58&&!glyphOwned&&!flaring&&!weatherOwned) {
@@ -1003,6 +1057,7 @@ void main(){
       body=mix(body,surfaceTone(body,earthBody),earth*(1.-excl));
     }
   }
+  body*=1.-.12*clamp(uSolarLight,0.,1.);
   // atmosphere: view-angle scattering just inside and a thin shell outside
   float ang = atan(d.y, d.x);
   float tp = uPulse * 6.2831853;

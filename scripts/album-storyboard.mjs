@@ -1,3 +1,4 @@
+import {validParticleLight} from '../src/components/stage/particle-light.ts';
 import {validScoreLook,unpackPrivateStory} from '../src/components/stage/orchestration.ts';
 import {validPalette} from './section-visuals.mjs';
 import {selectWorlds,validSurface} from './surface-worlds.mjs';
@@ -37,6 +38,7 @@ const fail = (message) => {
   throw Object.assign(Error(message), { status: 400 });
 };
 export function validateCard(card) {
+  if(!validParticleLight(Object.fromEntries(['backlight','wind','rays'].filter(key=>card?.[key]!==undefined).map(key=>[key,card[key]]))))fail('Invalid particle light');
   if(card?.palette!==undefined&&!validPalette(card.palette))fail('Invalid section palette');
   if(card?.surface!==undefined&&!validSurface(card.surface))fail('Invalid section surface');
   if(card?.texture!==undefined&&(!Array.isArray(card.texture)||card.texture.length!==5||card.texture.some(v=>!Number.isFinite(v)||v<0||v>1)))fail('Invalid section texture');
@@ -87,7 +89,7 @@ export function validateCard(card) {
   const allowed = [
     "palette", "surface", "texture",
     "orchestration",
-    "weather",
+    "weather", "backlight", "wind", "rays",
     "anchor",
     "rung",
     "character",
@@ -198,6 +200,7 @@ export function applyShotCards(story, cards, majors = [], settings = null) {
       story.shots[index] = { at: section.start, pose: card.pose };
     section.signature = card.signature;
     section.rain = card.rain;
+    for(const key of ['backlight','wind','rays'])if(card[key]!==undefined)section[key]=card[key];
     if (card.paletteEmphasis) section.paletteEmphasis = card.paletteEmphasis;
     if (card.palette) section.look = {...section.look,palette:[...card.palette]};
     if (card.texture) section.texture = [...card.texture];
@@ -620,7 +623,7 @@ export function updateAlbumCard(input, root = process.cwd()) {
     const card = row.cards[input.index];
     if (!card) fail("Unknown shot card");
     const allowed = [
-      "weather",
+      "weather", "backlight", "wind", "rays",
       "rung",
       "character",
       "paletteEmphasis",
@@ -681,6 +684,8 @@ export async function storyboardLookHash(root = process.cwd()) {
     "scene.ts",
     "section-look.ts",
     "signatures.ts",
+    "particle-weather.ts",
+    "particle-light.ts",
     "arc-ladder.ts",
     "params.ts",
     "surface-colour.ts",

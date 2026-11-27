@@ -15,7 +15,7 @@ export const slugify = (s: string) =>
     .replace(/^-|-$/g, "");
 // Album order, running orders, removed tracks and archived albums chosen on
 // /albums (inputs/catalogue-edits.json) apply on top of Roam Studio's feed.
-type Edits = Parameters<typeof applyCatalogueEdits>[1];
+type Edits = NonNullable<Parameters<typeof applyCatalogueEdits>[1]> & { albums: Record<string, { description?: string }> };
 const releaseList = (source: typeof import("../content/showcase.json"), current: Edits = edits as Edits) => {
   const edited = applyCatalogueEdits(source, current, { dev: import.meta.env.DEV });
   const position = new Map<string, number>(edited.albumOrder.map((name: string, index: number) => [name, index] as [string, number]));
@@ -29,6 +29,7 @@ const releaseList = (source: typeof import("../content/showcase.json"), current:
     title: a.name,
     artist: a.artist_name || "",
     year: a.release_date || "",
+    description: current.albums?.[a.name]?.description || "",
     artwork: `/artwork/optimized/${slugify(a.name)}.webp`,
     // Running order as shown, including tunes listed by name only (no audio).
     listing: a.tracks

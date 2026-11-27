@@ -229,3 +229,18 @@ test("a local tune marked On site joins the worksheet's albums; Hold takes it of
   state = await editor.change({ revision: state.revision, action: "set-site", on: true, localIds: [localId], addLocalId: localId, albums: ["New"] });
   assert.equal(state.albums.find((a) => a.name === "New").tracks.filter((x) => x.local).length, 1, "released, not added twice");
 });
+
+test("albums carry a short description that publishes and survives a reset", async (t) => {
+  const { editor } = fixture(t);
+  let state = await editor.state();
+  state = await editor.change({ revision: state.revision, action: "describe", album: "Old", description: "  Rain on the   tin roof.\n" });
+  const old = state.albums.find((a) => a.name === "Old");
+  assert.equal(old.description, "Rain on the tin roof.");
+  assert.equal(old.changed, true, "a new description is a change to publish");
+  await assert.rejects(editor.change({ revision: state.revision, action: "describe", album: "Old", description: "x".repeat(401) }), /under 400/);
+  state = await editor.change({ revision: state.revision, action: "reset", album: "Old" });
+  assert.equal(state.albums.find((a) => a.name === "Old").description, "Rain on the tin roof.");
+  state = await editor.change({ revision: state.revision, action: "describe", album: "Old", description: "" });
+  assert.equal(state.albums.find((a) => a.name === "Old").description, "");
+  assert.throws(() => applyCatalogueEdits(feed, { version: 1, albumOrder: [], albums: { Old: { description: 5 } } }), /not valid/);
+});

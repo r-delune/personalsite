@@ -2,6 +2,8 @@ import {readFile,readdir,mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {atomicStoryboardWrite,withStoryboardWrite,storyboardDigest,cardPlacements,validateCard} from './album-storyboard.mjs';
 import {validWeatherCard} from '../src/components/stage/weather-cards.ts';
+import {validParticleRain} from '../src/components/stage/particle-weather.ts';
+import {validParticleLight} from '../src/components/stage/particle-light.ts';
 const read=async file=>JSON.parse(await readFile(file,'utf8'));
 const fail=(message,status=422)=>{throw Object.assign(Error(message),{status});};
 /** Pure edit transaction: validate all targets before altering any card. */
@@ -9,6 +11,10 @@ export function editWeatherCards(doc,sections,input,majors=doc.structure?.majors
  if(!Number.isInteger(input.index)||input.index<0||input.index>=sections.length)fail('Choose a section.');
  if(!['section','remaining','clear'].includes(input.scope))fail('Unknown save scope.');
  if(input.scope!=='clear'&&!validWeatherCard(input.weather))fail('Invalid weather look.');
+ if(input.particles!==undefined){
+  const {rain,...light}=input.particles||{};
+  if(!validParticleRain(rain)||!validParticleLight(light))fail('Invalid particle controls.');
+ }
  const cards=structuredClone(doc.shotCards||[]),placements=cardPlacements(cards,majors,sections.at(-1).end);
  const targets=input.scope==='remaining'?sections.map((_,i)=>i).slice(input.index):[input.index];
  const changes=[];
@@ -16,6 +22,10 @@ export function editWeatherCards(doc,sections,input,majors=doc.structure?.majors
   const section=sections[index],found=placements.find(p=>p.active&&Math.abs(p.t-section.start)<.01),cardIndex=found?cards.indexOf(found.card):-1;
   // Placements retain the original card reference; copies above are the source.
   const card=cardIndex>=0?cards[cardIndex]:null;
+  if(input.particles&&(doc.cardsOnly!==true||card?.status==='looks-right'||card?.status==='redo')){
+   if(input.scope==='remaining')continue;
+   fail('Particle edits preserve source, looks-right and redo cards. Edit a draft section instead.',409);
+  }
   if(input.scope==='remaining'&&card?.weather!==undefined)continue;
   if(card?.status==='looks-right'){
    if(input.scope==='remaining')continue;
@@ -25,6 +35,7 @@ export function editWeatherCards(doc,sections,input,majors=doc.structure?.majors
   const locator=majors.find(m=>Math.abs(m.t-section.start)<.01)?.name;
   const next=card?{...card}:{anchor:{fallbackT:section.start,...(locator?{locator}: {})},signature:false,rain:'auto',note:'',source:locator?'locators':'inferred',status:'draft',updatedAt:new Date().toISOString()};
   if(input.scope==='clear')delete next.weather;else next.weather=structuredClone(input.weather);
+  if(input.particles){for(const key of ['backlight','wind','rays'])delete next[key];Object.assign(next,structuredClone(input.particles));}
   next.status='draft';next.updatedAt=new Date().toISOString();validateCard(next);
   if(cardIndex<0)cards.push(next);else cards[cardIndex]=next;
   changes.push(index);

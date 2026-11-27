@@ -28,6 +28,7 @@ const projects = defineCollection({
     year: z.string().optional(),
     role: z.string().optional(),
     cover: image().optional(),
+    thumb: image().optional(),
     coverAlt: z.string().optional(),
     stack: z.array(z.string()).default([]),
     links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),

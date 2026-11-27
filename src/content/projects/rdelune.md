@@ -7,6 +7,7 @@ status: Since 2026
 group: professional
 order: 60
 cover: ./rdelune.webp
+thumb: ./rdelune-thumb.webp
 coverAlt: The rdelune card, engineering and compliance for software teams
 links:
   - label: Visit rdelune ↗

@@ -97,7 +97,7 @@ export const prerender = false;
   type Track = { weatherCount?:number; id: string; title: string; status: string; notes: string; nextAction: string; albums: string[]; aliases: string[]; src: string; demo: string; version: string; project?: Project; projectProposal?: {path:string;reason:string;confidence:string}; projectVerification:{verified:boolean;confirmedAt:string|null};qualityChecks:Record<string,boolean>; locatorsDone: boolean; skipped?: boolean; parkedAt?: string; visualNotes?: string; songStage:string; visualStage:string; manualVisualStage:string; skipReason:string; gigStageAsked:boolean; siteStatus:string; publicId:number|null; localIds:string[]; selectedLocalId:string; duration:number; versionTags:string[]; versionClip:boolean; versionMissing:boolean; newRenderAt:string; shortRender:{title:string;duration:number;fullTitle:string;fullDuration:number}|null; setSavedAfterRender:boolean };
   type State = { revision:number; token:string; tracks:Track[]; albums:Record<string,{trackIds:string[]}> };
   type SiteTrack = { id:number; localId?:string; title:string; duration:number; src:string; hidden:boolean; local:boolean; pending?:boolean; missing?:boolean; newer?:{localId:string;title:string;saved:number}|null };
-  type Album = { name:string; year:string; artwork:string; href:string; archived:boolean; onSite:boolean; liveOnSite:boolean; changed:boolean; tracks:SiteTrack[] };
+  type Album = { name:string; year:string; artwork:string; href:string; archived:boolean; onSite:boolean; liveOnSite:boolean; changed:boolean; description:string; tracks:SiteTrack[] };
   type Albums = { revision:string; site:Record<string,{draft:string[];live:string[]}>; albums:Album[]; orderChanged:boolean; pendingUploads:number; canUndo:boolean; publish?:{state:string;step?:string;error?:string}; pool?:{ local:{localId:string;title:string;duration:number;src:string}[] } };
   type Row = { kind:'tune'; track:Track; site?:SiteTrack } | { kind:'site'; site:SiteTrack };
 
@@ -313,6 +313,27 @@ export const prerender = false;
     return empty?(a.liveOnSite?'Comes off on publish · no tunes on site':'Off site · no tunes on site')
       :a.onSite&&a.liveOnSite?(a.changed?'On site · changes to publish':'On site'):a.onSite?'Goes live on publish':a.liveOnSite?'Comes off on publish':'Off site';
   }
+  // Short album description, shown on the album's Music page after you publish.
+  let descDraft:{key:string;value:string}|null=null;
+  function describeBox(a:Album){
+    const key='album:'+a.name;
+    const ta=el('textarea','album-desc');ta.dataset.note=key;ta.rows=2;ta.maxLength=400;
+    ta.value=descDraft?.key===key?descDraft.value:a.description||'';
+    ta.placeholder='A line or two about this album for its Music page…';
+    ta.setAttribute('aria-label',`${a.name}: description`);
+    const count=el('small','desc-count');
+    const show=()=>{count.textContent=ta.value.length>300?`${ta.value.length}/400`:'';};show();
+    ta.addEventListener('input',()=>{descDraft={key,value:ta.value};show();});
+    ta.addEventListener('change',async()=>{
+      descDraft=null;
+      const text=ta.value.trim();if(text===(a.description||''))return;
+      status.textContent='Saving…';
+      try{await albumChange({action:'describe',album:a.name,description:text});status.textContent=`${a.name}: description saved. It shows on Music when you publish.`;}
+      catch(e){status.textContent=errorText(e);}
+      ta.blur();render();
+    });
+    const wrap=el('div','desc-wrap');wrap.append(ta,count);return wrap;
+  }
   function renderAlbumHead(){
     const head=$('album-head');head.replaceChildren();
     if(!current){head.append(el('h2','',`All tunes`));return;}
@@ -322,6 +343,7 @@ export const prerender = false;
     const text=el('div','head-text');
     const total=running(current).reduce((s,t)=>s+(t.duration||0),0);
     text.append(el('h2','',current),el('span','hint',[a?.year,`${running(current).length} tunes on site`,total?`${Math.round(total/60)} min`:''].filter(Boolean).join(' · ')));
+    if(a)text.append(describeBox(a));
     const actions=el('div','head-actions');
     if(a){
       const empty=!a.archived&&!a.onSite;
@@ -713,7 +735,9 @@ export const prerender = false;
 
   .work{padding:12px 18px 60px;min-width:0}
   .album-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}.album-head h2{font-size:22px;margin:0}.album-head .hint{font-size:12px}
-  .head-cover{width:64px;height:64px;border-radius:5px;object-fit:cover}.head-text{display:grid;gap:2px}.head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+  .head-cover{width:64px;height:64px;border-radius:5px;object-fit:cover}.head-text{display:grid;gap:2px;flex:1;min-width:260px;max-width:560px}
+  .desc-wrap{position:relative;margin-top:4px}.album-desc{width:100%;resize:vertical;font-size:12px;background:#151c24;border-color:#2a3542;min-height:34px}
+  .album-desc:hover{border-color:#3c4856}.album-desc:focus{background:#1a222c}.desc-count{position:absolute;right:6px;bottom:4px;font-size:10px}.head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
   .site-pill{border-radius:999px}span.site-pill{border:1px solid #3c4856;padding:4px 10px;font-size:12px;color:#aab6c4}.site-pill.is-on{border-color:#7fb37a;color:#cdeccf}.site-pill.is-changed{border-color:#d8c99f;color:#ecdcae}
   .toolbar{position:sticky;top:0;z-index:3;background:#101419;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #26303b}
   .toolbar label{display:flex;gap:6px;align-items:center}.search{flex:1;min-width:180px}.search input{width:100%}

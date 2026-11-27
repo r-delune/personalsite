@@ -5,15 +5,16 @@ import { projectList } from "../../lib/projects";
 import archiveData from "../../content/archive.json";
 import professionalData from "../../content/professional.json";
 const { now, professional, running } = await projectList();
-const fromProject = (p: (typeof now)[number]) => ({ name: p.data.title, kind: p.data.kind, summary: p.data.summary, href: p.data.external ?? `/projects/${p.data.slug}`, image: p.data.cover?.src, status: p.data.status });
+const fromProject = (p: (typeof now)[number]) => ({ name: p.data.title, kind: p.data.kind, summary: p.data.summary, href: p.data.external ?? `/projects/${p.data.slug}`, image: (p.data.thumb ?? p.data.cover)?.src, status: p.data.status });
+const fromArchive = (item: (typeof archiveData)[number]) => ({ ...item, href: item.repo });
 const sections = [
-  { id: 'work', title: 'Professional work', intro: 'Products and platforms I’ve helped build, and my independent practice.', items: [...professional.map((p, i) => ({ ...fromProject(p), featured: i === 0 })), ...professionalData] },
+  { id: 'work', title: 'Professional work', intro: 'Products and platforms I’ve helped build, and my independent practice.', items: [...professional.map(fromProject), ...professionalData] },
   { id: 'now', title: 'Now', intro: 'Music, software and experiments I’m working on.', items: now.map(fromProject) },
-  { id: 'running', title: 'Running', intro: 'Time away from the screen, usually on a mountain.', items: running.map(fromProject) },
-  { id: 'archive', title: 'Smaller builds and earlier experiments', intro: 'Client sites, small tools and earlier work in sound, music and the web.', items: archiveData.map(item => ({ ...item, href: item.repo })) },
+  { id: 'personal', title: 'Other and personal', intro: 'Mountain running, and a website for a small local business.', items: [...running.map(fromProject), ...archiveData.filter(item => item.section === 'personal').map(fromArchive)] },
+  { id: 'archive', title: 'Assorted projects', intro: 'Small tools and experiments in sound, music and the web.', items: archiveData.filter(item => item.section !== 'personal').map(fromArchive) },
 ];
 ---
-<Shell title="Projects · Brían Diolún" section="projects" description="Professional work, current projects, running and earlier experiments by Brían Diolún.">
+<Shell title="Projects · Brían Diolún" section="projects" description="Professional work, current projects, running and assorted experiments by Brían Diolún.">
   <div class="page-column inner-page reading-page projects-page">
     <header data-stage-exclude class="projects-intro">
       <h1 class="page-title">Projects</h1>

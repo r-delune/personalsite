@@ -14,7 +14,7 @@ const release = import.meta.env.DEV
 <Shell
   title={`${release.title} · Brían Diolún`}
   section="music"
-  description={`Listen to ${release.title} by ${release.artist}. ${release.listing.length} tracks${release.year ? ` · ${release.year}` : ""}.`}
+  description={release.description || `Listen to ${release.title} by ${release.artist}. ${release.listing.length} tracks${release.year ? ` · ${release.year}` : ""}.`}
   image={release.artwork}
 >
   <div class="page-column inner-page album-page" data-release-href={`/music/${release.slug}`} data-panel>
@@ -37,6 +37,7 @@ const release = import.meta.env.DEV
           <p data-stage-exclude class="micro route-body">
             {release.artist} · {release.year} · {release.listing.length} TRACKS
           </p>
+          {release.description && <p data-stage-exclude class="album-description">{release.description}</p>}
           {release.tracks.length > 0 ? (
             <button class="primary-action" data-track-id={release.tracks[0].id}>
               <span data-play-glyph>▶</span>Play release

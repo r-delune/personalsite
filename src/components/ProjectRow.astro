@@ -13,12 +13,43 @@ interface Props {
 const { name, kind, summary, href, image, fit, year, status, featured } = Astro.props;
 const Tag = href ? 'a' : 'div';
 const external = href?.startsWith('http');
-const initials = name.split(/\s+/).slice(0, 2).map(word => word[0]).join('');
+// No image: a small generated sky, seeded by the project name so it never changes between builds.
+function seeded(text: string) {
+  let h = 2166136261;
+  for (const c of text) { h ^= c.codePointAt(0)!; h = Math.imul(h, 16777619); }
+  let a = h >>> 0;
+  return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+function placeholder(text: string, kindText: string) {
+  const r = seeded(text), W = 120, H = 90, TAU = Math.PI * 2;
+  const audio = /audio|sound|music|plugin|installation|handpan/i.test(`${kindText} ${text}`);
+  const hue = Math.round(165 + r() * 95), count = audio ? 7 : 9;
+  const f1 = 0.6 + r() * 1.6, f2 = 2 + r() * 3.5, p1 = r() * TAU, p2 = r() * TAU, tilt = (r() - 0.5) * 26;
+  const lines = Array.from({ length: count }, (_, i) => {
+    const y0 = H * (i + 1) / (count + 1), amp = audio ? 7 + r() * 9 : 3 + r() * 6;
+    const pts = [];
+    for (let x = -4; x <= W + 4; x += 3) {
+      const u = x / W, env = audio ? Math.max(0, Math.sin(Math.PI * u)) ** 1.4 : 1;
+      const y = y0 + tilt * (u - 0.5) + amp * env * (Math.sin(u * f1 * TAU + p1 + i * 0.42) + 0.45 * Math.sin(u * f2 * TAU + p2 - i * 0.6));
+      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+    }
+    const mid = 1 - Math.abs(i - (count - 1) / 2) / ((count - 1) / 2);
+    return { d: `M${pts.join('L')}`, opacity: (0.18 + 0.55 * mid * mid).toFixed(2), width: (0.5 + 0.5 * mid).toFixed(2) };
+  });
+  const dots = Array.from({ length: 16 }, () => ({ x: (r() * W).toFixed(1), y: (r() * H).toFixed(1), s: (0.3 + r() * 0.7).toFixed(2), o: (0.15 + r() * 0.5).toFixed(2) }));
+  return { hue, lines, dots };
+}
+const art = image ? null : placeholder(name, kind);
 ---
 <li>
   <Tag class:list={['project-entry', { 'is-featured': featured }]} href={href} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>
     <span class:list={['entry-media', { 'is-contain': fit === 'contain' }]}>
-      {image ? <img src={image} alt="" loading="lazy" decoding="async" /> : <span aria-hidden="true">{initials}</span>}
+      {image ? <img src={image} alt="" loading="lazy" decoding="async" /> : art && (
+        <svg class="entry-art" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          {art.dots.map(d => <circle cx={d.x} cy={d.y} r={d.s} fill="#dfe8f2" fill-opacity={d.o} />)}
+          {art.lines.map(l => <path d={l.d} fill="none" stroke={`hsl(${art.hue}, 38%, 68%)`} stroke-opacity={l.opacity} stroke-width={l.width} stroke-linecap="round" />)}
+        </svg>
+      )}
     </span>
     <span class="entry-copy">
       <span class="entry-kind micro">{[kind, year, status].filter(Boolean).join(' · ')}</span>
@@ -32,8 +63,9 @@ const initials = name.split(/\s+/).slice(0, 2).map(word => word[0]).join('');
   .project-entry { display: grid; grid-template-columns: 112px minmax(0, 1fr) 16px; gap: 24px; align-items: center; padding: 22px 0; border-top: 1px solid #ffffff1c; color: inherit; text-decoration: none; }
   a.project-entry:hover .entry-title, a.project-entry:hover .entry-arrow { color: var(--accent); }
   a.project-entry:focus-visible { outline: 1px solid var(--accent); outline-offset: 5px; }
-  .entry-media { display: grid; place-items: center; width: 112px; aspect-ratio: 4/3; overflow: hidden; background: #111820; color: #91a2b5; font-size: 20px; font-weight: 300; letter-spacing: .06em; }
+  .entry-media { display: grid; place-items: center; width: 112px; aspect-ratio: 4/3; border-radius: 6px; overflow: hidden; background: #111820; color: #91a2b5; font-size: 20px; font-weight: 300; letter-spacing: .06em; }
   .entry-media img { width: 100%; height: 100%; object-fit: cover; }
+  .entry-art { display: block; width: 100%; height: 100%; background: radial-gradient(120% 90% at 50% 110%, #16212b 0%, #0d1218 70%); }
   .entry-media.is-contain { background: #eef0f2; }
   .entry-media.is-contain img { object-fit: contain; padding: 8px; }
   .entry-copy { display: grid; gap: 6px; min-width: 0; }

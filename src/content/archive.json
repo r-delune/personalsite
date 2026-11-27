@@ -6,7 +6,8 @@
     "summary": "A website for a small dog-boarding kennels in Co. Kildare, with rates, availability and enquiries in one place.",
     "repo": "https://skeldaledogboarding.ie",
     "image": "/images/projects/skeldale.webp",
-    "fit": "contain"
+    "fit": "contain",
+    "section": "personal"
   },
   {
     "name": "Landed",
@@ -28,15 +29,6 @@
     "kind": "Web app · Angular",
     "summary": "A mood and fitness tracker built for a student project.",
     "repo": "https://github.com/r-delune/Sirona"
-  },
-  {
-    "name": "Breath apps for GroovTube",
-    "year": "2018 – 2019",
-    "kind": "iOS · Bluetooth hardware",
-    "summary": "iOS apps for GroovTube, a breath-controlled Bluetooth device: a breathing game I built, and two apps I took over and maintained.",
-    "repo": "https://github.com/r-delune/Billiard-Breath",
-    "image": "/images/projects/groovtube.webp",
-    "fit": "contain"
   },
   {
     "name": "JUCE effect plugin",

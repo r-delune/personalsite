@@ -21,6 +21,7 @@ export function reviewTimes(ref){
 export async function openReference(browser,ref,{width=1280,height=720,dpr=1,look=0,life=1,opener=0,flow=0,ember=0,rings='a',composition='default',colour='default',fixed=false,reduced=false,weather=false,waveField='cached',baseUrl=labUrl,privatePayload=null,weatherVisibility=undefined,rain=undefined,solar=undefined}={}){
  const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:dpr,reducedMotion:reduced?'reduce':'no-preference'}),page=await context.newPage(),errors=[];
  page.setDefaultTimeout(60000);
+ await page.bringToFront();
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/THREE|shader|GL_INVALID/.test(m.text()))errors.push(m.text());});
  await page.routeWebSocket('**',s=>s.close());
  if(privatePayload)await page.route('**/__lab/weather-workbench?**',route=>new URL(route.request().url()).searchParams.has('story')?route.fulfill({json:privatePayload}):route.continue());
@@ -29,7 +30,8 @@ export async function openReference(browser,ref,{width=1280,height=720,dpr=1,loo
  await page.route('**/data/storyboards/mix-roam-mix-2026.json',r=>r.fulfill({json:override??ref.story}));
  await page.route('**'+mix.score,r=>r.fulfill({json:ref.score}));
  await page.goto(`${baseUrl}/lab?mock=0&quality=1&seed=26&inscriptions=0&debug=1&look=${look}&life=${life}&opener=${opener}&flow=${flow}&ember=${ember}&rings=${rings}&framing=${composition}&colour=${colour}${fixed?'&camera=fixed':''}${weather?'&weather-lab=1':''}&wave-field=${waveField}${weatherVisibility===undefined?'':`&weather-visibility=${weatherVisibility?1:0}`}${rain===undefined?'':`&rain=${rain}`}${solar===undefined?'':`&solar=${solar}`}`,{waitUntil:'domcontentloaded'});
- await page.waitForFunction(()=>window.__lab?.controller?.continuityFrame);
+ try{await page.waitForFunction(()=>window.__lab?.controller?.continuityFrame);}
+ catch(error){throw Error(`Stage did not initialize: ${errors.join('\n')||String(error)}`);}
  await page.evaluate(({d,id,releaseKey,scoreUrl,bpm,reduced})=>{const l=window.__lab;l.state.duration=d;l.state.playing=false;l.state.phase='playing';l.writer.item(id,'track',d,{itemKind:'track',itemId:id,durationSec:d,peaksUrl:null,scoreUrl,storyboardUrl:'/data/storyboards/mix-roam-mix-2026.json',releaseKey,boundariesSec:[],bpm,beatStartAtSec:0});l.writer.transport('playing',0,d);l.writer.ui('storyboard');l.writer.motion(reduced,false);},{d:ref.duration,id:ref.id,releaseKey:ref.artwork??ref.story.title,scoreUrl:mix.score,bpm:ref.story.bpm,reduced});
  await page.evaluate(()=>window.__lab.controller.refreshMusicData());
  await page.waitForFunction(t=>window.__lab.controller.directorInfo().plan?.story.title===t,ref.story.title);

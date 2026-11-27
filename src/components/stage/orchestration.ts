@@ -20,10 +20,10 @@ export function unpackPrivateStory(story:any):any{
  if(story.sectionVisuals){
   if(!Array.isArray(story.sectionVisuals)||story.sectionVisuals.length!==story.sections?.length)throw Error('Invalid section visuals');
   result.sections=story.sections.map((s:any,i:number)=>{
-   const row=story.sectionVisuals[i];if(!Array.isArray(row)||row.length>9||[[5,BANDS.length],[6,ACTS.length],[8,CHARACTERS.length]].some(([i,n])=>row[i]!=null&&(!Number.isInteger(row[i])||row[i]<0||row[i]>=n)))throw Error('Invalid section visual row');
+   const row=story.sectionVisuals[i];if(!Array.isArray(row)||row.length>12||[[5,BANDS.length],[6,ACTS.length],[8,CHARACTERS.length]].some(([i,n])=>row[i]!=null&&(!Number.isInteger(row[i])||row[i]<0||row[i]>=n)))throw Error('Invalid section visual row');
    const rain=Array.isArray(row[4])?{amount:row[4][0],wind:row[4][1],arrive:row[4][2]===1}:row[4];
    if(Array.isArray(row[4])&&(row[4].length!==3||![0,1].includes(row[4][2])))throw Error('Invalid particle rain row');
-   return {...s,...(row[0]!=null?{look:Array.isArray(row[0])?{palette:row[0]}:row[0]}:{}),...(row[1]!=null?{surface:row[1]}:{}),...(row[2]!=null?{texture:row[2]}:{}),...(row[3]!=null?{signature:row[3]}:{}),...(rain!=null?{rain}:{}),...(row[5]!=null?{dominant:BANDS[row[5]]}:{}),...(row[6]!=null?{act:ACTS[row[6]]}:{}),...(row[7]!=null?{rung:row[7]}:{}),...(row[8]!=null?{character:CHARACTERS[row[8]]}:{})};
+   return {...s,...(row[0]!=null?{look:Array.isArray(row[0])?{palette:row[0]}:row[0]}:{}),...(row[1]!=null?{surface:row[1]}:{}),...(row[2]!=null?{texture:row[2]}:{}),...(row[3]!=null?{signature:row[3]}:{}),...(rain!=null?{rain}:{}),...(row[5]!=null?{dominant:BANDS[row[5]]}:{}),...(row[6]!=null?{act:ACTS[row[6]]}:{}),...(row[7]!=null?{rung:row[7]}:{}),...(row[8]!=null?{character:CHARACTERS[row[8]]}:{}),...(row[9]!=null?{backlight:row[9]}:{}),...(row[10]!=null?{wind:row[10]}:{}),...(row[11]!=null?{rays:row[11]}:{})};
   });delete result.sectionVisuals;
  }
  if(story.markersPacked){result.markers=story.markersPacked.map((r:any[])=>({at:r[0],kind:KINDS[r[1]],strength:r[2],band:BANDS[r[3]],from:BANDS[r[4]],minor:r[5]===1,source:SOURCES[r[6]],time:r[7],...(r[8]!==null?{lead:r[8]}:{}),...(r[9]!==null?{moment:MOMENTS[r[9]]}:{}),...(r[10]!==null?{confidence:r[10]}:{})}));delete result.markersPacked;}
@@ -35,9 +35,9 @@ export function packSectionVisuals(story:any):any{
  for(const section of result.sections){
   const look=section.look&&Object.keys(section.look).length===1?section.look.palette:section.look;
   const rain=section.rain&&typeof section.rain==='object'?[section.rain.amount,section.rain.wind,section.rain.arrive?1:0]:section.rain;
-  const row=[look??null,section.surface??null,section.texture??null,section.signature??null,rain??null,section.dominant===undefined?null:BANDS.indexOf(section.dominant),section.act===undefined?null:ACTS.indexOf(section.act),section.rung??null,section.character===undefined?null:CHARACTERS.indexOf(section.character)];
+  const row=[look??null,section.surface??null,section.texture??null,section.signature??null,rain??null,section.dominant===undefined?null:BANDS.indexOf(section.dominant),section.act===undefined?null:ACTS.indexOf(section.act),section.rung??null,section.character===undefined?null:CHARACTERS.indexOf(section.character),section.backlight??null,section.wind??null,section.rays??null];
   while(row.length&&row.at(-1)===null)row.pop();rows.push(row);
-  for(const key of ['look','surface','texture','signature','rain','dominant','act','rung','character'])delete section[key];
+  for(const key of ['look','surface','texture','signature','rain','dominant','act','rung','character','backlight','wind','rays'])delete section[key];
  }
  result.sectionVisuals=rows;return result;
 }

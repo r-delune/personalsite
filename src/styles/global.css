@@ -652,6 +652,13 @@ h2 {
 .release-detail .primary-action {
   margin-top: 20px;
 }
+.album-description {
+  max-width: 46ch;
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.55;
+  opacity: 0.82;
+}
 .track-list {
   margin-top: 60px;
   border-top: 1px solid #ffffff1a;

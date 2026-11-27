@@ -18,7 +18,7 @@ try{
    for(let pair=0;pair<3;pair++)for(const enabled of pair%2?[true,false]:[false,true]){
     const sample=await h.page.evaluate(async ({enabled,rain,solar})=>{
      const c=window.__lab.controller,raw=[];let serial=-1;const start=performance.now();
-     while(performance.now()-start<2000){await new Promise(requestAnimationFrame);c.continuityFrame({dt:0,readback:false,render:true,uniforms:{uStorm:[0,0,0,0],uParticleRain:[enabled?rain:0,.25,24,-1],uRainClock:24,...(solar?{uSolar:[enabled?solar:0,.6,.6,24],uSolarLight:enabled?solar:0}:{})}});const p=c.inspect().probe;if(performance.now()-start>=500&&p.serial!==serial&&p.gpu!==null)raw.push(p.gpu);serial=p.serial;}
+     while(performance.now()-start<2000){await new Promise(resolve=>{requestAnimationFrame(resolve);setTimeout(resolve,50);});c.continuityFrame({dt:0,readback:false,render:true,uniforms:{uStorm:[0,0,0,0],uParticleRain:[enabled?rain:0,.25,24,-1],uRainClock:24,...(solar?{uSolar:[enabled?solar:0,.6,.6,24],uSolarLight:enabled?solar:0}:{})}});const p=c.inspect().probe;if(performance.now()-start>=500&&p.serial!==serial&&p.gpu!==null)raw.push(p.gpu);serial=p.serial;}
      return{raw,probe:c.inspect().probe};
     },{enabled,...entry});samples.push({pair,enabled,...sample});
    }
@@ -28,5 +28,5 @@ try{
   }
   report.errors.push(...h.errors);await h.context.close();
  }
-}finally{await browser.close();await writeFile(`${out}/cost.json`,JSON.stringify(report,null,2));}
+}catch(error){report.errors.push(String(error));throw error;}finally{await browser.close();const file=report.cases.length&&!report.errors.length?'cost.json':`cost-failed-${Date.now()}.json`;await writeFile(`${out}/${file}`,JSON.stringify(report,null,2));}
 if(report.errors.length||report.cases.some(c=>c.withinBudget!==true||c.pairs.some(p=>!p.sameWork)))process.exitCode=1;
