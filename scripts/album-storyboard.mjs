@@ -3,6 +3,8 @@ import {validPalette} from './section-visuals.mjs';
 import {selectWorlds,validSurface} from './surface-worlds.mjs';
 import {planSections,actLabels} from './section-plan.mjs';
 import {validWeatherCard} from '../src/components/stage/weather-cards.ts';
+import {validParticleRain} from '../src/components/stage/particle-weather.ts';
+import {quietSkyCards} from './quiet-skies.mjs';
 import {
   readFile,
   writeFile,
@@ -52,7 +54,7 @@ export function validateCard(card) {
     !["locators", "inferred", "inferred-split", "manual", "score"].includes(card.source) ||
     (card.source === "locators" && !card.anchor.locator) ||
     typeof card.signature !== "boolean" ||
-    !["auto", "off"].includes(card.rain) ||
+    (!["auto", "off"].includes(card.rain) && !validParticleRain(card.rain)) ||
     typeof card.note !== "string" ||
     card.note.length > 8000 ||
     !Number.isFinite(Date.parse(card.updatedAt))
@@ -374,7 +376,7 @@ export function proposeCards({
       (!row.active || row.state === "re-anchor" || row.card.status !== "draft")
     )
       next.push(row.card);
-  return next;
+  return quietSkyCards({title:story.title,duration:story.sections.at(-1).end,story,majors,doc:{cardsOnly:true},cards:next}).cards;
 }
 export function stillCacheKey(versionSha, card, lookHash) {
   return storyboardDigest({ versionSha, card, lookHash });

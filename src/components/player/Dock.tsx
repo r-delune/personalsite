@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { MediaItem } from '../../lib/player';
 import { useStore } from '@nanostores/preact';
-import { $shuffle, next, playTrack, seek, toggle, toggleShuffle } from '../../lib/player';
-import { DIE } from '../../lib/shuffle';
+import { $shuffle, next, playTrack, seek, toggle, shuffleAll } from '../../lib/player';
 import { chapterAt } from '../../lib/tracklist.mjs';
 import { playerDisclosure } from '../../lib/player-disclosure';
 import { time } from '../../lib/format';
@@ -70,9 +69,9 @@ export default function Dock({ item, active, state, inert }: {
       <span class="dock-context" aria-live="polite" aria-atomic="true">{active && state.error ? <button class="dock-secondary dock-retry" onClick={toggle}>couldn't load · retry</button> :
         <span class="dock-secondary"><span aria-hidden="true">· </span><span class={previous ? 'dock-incoming' : ''}>{secondary}</span></span>}</span>
       {active && <span class="dock-elapsed">{time(shown)}</span>}
-      {item.kind === 'track' && <button class="dock-shuffle" aria-pressed={shuffle.on} onClick={toggleShuffle}
-        aria-label={shuffle.on ? 'Shuffle on: next song is a surprise. Turn off' : 'Shuffle the whole catalogue'} title={shuffle.on ? 'Shuffle on · S' : 'Shuffle · S'}>
-        <span key={shuffle.rolls} class="dock-die" aria-hidden="true">{DIE[shuffle.face]}</span>
+      {item.kind === 'track' && <button class="dock-shuffle" aria-pressed={shuffle.on} onClick={shuffleAll}
+        aria-label="Shuffle: play another song" title="Play another song · S">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 3.5-2 5-5m2-2c1.5-3 3-5 5-5h3m-4-4 4 4-4 4" /></svg>
       </button>}
       <button class="dock-toggle" aria-label={expanded ? 'Collapse player' : 'Expand player'} aria-expanded={expanded} aria-controls={active ? 'dock-details dock-scrub' : 'dock-details'}
         onClick={() => { controls.toggle(); }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={expanded ? 'm6 9 6 6 6-6' : 'm6 15 6-6 6 6'}/></svg></button>

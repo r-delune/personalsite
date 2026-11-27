@@ -13,7 +13,7 @@ export function settingsFromCard(card:WeatherCard|null|undefined):WeatherSetting
 export const weatherBadge=(w:WeatherCard|null|undefined)=>w?[w.lines!=='off'?w.lines:null,w.rain!=='off'?w.rain:null,w.mist?'mist':null].filter(Boolean).join(' + ')||'Weather off':'';
 /** Dev payloads are separate from production compilation. */
 export function stripWeather<T extends {sections:object[];weather?:unknown}>(story:T):T {
- const result=structuredClone(story);delete result.weather;delete (result as T & {weatherPacked?:unknown}).weatherPacked;delete (result as T & {faceScore?:unknown}).faceScore;for(const section of result.sections)delete (section as {weather?:unknown}).weather;return result;
+ const result=structuredClone(story);delete result.weather;delete (result as T & {weatherPacked?:unknown}).weatherPacked;delete (result as T & {faceScore?:unknown}).faceScore;for(const section of result.sections){delete (section as {weather?:unknown}).weather;if(typeof (section as {rain?:unknown}).rain==='object')delete (section as {rain?:unknown}).rain;}return result;
 }
 const WEATHER_KEYS=Object.keys(WEATHER_CONTROLS) as (keyof typeof WEATHER_CONTROLS)[];
 /** Compact private transport; authoring keeps readable named fields. */

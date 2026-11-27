@@ -4,6 +4,7 @@ import {pathToFileURL} from 'node:url';
 import {loadAlbumBoard,cardPlacements,atomicStoryboardWrite,withStoryboardWrite,storyboardDigest,validateCard} from './album-storyboard.mjs';
 import {normalizeAnchor} from './shot-cards.mjs';
 import {validScoreLook} from '../src/components/stage/orchestration.ts';
+import {quietSkyCards} from './quiet-skies.mjs';
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
 const fail=(message,status=422)=>{throw Object.assign(Error(message),{status});};
 const faceNames=['night-lights','iridescence','contours','ripples','vortex','cells','bands','x-ray','veins','terrain'];
@@ -59,9 +60,18 @@ export function planTrack(row,track,availability={reviewedKills:{}}){
   const locator=row.majors.find(m=>Math.abs(m.t-section.start)<.01)?.name;
   const card={...(old||{}),anchor:{...(old?.anchor||{}),fallbackT:section.start,...(locator?{locator:normalizeAnchor(locator)}:{})},signature:section.start===peakStart&&row.settings.peak!=='none',rain:'auto',note:section.note||old?.note||nearest.face,status:'draft',source:'score',updatedAt:old?.updatedAt||'2026-11-21T00:00:00.000Z',...generated};
   // Idempotent plans do not invent new timestamps or rewrite protected cards.
-  try{validateCard(card);}catch(error){throw Error(`${row.title} at ${section.start}: ${error.message} ${JSON.stringify(card)}`);}if(ci>=0)cards[ci]=card;else cards.push(card);if(JSON.stringify(card)!==JSON.stringify(old))changes.push({at:section.start,label:section.label||nearest.label,kind:old?'replace draft':'add'});previous=card;
+  try{validateCard(card);}catch(error){throw Error(`${row.title} at ${section.start}: ${error.message} ${JSON.stringify(card)}`);}if(ci>=0)cards[ci]=card;else cards.push(card);if(JSON.stringify(card)!==JSON.stringify(old))changes.push({at:section.start,label:section.label||nearest.label,kind:old?'replace draft':'add',index:ci>=0?ci:cards.length-1});previous=card;
  }
- return {doc:{...row.doc,shotCards:cards,sectionPlan:row.sectionPlan??row.doc.sectionPlan,weatherStale:changes.length?true:row.doc.weatherStale},changes,warnings,mapping,substitutions};
+ const quiet=quietSkyCards(row,cards);
+ for(const conflict of quiet.conflicts)warnings.push({rule:11,id:row.id,message:`${conflict.at}s: ${conflict.reason}`});
+ // Count only cards whose settled (post quiet-skies) bytes differ from the input, so a re-run is idempotent.
+ const settled=[];
+ quiet.cards.forEach((card,i)=>{
+  if(JSON.stringify(card)===JSON.stringify(row.cards[i]))return;
+  const planned=changes.find(c=>c.index===i);
+  settled.push(planned?{at:planned.at,label:planned.label,kind:planned.kind}:{at:card.anchor?.fallbackT,kind:'quiet skies'});
+ });
+ return {doc:{...row.doc,shotCards:quiet.cards,sectionPlan:row.sectionPlan??row.doc.sectionPlan,weatherStale:settled.length?true:row.doc.weatherStale},changes:settled,warnings,mapping,substitutions};
 }
 const rainStep=card=>({off:0,'after-rain':0,ash:0,'lens-drops':1,weeping:1,veil:1,'falling-in':2,'storm-wall':3}[card?.weather?.rain||'off']??0);
 export function orchestrationWarnings(album,rows){

@@ -41,6 +41,7 @@ const result = spawnSync(
     "tests/signatures.test.ts",
     "tests/weather.test.ts",
     "tests/weather-workbench.test.ts",
+    "tests/quiet-skies.test.ts",
     "tests/section-plan.test.mjs",
     "tests/section-visuals.test.mjs",
     "tests/vu-orchestration.test.mjs",

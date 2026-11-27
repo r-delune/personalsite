@@ -643,7 +643,7 @@ export function bindPlayback() {
     )
       return;
     if (event.key.toLowerCase() === "s" && !event.shiftKey) {
-      if (currentTrack()) toggleShuffle(); else shuffleAll();
+      shuffleAll();
       return;
     }
     if (event.code === "Space") {

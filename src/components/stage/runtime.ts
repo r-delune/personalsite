@@ -59,6 +59,7 @@ import { validStoryboard, storyboardAt, storyboardTint, isListeningSurface, mark
 import { LayerEnvelopes, validLayers, type InstrumentLayers } from "./layers.ts";
 import {prepareJourney,journeyAt,journeyPose,crossedPeak} from "./journey.ts";
 import {prepareSectionLooks,sectionLookAt} from './section-look.ts';
+import {lateLineFrame} from './quiet-skies.ts';
 import "./storyboard.css";
 import { VisualSmoother } from "./smoothing.ts";
 import { JumpJournal, JUMP_EVENTS, uniformReaders } from './jump-journal.ts';
@@ -1198,10 +1199,19 @@ async function start(options: StageOptions): Promise<StageController | null> {
       renderU.uWeatherMix.value=0;
       if(watchWeather){
         const sample=sampleWeatherTimeline(savedWeather,snap.positionSec,seekLookSection>=0);
+        // Analytic streaks and lens effects are workbench-only. Migrated song
+        // rain is a separate particle state, never a full-screen overlay.
+        if(!weatherLab){sample.from={...sample.from,rain:'off'};sample.to={...sample.to,rain:'off'};}
         weatherSecond.uLightDir.value.copy(renderU.uLightDir.value);weatherSecond.uEclipse.value.copy(renderU.uEclipse.value);
         weatherDrive.configure(reduced()?sample.to:sample.from);weatherDrive.frame(renderU,dt,reduced(),mobile,weatherMusic);
         weatherLightA.copy(renderU.uLightDir.value);weatherEclipseA.copy(renderU.uEclipse.value);
         weatherDrive.configure(sample.to);weatherDrive.frame(weatherSecond,0,reduced(),mobile,weatherMusic);
+        const growth=lateLineFrame((story?.sections??[]).map(s=>{const w=savedWeather.findLast(w=>w.at<=s.start);return {at:s.start,on:!!w?.value&&w.value.lines!=='off'};}),snap.positionSec,story?.sections.at(-1)?.end??snap.durationSec??0);
+        for(const layer of [renderU.uOutflow.value,renderU.uOutflowB.value]){
+          layer[0].y=growth.density;layer[1].y*=growth.speed;layer[1].z*=growth.speed;
+          layer[2].y=growth.reach;
+          layer[3].set(layer[3].x,1,growth.gain,0);
+        }
         const blend=reduced()?1:sample.mix;renderU.uWeatherMix.value=blend;
         renderU.uLightDir.value.copy(weatherLightA).lerp(weatherSecond.uLightDir.value,blend).normalize();renderU.uEclipse.value.copy(weatherEclipseA).lerp(weatherSecond.uEclipse.value,blend);
       }else weatherDrive.frame(renderU,dt,reduced(),mobile,weatherMusic);

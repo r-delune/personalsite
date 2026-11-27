@@ -67,3 +67,8 @@ playwright-report/
 
 # Local first-impression comparisons include private music.
 /artifacts/first-impression/
+
+# Codex evidence stays local
+/artifacts/plan*/
+/artifacts/orchestration/
+/artifacts/project-refresh/

@@ -19,9 +19,12 @@ void main(){
  vec2 d=((uv*2.-1.)*vec2(uAspect,1.)-uCenter-uParallax*.25)/uRadius;
  // Leave padding inside the limb for bilinear filtering at the visible edge.
  if(length(d)<.94){gl_FragColor=vec4(0.);return;}
- float a=0.,b=0.;
+ float a=0.,b=0.,farA=0.,farB=0.;
  if(uWeatherMix<.999)a=field(d,uOutflow[0],uOutflow[1]);
  if(uWeatherMix>.001)b=field(d,uOutflowB[0],uOutflowB[1]);
- gl_FragColor=vec4(a,b,0.,1.);
+ vec2 farD=d+uParallax*.125/uRadius;
+ if(uWeatherMix<.999&&uOutflow[3].y>.5){vec4 shape=uOutflow[0],motion=uOutflow[1];shape.w*=.55;motion.y*=.5;farA=field(farD,shape,motion);}
+ if(uWeatherMix>.001&&uOutflowB[3].y>.5){vec4 shape=uOutflowB[0],motion=uOutflowB[1];shape.w*=.55;motion.y*=.5;farB=field(farD,shape,motion);}
+ gl_FragColor=vec4(a,b,farA,farB);
 }
 `;

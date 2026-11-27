@@ -9,6 +9,11 @@ float waveNoise(vec2 d,float channel){
  vec2 n=texture2D(tWaveField,uv).rg;
  return mix(n.r,n.g,channel);
 }
+float waveNoiseFar(vec2 d,float channel){
+ vec2 uv=((d*uRadius+uCenter+uParallax*.125)/vec2(uAspect,1.)+1.)*.5;
+ vec2 n=texture2D(tWaveField,uv).ba;
+ return mix(n.r,n.g,channel);
+}
 float wetHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 // Analytic contours of one scalar stream function: curves cannot cross.
 float wetContour(float psi,float width,float gradient){
@@ -16,20 +21,22 @@ float wetContour(float psi,float width,float gradient){
  float aa=max(.0005,fwidth(dist));
  return 1.-smoothstep(width,width+aa,dist);
 }
-vec3 wetLines(vec2 d,float lit){
+vec3 wetLinesLayer(vec2 d,float lit,float depth){
  float mode=uOutflow[0].x,r=length(d);if(mode<.5||r<.998)return vec3(0.);
- float t=uWeatherClock.x,scale=uOutflow[0].w,warp=uOutflow[1].x;
+ if(uOutflow[3].y>.5&&r>1.+uOutflow[2].y*4.)return vec3(0.);
+ float t=uWeatherClock.x*mix(1.,.5,depth),scale=uOutflow[0].w*mix(1.,.55,depth),warp=uOutflow[1].x;
  vec2 p=d*scale;
  float n;vec2 derivative;
 #ifdef WAVE_FIELD
   n=waveNoise(d,0.);
+  if(depth>.5)n=waveNoiseFar(d,0.);
   derivative=vec2(dFdx(n)/dFdx(d.x),dFdy(n)/dFdy(d.y));
 #else
   vec4 bend=simplex3D(vec3(p*.6,t*uOutflow[1].y*.3)),grad;
   n=simplex4D(vec4(p+warp*bend.w,t*uOutflow[1].y,3.7),grad);
   derivative=(grad.xy+warp*(grad.x+grad.y)*bend.xy*.6)*scale;
 #endif
- float density=uOutflow[0].y;
+ float density=uOutflow[0].y*mix(1.,.55,depth);
  // Integer angular winding closes exactly at -pi/+pi, even with density edits.
  float winding=floor(density*uOutflow[2].x+.5);
  float psi=atan(d.y,d.x)*winding/6.2831853+n*density*.32;
@@ -42,7 +49,7 @@ vec3 wetLines(vec2 d,float lit){
  if(mode>2.5&&mode<3.5){psi=n*density*.65+d.y*density*.35;derivative=derivative*2.03+vec2(0.,density*.35);}
 #endif
  float gradient=length(derivative);
- float width=uOutflow[0].z;
+ float width=uOutflow[0].z*mix(1.,1.6,depth);
  float line=wetContour(psi,width,gradient);
  float along=r-t*uOutflow[1].z;
  float pulse=pow(.5+.5*cos(along*8.),mix(8.,1.,uOutflow[1].w));
@@ -75,7 +82,15 @@ vec3 wetLines(vec2 d,float lit){
  light*=min(1.,.025/max(.0001,peak));
 #endif
  float limbBand=exp(-pow((r-1.)*uRadius/.008,2.));
- return light+colour*mask*uOutflow[3].x*.9*limbBand;
+ return (light+colour*mask*uOutflow[3].x*.9*limbBand)*mix(1.,.28,depth);
+}
+vec3 wetLines(vec2 d,float lit){
+ if(uOutflow[3].y<.5)return wetLinesLayer(d,lit,0.);
+ if(uOutflow[3].z<=.0001)return vec3(0.);
+ // Far contours share the low-resolution field target, with half-speed
+ // evolution and half the camera parallax. No new pass or geometry.
+ vec2 farD=d+uParallax*.125/uRadius;
+ return (wetLinesLayer(d,lit,0.)+wetLinesLayer(farD,lit,1.))*uOutflow[3].z;
 }
 // Hash columns and stretched segments; neighbouring cells included for continuity.
 float wetStreak(vec2 p,vec2 velocity,float depth,float blur){

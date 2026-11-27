@@ -1295,10 +1295,10 @@ export function buildScene(
   if(packedHDR) target.texture.internalFormat="R11F_G11F_B10F";
   // Development-only, one small RG16F framebuffer. Unsupported devices keep
   // the analytic comparison path; all-off adds no draw. No temporal skipping.
-  const waveTarget=cachedWaves?new WebGLRenderTarget(1,1,{type:HalfFloatType,format:RGFormat,minFilter:LinearFilter,magFilter:LinearFilter,depthBuffer:false}):null;
+  const waveTarget=cachedWaves?new WebGLRenderTarget(1,1,{type:HalfFloatType,format:RGBAFormat,minFilter:LinearFilter,magFilter:LinearFilter,depthBuffer:false}):null;
   const waveMaterial=waveTarget?new ShaderMaterial({uniforms,vertexShader:QUAD_VERTEX,fragmentShader:WAVE_FIELD_FRAGMENT,depthTest:false,depthWrite:false,toneMapped:false}):null;
   const waveScene=new Scene();if(waveMaterial)waveScene.add(new Mesh(quad,waveMaterial));
-  if(waveTarget){waveTarget.texture.internalFormat="RG16F";uniforms.tWaveField.value=waveTarget.texture;}
+  if(waveTarget){waveTarget.texture.internalFormat="RGBA16F";uniforms.tWaveField.value=waveTarget.texture;}
   let waveWidth=1,waveHeight=1;
   let bloomEnabled = !mobile;
   const bloomA = mobile ? null : new WebGLRenderTarget(1,1,{type:UnsignedByteType,depthBuffer:false});

@@ -69,9 +69,37 @@
       "type": "boolean"
     },
     "rain": {
-      "enum": [
-        "auto",
-        "off"
+      "oneOf": [
+        {
+          "enum": [
+            "auto",
+            "off"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount",
+            "wind",
+            "arrive"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "wind": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "arrive": {
+              "type": "boolean"
+            }
+          }
+        }
       ]
     },
     "note": {
