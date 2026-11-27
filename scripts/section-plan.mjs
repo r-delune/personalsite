@@ -25,17 +25,21 @@ export function splitLongSections(sections,score,bpm=120,origin=0){
  }
  return starts.sort((a,b)=>a.at-b.at);
 }
+/** @param {any} saved */
 export function planSections(sections,score,bpm,majors=[],saved=null){
  const duration=sections.at(-1).end;
  const locatorDigest=JSON.stringify(majors.map(m=>[m.t,m.name]));
- if(saved?.manualEdited&&saved.locatorDigest===locatorDigest)return structuredClone(saved);
- // Fresh locator structure replaces manual/inferred subdivision. Reviewed
- // source sections are passed through by the caller instead of this function.
- const basis=majors.length?[0,...majors.map(m=>m.t).filter(t=>t>0&&t<duration)]:saved?.starts?.map(s=>s.at)||sections.map(s=>s.start);
+ if(!majors.length&&saved?.manualEdited&&saved.locatorDigest===locatorDigest)return structuredClone(saved);
+ // Locators are authoritative. Keep deliberate manual additions, never
+ // resurrect automatic subdivisions from a saved locator-backed plan.
+ const manual=(saved?.starts||[]).filter(s=>s.source==='manual'&&s.at>0&&s.at<duration);
+ const basis=majors.length?[0,...majors.map(m=>m.t).filter(t=>t>0&&t<duration),...manual.map(s=>s.at)]:saved?.starts?.map(s=>s.at)||sections.map(s=>s.start);
  const clean=[...new Set(basis)].sort((a,b)=>a-b);
- const split=splitLongSections(clean.map((start,i)=>({start,end:clean[i+1]??duration,source:majors.some(m=>Math.abs(m.t-start)<.01)?'locators':saved?.starts.find(s=>Math.abs(s.at-start)<.01)?.source||'detected'})),score,bpm);
+ const spans=clean.map((start,i)=>({start,end:clean[i+1]??duration,source:majors.some(m=>Math.abs(m.t-start)<.01)?'locators':manual.some(s=>s.at===start)?'manual':majors.length?'locators':saved?.starts.find(s=>Math.abs(s.at-start)<.01)?.source||'detected'}));
+ const split=majors.length?spans.map(s=>({at:s.start,source:s.source})):splitLongSections(spans,score,bpm);
+ const warnings=majors.length?spans.filter(s=>s.end-s.start>90).map(s=>`Locator section ${s.start.toFixed(3)}–${s.end.toFixed(3)} exceeds 90 s; no automatic split added.`):[];
  const labels=actLabels(split.map(s=>s.at),duration);
- return {version:1,locatorDigest,starts:split.map((s,i)=>{const major=majors.find(m=>Math.abs(m.t-s.at)<.01),previous=saved?.starts.find(p=>Math.abs(p.at-s.at)<.01);return {...s,label:major?.name||previous?.label||labels[i],note:major?.name||previous?.note||''};})};
+ return {version:1,locatorDigest,...(saved?.manualEdited?{manualEdited:true}:{}),warnings,starts:split.map((s,i)=>{const major=majors.find(m=>Math.abs(m.t-s.at)<.01),previous=saved?.starts.find(p=>Math.abs(p.at-s.at)<.01);return {...s,label:major?.name||previous?.label||labels[i],note:major?.name||previous?.note||''};})};
 }
 export function editSectionPlan(plan,{action,time=0,index=0},duration,bpm=120){
  const next=structuredClone(plan);next.manualEdited=true;const bar=240/(bpm||120);

@@ -6,6 +6,7 @@ export interface AlbumMembership {
   trackIds: string[];
 }
 type AlbumTrack = { id: string; href: string; artwork: string; artist: string; albums?: AlbumMembership[] };
+export const avCoverStart = (experience: string, tracks: {id:string}[]) => experience === 'audiovisual' ? tracks[0]?.id : undefined;
 
 // Precompute album-specific display metadata without changing source track IDs
 // or allocating new objects on the playback clock's hot path.

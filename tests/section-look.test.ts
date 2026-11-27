@@ -17,11 +17,11 @@ test('legacy boards stay inactive and malformed section controls are rejected',(
  assert.equal(prepareSectionLooks(legacy),null);assert(validStoryboard(legacy));assert(validStoryboard(story));
  for(const bad of [{...look(0),flow:Infinity},{...look(0),stream:2},{...look(0),glow:-1},{...look(0),palette:['red','blue']}])assert.equal(validStoryboard({...story,sections:[{...story.sections[0],look:bad}]}),false);
 });
-test('organic backgrounds are opt-in, fade over eight seconds and reconstruct after seeks',()=>{
+test('organic backgrounds are opt-in, commit on boundaries and reconstruct after seeks',()=>{
  const organic={...story,sections:story.sections.map((s,i)=>({...s,look:{...s.look!,background:i===0?1:0}}))};
  assert(validStoryboard(organic));const plan=prepareSectionLooks(organic)!;
- assert.equal(sectionLookAt(plan,0).background,0);assert.equal(sectionLookAt(plan,4).background,.5);assert.equal(sectionLookAt(plan,10).background,1);
- assert.equal(sectionLookAt(plan,20).background,1);assert.equal(sectionLookAt(plan,24).background,.5);assert.equal(sectionLookAt(plan,30).background,0);
+ assert.equal(sectionLookAt(plan,0).background,.7);assert.equal(sectionLookAt(plan,4).background,1);assert.equal(sectionLookAt(plan,10).background,1);
+ assert(Math.abs(sectionLookAt(plan,20).background-.3)<1e-9);assert.equal(sectionLookAt(plan,24).background,0);assert.equal(sectionLookAt(plan,30).background,0);
  assert.equal(sectionLookAt(prepareSectionLooks(story)!,10).background,0);
  assert.equal(validStoryboard({...story,sections:[{...story.sections[0],look:{...look(0),background:2}}]}),false);
 });
@@ -30,9 +30,9 @@ test('an authored build grows for the whole section and reconstructs continuousl
  const build={...story,sections:[{...story.sections[0],look:{...look(.3),build:true}},{...story.sections[1],look:look(.3)}]};
  assert(validStoryboard(build));const plan=prepareSectionLooks(build)!;
  const start=sectionLookAt(plan,0),middle=sectionLookAt(plan,10),late=sectionLookAt(plan,19.99),next=sectionLookAt(plan,20);
- assert.equal(start.density,.55);assert.equal(start.stream,0);assert.equal(middle.build,.5);
+ assert.equal(start.density,.55);assert.equal(start.stream,.7);assert.equal(middle.build,.5);
  assert(start.density<middle.density&&middle.density<late.density);
- assert(start.glow<middle.glow&&middle.glow<late.glow);
+ assert(start.glow<middle.glow);assert.equal(middle.glow,late.glow);
  assert(Math.abs(late.density-next.density)<.001);assert(Math.abs(late.phase-next.phase)<.01);
  sectionLookAt(plan,35);assert.deepEqual(sectionLookAt(plan,10),middle);
  assert.equal(validStoryboard({...story,sections:[{...story.sections[0],look:{...look(0),build:'yes'}}]}),false);

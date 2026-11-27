@@ -1,4 +1,5 @@
 import type { Storyboard } from './storyboard.ts';
+import {locatorBlend} from './section-transition.ts';
 // Section hits (D-085). A pure function of the playback clock: an inhale in
 // the last beats, a strike on the hit, a long settle, and (in director.ts) a
 // texture/palette commit that lands on the beat instead of a centred crossfade.
@@ -30,9 +31,7 @@ const smooth = (x: number) => { x = Math.max(0, Math.min(1, x)); return x * x * 
 
 /** Fraction of a section's new texture/palette adopted `age` s after its hit. */
 export function commitCurve(age: number, fade: number) {
-  if (age <= 0) return 0;
-  if (age < HIT.commitAttack) return HIT.commitShare * smooth(age / HIT.commitAttack);
-  return HIT.commitShare + (1 - HIT.commitShare) * smooth((age - HIT.commitAttack) / Math.max(.01, fade));
+  return locatorBlend(age,false,Math.min(3,fade));
 }
 
 export function prepareHits(story: Storyboard): HitPlan {

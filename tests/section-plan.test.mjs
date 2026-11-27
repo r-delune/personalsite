@@ -20,8 +20,8 @@ test('manual split merge persists labels, and later locators replace inferred bo
  assert(edited.starts.some(s=>s.at===20&&s.source==='manual'));
  const merged=editSectionPlan(edited,{action:'merge',index:1},120,120);assert.equal(merged.starts.length,plan.starts.length);
  const locators=[{t:0,name:'new intro'},{t:46,name:'rain comes in'},{t:80,name:'end'}];
- const next=planSections(sections,null,120,locators,edited);assert(!next.starts.some(s=>s.at===20));
+ const next=planSections(sections,null,120,locators,edited);assert(next.starts.some(s=>s.at===20&&s.source==='manual'));assert(!next.starts.some(s=>s.source==='inferred-split'));
  const card={anchor:{locator:'rain comes in',fallbackT:40},weather:{lines:'wake'},status:'looks-right'};
  const before=JSON.stringify(card),moved=reanchorCards([card],locators)[0];assert.equal(moved.state,'moved');assert.equal(moved.t,46);assert.equal(JSON.stringify(card),before);
- assert.throws(()=>editSectionPlan(next,{action:'merge',index:1},120),/Ableton/);
+ assert.throws(()=>editSectionPlan(next,{action:'merge',index:2},120),/Ableton/);
 });

@@ -602,6 +602,18 @@ export function bindPlayback() {
       else delete link.dataset.playingSection;
     });
   }, 100);
+  // Capture AV cover gestures before Astro's delegated link navigation.
+  document.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const cover = event.target.closest<HTMLElement>('[data-av-cover]');
+    if (cover?.dataset.avCover && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+      event.preventDefault();
+      void playTrack(cover.dataset.avCover, 0, cover.closest<HTMLElement>('[data-release-href]')?.dataset.releaseHref).then(async () => {
+        if ($player.get().playing && $player.get().id === cover.dataset.avCover && currentTrack()?.experience === 'audiovisual') (await import('./ui-mode')).enterPlayMode();
+      });
+      return;
+    }
+  }, true);
   document.addEventListener("click", (event) => {
     const section = (event.target as Element).closest<HTMLAnchorElement>(
       ".rail a[data-playing-section]",

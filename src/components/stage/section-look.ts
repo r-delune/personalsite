@@ -1,3 +1,4 @@
+import {locatorBlend,transitionIndex} from './section-transition.ts';
 import type { Storyboard } from './storyboard.ts';
 export interface SectionLook { palette:[string,string]; flow?:number; stream?:number; glow?:number; background?:number; build?:boolean }
 export const validSectionLook=(x:any):x is SectionLook=>!!x&&Array.isArray(x.palette)&&x.palette.length===2&&x.palette.every((c:unknown)=>typeof c==='string'&&/^#[a-f0-9]{6}$/i.test(c))&&(x.flow===undefined||Number.isFinite(x.flow)&&Math.abs(x.flow)<=1)&&(x.stream===undefined||Number.isFinite(x.stream)&&x.stream>=0&&x.stream<=1)&&(x.glow===undefined||Number.isFinite(x.glow)&&x.glow>=0&&x.glow<=1)&&(x.background===undefined||Number.isFinite(x.background)&&x.background>=0&&x.background<=1)&&(x.build===undefined||typeof x.build==='boolean');
@@ -12,11 +13,12 @@ export function prepareSectionLooks(story:Storyboard,ladder=true){
     return {start:s.start,end:s.end,look,previous,duration,offset};});
 }
 export function sectionLookAt(plan:NonNullable<ReturnType<typeof prepareSectionLooks>>,time:number,out={index:0,blend:0,phase:0,stream:0,glow:0,background:0,density:1,build:-1},settle=false){
-  let i=0;while(i+1<plan.length&&time>=plan[i+1].start)i++;
-  const s=plan[i],t=Math.max(0,Math.min(s.end-s.start,time-s.start)),blend=settle&&!s.look.build?1:smooth(Math.min(1,t/s.duration));
-  out.index=i;out.blend=blend;out.phase=s.offset+distance(t,s.duration,s.previous.flow,s.look.flow);out.stream=s.previous.stream+(s.look.stream-s.previous.stream)*blend;out.glow=s.previous.glow+(s.look.glow-s.previous.glow)*blend;
-  const backgroundBlend=smooth(Math.min(1,t/Math.min(8,(s.end-s.start)/2)));
+  let physical=0;while(physical+1<plan.length&&time>=plan[physical+1].start)physical++;
+  const i=Math.max(0,transitionIndex(plan,time,settle,'start'));
+  const s=plan[i],t=Math.max(0,Math.min(s.end-s.start,time-s.start)),blend=locatorBlend(time-s.start,settle);
+  out.index=i;out.blend=blend;out.phase=plan[physical].offset+distance(Math.max(0,time-plan[physical].start),plan[physical].duration,plan[physical].previous.flow,plan[physical].look.flow);out.stream=s.previous.stream+(s.look.stream-s.previous.stream)*blend;out.glow=s.previous.glow+(s.look.glow-s.previous.glow)*blend;
+  const backgroundBlend=blend;
   out.background=(s.previous.background??0)+((s.look.background??0)-(s.previous.background??0))*backgroundBlend;
-  out.build=s.look.build?blend:-1;out.density=s.look.build ? .55+.45*blend : 1;
+  const growth=smooth(Math.min(1,t/s.duration));out.build=s.look.build?growth:-1;out.density=s.look.build ? .55+.45*growth : 1;
   return out;
 }

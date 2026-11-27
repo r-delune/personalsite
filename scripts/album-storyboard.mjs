@@ -1,3 +1,4 @@
+import {locatorTiming} from './tempo-map.mjs';
 import {validParticleLight} from '../src/components/stage/particle-light.ts';
 import {validScoreLook,unpackPrivateStory} from '../src/components/stage/orchestration.ts';
 import {validPalette} from './section-visuals.mjs';
@@ -20,7 +21,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { ARCS, SIGS, parseLocators } from "./locators.mjs";
-import { normalizeAnchor, reanchorCards } from "./shot-cards.mjs";
+import { normalizeAnchor, reanchorCards, reconcileCards } from "./shot-cards.mjs";
 
 const run = promisify(execFile);
 const readJSON = async (file) => JSON.parse(await readFile(file, "utf8"));
@@ -106,10 +107,11 @@ export function validateCard(card) {
   if (
     Object.keys(card).some((key) => !allowed.includes(key)) ||
     Object.keys(card.anchor).some(
-      (key) => !["locator", "fallbackT"].includes(key),
+      (key) => !["locator", "fallbackT", "orphaned"].includes(key),
     )
   )
     fail("Unsupported card field");
+  if(card.anchor.orphaned!==undefined&&typeof card.anchor.orphaned!=='boolean')fail('Invalid orphan state');
   return card;
 }
 export function validateAlbum(album) {
@@ -332,7 +334,7 @@ export function proposeCards({
 }) {
   const majors = structure?.majors || authoredMajors || [];
   const placements = cardPlacements(cards, majors, story.sections.at(-1).end);
-  const next = [];
+  const next = [], consumed=new Set();
   for (const [sectionIndex, section] of story.sections.entries()) {
     const major = majors.find(
       (marker) => Math.abs(marker.t - section.start) < 0.01,
@@ -340,6 +342,7 @@ export function proposeCards({
     const old = placements.find(
       (row) => row.active && Math.abs(row.t - section.start) < 0.01,
     );
+    if(old)consumed.add(old.card);
     if (old && old.card.status !== "draft") {
       next.push(old.card);
       continue;
@@ -373,12 +376,7 @@ export function proposeCards({
         : {}),
     });
   }
-  for (const row of placements)
-    if (
-      !next.includes(row.card) &&
-      (!row.active || row.state === "re-anchor" || row.card.status !== "draft")
-    )
-      next.push(row.card);
+  for (const row of placements) if(!consumed.has(row.card)) next.push(row.card);
   return quietSkyCards({title:story.title,duration:story.sections.at(-1).end,story,majors,doc:{cardsOnly:true},cards:next}).cards;
 }
 export function stillCacheKey(versionSha, card, lookHash) {
@@ -445,6 +443,7 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
         cache,
         "project-inspections",
         storyboardDigest({
+          inspectionVersion: 2,
           path: tune.project.path,
           size: projectInfo.size,
           mtime: projectInfo.mtimeMs,
@@ -467,16 +466,14 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
         await atomicStoryboardWrite(inspectionFile, inspection);
       }
     }
-    const origin = authoring?.exportOriginQuarterNotes ?? 0;
-    const locators = inspection.locators.map((marker) => ({
-      ...marker,
-      t:
-        ((marker.beats - origin) * 60) /
-        (inspection.bpm || authoring?.bpm || 120),
-    }));
+    let timing;
+    try { timing=locatorTiming(inspection,authoring,selected.duration); }
+    catch(error){ throw Error(`${tune.title}: ${error.message}. Last-good authoring is retained.`); }
+    const locators = timing.locators;
     const inRange=locators.filter(marker=>Number.isFinite(marker.t)&&marker.t>=0&&marker.t<selected.duration-.01);
     const locatorReport = parseLocators(inRange, selected.duration);
     for(const marker of locators.filter(marker=>!inRange.includes(marker)))locatorReport.warnings.push(`Outside selected render: ${marker.name} at ${marker.t.toFixed(2)}s`);
+    locatorReport.warnings.push(...timing.warnings);
     if (inspection.errors?.length)
       locatorReport.errors.push(...inspection.errors);
     const structure = locatorReport.errors.length
@@ -490,6 +487,11 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
         : null;
     const settings = album.tracks[id];
     const sectionPlan=reviewed?null:planSections(automatic.sections,score,inspection.bpm||automatic.bpm,structure?.majors||[],authoring?.sectionPlan);
+    let previousMajors=authoring?.structure?.majors||[];
+    if(authoring?.sectionPlan?.locatorDigest){try{previousMajors=JSON.parse(authoring.sectionPlan.locatorDigest).map(([t,name])=>({t,name}));}catch{}}
+    const rawCards=authoring?.shotCards || tune.shotCards || [];
+    const reconciliation=reconcileCards(rawCards,structure?.majors||[],previousMajors);
+    const cards=reconciliation.cards;
     const story = makeStoryboard(
       {
         id: selected.localId,
@@ -508,11 +510,10 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
       },
       score,
       palette,
-      { authoring: reviewed??(authoring?.cardsOnly?authoring:null), albumTrack: settings, sectionPlan },
+      { authoring: reviewed??(authoring?.cardsOnly?{...authoring,shotCards:cards}:null), albumTrack: settings, sectionPlan },
     );
     const labels=actLabels(story.sections.map(section=>section.start),selected.duration);
     story.sections.forEach((section,i)=>{const planned=sectionPlan?.starts.find(s=>Math.abs(s.at-section.start)<.01),major=structure?.majors.find(m=>Math.abs(m.t-section.start)<.01);section.label=major?.name||reviewed?.anchors.find(a=>Math.abs(a.seconds-section.start)<.01)?.name||planned?.label||labels[i];section.source=planned?.source||(reviewed?'reviewed':'detected');section.note=major?.name||planned?.note||'';});
-    const cards = authoring?.shotCards || tune.shotCards || [];
     const doc = authoring || {
       version: 1,
       cardsOnly: true,
@@ -550,6 +551,8 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
         })) ||
         [],
       locatorReport,
+      timing,
+      reconciliation:reconciliation.placements.map(({card,anchor,state,t})=>({before:card.anchor,after:anchor??card.anchor,state,t})),
       sectionPlan,
       cards,
       doc,
@@ -623,6 +626,7 @@ export function updateAlbumCard(input, root = process.cwd()) {
     const card = row.cards[input.index];
     if (!card) fail("Unknown shot card");
     const allowed = [
+      "anchor",
       "weather", "backlight", "wind", "rays",
       "rung",
       "character",
@@ -639,6 +643,11 @@ export function updateAlbumCard(input, root = process.cwd()) {
       Object.keys(input.patch).some((key) => !allowed.includes(key))
     )
       fail("Unsupported card edit");
+    if(input.patch.anchor){
+      const marker=row.majors.find(m=>m.name===input.patch.anchor.locator&&m.t===input.patch.anchor.fallbackT);
+      if(!marker)fail('Choose a current locator to reattach this card.');
+      if(cardPlacements(row.cards,row.majors,row.duration).some((p,i)=>i!==input.index&&p.active&&Math.abs(p.t-marker.t)<.01))fail('This locator already has a card.');
+    }
     const weatherEdit=Object.hasOwn(input.patch,'weather');
     if(weatherEdit&&card.status==='looks-right'&&!input.confirmReviewed)throw Object.assign(Error('This section is marked looks right. Replace?'),{status:409});
     const candidate={...card,...input.patch,updatedAt:new Date().toISOString()};

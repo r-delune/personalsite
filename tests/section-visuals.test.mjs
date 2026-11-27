@@ -23,8 +23,8 @@ test('compact private visuals round-trip control ownership, including disabled s
  assert.equal(validStoryboard({...encoded,sectionVisuals:[[null,null,null,null,null,99]]}),false);
  assert.throws(()=>validateCard({...card(0,['#abcdef','#fedcba'],[1,.5,.5,4,.5]),palette:['red','blue']}),/palette/);
 });
-test('a seek settles a new draft palette while a reviewed build keeps its native progress',()=>{
+test('reduced motion cuts headline palette while build growth retains native progress',()=>{
  const s={palette:['#abcdef','#fedcba'],sections:[{start:0,end:20,look:{palette:['#abcdef','#fedcba']}},{start:20,end:40,look:{palette:['#d3bd7e','#6fb8c3']}}]};
- const plan=prepareSectionLooks(s);assert.equal(sectionLookAt(plan,20.01,undefined,true).blend,1);assert(sectionLookAt(plan,20.01).blend<.01);
- s.sections[1].look={...s.sections[1].look,build:true};const built=prepareSectionLooks(s);assert(sectionLookAt(built,20.01,undefined,true).blend<.01);
+ const plan=prepareSectionLooks(s);assert.equal(sectionLookAt(plan,20.01,undefined,true).blend,1);assert(sectionLookAt(plan,20.01).blend>=.7);
+ s.sections[1].look={...s.sections[1].look,build:true};const built=prepareSectionLooks(s);assert.equal(sectionLookAt(built,20.01,undefined,true).blend,1);assert(sectionLookAt(built,20.01,undefined,true).build<.01);
 });

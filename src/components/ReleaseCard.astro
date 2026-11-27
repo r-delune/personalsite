@@ -1,6 +1,8 @@
 ---
 import type { releases } from "../lib/catalogue";
+import { avCoverStart } from '../lib/album-playback';
 const { release } = Astro.props as { release: (typeof releases)[number] };
+const avStart = avCoverStart(release.experience,release.tracks);
 ---
 
 <article data-preload-artwork={release.artwork} data-release-href={`/music/${release.slug}`} class="release-card" data-row>
@@ -8,9 +10,10 @@ const { release } = Astro.props as { release: (typeof releases)[number] };
     <a
       href={`/music/${release.slug}`}
       data-cover-link={release.slug}
+      data-av-cover={avStart}
       data-astro-prefetch
       class="cover-link"
-      aria-label={`Open ${release.title}`}
+      aria-label={avStart ? `Watch ${release.title}` : `Open ${release.title}`}
     >
       <img
         src={release.artwork}
@@ -35,4 +38,5 @@ const { release } = Astro.props as { release: (typeof releases)[number] };
     <a href={`/music/${release.slug}`} data-astro-prefetch>{release.title}</a> · {release.year}
   </p>
   <p class="release-credit micro">{release.artist}</p>
+  {avStart && <a class="release-tracks micro" href={`/music/${release.slug}`}>Tracks ↗</a>}
 </article>

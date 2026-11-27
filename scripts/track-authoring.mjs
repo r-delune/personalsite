@@ -1,3 +1,4 @@
+import {stripStoryboardNotes} from './storyboard-privacy.mjs';
 import { validateCard } from './album-storyboard.mjs';
 import {validPalette} from './section-visuals.mjs';
 import {packSectionVisuals,packMarkers} from '../src/components/stage/orchestration.ts';
@@ -123,16 +124,18 @@ export function reimportAuthoring(a,incoming,projectSha256){
   });
   validateAuthoring(proposal);return {report,proposal};
 }
+/** Compact runtime projection; validate every track before changing serving state. */
+export function prepareAnalysisStory(input){
+  let story=stripStoryboardNotes(input);
+  if(Buffer.byteLength(JSON.stringify(story))+1>6144&&story.markers){story={...story,markersPacked:packMarkers(story.markers)};delete story.markers;}
+  if(Buffer.byteLength(JSON.stringify(story))+1>6144)story=packSectionVisuals(story);
+  if(Buffer.byteLength(JSON.stringify(story))+1>6144)throw Error('Local storyboard exceeds 6 KiB; no bundle written');
+  return story;
+}
 /** Publish a complete immutable bundle, then let the caller atomically switch
  * the manifest. A failed write never changes the serving entry. */
 export async function writeAnalysisBundle(cache,key,files){
-  if(files.storyboard){
-    let story=files.storyboard;
-    if(Buffer.byteLength(JSON.stringify(story))+1>6144&&story.markers){story={...story,markersPacked:packMarkers(story.markers)};delete story.markers;}
-    if(Buffer.byteLength(JSON.stringify(story))+1>6144)story=packSectionVisuals(story);
-    if(Buffer.byteLength(JSON.stringify(story))+1>6144)throw Error('Local storyboard exceeds 6 KiB; no bundle written');
-    files={...files,storyboard:story};
-  }
+  if(files.storyboard)files={...files,storyboard:prepareAnalysisStory(files.storyboard)};
   const root=join(cache,'data');await mkdir(root,{recursive:true});
   const staging=join(root,`.staging-${randomUUID()}`),output=join(root,key);await mkdir(staging);
   try{

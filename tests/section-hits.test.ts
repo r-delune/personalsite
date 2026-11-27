@@ -89,11 +89,11 @@ test('down hits hush; tiers, cooldown and reduced motion', () => {
   assert.equal(r.inhale, 0); assert.equal(r.settle, 0); assert.equal(r.camera, 0); assert.ok(r.strike > 0 && r.strike <= .5);
 });
 
-test('director commits section texture on the hit instead of a centred crossfade', () => {
+test('director commits section texture on every boundary, with or without a detected hit', () => {
   const plain = prepareDirector(story()), hit = prepareDirector(story([[40, .9, 1, 1, 1, 1]]));
   const a = directorAt(plain, 40.2, false, createDirectorFrame()).texture[0], b = directorAt(hit, 40.2, false, createDirectorFrame()).texture[0];
-  assert.ok(b - .15 > (a - .15) * 3, `committed ${b} vs crossfade ${a}`);
-  assert.ok(commitCurve(HIT.commitAttack, 6) >= .69 && commitCurve(0, 6) === 0 && commitCurve(20, 6) === 1);
+  assert.equal(a,b);assert.ok(b>.55, `committed ${b}`);
+  assert.ok(commitCurve(HIT.commitAttack, 6) >= .69 && commitCurve(0, 6) === .7 && commitCurve(20, 6) === 1);
   // Accents within 2 s of a hit merge into it; landing gusts too.
   const s = story([[40, .9, 1, 1, 1, 1]]);
   s.markers = [{ time: 41, at: 41, source: 'score', minor: false, kind: 'arrival', strength: 1, band: 'high', from: 'mid', moment: 'entry', confidence: 1 }];

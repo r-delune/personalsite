@@ -30,14 +30,22 @@ if args.inspect:
         target = xml.find('.//MasterTrack/DeviceChain/Mixer/Tempo/AutomationTarget')
         if target is None:
             target = xml.find('.//MainTrack/DeviceChain/Mixer/Tempo/AutomationTarget')
+        events = []
         if target is not None:
             for envelope in xml.findall('.//AutomationEnvelope'):
                 parameter = envelope.find('EnvelopeTarget/PointeeId')
                 if parameter is not None and parameter.get('Value') == target.get('Id'):
-                    values = {event.get('Value') for event in envelope.findall('.//FloatEvent')}
-                    if len(values) > 1:
-                        errors.append('Tempo automation requires upstream seconds import')
-        print(json.dumps({'locators': locators(args.inspect) or [], 'bpm': bpm, 'errors': errors}))
+                    for event in envelope.findall('.//FloatEvent'):
+                        beat, value = float(event.get('Time')), float(event.get('Value'))
+                        curves = {key: float(event.get(key)) for key in ('CurveControl1X', 'CurveControl1Y', 'CurveControl2X', 'CurveControl2Y') if event.get(key) is not None}
+                        events.append({'beat': beat, 'bpm': value, **({'curve': curves} if curves else {})})
+        loop = xml.find('.//Transport/Loop')
+        def loop_value(name):
+            element = loop.find(name) if loop is not None else xml.find('.//Transport/' + name)
+            return float(element.get('Value')) if element is not None else None
+        start, length = loop_value('LoopStart'), loop_value('LoopLength')
+        loop_end = start + length if start is not None and length is not None else None
+        print(json.dumps({'inspectionVersion': 2, 'locators': locators(args.inspect) or [], 'bpm': bpm, 'tempoMap': sorted(events, key=lambda e: e['beat']), 'loop': {'start': start, 'end': loop_end}, 'errors': errors}))
     except Exception as error:
         print(json.dumps({'locators': [], 'bpm': None, 'errors': [str(error)]}))
     sys.exit(0)

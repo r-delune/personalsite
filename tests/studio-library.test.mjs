@@ -88,7 +88,7 @@ test('re-anchor a 16:53 arrangement to a 7:33 edit by normalized names', async (
   ];
   const initial = JSON.stringify(cards);
   const result = reanchorCards(cards, [{ name: 'Opening', t: 0 }, { name: 'Theme Returns BREAK', t: 263 }, { name: 'Short outro', t: 441 }]);
-  assert.deepEqual(result.map(card => card.state), ['moved', 'kept', 'orphaned', 're-anchor', 'new']);
+  assert.deepEqual(result.map(card => card.state), ['moved', 'kept', 'orphaned', 'orphaned', 'new']);
   assert.equal(result[0].t, 263);
   assert.equal(JSON.stringify(cards), initial);
   assert.equal(shotAuthoringInput({ shotCards: cards, visualNotes: 'private' }).visualNotes, 'private');

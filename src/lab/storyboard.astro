@@ -13,6 +13,7 @@ import {
   applyShotCards,
   enforceAlbumRules,
 } from "../../scripts/album-storyboard.mjs";
+const timingMode=Astro.url.searchParams.get("timing")==="1";
 const slug = Astro.url.searchParams.get("album") || "vu";
 if (slug !== "vu") return new Response("Unknown album", { status: 404 });
 Astro.response.headers.set("Cache-Control", "no-store");
@@ -63,7 +64,7 @@ const tracks = board.rows.map((row) => {
     start,
     story,
     revision: storyboardDigest(row.doc),
-    placements: cardPlacements(row.cards, row.majors, row.duration),
+    placements: cardPlacements(row.cards, row.majors, row.duration).map((p,index)=>({...p,index})).sort((a,b)=>Number(a.active)-Number(b.active)||a.index-b.index),
   };
 });
 const media = tracks.map((row) => ({
@@ -82,6 +83,14 @@ const media = tracks.map((row) => ({
 ---
 
 <Shell title="Vũ storyboard" section="music" noindex>
+  {timingMode&&<aside id="locator-timing" data-stage-exclude aria-label="Locator timing check">
+    <div class="timing-controls"><select aria-label="Timing track">{tracks.map((t,i)=><option value={i}>{t.title}</option>)}</select><button data-timing-play>Play + ticks</button><button data-timing-stop>Stop</button></div>
+    <div class="timing-strip"><b class="timing-playhead"></b></div>
+    <p>70% visual commit · native audio seconds · Δ in ms</p>
+    <div class="timing-table"><table><thead><tr><th>Track</th><th>Locator</th><th>At</th><th>Visual</th><th>Δ ms</th><th>Blend</th></tr></thead><tbody></tbody></table></div>
+  </aside>}
+  {timingMode&&<script type="application/json" id="locator-timing-data" set:html={JSON.stringify(tracks.map(t=>({id:t.id,localId:t.selected.localId,title:t.title,duration:t.duration,locators:t.majors}))).replaceAll('<','\\u003c')}/>}
+
   <dialog id="score-dialog"><h2>Album score dry run</h2><pre id="score-report"></pre><p>Wave stages and fractal await the Plan 25 performance gate.</p><button id="score-apply">Apply draft looks</button><button id="score-close">Cancel</button></dialog>
   <div class="board page-column inner-page" data-stage-exclude>
     <header>
@@ -216,9 +225,9 @@ const media = tracks.map((row) => ({
           </div>
           <ol class="cards">
             {track.placements.map((placement, index) => {
-              const { card, t, active, state } = placement;
+              const { card, t, active, state, index: cardIndex } = placement;
               const still = sheet?.stills.find(
-                (cell: any) => cell.index === index && cell.key,
+                (cell: any) => cell.index === cardIndex && cell.key,
               );
               const link = `/?${new URLSearchParams({ "weather-song": track.id, demo: "1", t: String(t), returnTo: `/lab/storyboard?album=vu#${track.id}` })}`;
               const section = track.story.sections.find(
@@ -228,7 +237,7 @@ const media = tracks.map((row) => ({
               return (
                 <li
                   class:list={["shot-card", !active && "orphan"]}
-                  data-index={index}
+                  data-index={cardIndex}
                   data-weather={JSON.stringify(card.weather??null)}
                   data-reviewed={card.status}
                 >
@@ -251,6 +260,12 @@ const media = tracks.map((row) => ({
                   </a>
                   <div class="card-body">
                     <strong>{card.anchor.locator || "Inferred section"}</strong>
+                    {!active && <label>Reattach to
+                      <select data-field="reattach">
+                        <option value="">Choose a locator…</option>
+                        {track.majors.map((marker:any)=><option value={JSON.stringify({locator:marker.name,fallbackT:marker.t})}>{marker.name} · {time(marker.t)}</option>)}
+                      </select>
+                    </label>}
                     {card.weather&&<p class="weather-badge">Weather: {weatherBadge(card.weather)}</p>}
                     <p>
                       {time(t)} · rung {section?.rung ?? card.rung ?? "—"} ·{" "}
@@ -402,6 +417,7 @@ const media = tracks.map((row) => ({
   />
 </Shell>
 <script>
+  import { bindLocatorTiming } from "./locator-timing";
   import { registerDevMedia, $player } from "../lib/player";
   import { enterPlayMode } from "../lib/ui-mode";
   import { watchAlbum, watchHandovers, stopAlbumWatch } from "../lib/album-watch";
@@ -413,6 +429,7 @@ const media = tracks.map((row) => ({
       document.getElementById("storyboard-media")!.textContent!,
     );
     catalogue.forEach(registerDevMedia);
+    bindLocatorTiming();
     let token = "",
       writes = Promise.resolve();
     const credentials = fetch("/__local-tracks/worksheet")
@@ -443,7 +460,9 @@ const media = tracks.map((row) => ({
             const strip = card.closest<HTMLElement>("[data-track]")!;
             const field = control.dataset.field!,
               patch: Record<string, unknown> = {};
-            if(field.startsWith('weather-')){
+            if(field==='reattach'){
+              if(!control.value)return;patch.anchor=JSON.parse(control.value);
+            }else if(field.startsWith('weather-')){
               if(card.dataset.reviewed==='looks-right'&&!confirm('This section is marked looks right. Replace?'))return;
               const previous=JSON.parse(card.dataset.weather||'null');
               patch.weather={look:previous?.look??null,lines:card.querySelector<HTMLSelectElement>('[data-field="weather-lines"]')!.value,rain:card.querySelector<HTMLSelectElement>('[data-field="weather-rain"]')!.value,mist:card.querySelector<HTMLInputElement>('[data-field="weather-mist"]')!.checked,overrides:previous?.overrides??{}};
@@ -491,6 +510,7 @@ const media = tracks.map((row) => ({
                 strip.querySelector("[data-stale]")!.textContent =
                   "Storyboard needs rebuilding";
                 feedback.textContent = "Saved.";
+                if(field==='reattach')location.reload();
               })
               .catch((error) => {
                 feedback.textContent = error.message;
@@ -567,6 +587,11 @@ const media = tracks.map((row) => ({
   document.addEventListener("astro:page-load", initBoard);
 </script>
 <style>
+  :global(#locator-timing){position:fixed;z-index:150;right:12px;bottom:90px;width:min(640px,calc(100vw - 24px));padding:10px;background:#0b1119ed;border:1px solid #697d90;font:11px monospace;color:#e9edf2;pointer-events:auto;}
+  .timing-controls{display:flex;gap:6px;align-items:center}.timing-controls select{flex:1;min-width:0}
+  .timing-strip{height:12px;background:#293746;position:relative;margin:10px 0}:global(#locator-timing .timing-tick){position:absolute;top:0;height:100%;width:1px;background:#ccd9e5}.timing-playhead{position:absolute;top:-3px;height:18px;width:2px;background:#f5bf74}:global(#locator-timing .timing-flash){background:#e4e9e6}
+  .timing-table{overflow:auto;max-height:140px}#locator-timing table{border-collapse:collapse;width:100%}#locator-timing td,#locator-timing th{text-align:left;padding:4px;border-bottom:1px solid #ffffff18}#locator-timing p{font-size:10px}
+
   :global(body:has(.board) .site-footer) {
     position: relative;
     inset: auto;

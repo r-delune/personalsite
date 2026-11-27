@@ -45,9 +45,9 @@ test('face sampling is seek-pure and kept effects substitutions are reported',()
  const plan=planTrack({...row,cards:[],doc:{}},track,{reviewedKills:{rivers:'wake'}});assert(plan.substitutions.length);assert(plan.doc.shotCards.every(c=>c.weather.lines==='wake'));
  const timeline=faceTimeline(plan.doc.shotCards.map(c=>({at:c.anchor.fallbackT,look:c.orchestration})));assert.deepEqual(sampleFaces(timeline,83),sampleFaces(timeline,83));
 });
-test('a section seek settles face strength and mix instead of showing the preceding face',()=>{
+test('faces commit on a locator; reduced motion cuts to the destination face',()=>{
  const timeline=[[0,0,0,.2,0,0],[20,0,7,.8,6,1]];
- assert(sampleFaces(timeline,20.01).mix<.01);
+ assert(sampleFaces(timeline,20.01).mix>=.7);
  assert.deepEqual(sampleFaces(timeline,20.01,true),{a:0,b:7,mix:1,strength:.8,fold:6,lead:1});
  const a={palette:['#abcdef','#fedcba'],surface:[1,.5,1,2,1],texture:[.1,.2,.3,.4,.5]},b={palette:['#112233','#ddffee'],surface:[2,.5,1,2,1],texture:[.5,.4,.3,.2,.1]};assert(difference(a,b)>=2);
 });

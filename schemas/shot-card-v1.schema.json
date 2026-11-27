@@ -20,6 +20,9 @@
       ],
       "additionalProperties": false,
       "properties": {
+        "orphaned": {
+          "type": "boolean"
+        },
         "locator": {
           "type": "string",
           "minLength": 1

@@ -45,6 +45,7 @@ const result = spawnSync(
     "tests/quiet-skies.test.ts",
     "tests/particle-weather.test.ts",
     "tests/section-plan.test.mjs",
+    "tests/locator-authority.test.ts",
     "tests/section-visuals.test.mjs",
     "tests/vu-orchestration.test.mjs",
     "tests/inscriptions.test.ts",

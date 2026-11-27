@@ -60,8 +60,10 @@ export function selectWorlds(story,score,slug,overrides='auto',saved,log=()=>{})
    const span=Math.min(s.end-s.start,duration*.35-covered-2-(earthBest!==undefined&&i<earthBest?earthReserve:0));
    if(code&&span>=8){surface=[code,round(Math.min(.65,.35+ev.score*.1)),2,round(Math.max(0,span-3)),3];covered+=span+2;}
   }
-  if(surface?.[0]){if(surface[0]===3){if(earthUsed)throw new Error(`Earth occurs twice: ${slug}`);earthUsed=true;}if(chosen.at(-1)?.section===i-1&&chosen.at(-1).surface[0]===surface[0])throw new Error(`Consecutive identical worlds: ${slug}`);s.surface=surface.map(round);chosen.push({section:i,surface:s.surface,source,evidence:ev});}
+  if(surface?.[0]){if(surface[0]===3){if(earthUsed)throw new Error(`Earth occurs twice: ${slug}`);earthUsed=true;}// Authored repeats may become adjacent when inferred boundaries are removed.
+  // Keep both locator-bound looks; report the repetition rather than losing cards.
+  s.surface=surface.map(round);chosen.push({section:i,surface:s.surface,source,evidence:ev});}
   log({slug,...ev,source:surface?.[0]?source:'none',world:WORLD_NAMES[surface?.[0]??0]});
  }
- return {slug,worlds:chosen,share:round(covered/duration),thresholds:{energyRange:.12,fall:.06,down:.35,breakdownConfidence:.5,registerZ:1,registerFloor:.08,earthScore:1.6,maxShare:.35},flags:chosen.flatMap(w=>{const t=sections[w.section].start;return Math.abs(t-(story.peakAt??-Infinity))<8?[`section ${w.section}: within 8s of peak`]:[];})};
+ return {slug,worlds:chosen,share:round(covered/duration),thresholds:{energyRange:.12,fall:.06,down:.35,breakdownConfidence:.5,registerZ:1,registerFloor:.08,earthScore:1.6,maxShare:.35},flags:chosen.flatMap((w,i)=>{const t=sections[w.section].start;return [...(Math.abs(t-(story.peakAt??-Infinity))<8?[`section ${w.section}: within 8s of peak`]:[]),...(chosen[i-1]?.section===w.section-1&&chosen[i-1].surface[0]===w.surface[0]?[`section ${w.section}: preserved consecutive authored world`]:[])];})};
 }

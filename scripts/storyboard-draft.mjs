@@ -1,3 +1,4 @@
+import {stripStoryboardNotes} from './storyboard-privacy.mjs';
 import { pathToFileURL } from "node:url";
 import { join } from "node:path";
 import { readFile } from "node:fs/promises";
@@ -12,7 +13,7 @@ import {
   applyShotCards,
   withStoryboardWrite,
 } from "./album-storyboard.mjs";
-import { writeAnalysisBundle } from "./track-authoring.mjs";
+import { writeAnalysisBundle, prepareAnalysisStory } from "./track-authoring.mjs";
 import { validStoryboard } from "../src/components/stage/storyboard.ts";
 import { saveLibrary } from "./studio-library.mjs";
 
@@ -47,6 +48,13 @@ async function generateAlbum({
   const result = { album: slug, apply, rules, reanchoring, tracks: [] };
   const manifestFile = join(board.cache, "manifest.json");
   const manifest = JSON.parse(await readFile(manifestFile, "utf8"));
+  // Preflight the whole album before any authoring document changes.
+  for(const row of board.rows){
+    row.cards.forEach(validateCard);
+    const story=stripStoryboardNotes(applyShotCards(structuredClone(row.story),row.cards,row.majors,row.settings));
+    if(!validStoryboard(story))throw Error(`${row.title}: invalid card storyboard`);
+    prepareAnalysisStory(story);
+  }
   for (const row of board.rows) {
     row.cards.forEach(validateCard);
     const nextDoc = {
@@ -60,6 +68,7 @@ async function generateAlbum({
       },
       source: { ...row.doc.source, masterSha256: row.selected.sha256 },
       shotCards: row.cards,
+      ...(row.sectionPlan?{sectionPlan:row.sectionPlan}:{}),
       visualNotes: row.visualNotes,
       ...(row.structure ? { structure: row.structure } : {}),
     };
@@ -71,17 +80,17 @@ async function generateAlbum({
       throw Error(
         `${row.title}: reviewed Plan E source needs explicit re-import`,
       );
-    const story = applyShotCards(
+    const story = stripStoryboardNotes(applyShotCards(
       structuredClone(row.story),
       row.cards,
       row.majors,
       row.settings,
-    );
+    ));
     const rainEnabled = board.rainVerified;
     if (rainEnabled) story.rainTexture = true;
     if (
       !validStoryboard(story) ||
-      Buffer.byteLength(JSON.stringify(story)) + 1 > 6144
+      Buffer.byteLength(JSON.stringify(prepareAnalysisStory(story))) + 1 > 6144
     )
       throw Error(`${row.title}: invalid or oversized card storyboard`);
     const key = storyboardDigest({ sha: row.selected.sha256, story });

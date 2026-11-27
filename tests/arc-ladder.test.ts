@@ -43,6 +43,8 @@ test('native-clock ladder is deterministic, minors never move streams, legacy ca
   const s=makeStoryboard({...item,structure},null,palette),a=createArcFrame(),b=createArcFrame();
   arcAt(s,40,a);arcAt(s,41,a);arcAt(s,41,b);assert.deepEqual(a,b);
   const noMinor=structuredClone(s);noMinor.arc.minors=[];arcAt(noMinor,41,b);assert.equal(a.stream,b.stream);assert.notEqual(a.minor,b.minor);
+  const minor=s.arc.minors[0];
+  arcAt(s,minor-1e-6,a);arcAt(s,minor+1e-6,b);assert(Math.abs(a.minor-b.minor)<1e-6,'major commit changes must not introduce a jump at minor gestures');
   arcAt(s,0,a);arcAt(s,100,b);assert.ok(b.light>a.light);arcAt(s,80,a);assert.equal(a.stream,0);
   arcAt(s,80,a,false);assert.equal(a.active,false);
 });

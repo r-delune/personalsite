@@ -696,14 +696,13 @@ async function start(options: StageOptions): Promise<StageController | null> {
     ensureMacro(snap);
     const storyMode = isListeningSurface(snap.ui,snap.route);
     if (storyMode && snap.itemId !== storyItem) void loadStory(snap.itemId,false,snap.ui==='storyboard');
-    arcAt(storyMode?story:null,snap.positionSec,arcFrame,ladderEnabled);
+    arcAt(storyMode?story:null,snap.positionSec,arcFrame,ladderEnabled,reduced());
     const settledSection=story?storyboardAt(story,snap.positionSec).section:-1;
     if(seekLookSection!==settledSection)seekLookSection=-1;
-    const sectionLook=storyMode&&story&&storyItem===snap.itemId&&sectionLooks?sectionLookAt(sectionLooks,snap.positionSec,sectionLookFrame,seekLookSection>=0):null;
+    const sectionLook=storyMode&&story&&storyItem===snap.itemId&&sectionLooks?sectionLookAt(sectionLooks,snap.positionSec,sectionLookFrame,reduced()):null;
     const directing=directorEnabled&&storyMode&&!!directorPlan;
     if(directing)directorAt(directorPlan!,snap.positionSec,reduced(),directorFrame,directorSuppressedAt);
     else {directorFrame.surface.fill(0);directorFrame.texture.fill(0);directorFrame.channels.fill(0);directorFrame.hero=-1;directorFrame.budget=0;}
-    if(directing&&seekLookSection>=0)directorFrame.texture.set(directorPlan!.textures[seekLookSection]);
     const soloActive=import.meta.env.DEV&&soloAt>=0&&now-soloAt<(previewSeconds(soloKind)+.7)*1000&&soloKind>=0;
     const signatureSoloActive=import.meta.env.DEV&&signatureSolo!==null&&signatureSolo!=='none'&&now-signatureSoloAt<12000;
     if(signatureSoloActive){
@@ -946,7 +945,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uSectionLook.value.set(sectionLook&&!reduced()?sectionLook.phase:0,!reduced()?(arcFrame.active?arcFrame.stream:sectionLook?.stream??0):0,sectionLook?.glow??0,sectionLook?1:0);
     u.uOrganic.value.set(sectionLook?.background??0,reduced()?0:snap.positionSec);
     let lookRung=5;
-    if(arcFrame.active&&story){const i=sectionLook?.index??0,section=story.sections[i],previous=story.sections[Math.max(0,i-1)],age=Math.max(0,Math.min(1,(snap.positionSec-section.start)/3)),q=i?age*age*(3-2*age):1;lookRung=(previous.rung??1)*(1-q)+(section.rung??1)*q;}
+    if(arcFrame.active&&story){const i=sectionLook?.index??0,section=story.sections[i],previous=story.sections[Math.max(0,i-1)],q=i?(sectionLook?.blend??arcFrame.blend):1;lookRung=(previous.rung??1)*(1-q)+(section.rung??1)*q;}
     u.uLook.value.set(lookEnabled?1:0,ringVariant,arcFrame.active?arcFrame.light:1,lookRung);
     u.uFlowEnabled.value=flowEnabled&&lookEnabled?1:0;
     u.uFlowRate.value=flowEnabled&&lookEnabled?flowFrame.rate:0;
@@ -1119,9 +1118,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
       u[key].value = smooth.scalar(key, u[key].value, dt, key === "uRadius" ? .22 : .35);
     for (const key of ["uCenter", "uJourney", "uMarker", "uInstruments", "uLayerTexture", "uBands", "uAccent", "uAccent2"] as const)
       smooth.vector(key, u[key].value, dt, key === "uCenter" ? .22 : .4);
-    // These channels displace existing particles too. Filter them before the
+    // Section texture already has its native-clock locator envelope. Applying
+    // another low-pass filter would delay its 70% commit. Filter gestures before the
     // deliberate section strike, which keeps its original attack timing.
-    for(const key of ["uTexture","uGesture","uWeather"] as const)
+    for(const key of ["uGesture","uWeather"] as const)
       smooth.vector(key,u[key].value,dt,.18);
     if(arcFrame.active){composition.director.gather=u.uGesture.value.w;composition.director.bloom=Math.max(u.uWeather.value.x,u.uJourney.value.y);}
     // Reserve the fast accent's rim budget after smoothing and director output.
@@ -1178,7 +1178,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   let moonX=-1,moonY=-1,moonR=-1;
   const rootStyle=document.documentElement.style;
   function commitControls(dt:number){
-    const scoreFace=import.meta.env.DEV&&(watchWeather||weatherLab)?sampleFaces(savedFaces,bridge.getSnapshot().positionSec,seekLookSection>=0):null;
+    const scoreFace=import.meta.env.DEV&&(watchWeather||weatherLab)?sampleFaces(savedFaces,bridge.getSnapshot().positionSec,reduced()):null;
     const enabled=import.meta.env.DEV && query.has('face') && query.get('face')!=='off';
     u.uFaceEnabled.value=enabled?1:0;
     u.uFaceNoise.value=import.meta.env.DEV&&query.get('noise')==='1'?1:0;
@@ -1215,7 +1215,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       const weatherMusic={time:snap.positionSec,playing:snap.phase==='playing',energy:f.energy,low:f.low,mid:f.mid,high:f.high,build:sectionLookFrame.build,breakdown:!!story?.sections[sectionLookFrame.index]?.break,marker:renderU.uMarker.value.y>.1?1:0,beat:renderU.uBeat.value.w};
       renderU.uWeatherMix.value=0;
       if(watchWeather){
-        const sample=sampleWeatherTimeline(savedWeather,snap.positionSec,seekLookSection>=0);
+        const sample=sampleWeatherTimeline(savedWeather,snap.positionSec,reduced());
         // Analytic streaks and lens effects are workbench-only. Migrated song
         // rain is a separate particle state, never a full-screen overlay.
         if(!weatherLab){sample.from={...sample.from,rain:'off'};sample.to={...sample.to,rain:'off'};}
@@ -1263,6 +1263,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }
     commitControls(dt);
     built.render(dt);
+    if(import.meta.env.DEV&&document.getElementById('locator-timing')){
+      const native=bridge.getSnapshot();
+      const section=story?.sections[sectionLookFrame.index];
+      document.dispatchEvent(new CustomEvent('stage:locator-frame',{detail:{itemId:native.itemId,time:native.positionSec,at:section?.start??0,blend:sectionLookFrame.blend,stable:!handoff.active,weatherBlend:renderU.uWeatherMix.value,arcBlend:arcFrame.blend,reduced:reduced()}}));
+    }
     renderedTime=handoff.holdOld?outgoingTime:bridge.getSnapshot().positionSec;
     if(journal&&screenshots){
       journalDelta=dt;journal.record();

@@ -1,4 +1,5 @@
 import {FACES,faceId} from './faces.ts';
+import {locatorBlend,LOCATOR_LEAD} from './section-transition.ts';
 export interface ScoreLook {stage:number;face:string;nextFace:string;strength:number;fold:number;lead:'key'|'air';fractal:'none'|'brief'|'soft'|'full';gesture:string}
 export function validScoreLook(v:unknown):v is ScoreLook{
  const s=v as ScoreLook;return !!s&&Number.isInteger(s.stage)&&s.stage>=0&&s.stage<=5&&(FACES as readonly string[]).includes(s.face)&&(FACES as readonly string[]).includes(s.nextFace)&&Number.isFinite(s.strength)&&s.strength>=0&&s.strength<=1&&[0,3,5,6,8,12].includes(s.fold)&&['key','air'].includes(s.lead)&&['none','brief','soft','full'].includes(s.fractal)&&typeof s.gesture==='string'&&s.gesture.length<=2000&&Object.keys(s).every(k=>['stage','face','nextFace','strength','fold','lead','fractal','gesture'].includes(k));
@@ -7,8 +8,8 @@ export type FaceTimeline=number[][];
 /** A compact private projection: time, two face IDs, strength, fold, lead. */
 export function faceTimeline(rows:{at:number;look:ScoreLook}[]):FaceTimeline{return rows.map(({at,look})=>[at,faceId(look.face),faceId(look.nextFace),look.strength,look.fold,look.lead==='air'?1:0]);}
 export function sampleFaces(timeline:FaceTimeline,time:number,settle=false){
- const i=timeline.findLastIndex(row=>row[0]<=time);if(i<0)return null;
- const row=timeline[i],previous=timeline[Math.max(0,i-1)],f=settle?1:Math.max(0,Math.min(1,(time-row[0])/4)),mix=f*f*(3-2*f);
+ const i=timeline.findLastIndex(row=>row[0]-(settle?0:LOCATOR_LEAD)<=time);if(i<0)return null;
+ const row=timeline[i],previous=timeline[Math.max(0,i-1)],mix=locatorBlend(time-row[0],settle);
  return {a:previous[2],b:row[2],mix,strength:previous[3]+(row[3]-previous[3])*mix,fold:row[4],lead:row[5]};
 }
 const KINDS=['arrival','drop','shift','turn','peak'],BANDS=['low','mid','high'],SOURCES=['manual','feed','score','chapter','suggested','auto','edited'],MOMENTS=['entry','build','breakdown'];

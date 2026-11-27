@@ -1,8 +1,8 @@
+import {locatorBlend,transitionIndex} from './section-transition.ts';
 import type { Storyboard, Character, Marker } from './storyboard.ts';
 import { sectionEaseSeconds } from './coupling.ts';
 import { MOODS } from './moods.ts';
 import { prepareSignature } from './signatures.ts';
-import { commitCurve } from './section-hits.ts';
 export const CHARACTERS: Character[]=['still','flowing','driving','bright','deep'];
 export const TEXTURES: Record<Character,readonly number[]>={still:[.15,.05,.55,.35,.2],flowing:[.45,.25,.35,.45,.3],driving:[.75,.7,.15,.3,.5],bright:[.5,.35,.25,.8,.25],deep:[.35,.45,.6,.2,.45]};
 export const GESTURES=['glint','swell','ribbon','gather','release','settle','cut','climax'] as const;
@@ -132,14 +132,8 @@ function envelope(w:Window,t:number) {
 /** No clock history, event replay, objects or typed-array allocations. */
 export function directorAt(plan:DirectorPlan,t:number,reduced:boolean,out:DirectorFrame,suppressedAt=-Infinity):DirectorFrame {
   const {story,windows}=plan;
-  let sec=sectionAt(story,t),from=sec,to=sec,blend=1;
-  if(sec+1<story.sections.length&&plan.leads[sec+1]>0&&t>=story.sections[sec+1].start-plan.fades[sec+1]) {
-    to=sec+1;blend=smooth((t-(story.sections[to].start-plan.fades[to]))/plan.fades[to]);
-  } else if(sec>0&&!plan.leads[sec]){
-    from=sec-1;const age=t-story.sections[sec].start;
-    // Hit sections commit ~70% on the beat (D-085); others keep the centred crossfade.
-    blend=Number.isNaN(plan.hits[sec])?smooth(age/Math.max(.01,plan.fades[sec])):age<=0?0:commitCurve(age,plan.fades[sec]);
-  }
+  const sec=sectionAt(story,t),to=Math.max(0,transitionIndex(story.sections,t,reduced,'start')),from=Math.max(0,to-1);
+  const blend=to?locatorBlend(t-story.sections[to].start,reduced):1;
   out.act=plan.acts[from]+(plan.acts[to]-plan.acts[from])*blend;out.section=sec;
   for(let i=0;i<5;i++)out.texture[i]=reduced?plan.textures[sec][i]:plan.textures[from][i]+(plan.textures[to][i]-plan.textures[from][i])*blend;
   out.channels.fill(0);out.hero=-1;out.budget=0;out.pressure=0;
