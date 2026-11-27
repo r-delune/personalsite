@@ -80,4 +80,4 @@ The four references are Ehten, M4Lday, Sepia and Push, selected across different
 
 ## 2 November follow-up
 
-The workspace subsequently gained section-hit and focus/orbit changes (D-085/D-086). The timing samples above describe their recorded revision, not a certification of all later changes. Combined director + section-hit + inscription budgets must be measured together. See `EXPERIENCE-REVIEW.md` for the current issues, evidence and rare chorus-break proposal. Menu/dock dismissal fixes passed the full test, check and production build; browser re-verification remains blocked by automatic approval review's account usage limit.
+The workspace subsequently gained section-hit and focus/orbit changes (D-085/D-086). The timing samples above describe their recorded revision, not a certification of all later changes. Combined director + section-hit + inscription budgets must be measured together. See `docs/archive/EXPERIENCE-REVIEW.md` for the current issues, evidence and rare chorus-break proposal. Menu/dock dismissal fixes passed the full test, check and production build; browser re-verification remains blocked by automatic approval review's account usage limit.

@@ -23,7 +23,7 @@ _Written by Claude, 2026-11-23. Brian, after plans 28/29: "there is so little di
 ## Prompt
 
 ```
-Read claude-prompt-codex-30-visibility.md. Brian has stopped plan 29 where it was. Don't start new plan-29
+Read docs/codex-plans/claude-prompt-codex-30-visibility.md. Brian has stopped plan 29 where it was. Don't start new plan-29
 work. Never edit, move or delete .als or audio files. Publish and deploy nothing. Use Brian's dev server at
 http://127.0.0.1:4357. Record the change as the next D-1xx entry (supersedes the D-069/D-070 caps and the plan
 28 rung values).

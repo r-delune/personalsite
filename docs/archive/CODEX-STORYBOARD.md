@@ -36,7 +36,7 @@ The draft adds Outhere, Kohnut Charm, Sometimes Rain++, Eve, Atlya, AiMB and Sa 
 
 The ignored `.local-tracks/authoring/album-vu.json` contains the exact roles, caps, handovers and peak/signature order from Plan 18. “From locators” is stored as `locators`, with an inferred rise-fall fallback until an `@arc` exists. A track's own `@arc` takes precedence.
 
-[Open the album sheet](artifacts/storyboard/vu/album.png). Per-track sheets and forty cached card stills are in `artifacts/storyboard/vu/`. The cache includes the selected recording SHA, card and look recipe.
+[Open the album sheet](../../artifacts/storyboard/vu/album.png). Per-track sheets and forty cached card stills are in `artifacts/storyboard/vu/`. The cache includes the selected recording SHA, card and look recipe.
 
 | Track | Role | Arc | Peak / signature / cap | Cards |
 | --- | --- | --- | --- | --- |
@@ -135,7 +135,7 @@ Reviewed /cues take precedence over local authoring/cards, followed by feed stru
 
 ## Rain measurement
 
-[Raw paired GPU result](artifacts/storyboard/vu/rain-gpu.json). Renderer is **ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)**, at 1527 × 851 CSS, DPR 2, fixed camera/seed/quality. Six paired rounds alternate off/on order, discard each block's first second, and use disjoint-safe GPU timer samples. Active rain uniforms were checked.
+[Raw paired GPU result](../../artifacts/storyboard/vu/rain-gpu.json). Renderer is **ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)**, at 1527 × 851 CSS, DPR 2, fixed camera/seed/quality. Six paired rounds alternate off/on order, discard each block's first second, and use disjoint-safe GPU timer samples. Active rain uniforms were checked.
 
 | Round | Off median ms | On median ms | Delta ms | Draw calls | Submitted points |
 | --- | --- | --- | --- | --- | --- |

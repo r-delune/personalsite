@@ -76,4 +76,4 @@ Creative verification order: reliable capture and scrubbing checks → per-song 
 ## Done
 - [x] **Spec v1.2 consolidation:** selected UX decisions merged from Claude/Codex plans and comparison; D-026–D-031 added (2026-10-30). Claude review and implementation remain pending.
 - [x] **Spec v1.1:** addressed REVIEW-CURRENT.md contract and interaction gaps; logged Brian-approved fixes as D-020–D-025 (2026-10-30). Documentation complete; media and runtime checks remain pending.
-- [x] **M0** Reconciled SPEC.claude.md + SPEC-CODEX.md + REVIEW.md → SPEC.md v1.0, DECISIONS.md, ROADMAP.md (2026-10-30)
+- [x] **M0** Reconciled SPEC.claude.md + SPEC-CODEX.md + docs/archive/REVIEW.md → SPEC.md v1.0, DECISIONS.md, ROADMAP.md (2026-10-30)

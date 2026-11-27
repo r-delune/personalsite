@@ -2,7 +2,7 @@
 
 > Owner: Brían Diolún · music: **Brían Diolún** (DJ alias **Roam**)
 > Status: **v1.4 — phase-2 app implementation; visual implementation separately owned** · 2026-10-30
-> Supersedes `SPEC.claude.md` and `SPEC-CODEX.md` (kept for history). Incorporates `REVIEW.md`.
+> Supersedes `SPEC.claude.md` and `SPEC-CODEX.md` (kept for history). Incorporates `docs/archive/REVIEW.md`.
 > Resolves `REVIEW-CURRENT.md`; fixes approved by Brian (“ok fix it”). See D-020–D-025.
 > Consolidates `claude-ux-plan.md`, `CODEX-UI-UX-PLAN.md` and `CODEX-UX-COMPARISON.md` into this single review reference. UX synthesis: D-026–D-031. Source proposals remain historical context, not additional build requirements.
 > Related: `DECISIONS.md` (why things are the way they are) · `ROADMAP.md` (everything deferred)

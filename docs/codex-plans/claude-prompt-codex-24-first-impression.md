@@ -64,13 +64,13 @@ Report which track the home page's Listen starts, and what the first track is on
 - Outhere: 30 s clips of 0–30 s and 50–104 s, desktop and 390 px phone, current vs `?opener=1`.
 - Stills of focus mode before/after Part A at 0, 20 and 60 s.
 - GPU before/after for Part B (paired, interleaved): target ≤ +0.3 ms.
-- `npm test` (MIX_PYTHON=/usr/local/bin/python3.11), `npm run check`, `npm run build`. Don't claim a command passed unless you ran it and saw it pass. Report in CODEX-FIRST-IMPRESSION.md with DECISIONS entries, PROPOSED first.
+- `npm test` (MIX_PYTHON=/usr/local/bin/python3.11), `npm run check`, `npm run build`. Don't claim a command passed unless you ran it and saw it pass. Report in docs/archive/CODEX-FIRST-IMPRESSION.md with DECISIONS entries, PROPOSED first.
 
 ## Prompt
 
 ```
-Read claude-prompt-codex-24-first-impression.md (this plan is the spec), SPEC.md, DECISIONS.md (D-086 and
-D-105 onward), CODEX-LOOK.md, CODEX-STORYBOARD.md, CODEX-FACES.md, src/components/player/player.css and the
+Read docs/codex-plans/claude-prompt-codex-24-first-impression.md (this plan is the spec), SPEC.md, DECISIONS.md (D-086 and
+D-105 onward), docs/archive/CODEX-LOOK.md, docs/archive/CODEX-STORYBOARD.md, docs/archive/CODEX-FACES.md, src/components/player/player.css and the
 player/HUD code that renders .orbit, src/components/stage/{runtime,scene,arc-ladder,storyboard,section-hits,
 layers,params}.ts, scripts/build-storyboards.mjs, .local-tracks/authoring/outhere-dn2-relinked.json and
 album-vu.json. First finish and commit the current plan 22 part you're on. Build on the working tree; don't

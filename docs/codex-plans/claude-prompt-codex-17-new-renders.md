@@ -44,7 +44,7 @@ Lengths from ffprobe. All files are in `giggin/` unless noted. "Select" = make i
 Read SPEC.md, DECISIONS.md, STUDIO-VERSIONS.md, docs/locator-convention.md,
 scripts/studio-library.mjs, scripts/studio-manage.mjs, scripts/studio-versions.mjs,
 scripts/local-tracks.mjs, src/lab/worksheet.astro, and
-claude-prompt-codex-17-new-renders.md (the mapping table is the expected result).
+docs/codex-plans/claude-prompt-codex-17-new-renders.md (the mapping table is the expected result).
 Record decisions as the next D-0xx entries. Additive only. Never delete or move audio or .als files.
 All of this stays private/local; publish nothing.
 

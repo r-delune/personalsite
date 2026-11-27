@@ -1,6 +1,6 @@
 # Music visuals — handoff for Claude
 
-> 7 November update: the opt-in Plan G look pass, review clips, measurements and remaining acceptance limits are in [CODEX-LOOK.md](CODEX-LOOK.md). The original look remains the default.
+> 7 November update: the opt-in Plan G look pass, review clips, measurements and remaining acceptance limits are in [docs/archive/CODEX-LOOK.md](docs/archive/CODEX-LOOK.md). The original look remains the default.
 
 Prepared for Brian, 6 November 2026. This describes the local working tree at that date, including uncommitted work. It is an overview and iteration brief, not a declaration that the visuals are finished.
 
@@ -109,7 +109,7 @@ The build currently ends at 8 seconds. The next locator is named “growing”; 
 
 ## Known issues, evidence and uncertainty
 
-**Read older documents chronologically.** `VISUAL-SYSTEM-SPEC.md` is a 4 November design/specification with known defects and future proposals. `CONTINUITY-REPORT.md` records subsequent 5 November repairs and evidence. This handoff adds the 6 November Outhere/playback UI work. Do not treat the old defect description or the proposed future effect registry as the current implementation.
+**Read older documents chronologically.** `VISUAL-SYSTEM-SPEC.md` is a 4 November design/specification with known defects and future proposals. `docs/archive/CONTINUITY-REPORT.md` records subsequent 5 November repairs and evidence. This handoff adds the 6 November Outhere/playback UI work. Do not treat the old defect description or the proposed future effect registry as the current implementation.
 
 The continuity report records zero detected visible teleports across **152 representative GPU configurations**, plus lifecycle checks, using synthetic, Electro and Monica3 inputs. Repairs cover wrapped stream paths, hit tails, native-time phases, glyph ownership and interruption handoffs. A viewport ownership regression that flattened the globe was also repaired. The detector samples a representative particle cohort; this is not proof about every seed, whole-frame appearance, every effect combination or physical-phone performance. See that report and its retained evidence before changing shader motion.
 
@@ -167,7 +167,7 @@ pnpm build
 
 The Python path is specific to this machine; choose a compatible interpreter elsewhere. Loopback server tests may require an environment that allows local listening. Most recent recorded verification before this documentation handoff: **196 tests passed**, Astro check **0 errors / 0 warnings** with existing hints, production build passed **46 pages**. These results precede future edits; rerun relevant checks after changing code.
 
-Key test sources: `tests/section-look.test.ts`, `tests/track-authoring.test.ts`, `tests/continuity.test.ts`, `tests/studio-library.test.mjs`. Shader or ownership changes also need the rendered continuity probes described in `CONTINUITY-REPORT.md`.
+Key test sources: `tests/section-look.test.ts`, `tests/track-authoring.test.ts`, `tests/continuity.test.ts`, `tests/studio-library.test.mjs`. Shader or ownership changes also need the rendered continuity probes described in `docs/archive/CONTINUITY-REPORT.md`.
 
 Visual acceptance should include playing and paused seeks at 0, 4, 8, 16, 39.956748, 64, 80 and 96 seconds; uninterrupted playback across boundaries; return-to-list/re-entry; desktop and narrow mobile widths; resize; reduced motion; and quality changes. Compare actual rendered frames and listen to the music. A changing uniform, successful compilation or passing unit test does not establish a good musical result.
 
@@ -185,7 +185,7 @@ For Claude in this same workspace, this document plus the referenced files is th
 ## Further reading
 
 - [Visual system specification](VISUAL-SYSTEM-SPEC.md): intent, vocabulary and proposed architecture; some implementation descriptions are superseded.
-- [Continuity report](CONTINUITY-REPORT.md): repaired defects, ownership rules, GPU evidence and explicit limits.
+- [Continuity report](docs/archive/CONTINUITY-REPORT.md): repaired defects, ownership rules, GPU evidence and explicit limits.
 - [Visual sync history](VISUAL-SYNC-PLAN.md): experiments and listening corrections.
 - [Studio version/worksheet runbook](STUDIO-VERSIONS.md): private version updates, project confidence and finishing workflow.
 - [Decision log](DECISIONS.md): implementation decisions and proposals; preserve their status distinctions.

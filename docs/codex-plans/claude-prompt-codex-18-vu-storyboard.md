@@ -50,7 +50,7 @@ A track's own `@arc` locator still wins over "Arc" here. An authored intensity c
 ## Prompt
 
 ```
-Read SPEC.md, DECISIONS.md, VISUAL-SYSTEM-SPEC.md, CODEX-ARCS.md, CODEX-CONTINUITY.md, CODEX-LOOK.md (if present),
+Read SPEC.md, DECISIONS.md, VISUAL-SYSTEM-SPEC.md, docs/archive/CODEX-ARCS.md, CODEX-CONTINUITY.md, docs/archive/CODEX-LOOK.md (if present),
 docs/locator-convention.md, the Plan E authoring schema and fixtures, scripts/{build-storyboards,look-sheet or
 review-arcs,locators,studio-library,studio-manage,studio-versions,studio-quality,studio-worksheet,local-tracks}.mjs,
 src/components/stage/{storyboard,arc-ladder,section-look,signatures,params}.ts, src/lab/worksheet.astro, and
@@ -141,7 +141,7 @@ D1. Tests: 9-track order everywhere, published-vs-draft diff, album/card schemas
     looks-right/redo cards (byte-identical), precedence, still cache keys, visualNotes absent from the feed and
     dist/, the codex-16 fields. `npm test` (MIX_PYTHON=/usr/local/bin/python3.11), `npm run check`,
     `npm run build`. Don't claim a command passed unless you ran it and saw it pass.
-D2. Report in CODEX-STORYBOARD.md: the Part A status table for all 9 tracks, the published-vs-draft diff,
+D2. Report in docs/archive/CODEX-STORYBOARD.md: the Part A status table for all 9 tracks, the published-vs-draft diff,
     Cloud Again's version question, the album sheet, per-track draft cards, rule warnings, Sa Pa re-anchor
     detail, soft-peak signatures without a strength parameter, rain-texture GPU before/after, tracks still
     without locators, DECISIONS entries (PROPOSED first), and what wasn't done or verified.

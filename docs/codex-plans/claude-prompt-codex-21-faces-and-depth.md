@@ -168,11 +168,11 @@ The faces won't land if half the song is still at rung 1. For **inferred** arcs 
 ## Prompt
 
 ```
-Read SPEC.md, DECISIONS.md (D-105 onward), VISUAL-SYSTEM-SPEC.md, CODEX-ARCS.md, CODEX-LOOK.md,
-CODEX-STORYBOARD.md, the codex-19 report if present, src/components/stage/{scene,runtime,arc-ladder,
+Read SPEC.md, DECISIONS.md (D-105 onward), VISUAL-SYSTEM-SPEC.md, docs/archive/CODEX-ARCS.md, docs/archive/CODEX-LOOK.md,
+docs/archive/CODEX-STORYBOARD.md, the codex-19 report if present, src/components/stage/{scene,runtime,arc-ladder,
 storyboard,signatures,section-look,surface-colour,params,look-pass,director,layers}.ts,
 scripts/{build-storyboards,arc-ladder,surface-worlds,look-sheet,storyboard-draft}.mjs, src/lab/{sky,
-storyboard,worksheet}.astro and claude-prompt-codex-21-faces-and-depth.md (this plan; its tables are the
+storyboard,worksheet}.astro and docs/codex-plans/claude-prompt-codex-21-faces-and-depth.md (this plan; its tables are the
 spec). Build on the working tree; don't revert or reformat unrelated changes. Record decisions as the next
 D-1xx entries, PROPOSED first. Additive only. Everything private stays private; publish and deploy nothing.
 Commit after each phase that passes `npm test` (MIX_PYTHON=/usr/local/bin/python3.11) and `npm run check`.
@@ -191,7 +191,7 @@ PHASE 1 — Organic noise and the face gallery (then STOP for Brian's review)
 3. Contact sheet + 8 s clips per face and modifier, on three palettes (Outhere, Roundy DN mono, Sometimes
    Rain++), desktop and 390 px phone, at strength .4 and 1: artifacts/faces/. Include GPU per face.
 4. Propose up to two faces from the Luminous Bazaar sketches (ask Brian for the repo if not found).
-5. Write CODEX-FACES.md with the sheets and an empty review table (keep / tweak / kill, notes). STOP.
+5. Write docs/archive/CODEX-FACES.md with the sheets and an empty review table (keep / tweak / kill, notes). STOP.
 
 PHASE 2 — Depth, director, ladder fix (after Brian's review; drop killed faces)
 6. depth(t) from journey, sections and peakAt, as specified; seek-safe; tier thresholds by intensity.
@@ -211,7 +211,7 @@ PHASE 4 — Evidence
     50, 75, 90 and 98% plus 20 s clips around the peak and the last minute, intensity Default and Out
     there, plus one Mad candidate. Photosensitivity measurement at Mad peaks. GPU before/after.
     Continuity probe zero teleports. `npm test`, `npm run check`, `npm run build`.
-13. Report in CODEX-FACES.md. Don't claim a command passed unless you ran it and saw it pass. Don't call
+13. Report in docs/archive/CODEX-FACES.md. Don't claim a command passed unless you ran it and saw it pass. Don't call
     anything better looking from metrics alone; the clips are for Brian's eye.
 ```
 

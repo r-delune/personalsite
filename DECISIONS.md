@@ -2,6 +2,13 @@
 
 Newest first. Each entry records the decision, who made it and why. Changing a **[LOCKED]** item in `SPEC.md` requires a new entry here that Brian has approved.
 
+## Dev tools and docs — plan 32 (27 November 2026)
+
+| ID | Date | Decision | Basis | Consequence |
+| --- | --- | --- | --- | --- |
+| D-135 | 2026-11-27 | **PROPOSED — checks pending.** Use Worksheet as the dev hub, with a shared dev-only menu, album/checklist deep links and temporary 302 redirects from the retired editors. | Plan 32 Part 2, starting after completed Part 1 | Keep editor files for at least one week; remove only the unreferenced lab projects page. Preserve publication state and authoring data. |
+| D-136 | 2026-11-27 | **PROPOSED — checks pending.** Archive plans 16–30 and completed reports, repair references and add HOW-TO-USE.md. | Plan 32 Part 3 | Plans 31–32 stay at the root while unfinished; `_to_delete/` stays untouched. Stop after Part 3, then resume particle rain only after Brian's checks pass. |
+
 | # | Date | Decision | Source | Why |
 |---|---|---|---|---|
 | D-104 | 2026-11-06 | **PROPOSED — listening acceptance pending Brian.** Ladder score moments/onsets own light, not particle displacement. Only section boundaries enter the director/hit motion plan; its gather/bloom contributions use filtered controls before final composition. Peak signatures start at PEAK without the former prelude, ramp over .75s, and cannot replay after seeking back during the same item session. | Plan F channel ownership and expanded reference probe | The first six-track scan exposed abrupt score-build endings on Rathmore Lawn and Rona Jam. Preserve raw failed captures and rerun with the declared ownership. |
@@ -97,15 +104,15 @@ Newest first. Each entry records the decision, who made it and why. Changing a *
 | D-022 | 2026-10-30 | Audio-context interruption has explicit recovery and Resume state; no automatic native bypass after source binding; animation pause does not suspend active audio | Brian approved fixes to REVIEW-CURRENT.md (“ok fix it”) | Analysis fallback alone cannot preserve output through a suspended context |
 | D-021 | 2026-10-30 | Apply album active state, local hidden overlays and track publication eligibility consistently to all pages, features and queues | Brian approved fixes to REVIEW-CURRENT.md (“ok fix it”) | Avoid exposing inactive or empty releases |
 | D-020 | 2026-10-30 | Curate and validate an upstream-shaped showcase fixture; document provenance/mappings; do not copy normalized public/data output directly | Brian approved fixes to REVIEW-CURRENT.md (“ok fix it”) | Input URL/duration fields differ from the normalized output contract |
-| D-019 | 2026-10-30 | Pin the exact Astro version at scaffold time and record it here | REVIEW.md §7 | Reproducible builds |
-| D-018 | 2026-10-30 | No loudness normalisation of mixes; measure and record LUFS only | REVIEW.md §2 | Processing changes the music; that is a creative decision, not a pipeline default |
-| D-017 | 2026-10-30 | Mix derivatives use content-hashed filenames + immutable caching; slugs stay stable; metadata written only after uploads succeed | REVIEW.md §3 | Stable names + immutable cache would serve stale audio |
-| D-016 | 2026-10-30 | Engine distinguishes media error / analysis unavailable / silence; keep `crossorigin="anonymous"`; verify CORS, 206 and audible analysed playback on both hosts | REVIEW.md §4 | A CORS failure stops loading or produces silence, not merely a quiet visual |
-| D-015 | 2026-10-30 | nanostores for UI state only; Stage reads analysis directly per frame; envelopes are time-based; v1 features = energy + playing only | REVIEW.md §5 | Avoid 60Hz rerenders and frame-rate-dependent behaviour; spectral bands/beat deferred |
-| D-014 | 2026-10-30 | v1 hosts one scene; no crossfade, second scene or immersive mode | REVIEW.md §1, SPEC-CODEX §6 | Keep v1 to the separation only; build these when a second real scene exists |
-| D-013 | 2026-10-30 | Waveform scrubber stays in v1 (quiet, precomputed peaks, max-aggregation) | Claude, over REVIEW.md | Mixes are a headline feature; 2.5h mixes need orientation; peaks are cheap |
-| D-012 | 2026-10-30 | Mobile: top bar + menu, no bottom tab bar; player owns the bottom edge | REVIEW.md §6 | Bottom tabs + player crowd small screens |
-| D-011 | 2026-10-30 | Homepage is a curated scrolling page; intro uses min-height, not fixed height | SPEC-CODEX §4, REVIEW.md §6 | Avoid clipping at short heights or zoom |
+| D-019 | 2026-10-30 | Pin the exact Astro version at scaffold time and record it here | docs/archive/REVIEW.md §7 | Reproducible builds |
+| D-018 | 2026-10-30 | No loudness normalisation of mixes; measure and record LUFS only | docs/archive/REVIEW.md §2 | Processing changes the music; that is a creative decision, not a pipeline default |
+| D-017 | 2026-10-30 | Mix derivatives use content-hashed filenames + immutable caching; slugs stay stable; metadata written only after uploads succeed | docs/archive/REVIEW.md §3 | Stable names + immutable cache would serve stale audio |
+| D-016 | 2026-10-30 | Engine distinguishes media error / analysis unavailable / silence; keep `crossorigin="anonymous"`; verify CORS, 206 and audible analysed playback on both hosts | docs/archive/REVIEW.md §4 | A CORS failure stops loading or produces silence, not merely a quiet visual |
+| D-015 | 2026-10-30 | nanostores for UI state only; Stage reads analysis directly per frame; envelopes are time-based; v1 features = energy + playing only | docs/archive/REVIEW.md §5 | Avoid 60Hz rerenders and frame-rate-dependent behaviour; spectral bands/beat deferred |
+| D-014 | 2026-10-30 | v1 hosts one scene; no crossfade, second scene or immersive mode | docs/archive/REVIEW.md §1, SPEC-CODEX §6 | Keep v1 to the separation only; build these when a second real scene exists |
+| D-013 | 2026-10-30 | Waveform scrubber stays in v1 (quiet, precomputed peaks, max-aggregation) | Claude, over docs/archive/REVIEW.md | Mixes are a headline feature; 2.5h mixes need orientation; peaks are cheap |
+| D-012 | 2026-10-30 | Mobile: top bar + menu, no bottom tab bar; player owns the bottom edge | docs/archive/REVIEW.md §6 | Bottom tabs + player crowd small screens |
+| D-011 | 2026-10-30 | Homepage is a curated scrolling page; intro uses min-height, not fixed height | SPEC-CODEX §4, docs/archive/REVIEW.md §6 | Avoid clipping at short heights or zoom |
 | D-010 | 2026-10-30 | Nav = Music, Mixes, Work, About (+ Writing when non-empty). CV and running live in About; /now deferred | SPEC-CODEX §4 | Less is more; avoid empty, high-maintenance pages |
 | D-009 | 2026-10-30 | Hide empty sections in public builds; never invent bio/claims/metadata; `TODO(copy)` fails the production build | SPEC-CODEX §2, §9 | Honesty and polish |
 | D-008 | 2026-10-30 | Custom CSS (tokens + Astro scoped styles) instead of Tailwind | SPEC-CODEX §6 | Small component set; fewer dependencies |
@@ -120,7 +127,7 @@ Newest first. Each entry records the decision, who made it and why. Changing a *
 ## Superseded documents
 - `SPEC.claude.md`: Claude's first spec. Superseded by `SPEC.md` (currently v1.2 review candidate).
 - `SPEC-CODEX.md`: Codex/ChatGPT's first spec. Superseded by `SPEC.md` (currently v1.2 review candidate).
-- `REVIEW.md`: Codex's review of `SPEC.claude.md`. Its accepted points are entries D-007 to D-019 above.
+- `docs/archive/REVIEW.md`: Codex's review of `SPEC.claude.md`. Its accepted points are entries D-007 to D-019 above.
 - `REVIEW-CURRENT.md`: review of merged v1.0. Findings addressed in v1.1 via D-020–D-025; runtime verification remains future work.
 - `claude-ux-plan.md`, `CODEX-UI-UX-PLAN.md`, `CODEX-UX-COMPARISON.md`: source UX proposals and comparison, consolidated selectively in v1.2. Unselected proposals are not requirements. Claude's review of v1.2 is complete (SPEC §15, D-032–D-034).
 

@@ -43,7 +43,7 @@ Native HTML audio player --> authoritative playback position and phase
 
 The application is Astro with Preact islands, nanostores for application state and a persistent native audio player. Content/catalogue preparation and offline audio analysis feed local JSON. Music streams separately; the PWA does not cache audio as offline site content.
 
-`SPEC.md` is the general product brief. `README.md`, `ROADMAP.md`, `EXPERIENCE-REVIEW.md`, `CODEX-VISUAL-DIRECTOR.md` and `DECISIONS.md` supply useful context. Some historical prose describes earlier revisions; verify contracts against current code. The repository already contains substantial uncommitted work unrelated to this handoff. Preserve it.
+`SPEC.md` is the general product brief. `README.md`, `ROADMAP.md`, `docs/archive/EXPERIENCE-REVIEW.md`, `CODEX-VISUAL-DIRECTOR.md` and `DECISIONS.md` supply useful context. Some historical prose describes earlier revisions; verify contracts against current code. The repository already contains substantial uncommitted work unrelated to this handoff. Preserve it.
 
 ## 3. Audio and timing contract
 

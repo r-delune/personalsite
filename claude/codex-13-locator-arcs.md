@@ -155,7 +155,7 @@ section gets.
    higher than before at rungs 1–3; zero visible teleports in the continuity probe; no new draw calls, passes
    or per-frame allocations; storyboards ≤ 6 KiB; old storyboards still validate. `npm test`,
    `npm run check` and `npm run build` pass.
-10. Report in CODEX-ARCS.md: final rung table, luminance-per-rung measurements, arcs:report summary, clips,
+10. Report in docs/archive/CODEX-ARCS.md: final rung table, luminance-per-rung measurements, arcs:report summary, clips,
     DECISIONS entries (PROPOSED first). Don't claim a command passed unless you ran it and saw it pass.
 ```
 

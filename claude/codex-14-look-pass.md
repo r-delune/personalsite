@@ -1,8 +1,8 @@
 # Codex plan G: Look pass (composition, light, colour, rings)
 
-_Written by Claude, 2026-11-07, for Brian; revised the same day after `CLAUDE-VISUALS-HANDOFF.md` (6 Nov). Plans E (continuity) and F2 (arc ladder) have landed (`CONTINUITY-REPORT.md`, `CODEX-ARCS.md`). This plan does not add musical behaviour. It improves **what a single frame looks like** at every rung, so the arc the ladder already computes is worth looking at. Every change is measured on rendered frames, and Brian picks between variants before anything becomes the default._
+_Written by Claude, 2026-11-07, for Brian; revised the same day after `CLAUDE-VISUALS-HANDOFF.md` (6 Nov). Plans E (continuity) and F2 (arc ladder) have landed (`docs/archive/CONTINUITY-REPORT.md`, `docs/archive/CODEX-ARCS.md`). This plan does not add musical behaviour. It improves **what a single frame looks like** at every rung, so the arc the ladder already computes is worth looking at. Every change is measured on rendered frames, and Brian picks between variants before anything becomes the default._
 
-Read first: `AGENTS.md`/`CLAUDE.md` if present, `CLAUDE-VISUALS-HANDOFF.md` (the most recent state, 6 Nov), `VISUAL-SYSTEM-SPEC.md`, `CODEX-ARCS.md`, `CONTINUITY-REPORT.md`, `DECISIONS.md` (D-055, D-059, D-063, D-070, D-071, D-075, D-076, D-077, D-078, D-085, D-086, D-102–D-104 and later), `src/components/stage/{scene,runtime,compositor,arc-ladder,section-look,journey,params,moods,surface-colour}.ts`, `src/components/player/player.css` (D-086 orbit playhead), `scripts/probe-continuity.mjs`, `scripts/review-arcs.mjs`. Build on the working tree; do not revert or reformat unrelated changes. Record decisions as the next D-1xx entries.
+Read first: `AGENTS.md`/`CLAUDE.md` if present, `CLAUDE-VISUALS-HANDOFF.md` (the most recent state, 6 Nov), `VISUAL-SYSTEM-SPEC.md`, `docs/archive/CODEX-ARCS.md`, `docs/archive/CONTINUITY-REPORT.md`, `DECISIONS.md` (D-055, D-059, D-063, D-070, D-071, D-075, D-076, D-077, D-078, D-085, D-086, D-102–D-104 and later), `src/components/stage/{scene,runtime,compositor,arc-ladder,section-look,journey,params,moods,surface-colour}.ts`, `src/components/player/player.css` (D-086 orbit playhead), `scripts/probe-continuity.mjs`, `scripts/review-arcs.mjs`. Build on the working tree; do not revert or reformat unrelated changes. Record decisions as the next D-1xx entries.
 
 ---
 
@@ -15,7 +15,7 @@ Read first: `AGENTS.md`/`CLAUDE.md` if present, `CLAUDE-VISUALS-HANDOFF.md` (the
 3. **Flat, murky body.** The body texture is low-contrast smoke, the terminator is soft and wide, and most of the disc sits at the same mid-dark value. The surface particles are a uniform sand texture, densest at the limb, with no hierarchy (no few bright glints against many dim grains).
 4. **Limb artefacts.** Evenly spaced bright lumps hang off the lower limb in both shots (the aurora curtains: `pow(.5+.5*sin(ang*13…),4)` makes ~13 regular blobs), plus dust clumps under the moon in "Roundy DN". They look like rendering artefacts, not weather.
 5. **Static composition.** The moon is the same size in the same centred position in every frame. The arc ladder's camera range is 1.000–1.045, which is imperceptible.
-6. **Overall exposure is very low.** `CODEX-ARCS.md` measured mean linear luminance from 0.0015 to 0.012 across all rungs. Rung 1 is now ~4× darker than the old default. Darkness is good headroom, but there are no true highlights anywhere, so the peak can't feel brighter, only less dark.
+6. **Overall exposure is very low.** `docs/archive/CODEX-ARCS.md` measured mean linear luminance from 0.0015 to 0.012 across all rungs. Rung 1 is now ~4× darker than the old default. Darkness is good headroom, but there are no true highlights anywhere, so the peak can't feel brighter, only less dark.
 7. **Some of the look is authored, not a bug.** Outhere, Electro and Monica3 have per-section looks in `.local-tracks/authoring/<slug>.json` (palette, flow, stream, glow, background, pose, build). Outhere's "sun beauty" section (39.96–64 s) is authored tan/rose with background .28, which likely explains part of the muddy screenshot. The ring problems, limb blobs, flat body and missing highlights are renderer-wide and not authored.
 
 Goal: every frame should read as **a lit object in a deep space**, with one clear subject, a coherent ring system, cover colours in defined roles, real highlights at the top of the arc and real darkness at the bottom.
@@ -120,7 +120,7 @@ For each of Parts 1, 3 and 6, produce a side-by-side sheet (baseline vs default 
 - GPU ≤ +0.8 ms (paired, interleaved), no new passes, framebuffers, draw calls or per-frame allocations.
 - `npm test` (with `MIX_PYTHON=/usr/local/bin/python3.11`), `npm run check` and `npm run build` pass.
 
-## Report (`CODEX-LOOK.md`)
+## Report (`docs/archive/CODEX-LOOK.md`)
 
 1. Baseline vs final contact sheets and the metric table.
 2. Part 0a: the paused-seek cause, the fix and its evidence.

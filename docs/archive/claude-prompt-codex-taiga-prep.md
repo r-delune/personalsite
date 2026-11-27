@@ -24,7 +24,7 @@ Scan everything that would go into the upload. Run gitleaks or trufflehog if you
 
 Write `scripts/make-upload-bundle.sh`, which builds `../personalsite-upload.zip` from the current working tree (not `git archive`, because I want uncommitted work included). The bundle must:
 
-- exclude: `.git`, `node_modules`, `.pnpm-store`, `dist`, `.astro`, `.wrangler`, `.env*` except `.env.example`, `.local-tracks`, `.photo-pipeline`, `_to_delete`, `artifacts/`, `review/`, `inputs/` (unless fixtures need part of it), all audio, `*.png` screenshots in the root, and every planning/agent doc: `CODEX-*.md`, `claude-*.md`, `codex-*.md`, `SPEC-CODEX.md`, `SPEC.claude.md`, `REVIEW*.md`, `VISUAL-PHASE-REPORT.md`, `codex-public-cv.draft.json`. Keep `README.md`, `SPEC.md`, `ROADMAP.md`, `DECISIONS.md`, `LAUNCH.md` and `EXPERIENCE-REVIEW.md` unless the audit finds problems in them.
+- exclude: `.git`, `node_modules`, `.pnpm-store`, `dist`, `.astro`, `.wrangler`, `.env*` except `.env.example`, `.local-tracks`, `.photo-pipeline`, `_to_delete`, `artifacts/`, `review/`, `inputs/` (unless fixtures need part of it), all audio, `*.png` screenshots in the root, and every planning/agent doc: `CODEX-*.md`, `claude-*.md`, `codex-*.md`, `SPEC-CODEX.md`, `SPEC.claude.md`, `REVIEW*.md`, `VISUAL-PHASE-REPORT.md`, `codex-public-cv.draft.json`. Keep `README.md`, `SPEC.md`, `ROADMAP.md`, `DECISIONS.md`, `LAUNCH.md` and `docs/archive/EXPERIENCE-REVIEW.md` unless the audit finds problems in them.
 - include a `.gitignore` that covers `node_modules/`, `dist/`, `.astro/`, coverage and caches (the sandbox records diffs with a 10 MB cap)
 - after building, list the archive and fail if any path contains `.git/`, `.env` (other than `.env.example`), `node_modules/` or an audio extension
 - print the total size and the 20 largest files. Flag anything over about 1 MB, especially in `public/data/storyboards/`
@@ -45,7 +45,7 @@ Add a short "Run from a clean copy" section to `README.md`: prerequisites (Node 
 
 ## 5. Inventory of open work (facts only)
 
-Write `PREP-INVENTORY.md`, which I'll keep and won't upload. For each item in `ROADMAP.md` and the open findings in `EXPERIENCE-REVIEW.md`, state:
+Write `PREP-INVENTORY.md`, which I'll keep and won't upload. For each item in `ROADMAP.md` and the open findings in `docs/archive/EXPERIENCE-REVIEW.md`, state:
 
 - the status: done, partly done or not started, with the evidence (file or commit)
 - the files it would touch

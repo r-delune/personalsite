@@ -15,8 +15,8 @@ Put PASSED or the failure into the prompt below. Keep the dev server running (ht
 ## Prompt
 
 ```
-Read claude-prompt-codex-27-vu-finish-and-waves.md (this plan), claude-prompt-codex-26-vu-orchestration.md,
-claude-prompt-codex-25-waves-and-fractals.md, CODEX-ORCHESTRATION.md, CODEX-WAVES.md and DECISIONS.md (D-114
+Read docs/codex-plans/claude-prompt-codex-27-vu-finish-and-waves.md (this plan), docs/codex-plans/claude-prompt-codex-26-vu-orchestration.md,
+docs/codex-plans/claude-prompt-codex-25-waves-and-fractals.md, CODEX-ORCHESTRATION.md, CODEX-WAVES.md and DECISIONS.md (D-114
 onward). Build on the working tree; don't revert or reformat unrelated changes. Never edit, move or delete .als
 or audio files. Looks-right, redo and source cards stay byte-identical. Publish and deploy nothing. Record
 decisions as the next D-1xx entries, PROPOSED first.

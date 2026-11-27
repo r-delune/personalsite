@@ -203,10 +203,10 @@ Times in **bold** are detected boundaries today. Other times are where the Part 
 ## Prompt
 
 ```
-Read claude-prompt-codex-26-vu-orchestration.md (this plan is the spec; its tables are the expected data),
-claude-prompt-codex-25-waves-and-fractals.md, -24-first-impression.md, -22-rain-and-outflow-lab.md,
--21-faces-and-depth.md and -18-vu-storyboard.md, CODEX-WAVES.md, CODEX-WEATHER.md, CODEX-FACES.md,
-CODEX-STORYBOARD.md, DECISIONS.md (D-114 onward), scripts/{weather-workbench,weather-authoring,
+Read docs/codex-plans/claude-prompt-codex-26-vu-orchestration.md (this plan is the spec; its tables are the expected data),
+docs/codex-plans/claude-prompt-codex-25-waves-and-fractals.md, -24-first-impression.md, -22-rain-and-outflow-lab.md,
+-21-faces-and-depth.md and -18-vu-storyboard.md, CODEX-WAVES.md, CODEX-WEATHER.md, docs/archive/CODEX-FACES.md,
+docs/archive/CODEX-STORYBOARD.md, DECISIONS.md (D-114 onward), scripts/{weather-workbench,weather-authoring,
 album-storyboard,analyze-local-track.py,analyze-local-tracks,build-storyboards,storyboard-draft,locators,
 studio-library}.mjs, src/components/stage/{storyboard,arc-ladder,section-look,signatures,weather-cards,
 runtime,params}.ts, .local-tracks/authoring/*.json and album-vu.json. Build on the working tree; don't revert

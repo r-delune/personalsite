@@ -13,7 +13,7 @@ _Written by Claude, 2026-11-19, for Brian. The Projects page now links to `fhir-
 
 ```
 You are doing a README and hygiene pass over Brian Diolún's GitHub account (r-delune), using the
-gh CLI with his existing login. Read claude-prompt-codex-20-github-readmes.md first.
+gh CLI with his existing login. Read docs/codex-plans/claude-prompt-codex-20-github-readmes.md first.
 
 Ground rules
 - Work in ~/tmp/readme-pass (outside every project folder). Shallow-clone what you need; full clone

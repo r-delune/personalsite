@@ -27,7 +27,7 @@ Keep the dev server running (http://127.0.0.1:4357).
 ## Prompt
 
 ```
-Read claude-prompt-codex-28-cloud-rain-and-darkness.md (this plan), CODEX-ORCHESTRATION.md, CODEX-WEATHER.md
+Read docs/codex-plans/claude-prompt-codex-28-cloud-rain-and-darkness.md (this plan), CODEX-ORCHESTRATION.md, CODEX-WEATHER.md
 and DECISIONS.md (latest entries). Build on the working tree; there is a lot of uncommitted plan 26/27 work in
 runtime.ts, arc-ladder.ts, compositor.ts, scene.ts and the scripts. Don't revert or reformat it. Never edit,
 move or delete .als or audio files. Looks-right, redo and source cards stay byte-identical. Publish and deploy

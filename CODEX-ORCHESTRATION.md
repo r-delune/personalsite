@@ -1,5 +1,13 @@
 # Vũ orchestration — implementation checkpoint
 
+## Plan 32 checkpoint — 27 November 2026
+
+Part 1 is complete per Brian's handoff: commits 7238cbe and cd75e3a (amended), checks passed. The current checkout records the amended visibility/Part A commit as 04b8937. Do not repeat the backlog work. Plans 29 and 30 are closed at this checkpoint; their historical visual-review limitations remain recorded below and in their archived plans.
+
+Parts 2–3 are implemented. Brian authorized Codex to run checks directly on 27 November, superseding the manual-check restriction. Use `MIX_PYTHON=/usr/local/bin/python3.11 npm test && npm run check && npm run build`. The full 296-test suite, Astro check and production build passed; a production CSS leak found during artifact inspection was then corrected and the checks rerun before committing. The shared dev bar, worksheet album/checklist links, temporary legacy redirects, link repairs and regression tests are in place. The unused `src/lab/projects/index.astro` had no imports or route registrations and was removed; its image was retained. Retired editor files remain for at least a week after the redirects are introduced. Fourteen plans (16–30; no plan 23 file exists) and eight reports moved to `docs/codex-plans/` and `docs/archive/`; references and report writers follow the new locations. HOW-TO-USE.md explains the tools.
+
+The existing `inputs/catalogue-edits.json` change is Brian's and remains outside this work. No authoring cards, Ableton sets or audio files were changed. Nothing was published or deployed. Part 2 is committed as 42bc30a. Part 3 is committed separately after the same passing checks; Part 4 follows. Test/check/build logs: /tmp/plan32-{tests,check,build}.log. Production output contains no dev-bar styles, markup or script.
+
 Updated 22 November 2026. Private draft work only; nothing published or deployed. This is an incomplete verification checkpoint, not approval of the visual result.
 
 ## Selected recordings

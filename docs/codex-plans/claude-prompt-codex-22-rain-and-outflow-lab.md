@@ -82,10 +82,10 @@ Sliders: amount, angle, wind gust (noise-driven sway), speed, length, layer mix 
 ## Prompt
 
 ```
-Read SPEC.md, DECISIONS.md (D-105 onward, especially D-114), VISUAL-SYSTEM-SPEC.md, CODEX-LOOK.md,
-CODEX-STORYBOARD.md, src/components/stage/{scene,runtime,params,signatures,eclipse,ember,look-pass}.ts,
-src/lab/sky.astro and claude-prompt-codex-22-rain-and-outflow-lab.md (this plan; its sections are the spec).
-Also read claude-prompt-codex-21-faces-and-depth.md for the shared simplex noise chunk: if it doesn't exist
+Read SPEC.md, DECISIONS.md (D-105 onward, especially D-114), VISUAL-SYSTEM-SPEC.md, docs/archive/CODEX-LOOK.md,
+docs/archive/CODEX-STORYBOARD.md, src/components/stage/{scene,runtime,params,signatures,eclipse,ember,look-pass}.ts,
+src/lab/sky.astro and docs/codex-plans/claude-prompt-codex-22-rain-and-outflow-lab.md (this plan; its sections are the spec).
+Also read docs/codex-plans/claude-prompt-codex-21-faces-and-depth.md for the shared simplex noise chunk: if it doesn't exist
 yet, build it here (3D/4D simplex with analytic derivatives, fbm/ridged/billow) so plan 21 reuses it.
 Build on the working tree; don't revert or reformat unrelated changes. Record decisions as the next D-1xx
 entries, PROPOSED first. Commit after each part that passes `npm test` (MIX_PYTHON=/usr/local/bin/python3.11)

@@ -224,7 +224,7 @@ The persistent player includes queue/shuffle, time links, mix resume and Media
 Session integration. Real-device interruption/recovery, host CORS/range behavior
 and listening acceptance remain separate from offline unit and build checks.
 Current implementation and acceptance gaps are recorded in `ROADMAP.md` and
-`EXPERIENCE-REVIEW.md`.
+`docs/archive/EXPERIENCE-REVIEW.md`.
 
 Build an upload from the current working tree with:
 
@@ -244,7 +244,7 @@ CV, PDF and live site remain unchanged.
 
 ## Particle continuity diagnostics
 
-See [Plan E’s report](CONTINUITY-REPORT.md) for the GPU evidence, complete control
+See [Plan E’s report](docs/archive/CONTINUITY-REPORT.md) for the GPU evidence, complete control
 ownership inventory, trial-authoring schema and section comparisons. `/sky`
 shows current control owners. On `/unreleased?debug=1`, press **J** or use
 **Mark jump** to download the recent frame journal and screenshot pair.
@@ -256,4 +256,4 @@ preservation on copies. No catalogue-wide reanalysis is needed for this check.
 
 ### Locator arcs
 
-The [locator convention](docs/locator-convention.md) maps Ableton structure to a five-rung visual arc without per-song look tuning. `npm run storyboards` compiles published inputs; `npm run arcs:report` prints source, rungs, peak and warnings. `/sky?ladder=0|1` compares the old path and the ladder, with a live timeline strip. [CODEX-ARCS.md](CODEX-ARCS.md) records the provisional values, rendered measurements, continuity evidence and listening clips. F1's upstream Ableton/SQLite/planner implementation is a separate repository task.
+The [locator convention](docs/locator-convention.md) maps Ableton structure to a five-rung visual arc without per-song look tuning. `npm run storyboards` compiles published inputs; `npm run arcs:report` prints source, rungs, peak and warnings. `/sky?ladder=0|1` compares the old path and the ladder, with a live timeline strip. [CODEX-ARCS.md](docs/archive/CODEX-ARCS.md) records the provisional values, rendered measurements, continuity evidence and listening clips. F1's upstream Ableton/SQLite/planner implementation is a separate repository task.

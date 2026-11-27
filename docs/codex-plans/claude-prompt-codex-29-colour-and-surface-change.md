@@ -29,8 +29,8 @@ Compiled now (sections / sections with surface / palette):
 ## Prompt
 
 ```
-Read claude-prompt-codex-29-colour-and-surface-change.md (this plan), claude-prompt-codex-28-*.md,
-CODEX-ORCHESTRATION.md, CODEX-LOOK.md, CODEX-FACES.md and DECISIONS.md (latest entries). Build on the working
+Read docs/codex-plans/claude-prompt-codex-29-colour-and-surface-change.md (this plan), claude-prompt-codex-28-*.md,
+CODEX-ORCHESTRATION.md, docs/archive/CODEX-LOOK.md, docs/archive/CODEX-FACES.md and DECISIONS.md (latest entries). Build on the working
 tree; don't revert or reformat unrelated uncommitted work. Never edit, move or delete .als or audio files.
 Looks-right, redo and source cards stay byte-identical. Publish and deploy nothing. Record decisions as the
 next D-1xx entries, PROPOSED first.

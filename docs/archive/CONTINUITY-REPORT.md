@@ -1,6 +1,6 @@
 # Plan E — continuity and authoring report
 
-5 November 2026. Scope: [Plan E](claude/codex-12-continuity.md), using the existing working tree rather than resetting to the baseline commit. No new visual families, default-playthrough implementation, effect registry, catalogue reanalysis, publication or deployment.
+5 November 2026. Scope: [Plan E](../../claude/codex-12-continuity.md), using the existing working tree rather than resetting to the baseline commit. No new visual families, default-playthrough implementation, effect registry, catalogue reanalysis, publication or deployment.
 
 ## Result and evidence
 
@@ -8,19 +8,19 @@
 
 Brian's screenshots from 00:18–00:19 show an unintended rendering regression: a flattened globe with radial wedges and excessive haze. Forcing `uAspect = 1` and `uViewport = (1, 1)` in the current diagnostic scene reproduces that distinctive appearance. The compositor's initial control snapshots could overwrite renderer dimensions during implementation. The delivered code excludes aspect, viewport and DPR from those snapshots, retaining renderer ownership through ordinary composition and outgoing handoffs. This was not an authored look or an approved aesthetic change.
 
-The current scene was checked on the homepage and with Doing The 66's real score/storyboard at 145 s. Both show a round planet. A regression test now exercises initial sizing and subsequent desktop/phone resizes through both composition copies. Six continuity tests pass. Local comparison images: [forced stale dimensions](artifacts/continuity/viewport-regression/forced-stale-viewport.png), [current playback](artifacts/continuity/viewport-regression/current-doing-the-66-145s.png), [current homepage](artifacts/continuity/viewport-regression/current-home.png). The forced diagnostic capture is a reproduction, not a historical screenshot of the intermediate code.
+The current scene was checked on the homepage and with Doing The 66's real score/storyboard at 145 s. Both show a round planet. A regression test now exercises initial sizing and subsequent desktop/phone resizes through both composition copies. Six continuity tests pass. Local comparison images: [forced stale dimensions](../../artifacts/continuity/viewport-regression/forced-stale-viewport.png), [current playback](../../artifacts/continuity/viewport-regression/current-doing-the-66-145s.png), [current homepage](../../artifacts/continuity/viewport-regression/current-home.png). The forced diagnostic capture is a reproduction, not a historical screenshot of the intermediate code.
 
 The final GPU matrix reports **zero detected visible teleports in 152 configurations**, sampling 2,000 stable particle IDs at modelled 30 and 60 Hz. Twelve injected 100/400 ms stalls are reported separately. Additional camera-compensated lifecycle checks cover resize, delayed changed plans and item changes on both trials and the synthetic fixture.
 
 | Input | Final matrix configurations | Teleport flags | Injected stalls | Raw summary |
 |---|---:|---:|---:|---|
-| Synthetic fixture | 46 | 0 | 4 | [accepted synthetic](artifacts/continuity/accepted-2026-11-05T01-20-36-927Z/summary.json) |
-| Electro | 44 | 0 | 4 | [accepted Electro](artifacts/continuity/accepted-2026-11-05T01-20-40-803Z/summary.json) |
-| Monica3 | 62 | 0 | 4 | [accepted Monica3](artifacts/continuity/accepted-2026-11-05T01-20-44-690Z/summary.json) |
+| Synthetic fixture | 46 | 0 | 4 | [accepted synthetic](../../artifacts/continuity/accepted-2026-11-05T01-20-36-927Z/summary.json) |
+| Electro | 44 | 0 | 4 | [accepted Electro](../../artifacts/continuity/accepted-2026-11-05T01-20-40-803Z/summary.json) |
+| Monica3 | 62 | 0 | 4 | [accepted Monica3](../../artifacts/continuity/accepted-2026-11-05T01-20-44-690Z/summary.json) |
 
 The matrix includes streams 0/.2/.4/.65/.85/1, a continuous sweep/reversal, every section boundary, authored hits, actual glyph assembly/release, exclusion edges, debris-ring motion, storm/rain/river, pause, buffering, repeated seeks and quality changes down/up. This includes Electro’s LIGHTS OFF/CRESCENDO and Monica3’s exact 277.280143/317.793103 s boundaries.
 
-[Trial lifecycle evidence](artifacts/continuity/lifecycle-2026-11-05T01-11-28-623Z/summary.json) and [synthetic lifecycle evidence](artifacts/continuity/lifecycle-2026-11-05T01-14-59-875Z/summary.json) report zero teleport flags in their 18 configurations. Repeated settled seeks to 100 s from different starting positions produced exactly equal sampled screen coordinates, opacity and luminance. The JSON retains velocity-stop flags during interruptions; these are not relabelled as teleports.
+[Trial lifecycle evidence](../../artifacts/continuity/lifecycle-2026-11-05T01-11-28-623Z/summary.json) and [synthetic lifecycle evidence](../../artifacts/continuity/lifecycle-2026-11-05T01-14-59-875Z/summary.json) report zero teleport flags in their 18 configurations. Repeated settled seeks to 100 s from different starting positions produced exactly equal sampled screen coordinates, opacity and luminance. The JSON retains velocity-stop flags during interruptions; these are not relabelled as teleports.
 
 ### Baseline
 
@@ -30,9 +30,9 @@ Original source and working-tree diff were preserved privately under `.local-tra
 - `before-final-2026-11-04T17-10-14-993Z` — Monica3.
 - `before-final-2026-11-04T17-10-21-949Z` — synthetic.
 
-Re-evaluating their held-stream positions with the final displacement detector gives **567 / 547 / 559 flags**, respectively: 1,673 total. Stream-off cases have zero flags. Visibility is deliberately conservative before opaque-body occlusion, so this is a count of GPU diagnostic flags, not a claim that a listener saw 1,673 separate jumps. See [the baseline reanalysis](artifacts/continuity/comparison-1793840464439.json).
+Re-evaluating their held-stream positions with the final displacement detector gives **567 / 547 / 559 flags**, respectively: 1,673 total. Stream-off cases have zero flags. Visibility is deliberately conservative before opaque-body occlusion, so this is a count of GPU diagnostic flags, not a claim that a listener saw 1,673 separate jumps. See [the baseline reanalysis](../../artifacts/continuity/comparison-1793840464439.json).
 
-A later synthetic run exposed one additional surface step at 51.133333 s: a hit pressure ripple was removed at settle expiry while its displacement was nonzero. Its [failing run](artifacts/continuity/final-2026-11-05T00-54-33-919Z/summary.json), [targeted C1 repair verification](artifacts/continuity/hit-tail-c1-2026-11-05T01-03-52-579Z/summary.json), and final zero-flag matrix are all retained.
+A later synthetic run exposed one additional surface step at 51.133333 s: a hit pressure ripple was removed at settle expiry while its displacement was nonzero. Its [failing run](../../artifacts/continuity/final-2026-11-05T00-54-33-919Z/summary.json), [targeted C1 repair verification](../../artifacts/continuity/hit-tail-c1-2026-11-05T01-03-52-579Z/summary.json), and final zero-flag matrix are all retained.
 
 ### What the probe measures
 
@@ -77,7 +77,7 @@ Reduced motion uses two static updates through zero contribution rather than lea
 | Phases / events | Integrated phases beside native envelopes | Native positional phases; bounded native events with seek replay suppression. |
 | Visibility / resources | Renderer lifecycle plus runtime targets | Renderer owns soft masks, ranges and resource readiness; compositor supplies resolved targets. |
 
-The [complete 96-entry inventory](artifacts/continuity/ownership.csv) lists stage and lens uniforms, writers, clocks and rules. The sky overlay reports the current source winner per channel; the journal records those winners beside final renderer values. Dev preview toggles and phase-parameter edits also enter an explicit handoff.
+The [complete 96-entry inventory](../../artifacts/continuity/ownership.csv) lists stage and lens uniforms, writers, clocks and rules. The sky overlay reports the current source winner per channel; the journal records those winners beside final renderer values. Dev preview toggles and phase-parameter edits also enter an explicit handoff.
 
 ## Protected authoring
 
@@ -88,7 +88,7 @@ Private recovered files:
 
 Both contain source identities, current master/ALS hashes, musical quarter-note positions, exact seconds, BPM, export origin/status, stable anchor IDs, poses and explicit opt-outs. Bar-1 origin still needs listening confirmation. Private source paths occur only in these ignored local files.
 
-The [versioned schema](schemas/track-authoring-v1.schema.json) and [synthetic example](tests/fixtures/track-authoring.json) are shareable. The shared storyboard compiler merges reviewed channels over analysis and refuses stale, invalid or oversized output. It never drops required sections to meet 6 KiB. Measured compact sizes are **Electro 2,805 bytes; Monica3 4,912 bytes** (the earlier spec’s 4,907-byte figure was stale).
+The [versioned schema](../../schemas/track-authoring-v1.schema.json) and [synthetic example](../../tests/fixtures/track-authoring.json) are shareable. The shared storyboard compiler merges reviewed channels over analysis and refuses stale, invalid or oversized output. It never drops required sections to meet 6 KiB. Measured compact sizes are **Electro 2,805 bytes; Monica3 4,912 bytes** (the earlier spec’s 4,907-byte figure was stale).
 
 `local:analyze` discovers authoring by track identity, verifies master/ALS hashes before using it, and preserves authored opt-outs. Complete immutable bundles are written before the manifest is atomically switched. A missing previously declared authoring file also refuses replacement.
 
@@ -98,11 +98,11 @@ The [versioned schema](schemas/track-authoring-v1.schema.json) and [synthetic ex
 
 ## Section comparisons and performance
 
-[Open the section gallery](artifacts/continuity/review.html). All seven Electro and sixteen Monica3 sections have before/after images. The original whole-runtime baseline is retained with its lab overlay; it used the lab score, so its lighting/density comparison is limited. A second canvas-only A/B isolates original versus repaired particle shaders under identical controls and matching analysis.
+[Open the section gallery](../../artifacts/continuity/review.html). All seven Electro and sixteen Monica3 sections have before/after images. The original whole-runtime baseline is retained with its lab overlay; it used the lab score, so its lighting/density comparison is limited. A second canvas-only A/B isolates original versus repaired particle shaders under identical controls and matching analysis.
 
 Observed changes: full-path stream members replace partly displaced orbit grains, so dust distribution and apparent density differ. Glyph assembly/release now fades ownership instead of flying through an orbit/target mixture. Clock reconstruction changes historical phase offsets. The palettes, flow signs, face-glow settings, globe focal point, restrained breakdown wash and chorus return remain. These stills and schema checks establish preservation of choices, not artistic approval.
 
-[Paired GPU raw data](artifacts/continuity/cost-2026-11-05T01-06-24-701Z.json) and [standard-median analysis](artifacts/continuity/cost-analysis.json): Apple M1/ANGLE Metal, 1200×900, DPR 1, six interleaved original/repaired shader pairs, 2 s blocks with .5 s discarded. Each condition retains **6 draw calls and 247,000 submitted points**. Observed median paired GPU change: **+0.737 ms**; paired p95 change: **+1.047 ms**; median-pair range **−1.597 to +2.145 ms**. This is noisy workstation evidence, not a no-cost claim or phone certification. An earlier contended GPU capture is separately retained and not used for this result.
+[Paired GPU raw data](../../artifacts/continuity/cost-2026-11-05T01-06-24-701Z.json) and [standard-median analysis](../../artifacts/continuity/cost-analysis.json): Apple M1/ANGLE Metal, 1200×900, DPR 1, six interleaved original/repaired shader pairs, 2 s blocks with .5 s discarded. Each condition retains **6 draw calls and 247,000 submitted points**. Observed median paired GPU change: **+0.737 ms**; paired p95 change: **+1.047 ms**; median-pair range **−1.597 to +2.145 ms**. This is noisy workstation evidence, not a no-cost claim or phone certification. An earlier contended GPU capture is separately retained and not used for this result.
 
 Production adds no draw pass. Native tables prepare at data load; compositor/journal storage and copy operations prepare once. The new production sampling/composition path has no recurring allocations by source inspection. No heap-allocation profile was recorded. GPU diagnostic targets and screenshot copies are opt-in and excluded from the paired cost path.
 
@@ -141,4 +141,4 @@ interface SketchV1 {
 
 Persistent section state, phase integrals and transient envelopes stay separate. Validate bounds/ownership, resource readiness, quality/reduced-motion fallback, selector fades and seek reconstruction before accepting a sketch. Preserve last-good authored data on unsupported types. Implement the default and registry only in a later plan after Brian reviews the repaired trials.
 
-Decisions: D-101/D-100 are proposed first; D-099 through D-096 record implementation and evidence in [DECISIONS.md](DECISIONS.md).
+Decisions: D-101/D-100 are proposed first; D-099 through D-096 record implementation and evidence in [DECISIONS.md](../../DECISIONS.md).

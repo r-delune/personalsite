@@ -76,7 +76,7 @@ Conditional ideas without code are “not started”, irrespective of trigger st
 | Musical variety gaps | Partly done; report generator exists; post-section-hit listening review outstanding | `scripts/visuals-variety.mjs`, `scripts/director-score.mjs`, `public/data/storyboards/` | Partially; listening requires audio |
 | Wind/exclusion cost | Partly done; existing protection/wind implementation and profiling scripts, isolated improvement not established | `src/components/stage/scene.ts`, `scripts/profile-director-channels.mjs` | Needs GPU measurements |
 | Later reveals | Partly done; timed director windows exist, desired tuning not accepted | `src/components/stage/{director,scene}.ts`, `scripts/director-score.mjs` | Partially; audio/visual review |
-| Rare chorus/globe-break | Not started; proposal only, no named light-break implementation | `EXPERIENCE-REVIEW.md`, `src/components/stage/{director,scene}.ts` | Needs authored cues/audio/visual/GPU acceptance |
+| Rare chorus/globe-break | Not started; proposal only, no named light-break implementation | `docs/archive/EXPERIENCE-REVIEW.md`, `src/components/stage/{director,scene}.ts` | Needs authored cues/audio/visual/GPU acceptance |
 
 ## Verification boundary — completed follow-up
 

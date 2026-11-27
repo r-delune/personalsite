@@ -1,3 +1,7 @@
+Part 1 is done: commits 7238cbe and cd75e3a (amended), checks passed. Start at Part 2.
+
+Execution update from Brian, 27 November: Codex runs tests, check and build itself from now on; this supersedes the manual-check instructions below. Use MIX_PYTHON=/usr/local/bin/python3.11 for the suite on this Mac.
+
 # Codex plan 32: Tidy up the dev tools, commit the backlog, then finish plan 31's rain
 
 _Written by Claude, 2026-11-26, for Brian. He asked: is /sky still working, do we still need /albums now the worksheet does everything, where should links point, what can be cleaned up, and what's next for Codex._

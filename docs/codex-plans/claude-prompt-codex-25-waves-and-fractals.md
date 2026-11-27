@@ -142,8 +142,8 @@ Storyboard additions are additive and compact (`waves: [[at, stage, cRegion]]`, 
 ## Prompt
 
 ```
-Read claude-prompt-codex-25-waves-and-fractals.md (this plan is the spec), CODEX-WEATHER.md,
-CODEX-FACES.md, CODEX-FIRST-IMPRESSION.md, DECISIONS.md (D-114 onward), claude-prompt-codex-21-faces-and-depth.md,
+Read docs/codex-plans/claude-prompt-codex-25-waves-and-fractals.md (this plan is the spec), CODEX-WEATHER.md,
+docs/archive/CODEX-FACES.md, docs/archive/CODEX-FIRST-IMPRESSION.md, DECISIONS.md (D-114 onward), docs/codex-plans/claude-prompt-codex-21-faces-and-depth.md,
 src/components/stage/{scene,runtime,params,arc-ladder,storyboard,signatures,eclipse}.ts, the weather lab code
 and src/lab/weather*, .local-tracks/authoring/outhere-dn2-relinked.json and album-vu.json. Build on the working
 tree; don't revert or reformat unrelated changes. Record decisions as the next D-1xx entries, PROPOSED first.

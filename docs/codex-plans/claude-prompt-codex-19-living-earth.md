@@ -16,9 +16,9 @@ The earth face looks alive at all times and breathes subtly with the music: clou
 ## Prompt
 
 ```
-Read SPEC.md, DECISIONS.md (D-105–D-111), VISUAL-SYSTEM-SPEC.md, CODEX-LOOK.md, CODEX-FLOW.md,
+Read SPEC.md, DECISIONS.md (D-105–D-111), VISUAL-SYSTEM-SPEC.md, docs/archive/CODEX-LOOK.md, CODEX-FLOW.md,
 src/components/stage/scene.ts, runtime.ts, params.ts, look-pass.ts, flow.ts, and
-claude-prompt-codex-19-living-earth.md. Record decisions as the next D-1xx entries.
+docs/codex-plans/claude-prompt-codex-19-living-earth.md. Record decisions as the next D-1xx entries.
 No new render passes, framebuffers or draw calls; points-only, as now. Keep reduced motion,
 the paused-still path (D-108), text exclusions and the D-063 text ceiling exactly as they are.
 

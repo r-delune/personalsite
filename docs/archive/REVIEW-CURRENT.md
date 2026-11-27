@@ -3,7 +3,7 @@
 Resolution: findings below describe v1.0 and were addressed in `SPEC.md` v1.1, with Brian's approval, through D-020–D-025. Retained as review history. Documentation changes do not establish runtime or media-host verification.
 
 Reviewed: 30 October 2026.
-Inputs: `SPEC.md` v1.0, `DECISIONS.md`, `ROADMAP.md`, and the referenced local showcase contract, fixtures, and production visibility helper. This review is read-only with respect to those source documents. `REVIEW.md` remains the historical review of the earlier Claude spec.
+Inputs: `SPEC.md` v1.0, `DECISIONS.md`, `ROADMAP.md`, and the referenced local showcase contract, fixtures, and production visibility helper. This review is read-only with respect to those source documents. `docs/archive/REVIEW.md` remains the historical review of the earlier Claude spec.
 
 ## Assessment
 
