@@ -13,6 +13,7 @@ import {
   SKY_EXCLUSIONS,
   parentRoute,
   skyGesture,
+  shouldEnterAV,
 } from "./listening-state";
 export const $ui = atom<UIMode>("browse");
 export const $playMode = atom(false);
@@ -269,9 +270,11 @@ export function bindPlayMode() {
     wasPlaying = s.playing;
     syncMode();
     const context=`${currentTrack()?.href}|${currentTrack()?.experience}`;
-    if (context!==previousContext && $playMode.get() && currentTrack()?.experience === "audio") exitPlayMode();
+    const switched = context!==previousContext;
+    if (switched && $playMode.get() && currentTrack()?.experience === "audio") exitPlayMode();
     previousContext=context;
-    if (started && currentTrack()?.experience === "audiovisual" && !document.hidden && !document.querySelector(`${FORM_FIELDS},[data-audio-preview]`)) enterPlayMode();
+    // Enter on a fresh start, or when an already-playing player switches into an AV album.
+    if (shouldEnterAV(s.playing, started, switched, $playMode.get(), currentTrack()?.experience) && !document.hidden && !document.querySelector(`${FORM_FIELDS},[data-audio-preview]`)) enterPlayMode();
     if($playMode.get()&&!s.playing&&!s.pending)wakeHud();
   });
   // Keep the default menu visible throughout playback.

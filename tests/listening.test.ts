@@ -84,3 +84,10 @@ test("errors remain queued until explicitly dismissed when newer messages arrive
   assert.equal(queue[0].id, "error");
   assert.equal(queue.slice(-2).length, 2);
 });
+import { shouldEnterAV } from '../src/lib/listening-state.ts';
+test('AV entry handles fresh starts and album switches during uninterrupted playback', () => {
+  assert.equal(shouldEnterAV(true, true, false, false, 'audiovisual'), true);
+  assert.equal(shouldEnterAV(true, false, true, false, 'audiovisual'), true);
+  for (const args of [[true,false,false,false,'audiovisual'],[false,false,true,false,'audiovisual'],[true,false,true,true,'audiovisual'],[true,true,true,false,'audio']] as const)
+    assert.equal(shouldEnterAV(args[0],args[1],args[2],args[3],args[4]), false);
+});
