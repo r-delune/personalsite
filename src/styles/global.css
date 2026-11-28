@@ -42,6 +42,11 @@ a,
 button {
   touch-action: manipulation;
 }
+/* Pointer focus should not inherit a browser/transition outline; keyboard
+   navigation retains the focus-visible ring below. */
+a:focus:not(:focus-visible) {
+  outline: none;
+}
 button:focus-visible,
 a:focus-visible,
 input:focus-visible {

@@ -461,7 +461,7 @@ html:has(.about-page) {
   grid-template-columns: 168px minmax(0, 1fr);
   gap: 40px;
   align-items: start;
-  margin-bottom: 56px;
+  margin-bottom: 28px;
 }
 .about-hero .about-portrait {
   width: 168px;
@@ -521,7 +521,7 @@ html:has(.about-page) {
   .about-hero {
     grid-template-columns: 1fr;
     gap: 20px;
-    margin-bottom: 40px;
+    margin-bottom: 20px;
   }
   .about-hero .about-portrait {
     width: 88px;
@@ -580,20 +580,24 @@ html:has(.about-page) {
 .about-cv .work-intro {
   display: none;
 }
-/* About: contact links under the portrait (19 Nov 2026). */
+/* Contact and CV links share one wrapping row under the bio. */
 .about-contact-links {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-top: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  margin-top: 12px;
   font-size: 12px;
 }
-.about-contact-links a {
+.about-contact-links a,
+.about-contact-links .text-control {
+  font-size: inherit;
   color: #b1c4dc;
   padding-block: 4px;
   overflow-wrap: anywhere;
 }
-.about-contact-links a:hover {
+.about-contact-links a:hover,
+.about-contact-links .text-control:hover {
   color: var(--accent);
 }
 .about-contact-links a:focus-visible {
@@ -635,4 +639,16 @@ html:has(.about-page) {
   .about-cta {
     display: none;
   }
+}
+
+/* Match the accordion edge to the bio's column after the portrait and gutter. */
+.about-cv {
+  margin-left: 208px;
+}
+@media (max-width: 767px) {
+  .about-cv { margin-left: 0; }
+}
+@media print {
+  .about-cv { margin-left: 0; }
+  .about-contact-links { display: none; }
 }

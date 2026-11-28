@@ -11,43 +11,48 @@ const external = { target: "_blank", rel: "noreferrer" };
     <header id="bio" data-stage-exclude class="about-hero" aria-labelledby="about-title">
       <div class="about-side">
         <img class="about-portrait" src="/images/brian-portrait.jpg" width="256" height="256" alt="Brían Diolún" />
-        <nav id="contact" class="about-contact-links" aria-label="Contact">
-          <a href={`mailto:${cv.contact.email}`}>{cv.contact.email}</a>
-          <a href={cv.contact.linkedin} {...external}>LinkedIn ↗</a>
-          {cv.contact.github && <a href={cv.contact.github} {...external}>GitHub ↗</a>}
-          <a href="https://www.mixcloud.com/brian-diolun/" {...external}>Mixcloud ↗</a>
-          <a href="https://soundcloud.com/brian-d/" {...external}>SoundCloud ↗</a>
-        </nav>
       </div>
       <div class="about-hero-copy">
         <h1 id="about-title" class="page-title">About</h1>
         <p class="about-lede">
-          Hey, I’m Brían 👋 I build software, make music, and love endurance challenges, running
-          in particular.
+          Hey, I'm Brían 👋 Welcome to my little corner of the web.
         </p>
         <p class="about-lede">
-          I work under my consultancy,{" "}
-          <a href={cv.contact.consultancy} {...external}>rdelune ↗</a>, helping teams with software,
-          privacy and AI governance. Before that I led engineering on CommPAL and MyUSE at
-          University College Cork.
+          I've been pulling technology apart since I was young. This is where my side projects,
+          music and experiments finally get a home.
         </p>
         <p class="about-lede">
-          I’ve spent years working in the arts too, and I’m open to commissions in sound,
-          installations and audiovisual work.
+          By day I run <a href="https://rdelune.dev" {...external}>rdelune</a>, helping teams with
+          software, privacy and AI governance. I choose work that does some good over work that
+          just pays, and I care that everything I make, professional or creative, comes from an
+          honest place.
+        </p>
+        <p class="about-lede">
+          I've spent years in the arts too, and I'm open to commissions in sound, installations
+          and audiovisual work. If you have an idea, get in touch :)
         </p>
         <p class="about-cta">
-          <a class="service-action" href={`mailto:${cv.contact.email}?subject=${encodeURIComponent("Commission enquiry")}`}>Get in touch →</a>
+          <Fragment set:html="<!--email_off-->" />
+          <a class="service-action" href={`mailto:${encodeURIComponent(cv.contact.email)}?subject=${encodeURIComponent("Commission enquiry")}`}>Get in touch →</a>
+          <Fragment set:html="<!--/email_off-->" />
           <a class="service-action" href="/projects">See my projects →</a>
         </p>
+        <nav id="contact" class="about-contact-links" aria-label="Contact and CV">
+          <Fragment set:html="<!--email_off-->" />
+          <a href={`mailto:${encodeURIComponent(cv.contact.email)}`}>{cv.contact.email}</a>
+          <Fragment set:html="<!--/email_off-->" />
+          <a href={cv.contact.linkedin} {...external}>LinkedIn ↗</a>
+          {cv.contact.github && <a href={cv.contact.github} {...external}>GitHub ↗</a>}
+          <a href="https://www.mixcloud.com/brian-diolun/" {...external}>Mixcloud ↗</a>
+          <a href="https://soundcloud.com/brian-d/" {...external}>SoundCloud ↗</a>
+          {cv.contact.pdf && <a href={cv.contact.pdf} download>CV (PDF) ↓</a>}
+          <button class="text-control" data-print>Print CV</button>
+        </nav>
       </div>
     </header>
 
     <section id="cv" data-stage-exclude class="about-cv" aria-label="CV">
-      <p id="work" class="about-aside about-cv-actions">
-        {cv.contact.pdf && <a href={cv.contact.pdf} download>CV (PDF) ↓</a>}
-        <button class="text-control" data-print>Print CV</button>
-      </p>
-      <CV />
+      <div id="work"><CV /></div>
     </section>
 
   </div>
