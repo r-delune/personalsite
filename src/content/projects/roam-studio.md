@@ -15,6 +15,6 @@ links:
 
 I built Roam Studio to organise my own music library: scattered projects, missing samples, and renders whose names stopped meaning anything a long time ago.
 
-It brings projects and audio together into songs, tracks progress with statuses, tags and notes, and helps shape albums with a DAW-style sequencing timeline. Everything stays on your machine.
+It groups projects and audio into songs, tracks progress with statuses, tags and notes, and has a DAW-style timeline for sequencing albums.
 
-Currently in macOS beta, with early access available by request. No cloud, accounts or subscriptions.
+It’s in beta on macOS and you can ask me for early access. It runs locally, so there are no accounts or subscriptions.

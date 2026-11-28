@@ -16,4 +16,4 @@ links:
 
 After years building research and health-tech platforms, I started rdelune to work directly with teams on architecture, privacy and EU AI Act readiness, before a launch, a customer security review or a raise.
 
-I’m building the practice around the work I like doing: turning an early idea into useful software, asking difficult questions before they become expensive, and treating privacy as part of how a product works.
+The work I like most is turning an early idea into software people use, and building privacy into how a product works from the start.

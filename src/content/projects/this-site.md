@@ -1,8 +1,8 @@
 ---
 title: rdeluna
 slug: this-site
-summary: A home for my music, and an experiment of its own.
-kind: Audiovisual website
+summary: A music visualiser for my own tracks and DJ mixes.
+kind: Music visualiser
 status: Ongoing
 cover: ./this-site.webp
 coverAlt: The site's particle globe at rest on the home page

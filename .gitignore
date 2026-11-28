@@ -72,3 +72,7 @@ playwright-report/
 /artifacts/plan*/
 /artifacts/orchestration/
 /artifacts/project-refresh/
+wip-page/
+
+# Empty tool mount folders.
+_tmp_*/

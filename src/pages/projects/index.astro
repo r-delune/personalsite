@@ -18,7 +18,6 @@ const sections = [
   <div class="page-column inner-page reading-page projects-page">
     <header data-stage-exclude class="projects-intro">
       <h1 class="page-title">Projects</h1>
-      <p class="lede">Things I’ve built, things I’m making, and a few trails along the way.</p>
     </header>
     {sections.map(section => (
       <section data-stage-exclude aria-labelledby={`${section.id}-title`}>
@@ -34,7 +33,6 @@ const sections = [
 <style>
   .projects-page { max-width: 880px; }
   .projects-intro { margin-bottom: 48px; }
-  .lede { max-width: 540px; font-size: 18px; line-height: 1.7; color: #bbc4d0; margin-top: 16px; }
   section + section { margin-top: 56px; }
   .group-title { margin: 0 0 12px; color: var(--fg-dim); letter-spacing: .12em; font-size: 11px; font-weight: inherit; text-transform: uppercase; }
   .group-intro { color: #aab5c4; font-size: 14px; line-height: 1.7; margin: 0 0 20px; }
