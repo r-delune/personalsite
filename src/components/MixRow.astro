@@ -34,7 +34,7 @@ const { mix, index } = Astro.props as {
   </a>
   <span class="mix-series micro">{mix.series || "·"}</span>
   <span class="micro mix-year">
-    {mix.year ? `${mix.dateApprox ? "c. " : ""}${mix.year}` : "TODO(copy)"}
+    {mix.year ? `${mix.dateApprox ? "c. " : ""}${mix.year}` : "Year unknown"}
   </span>
   <span class="micro mix-duration">{time(mix.duration)}</span>
   {mix.src ? <button

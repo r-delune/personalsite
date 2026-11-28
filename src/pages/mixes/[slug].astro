@@ -37,7 +37,7 @@ const names = ((mix as { trackNames?: { artist: string; title: string; at?: numb
           {mix.title}
         </h1>
         <p data-stage-exclude class="micro route-body">
-          {mix.year || "TODO(copy)"} · {time(mix.duration)} ·{" "}
+          {mix.year || "Year unknown"} · {time(mix.duration)} ·{" "}
           {mix.series || "·"}
         </p>
         {mix.sourceVersionNote && <p class="route-body">{mix.sourceVersionNote}</p>}
