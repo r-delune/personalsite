@@ -95,7 +95,7 @@ export async function weatherWorkbench(req,res,url,root=process.cwd()){
    if(!album)throw Object.assign(Error('Album not found or has no playable tracks.'),{status:404});
    const media=await Promise.all(album.tracks.filter(t=>!t.name_only&&t.r2_url).map(async t=>{
     const row=await weatherRow(`site:${t.id}`,root);
-    return {...weatherView(row).media,reviewId:row.id,href:`/music/${albumSlug(album.name)}`,experience:albumExperience(album.name,edits)};
+    return {...weatherView(row).media,reviewId:row.id,href:`/music/${albumSlug(album.name)}`,experience:albumExperience(album.name,edits,{dev:true})};
    }));
    return res.end(JSON.stringify({media}));
   }

@@ -9,12 +9,15 @@ export const getStaticPaths = async () =>
 const release = import.meta.env.DEV
   ? (await getReleases()).find(item => item.slug === Astro.params.slug) || Astro.props.release
   : Astro.props.release;
+const comingSoon = release.experience === "coming-soon";
+const comingSoonCopy = "Vũ is a visual album. The full audiovisual release is coming soon.";
 ---
 
 <Shell
   title={`${release.title} · Brían Diolún`}
   section="music"
-  description={release.description || `Listen to ${release.title} by ${release.artist}. ${release.listing.length} tracks${release.year ? ` · ${release.year}` : ""}.`}
+  description={comingSoon ? comingSoonCopy : release.description || `Listen to ${release.title} by ${release.artist}. ${release.listing.length} tracks${release.year ? ` · ${release.year}` : ""}.`}
+  hidePlayer={comingSoon}
   image={release.artwork}
 >
   <div class="page-column inner-page album-page" data-release-href={`/music/${release.slug}`} data-panel>
@@ -35,19 +38,20 @@ const release = import.meta.env.DEV
             {release.title}
           </h1>
           <p data-stage-exclude class="micro route-body">
-            {release.artist} · {release.year} · {release.listing.length} TRACKS
+            {comingSoon ? "Visual album · coming soon" : `${release.artist} · ${release.year} · ${release.listing.length} TRACKS`}
           </p>
-          {release.description && <p data-stage-exclude class="album-description">{release.description}</p>}
-          {release.tracks.length > 0 ? (
+          {comingSoon && <p data-stage-exclude class="album-description">{comingSoonCopy}</p>}
+          {!comingSoon && release.description && <p data-stage-exclude class="album-description">{release.description}</p>}
+          {!comingSoon && (release.tracks.length > 0 ? (
             <button class="primary-action" data-track-id={release.tracks[0].id}>
               <span data-play-glyph>▶</span>Play release
             </button>
           ) : (
             <button class="primary-action" disabled>Not out yet</button>
-          )}
+          ))}
         </div>
       </div>
-      <div data-stage-exclude class="track-list">
+      {!comingSoon && <div data-stage-exclude class="track-list">
         {release.listing.map((track, i) => track.nameOnly ? (
           <div class="track-row is-name-only" aria-disabled="true">
             <span class="micro">{String(i + 1).padStart(2, "0")}</span>
@@ -63,7 +67,7 @@ const release = import.meta.env.DEV
             <span data-play-glyph>▶</span>
           </button>
         ))}
-      </div>
+      </div>}
     </div>
   </div>
 </Shell>

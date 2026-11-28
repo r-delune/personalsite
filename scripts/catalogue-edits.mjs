@@ -415,7 +415,7 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
         fail(422, "Keep at least one album on the site.");
     } else if (input.action === "experience") {
       album(input.album);
-      if (!["audio", "audiovisual"].includes(input.experience)) fail(422, "Choose audio or audiovisual.");
+      if (!["audio", "audiovisual", "coming-soon"].includes(input.experience)) fail(422, "Choose audio, audiovisual or coming-soon.");
       entry(input.album).experience = input.experience;
       action = `experience:${input.album}`;
     } else if (input.action === "describe") {

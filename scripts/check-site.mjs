@@ -4,7 +4,7 @@ import { join, relative } from "node:path";
 import { htmlFiles } from "./launch-assets.mjs";
 import { siteOrigin } from "./site-config.mjs";
 import { projectShowcase, albumSlug } from "./showcase.mjs";
-import { applyCatalogueEdits } from "./catalogue-apply.mjs";
+import { applyCatalogueEdits, albumExperience } from "./catalogue-apply.mjs";
 import { writingStore, readinessProblem, unfinished } from "./writing-desk.mjs";
 
 const preview = process.argv.includes("--preview");
@@ -31,6 +31,10 @@ for (const album of showcase.albums) {
   const slug = albumSlug(album.name);
   const html = await readFile(join(root, `music/${slug}.html`), "utf8");
   await stat(join(root, `artwork/optimized/${slug}.webp`));
+  if (albumExperience(album.name, catalogueEdits) === 'coming-soon') {
+    assert(html.includes('Visual album · coming soon'));
+    assert(!html.includes('data-track-id='), 'Coming-soon release has playback controls');
+  }
   for (const track of album.tracks)
     if (track.name_only) assert(!html.includes(`data-track-id="${track.id}"`), `${album.name}: name-only track ${track.id} is playable`);
     else assert(html.includes(`data-track-id="${track.id}"`), `${album.name}: missing published track ${track.id}`);

@@ -27,6 +27,7 @@ interface Props {
   description?: string;
   image?: string;
   noindex?: boolean;
+  hidePlayer?: boolean;
   article?: { datePublished: string; headline: string };
 }
 const descriptions: Record<string, string> = {
@@ -38,7 +39,7 @@ const descriptions: Record<string, string> = {
   projects: "Things Brían Diolún is building and exploring across software, privacy and music.",
   about: "About Brían Diolún: musician, DJ as Roam, and software consultant at rdelune.",
 };
-const { title = "Brían Diolún · rdeluna", section = "home", description = descriptions[section] || descriptions.home, image = "/social/default.png", noindex = false, article, redirectTo } = Astro.props;
+const { title = "Brían Diolún · rdeluna", section = "home", description = descriptions[section] || descriptions.home, image = "/social/default.png", noindex = false, article, redirectTo, hidePlayer = false } = Astro.props;
 // Astro.site can come through empty (e.g. a dev server started before the
 // config changed); fall back to the same production origin the config uses.
 const siteBase = Astro.site ?? new URL(siteOrigin(import.meta.env.PUBLIC_SITE_URL || undefined));
@@ -252,7 +253,7 @@ if (import.meta.env.DEV) {
       type="application/json"
       set:html={JSON.stringify(pageMedia).replaceAll("<", "\\u003c")}
     />
-    <Player home={section === "home"} client:load transition:persist="player" transition:persist-props transition:name="player" />
+    {!hidePlayer && <Player home={section === "home"} client:load transition:persist="player" transition:persist-props transition:name="player" />}
     <script>
       import { bindPlayback, playTrack, getMedia, registerDevMedia, $player } from "../lib/player";
       import { bindAppNavigation } from "../lib/navigation";

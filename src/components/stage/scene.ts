@@ -35,7 +35,7 @@ import { FLOW_GLSL, flowVolume } from './flow.ts';
 import { FACE_NOISE_GLSL } from "./face-noise.ts";
 import { WEATHER_TRANSITION_GLSL as WEATHER_GLSL, WEATHER_TRANSITION_BODY as WEATHER_BODY, WEATHER_TRANSITION_COMPOSITE as WEATHER_COMPOSITE, WEATHER_TRANSITION_FRONT as WEATHER_FRONT } from "./weather-transition-glsl.ts";
 import {WAVE_FIELD_FRAGMENT} from "./wave-field";
-import { FACES_GLSL } from "./faces.ts";
+import { FACES_GLSL as DEV_FACES_GLSL } from "./faces.ts";
 
 const linear = (hex: string) => new Color(hex); // three converts sRGB hex → linear
 
@@ -178,6 +178,13 @@ function makeUniforms(mobile: boolean, flow = false) {
 }
 export type StageUniforms = ReturnType<typeof makeUniforms>;
 
+// Vũ's private face renderer stays in the development build only.
+const FACES_GLSL = import.meta.env?.DEV !== false ? DEV_FACES_GLSL : `
+uniform vec4 uFace,uFaceMod,uFaceParams;
+uniform float uFaceClock,uFaceEnabled,uCurlEnabled,uFaceNoise;
+vec4 faceLight(vec3 p,float d,float m,vec3 s,vec4 b,vec4 t){return vec4(0.);}
+vec4 faceComposite(vec3 p,float n,float t,float d,vec4 b){return vec4(0.);}
+`;
 const COMMON = /* glsl */ `
 ${FLOW_GLSL}
 uniform float uAspect, uDpr, uRadius, uCalm, uMotion, uExclPad;

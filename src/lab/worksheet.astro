@@ -103,7 +103,7 @@ export const prerender = false;
   type Track = { weatherCount?:number; id: string; title: string; status: string; notes: string; nextAction: string; albums: string[]; aliases: string[]; src: string; demo: string; version: string; project?: Project; projectProposal?: {path:string;reason:string;confidence:string}; projectVerification:{verified:boolean;confirmedAt:string|null};qualityChecks:Record<string,boolean>; locatorsDone: boolean; skipped?: boolean; parkedAt?: string; visualNotes?: string; songStage:string; visualStage:string; manualVisualStage:string; skipReason:string; gigStageAsked:boolean; siteStatus:string; publicId:number|null; localIds:string[]; selectedLocalId:string; duration:number; versionTags:string[]; versionClip:boolean; versionMissing:boolean; newRenderAt:string; shortRender:{title:string;duration:number;fullTitle:string;fullDuration:number}|null; setSavedAfterRender:boolean };
   type State = { revision:number; token:string; tracks:Track[]; albums:Record<string,{trackIds:string[]}> };
   type SiteTrack = { id:number; localId?:string; title:string; duration:number; src:string; hidden:boolean; local:boolean; pending?:boolean; missing?:boolean; newer?:{localId:string;title:string;saved:number}|null };
-  type Album = { name:string; year:string; artwork:string; href:string; archived:boolean; onSite:boolean; liveOnSite:boolean; changed:boolean; description:string; experience:"audio"|"audiovisual"; tracks:SiteTrack[] };
+  type Album = { name:string; year:string; artwork:string; href:string; archived:boolean; onSite:boolean; liveOnSite:boolean; changed:boolean; description:string; experience:"audio"|"audiovisual"|"coming-soon"; tracks:SiteTrack[] };
   type Albums = { revision:string; site:Record<string,{draft:string[];live:string[]}>; albums:Album[]; orderChanged:boolean; pendingUploads:number; canUndo:boolean; publish?:{state:string;step?:string;error?:string}; pool?:{ local:{localId:string;title:string;duration:number;src:string}[] } };
   type Row = { kind:'tune'; track:Track; site?:SiteTrack } | { kind:'site'; site:SiteTrack };
 
@@ -245,12 +245,12 @@ export const prerender = false;
     location.assign(`/?${new URLSearchParams({'watch-album':name,start,returnTo})}`);
   }
   function listen(from:Row, preview=false){
-    if(!preview&&albumOf(current)?.experience==='audiovisual')return watchExperience(current,rowId(from));
+    if(!preview&&albumOf(current)?.experience!=='audio')return watchExperience(current,rowId(from));
     playQueue=list.filter(r=>rowSrc(r)).map(r=>({title:rowTitle(r),src:rowSrc(r),id:rowId(r)}));
     void playAt(playQueue.findIndex(q=>q.id===rowId(from)));
   }
   function playAlbum(name:string){
-    if(albumOf(name)?.experience==='audiovisual')return watchExperience(name);
+    if(albumOf(name)?.experience!=='audio')return watchExperience(name);
     playQueue=running(name).filter(s=>s.src).map(s=>{const t=state.tracks.find(t=>isTune(t)(s));return {title:s.title,src:s.src,id:t?t.id:`site:${s.id}`};});
     void playAt(0);
   }
@@ -360,10 +360,10 @@ export const prerender = false;
       text.append(describeBox(a));
       const label=el('label','experience-label','Playback '), mode=el('select');
       mode.setAttribute('aria-label',`${a.name}: playback format`);
-      mode.add(new Option('Audio album','audio'));mode.add(new Option('Audiovisual experience','audiovisual'));mode.value=a.experience;
+      mode.add(new Option('Audio album','audio'));mode.add(new Option('Audiovisual experience','audiovisual'));mode.add(new Option('Coming soon (audiovisual in dev)','coming-soon'));mode.value=a.experience;
       mode.addEventListener('change',()=>void albumChange({action:'experience',album:a.name,experience:mode.value}).then(()=>{render();status.textContent='Playback format saved. Publish to update Music.';}).catch(e=>{status.textContent=errorText(e);}));
       label.append(mode);text.append(label);
-      if(a.name==='Vũ'&&a.experience==='audiovisual'){const board=el('a','','Open storyboard ↗');board.href='/lab/storyboard?album=vu';text.append(board);}
+      if(a.name==='Vũ'&&a.experience!=='audio'){const board=el('a','','Open storyboard ↗');board.href='/lab/storyboard?album=vu';text.append(board);}
     }
     const actions=el('div','head-actions');
     if(a){
@@ -375,7 +375,7 @@ export const prerender = false;
         ()=>void albumChange({action:a.archived?'restore':'archive',album:a.name}).then(render).catch(e=>{status.textContent=errorText(e);}),
         {cls:a.archived?'accent':'',title:a.archived?'Put the album back on the site when you publish':'Take the album off the site when you publish'}));
       actions.append(
-        button(a.experience==='audiovisual'?'▶ Play experience':'▶ Play album',()=>playAlbum(a.name),{disabled:!running(a.name).length}),
+        button(a.experience!=='audio'?'▶ Play experience':'▶ Play album',()=>playAlbum(a.name),{disabled:!running(a.name).length}),
         button('+ Add tunes',()=>openAdd(a.name)),
       );
       const link=el('a','',`Preview on Music ↗`) as HTMLAnchorElement;link.href=a.href;link.target='_blank';actions.append(link);
@@ -508,7 +508,7 @@ export const prerender = false;
         void albumChange({action:'order-tracks',album:current,ids}).then(render).catch(err=>{status.textContent=errorText(err);});});
     }
     const src=rowSrc(r);
-    const play=button('▶',()=>listen(r),{cls:'play',title:albumOf(current)?.experience==='audiovisual'?'Play with visuals':'Listen',disabled:!src});
+    const play=button('▶',()=>listen(r),{cls:'play',title:albumOf(current)?.experience!=='audio'?'Play with visuals':'Listen',disabled:!src});
     const main=el('div','main');
     const title=el('span','title',rowTitle(r));
     if(r.kind==='tune'&&r.track.weatherCount){const badge=el('small','weather-badge',` · weather ${r.track.weatherCount}`);title.append(badge);}

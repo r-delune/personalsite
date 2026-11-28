@@ -2,7 +2,17 @@
 // A short line or two about an album, shown on its Music page.
 export const DESCRIPTION_MAX = 400;
 // Vũ already has an authored experience; all other albums start as audio.
-export const albumExperience = (name, edits) => edits?.albums?.[name]?.experience ?? (name === 'Vũ' ? 'audiovisual' : 'audio');
+export const albumExperience = (name, edits, { dev = false } = {}) => {
+  const mode = edits?.albums?.[name]?.experience ?? (name === 'Vũ' ? 'audiovisual' : 'audio');
+  return dev && mode === 'coming-soon' ? 'audiovisual' : mode;
+};
+
+// Hold recordings globally, including copies added to other albums.
+export function comingSoonMedia(feed, edits) {
+  const held = feed.albums.filter(a => albumExperience(a.name, edits) === 'coming-soon');
+  const entries = held.flatMap(a => [...a.tracks, ...(edits.albums[a.name]?.added || []).map(e => ({id:e.id, r2_url:e.local?.src}))]);
+  return { ids: new Set(entries.map(t => t.id)), urls: new Set(entries.map(t => t.r2_url).filter(Boolean)) };
+}
 export const emptyEdits = () => ({ version: 1, albumOrder: [], albums: {} });
 
 // Ids for local recordings added on /albums sit far above Roam Studio's ids.
@@ -34,7 +44,7 @@ export function validEdits(edits) {
       (album.held === undefined || (Array.isArray(album.held) && album.held.every(Number.isInteger))) &&
       (album.added === undefined || (Array.isArray(album.added) && album.added.every(validAdded))) &&
       (album.archived === undefined || typeof album.archived === "boolean") &&
-      (album.experience === undefined || ["audio", "audiovisual"].includes(album.experience)) &&
+      (album.experience === undefined || ["audio", "audiovisual", "coming-soon"].includes(album.experience)) &&
       (album.description === undefined || (typeof album.description === "string" && album.description.length <= DESCRIPTION_MAX)),
   );
 }
@@ -88,6 +98,7 @@ export function siteState(edits, id) {
 // and tracks that arrive later from Roam Studio keep their place at the end.
 export function applyCatalogueEdits(feed, edits = emptyEdits(), { dev = false } = {}) {
   if (!validEdits(edits)) throw new Error("inputs/catalogue-edits.json is not valid");
+  const heldMedia = comingSoonMedia(feed, edits);
   const byId = new Map(feed.albums.flatMap((album) => album.tracks.map((track) => [track.id, track])));
   const albums = feed.albums
     .filter((album) => !edits.albums[album.name]?.archived)
@@ -106,12 +117,12 @@ export function applyCatalogueEdits(feed, edits = emptyEdits(), { dev = false } 
         .filter(Boolean);
       const tracks = [...album.tracks, ...added]
         .map((track, index) => ({ track, index }))
-        .filter(({ track }) => !hidden.has(track.id) && siteState(edits, track.id) !== "off")
+        .filter(({ track }) => (dev || (!heldMedia.ids.has(track.id) && !heldMedia.urls.has(track.r2_url))) && !hidden.has(track.id) && siteState(edits, track.id) !== "off")
         .sort((a, b) => (order.get(a.track.id) ?? 1e6 + a.index) - (order.get(b.track.id) ?? 1e6 + b.index))
         .map(({ track }) => (siteState(edits, track.id) === "name-only" ? nameOnlyTrack(track) : track));
       return { ...album, tracks };
     })
-    .filter((album) => album.tracks.length);
+    .filter((album) => album.tracks.length || albumExperience(album.name, edits) === "coming-soon");
   const position = new Map(edits.albumOrder.map((name, index) => [name, index]));
   return { ...feed, albums, albumOrder: albums.map((album) => album.name).sort((a, b) => (position.get(a) ?? 1e6) - (position.get(b) ?? 1e6)), customOrder: edits.albumOrder.length > 0 };
 }
