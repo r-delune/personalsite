@@ -56,7 +56,7 @@ export interface Storyboard {
 export const validHits = (h: unknown, duration: number) => h===undefined || (Array.isArray(h) && h.length<=64 && h.every((x:any,i:number,a:any[])=>Array.isArray(x)&&x.length===6&&x.every(Number.isFinite)
   &&x[0]>0&&x[0]<duration&&(i===0||x[0]>a[i-1][0])&&x[1]>=0&&x[1]<=1&&[-1,0,1].includes(x[2])&&x[3]>=0&&x[3]<=1&&x[4]>=0&&x[4]<=2&&(x[5]===0||x[5]===1)));
 export function validStoryboard(value: unknown): value is Storyboard {
-  try{if(import.meta.env?.DEV !== false)value=unpackPrivateStory(value);}catch{return false;}
+  try{if((import.meta.env?.DEV !== false || import.meta.env.PUBLIC_AV_RELEASE_ENABLED))value=unpackPrivateStory(value);}catch{return false;}
   const s=value as Storyboard;
   if(s?.weatherPacked!==undefined&&!validPackedWeather(s.weatherPacked))return false;
   if(s?.faceScore!==undefined&&(!Array.isArray(s.faceScore)||s.faceScore.length>64||s.faceScore.some((r,i)=>r.length!==6||r.some(n=>!Number.isFinite(n))||r[0]<0||i>0&&r[0]<=s.faceScore![i-1][0]||r[1]<0||r[1]>9||r[2]<0||r[2]>9||r[3]<0||r[3]>1||![0,3,5,6,8,12].includes(r[4])||![0,1].includes(r[5]))))return false;

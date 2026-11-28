@@ -367,7 +367,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
           ? `/__local-tracks/data/${id.slice(6)}/storyboard.json`
           : `/data/storyboards/${id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`);
         const r = await fetch(storyURL,{cache:import.meta.env.DEV?'no-store':'default'});
-        const json: unknown = r.ok ? (import.meta.env.DEV ? unpackPrivateStory(await r.json()) : await r.json()) : null;
+        const json: unknown = r.ok ? (import.meta.env.DEV || import.meta.env.PUBLIC_AV_RELEASE_ENABLED ? unpackPrivateStory(await r.json()) : await r.json()) : null;
         data = validStoryboard(json) ? json : null;
       } catch { data = null; }
       storyCache.set(id, data);

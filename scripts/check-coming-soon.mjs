@@ -21,6 +21,6 @@ for(const file of await readdir('dist',{recursive:true})) {
   if(!/\.(html|js|json)$/.test(file)) continue;
   const text=await readFile(join('dist',file),'utf8');
   for(const url of urls)assert(!text.includes(url),`Held audio URL in ${file}`);
-  if(file.startsWith('_astro/'))assert(!text.includes('facePattern('),'Private face renderer shipped');
+  if(file.startsWith('_astro/') && !feed.albums.some(a=>a.active !== false && !edits.albums[a.name]?.archived && albumExperience(a.name,edits)==='audiovisual'))assert(!text.includes('facePattern('),'Private face renderer shipped');
 }
 console.log(`Coming-soon build verified: ${ids.size} held IDs, ${urls.size} held media URLs; no player, scene data or private face renderer.`);

@@ -179,7 +179,7 @@ function makeUniforms(mobile: boolean, flow = false) {
 export type StageUniforms = ReturnType<typeof makeUniforms>;
 
 // Vũ's private face renderer stays in the development build only.
-const FACES_GLSL = import.meta.env?.DEV !== false ? DEV_FACES_GLSL : `
+const FACES_GLSL = (import.meta.env?.DEV !== false || import.meta.env.PUBLIC_AV_RELEASE_ENABLED) ? DEV_FACES_GLSL : `
 uniform vec4 uFace,uFaceMod,uFaceParams;
 uniform float uFaceClock,uFaceEnabled,uCurlEnabled,uFaceNoise;
 vec4 faceLight(vec3 p,float d,float m,vec3 s,vec4 b,vec4 t){return vec4(0.);}

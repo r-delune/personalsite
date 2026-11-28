@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { albumExperience } from "./scripts/catalogue-apply.mjs";
 import { defineConfig } from "astro/config";
 import { loadEnv } from "vite";
 import { siteOrigin } from "./scripts/site-config.mjs";
@@ -24,6 +26,10 @@ const preview = mode === "preview" || env.PREVIEW === "1";
 if (argv.includes("build") && mode !== "preview" && env.PREVIEW === "1")
   throw new Error("PREVIEW=1 cannot be used with a production build. Use pnpm build:preview instead.");
 
+// The catalogue flag also controls private AV renderer code at compile time.
+const catalogueEdits = JSON.parse(readFileSync(new URL('./inputs/catalogue-edits.json', import.meta.url), 'utf8'));
+const catalogueFeed = JSON.parse(readFileSync(new URL('./src/content/showcase.json', import.meta.url), 'utf8'));
+const avReleaseEnabled = catalogueFeed.albums.some(album => album.active !== false && !catalogueEdits.albums[album.name]?.archived && albumExperience(album.name, catalogueEdits) === 'audiovisual');
 export default defineConfig({
   site: siteOrigin(process.env.PUBLIC_SITE_URL || env.PUBLIC_SITE_URL),
   trailingSlash: "never",
@@ -45,6 +51,7 @@ export default defineConfig({
   integrations: [preact(), mdx(), stageLab(), photoReview(), developmentSections(), writingDesk(), albumManager(), localTracks({ directory: process.env.LOCAL_TRACKS_DIR || env.LOCAL_TRACKS_DIR }), launchAssets({ preview })],
   markdown: { shikiConfig: { theme: 'github-dark' } },
   vite: {
+    define: { "import.meta.env.PUBLIC_AV_RELEASE_ENABLED": JSON.stringify(avReleaseEnabled) },
     plugins: [localMixPlugin(), devWatch()],
     server: {
       ...(process.env.PHONE_DEV_SERVER === '1' ? { strictPort: true } : {}),
