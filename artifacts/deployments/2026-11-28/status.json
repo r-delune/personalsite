@@ -1,0 +1,19 @@
+{
+  "state": "paused",
+  "hostname": "me.rdelune.dev",
+  "scope": "All personal-site paths and assets; /sw.js retires cached app; /robots.txt disallows crawling.",
+  "edge_worker": "rdelune-personalsite-pause",
+  "worker_route": "me.rdelune.dev/*",
+  "worker_version": "0f0d5496-8cb4-47d4-8b14-4f0b52366bcd",
+  "pages_pause_deployment": "https://e45f62cf.rdelune-personalsite.pages.dev",
+  "previous_pages_deployment": "98c592df-6c67-449b-85df-cc96cff795db",
+  "unaffected": [
+    "https://rdelune.dev/",
+    "https://rdelune.dev/links/"
+  ],
+  "browser_verified": "Existing cached tab required one hard refresh; subsequent ordinary reload displayed maintenance.",
+  "restore": "After approval, deploy the reviewed full personal site, then remove only the me.rdelune.dev/* route from rdelune-personalsite-pause. A Pages deployment alone does not remove the edge pause.",
+  "preserve_other_routes": [
+    "audio.rdelune.dev/*"
+  ]
+}

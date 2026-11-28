@@ -1,0 +1,14 @@
+{
+  "name": "rdelune-personalsite-pause",
+  "main": "_worker.js",
+  "compatibility_date": "2026-11-27",
+  "account_id": "66cc03b3c03dd0ad7bb4c10aaf4db028",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "me.rdelune.dev/*",
+      "zone_name": "rdelune.dev"
+    }
+  ]
+}

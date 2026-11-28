@@ -1,0 +1,45 @@
+{
+  "deployment": "https://e45f62cf.rdelune-personalsite.pages.dev",
+  "edge_worker": "rdelune-personalsite-pause",
+  "worker_version": "0f0d5496-8cb4-47d4-8b14-4f0b52366bcd",
+  "route": "me.rdelune.dev/*",
+  "previous_deployment": "98c592df-6c67-449b-85df-cc96cff795db",
+  "checks": [
+    {
+      "url": "https://me.rdelune.dev/",
+      "status": 503
+    },
+    {
+      "url": "https://me.rdelune.dev/about",
+      "status": 503
+    },
+    {
+      "url": "https://me.rdelune.dev/projects",
+      "status": 503
+    },
+    {
+      "url": "https://me.rdelune.dev/music",
+      "status": 503
+    },
+    {
+      "url": "https://me.rdelune.dev/mixes",
+      "status": 503
+    },
+    {
+      "url": "https://me.rdelune.dev/images/brian-portrait.jpg",
+      "status": 503
+    },
+    {
+      "url": "https://me.rdelune.dev/sw.js",
+      "status": 200
+    },
+    {
+      "url": "https://rdelune.dev/",
+      "status": 200
+    },
+    {
+      "url": "https://rdelune.dev/links/",
+      "status": 200
+    }
+  ]
+}
