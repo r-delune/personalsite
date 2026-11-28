@@ -1,0 +1,17 @@
+{
+  "zoneId": "daa1555b23734c1313a343bb07006447",
+  "routes": [
+    {
+      "id": "3a5bf88e8c784d4e9d13867440301223",
+      "pattern": "audio.rdelune.dev/*",
+      "script": "r2-cors",
+      "request_limit_fail_open": false
+    },
+    {
+      "id": "e105587834a940fda7fac5735a5eadf9",
+      "pattern": "me.rdelune.dev/*",
+      "script": "rdelune-personalsite-pause",
+      "request_limit_fail_open": false
+    }
+  ]
+}

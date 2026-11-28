@@ -1,0 +1,15 @@
+{
+  "robots": {
+    "status": 200,
+    "body": "User-agent: *\nAllow: /\nSitemap: https://me.rdelune.dev/sitemap.xml\n"
+  },
+  "httpsRedirect": {
+    "status": 301,
+    "location": "https://me.rdelune.dev/music/vu"
+  },
+  "linksPage": {
+    "status": 200,
+    "personalSiteLinkPresent": true,
+    "destinationStatus": 200
+  }
+}

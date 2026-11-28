@@ -1,0 +1,20 @@
+{
+  "worker": {
+    "active": "activated",
+    "script": "https://me.rdelune.dev/sw.js",
+    "scope": "https://me.rdelune.dev/",
+    "controllerOnFirstVisit": null
+  },
+  "reloadStatus": 200,
+  "controllerAfterOrdinaryReload": "https://me.rdelune.dev/sw.js",
+  "linksPageClick": {
+    "url": "https://me.rdelune.dev/",
+    "restoredSiteVisible": true
+  },
+  "retainedMaintenanceTab": {
+    "beforeStatus": 503,
+    "afterOneReload": 200,
+    "realWorkerServed": true,
+    "note": "Initial retention test passed page/worker assertions; its controller wait was inapplicable because the PWA intentionally does not call clients.claim. Registration and control verified separately here."
+  }
+}

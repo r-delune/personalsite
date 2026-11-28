@@ -1,0 +1,1909 @@
+
+> brian-personal-site@ test /Users/briandillon/Desktop/Code/rdelune/personalsite
+> node scripts/test.mjs
+
+TAP version 13
+# Subtest: album and shot-card schemas validate synthetic fixtures and reject unsupported controls
+ok 1 - album and shot-card schemas validate synthetic fixtures and reject unsupported controls
+  ---
+  duration_ms: 199.022042
+  type: 'test'
+  ...
+# Subtest: generator preserves reviewed and redo cards byte-identically, including orphaned cards
+ok 2 - generator preserves reviewed and redo cards byte-identically, including orphaned cards
+  ---
+  duration_ms: 40.742625
+  type: 'test'
+  ...
+# Subtest: the five album rules constrain starts and handovers and expose protected breaches
+ok 3 - the five album rules constrain starts and handovers and expose protected breaches
+  ---
+  duration_ms: 1.565833
+  type: 'test'
+  ...
+# Subtest: local cards own section controls, reviewed cues own the whole edit, and old boards validate
+ok 4 - local cards own section controls, reviewed cues own the whole edit, and old boards validate
+  ---
+  duration_ms: 37.114917
+  type: 'test'
+  ...
+# Subtest: rain reuses the signature frame and respects rung, break, card, quality and reduced motion
+ok 5 - rain reuses the signature frame and respects rung, break, card, quality and reduced motion
+  ---
+  duration_ms: 2.083125
+  type: 'test'
+  ...
+# Subtest: still keys include the selected recording, card controls and look recipe, and writes retain last-good
+ok 6 - still keys include the selected recording, card controls and look recipe, and writes retain last-good
+  ---
+  duration_ms: 17.609833
+  type: 'test'
+  ...
+# Subtest: shared locator grammar covers all tokens, case, comments, ignored names and errors
+ok 7 - shared locator grammar covers all tokens, case, comments, ignored names and errors
+  ---
+  duration_ms: 3.798417
+  type: 'test'
+  ...
+# Subtest: validation blocks duplicate peaks, invalid ranges/spacing and warns without blocking
+ok 8 - validation blocks duplicate peaks, invalid ranges/spacing and warns without blocking
+  ---
+  duration_ms: 0.860792
+  type: 'test'
+  ...
+# Subtest: feed structure owns exact majors, peak, break, intensity, beat-committed minor cap
+ok 9 - feed structure owns exact majors, peak, break, intensity, beat-committed minor cap
+  ---
+  duration_ms: 8.281959
+  type: 'test'
+  ...
+# Subtest: all arc shapes are bounded and inferred boards retain three distinct rungs
+ok 10 - all arc shapes are bounded and inferred boards retain three distinct rungs
+  ---
+  duration_ms: 5.178541
+  type: 'test'
+  ...
+# Subtest: native-clock ladder is deterministic, minors never move streams, legacy can be disabled
+ok 11 - native-clock ladder is deterministic, minors never move streams, legacy can be disabled
+  ---
+  duration_ms: 2.383583
+  type: 'test'
+  ...
+# Subtest: peak signature has no lead or seek replay and exists only within the peak window
+ok 12 - peak signature has no lead or seek replay and exists only within the peak window
+  ---
+  duration_ms: 1.890833
+  type: 'test'
+  ...
+# Subtest: local convention minors and ignored anchors never become major sections
+ok 13 - local convention minors and ignored anchors never become major sections
+  ---
+  duration_ms: 2.600333
+  type: 'test'
+  ...
+# Subtest: the compositor arc contribution changes only light/palette and warms/cools in cover order
+ok 14 - the compositor arc contribution changes only light/palette and warms/cools in cover order
+  ---
+  duration_ms: 0.99225
+  type: 'test'
+  ...
+# Subtest: published structure survives the public projection while private fields are stripped
+ok 15 - published structure survives the public projection while private fields are stripped
+  ---
+  duration_ms: 1.135416
+  type: 'test'
+  ...
+# Subtest: a convention payload without majors keeps only the implicit zero section
+ok 16 - a convention payload without majors keeps only the implicit zero section
+  ---
+  duration_ms: 2.411084
+  type: 'test'
+  ...
+# Subtest: explicit signature overrides survive the quiet-track automatic choice
+ok 17 - explicit signature overrides survive the quiet-track automatic choice
+  ---
+  duration_ms: 1.385292
+  type: 'test'
+  ...
+# Subtest: minor cooldown validation tolerates decimal floating-point representation
+ok 18 - minor cooldown validation tolerates decimal floating-point representation
+  ---
+  duration_ms: 1.3325
+  type: 'test'
+  ...
+# Subtest: album peak strengths respect the cap and the precedence of locator arcs and reviewed cues
+ok 19 - album peak strengths respect the cap and the precedence of locator arcs and reviewed cues
+  ---
+  duration_ms: 2.709791
+  type: 'test'
+  ...
+# Subtest: edits reorder, hide and archive without touching the feed
+ok 20 - edits reorder, hide and archive without touching the feed
+  ---
+  duration_ms: 8.412833
+  type: 'test'
+  ...
+# Subtest: the editor records changes, guards conflicts, undoes and reports what is not live
+ok 21 - the editor records changes, guards conflicts, undoes and reports what is not live
+  ---
+  duration_ms: 59.262958
+  type: 'test'
+  ...
+# Subtest: tracks move between albums and the pool, including local recordings
+ok 22 - tracks move between albums and the pool, including local recordings
+  ---
+  duration_ms: 38.396625
+  type: 'test'
+  ...
+# Subtest: publishing uploads added local recordings first
+ok 23 - publishing uploads added local recordings first
+  ---
+  duration_ms: 5032.818375
+  type: 'test'
+  ...
+# Subtest: an interrupted publish reuses recordings already on R2
+ok 24 - an interrupted publish reuses recordings already on R2
+  ---
+  duration_ms: 7.119125
+  type: 'test'
+  ...
+# Subtest: tunes open their most recently used Ableton set
+ok 25 - tunes open their most recently used Ableton set
+  ---
+  duration_ms: 285.266458
+  type: 'test'
+  ...
+# Subtest: favourites are private and newer local versions can replace older ones
+ok 26 - favourites are private and newer local versions can replace older ones
+  ---
+  duration_ms: 8.159
+  type: 'test'
+  ...
+# Subtest: tunes start off the site; the worksheet publishes them or lists them by name only
+ok 27 - tunes start off the site; the worksheet publishes them or lists them by name only
+  ---
+  duration_ms: 9.49425
+  type: 'test'
+  ...
+# Subtest: a name-only local recording keeps its place without audio and is never uploaded
+ok 28 - a name-only local recording keeps its place without audio and is never uploaded
+  ---
+  duration_ms: 4.225791
+  type: 'test'
+  ...
+# Subtest: a local tune marked On site joins the worksheet's albums; Hold takes it off again
+ok 29 - a local tune marked On site joins the worksheet's albums; Hold takes it off again
+  ---
+  duration_ms: 6.096875
+  type: 'test'
+  ...
+# Subtest: albums carry a short description that publishes and survives a reset
+ok 30 - albums carry a short description that publishes and survives a reset
+  ---
+  duration_ms: 5.639666
+  type: 'test'
+  ...
+# Subtest: album playback format persists, participates in pending changes, and survives reset
+ok 31 - album playback format persists, participates in pending changes, and survives reset
+  ---
+  duration_ms: 4.716875
+  type: 'test'
+  ...
+# Subtest: coming-soon keeps the release but excludes its IDs and duplicate recordings globally
+ok 32 - coming-soon keeps the release but excludes its IDs and duplicate recordings globally
+  ---
+  duration_ms: 4.02525
+  type: 'test'
+  ...
+# Subtest: development and changing the flag back restore audiovisual playback
+ok 33 - development and changing the flag back restore audiovisual playback
+  ---
+  duration_ms: 0.287542
+  type: 'test'
+  ...
+# Subtest: release templates render the label and suppress player and track list for coming-soon
+ok 34 - release templates render the label and suppress player and track list for coming-soon
+  ---
+  duration_ms: 0.684125
+  type: 'test'
+  ...
+# Subtest: journal wraps in order, latches events and reads replaced vectors
+ok 35 - journal wraps in order, latches events and reads replaced vectors
+  ---
+  duration_ms: 2.803333
+  type: 'test'
+  ...
+# Subtest: detector distinguishes smooth high-speed motion, teleports, invisibility and stalls
+ok 36 - detector distinguishes smooth high-speed motion, teleports, invisibility and stalls
+  ---
+  duration_ms: 4.563583
+  type: 'test'
+  ...
+# Subtest: native phase reconstruction is independent of playback path and has shared endpoint velocities
+ok 37 - native phase reconstruction is independent of playback path and has shared endpoint velocities
+  ---
+  duration_ms: 5.591625
+  type: 'test'
+  ...
+# Subtest: a contribution handoff renders exact zero before committing the new path, including stalls
+ok 38 - a contribution handoff renders exact zero before committing the new path, including stalls
+  ---
+  duration_ms: 1.363875
+  type: 'test'
+  ...
+# Subtest: reviewed palette and fixed framing win; text ceilings apply after overlapping hits
+ok 39 - reviewed palette and fixed framing win; text ceilings apply after overlapping hits
+  ---
+  duration_ms: 92.065416
+  type: 'test'
+  ...
+# Subtest: composition and outgoing handoffs preserve live renderer dimensions after resize
+ok 40 - composition and outgoing handoffs preserve live renderer dimensions after resize
+  ---
+  duration_ms: 0.533084
+  type: 'test'
+  ...
+# Subtest: retired routes redirect temporarily, preserve album and playback, and never accept an external target
+ok 41 - retired routes redirect temporarily, preserve album and playback, and never accept an external target
+  ---
+  duration_ms: 7.832125
+  type: 'test'
+  ...
+# Subtest: worksheet links override remembered albums, resolve accented slugs, open tunes and retain play
+ok 42 - worksheet links override remembered albums, resolve accented slugs, open tunes and retain play
+  ---
+  duration_ms: 4.422459
+  type: 'test'
+  ...
+# Subtest: current tool highlights nested writing while keeping stage lab distinct from its tools
+ok 43 - current tool highlights nested writing while keeping stage lab distinct from its tools
+  ---
+  duration_ms: 0.395291
+  type: 'test'
+  ...
+# Subtest: development route registration remains absent from production builds
+ok 44 - development route registration remains absent from production builds
+  ---
+  duration_ms: 0.312291
+  type: 'test'
+  ...
+# Subtest: overlapping gestures stay continuous when the hero changes
+ok 45 - overlapping gestures stay continuous when the hero changes
+  ---
+  duration_ms: 25.132708
+  type: 'test'
+  ...
+# Subtest: solos show the gesture attack, build, release and eight-second climax
+ok 46 - solos show the gesture attack, build, release and eight-second climax
+  ---
+  duration_ms: 0.233917
+  type: 'test'
+  ...
+# Subtest: director is pure, seek deterministic, reuses output storage
+ok 47 - director is pure, seek deterministic, reuses output storage
+  ---
+  duration_ms: 1.270917
+  type: 'test'
+  ...
+# Subtest: distinct bands, hero ducking, merging and cooldowns
+ok 48 - distinct bands, hero ducking, merging and cooldowns
+  ---
+  duration_ms: 1.045666
+  type: 'test'
+  ...
+# Subtest: reduced motion strips positional channels and texture motion
+ok 49 - reduced motion strips positional channels and texture motion
+  ---
+  duration_ms: 0.523583
+  type: 'test'
+  ...
+# Subtest: every rolling 8s window respects the preview total sparkle/rim caps
+ok 50 - every rolling 8s window respects the preview total sparkle/rim caps
+  ---
+  duration_ms: 31.780916
+  type: 'test'
+  ...
+# Subtest: seek gates existing windows, future gestures remain deterministic
+ok 51 - seek gates existing windows, future gestures remain deterministic
+  ---
+  duration_ms: 1.4335
+  type: 'test'
+  ...
+# Subtest: relative classification, stable release variation and every contrast edge
+ok 52 - relative classification, stable release variation and every contrast edge
+  ---
+  duration_ms: 3.12925
+  type: 'test'
+  ...
+# Subtest: legacy storyboards validate; optional score sheet fields validate strictly
+ok 53 - legacy storyboards validate; optional score sheet fields validate strictly
+  ---
+  duration_ms: 2.669583
+  type: 'test'
+  ...
+# Subtest: catalogue storyboard files fit 6 KiB and provide section contrast
+ok 54 - catalogue storyboard files fit 6 KiB and provide section contrast
+  ---
+  duration_ms: 44.92775
+  type: 'test'
+  ...
+# Subtest: persistent marker values are prepared once and match clock selection
+ok 55 - persistent marker values are prepared once and match clock selection
+  ---
+  duration_ms: 0.404458
+  type: 'test'
+  ...
+# Subtest: uniform adapter reserves beat-rim headroom inside both total gain limits
+ok 56 - uniform adapter reserves beat-rim headroom inside both total gain limits
+  ---
+  duration_ms: 0.3305
+  type: 'test'
+  ...
+# Subtest: life motion is seek-safe, deterministic, and continuous across majors
+ok 57 - life motion is seek-safe, deterministic, and continuous across majors
+  ---
+  duration_ms: 3.102834
+  type: 'test'
+  ...
+# Subtest: opener is explicit, Outhere-only, and leaves reviewed source byte-identical
+ok 58 - opener is explicit, Outhere-only, and leaves reviewed source byte-identical
+  ---
+  duration_ms: 2.368708
+  type: 'test'
+  ...
+# Subtest: trip only climbs outside breaks and the outro
+ok 59 - trip only climbs outside breaks and the outro
+  ---
+  duration_ms: 9.572208
+  type: 'test'
+  ...
+# Subtest: a break dips the trip and it recovers afterwards
+ok 60 - a break dips the trip and it recovers afterwards
+  ---
+  duration_ms: 3.485792
+  type: 'test'
+  ...
+# Subtest: the outro unwinds toward half; quiet tracks cap; trip-max and override clamp
+ok 61 - the outro unwinds toward half; quiet tracks cap; trip-max and override clamp
+  ---
+  duration_ms: 1.628792
+  type: 'test'
+  ...
+# Subtest: no arc: rung follows relative section energy, so the trip still climbs
+ok 62 - no arc: rung follows relative section energy, so the trip still climbs
+  ---
+  duration_ms: 0.770667
+  type: 'test'
+  ...
+# Subtest: slots never overlap and launches start as prominences, open into ejections
+ok 63 - slots never overlap and launches start as prominences, open into ejections
+  ---
+  duration_ms: 1.564083
+  type: 'test'
+  ...
+# Subtest: frames are a pure function of time (seek determinism)
+ok 64 - frames are a pure function of time (seek determinism)
+  ---
+  duration_ms: 1.323375
+  type: 'test'
+  ...
+# Subtest: null and tiny inputs are safe
+ok 65 - null and tiny inputs are safe
+  ---
+  duration_ms: 0.25425
+  type: 'test'
+  ...
+# Subtest: flow prefix is monotonic and seeks reconstruct the same clock
+ok 66 - flow prefix is monotonic and seeks reconstruct the same clock
+  ---
+  duration_ms: 13.510416
+  type: 'test'
+  ...
+# Subtest: rate follows both music level and rung, and no arc means rung five
+ok 67 - rate follows both music level and rung, and no arc means rung five
+  ---
+  duration_ms: 0.128083
+  type: 'test'
+  ...
+# Subtest: browse halves the clock; reduced motion freezes it and the current rate
+ok 68 - browse halves the clock; reduced motion freezes it and the current rate
+  ---
+  duration_ms: 5.220625
+  type: 'test'
+  ...
+# Subtest: fallback and partial final intervals have finite deterministic integrals
+ok 69 - fallback and partial final intervals have finite deterministic integrals
+  ---
+  duration_ms: 0.121917
+  type: 'test'
+  ...
+# Subtest: baked weather is deterministic, bounded, with distinct five- and three-octave channels
+ok 70 - baked weather is deterministic, bounded, with distinct five- and three-octave channels
+  ---
+  duration_ms: 35.609583
+  type: 'test'
+  ...
+# Subtest: only confirmed chapter names become inscription cues; peaks require authored text
+ok 71 - only confirmed chapter names become inscription cues; peaks require authored text
+  ---
+  duration_ms: 7.281542
+  type: 'test'
+  ...
+# Subtest: legible line rules split on words and preserve a caption fallback
+ok 72 - legible line rules split on words and preserve a caption fallback
+  ---
+  duration_ms: 6.569084
+  type: 'test'
+  ...
+# Subtest: placement never intersects exclusions or the conservative moon rectangle
+ok 73 - placement never intersects exclusions or the conservative moon rectangle
+  ---
+  duration_ms: 0.440541
+  type: 'test'
+  ...
+# Subtest: target samples are deterministic, inside the glyph mask, edge weighted
+ok 74 - target samples are deterministic, inside the glyph mask, edge weighted
+  ---
+  duration_ms: 5.132834
+  type: 'test'
+  ...
+# Subtest: session titles never repeat on resume, seek, shuffle-back or controller replacement
+ok 75 - session titles never repeat on resume, seek, shuffle-back or controller replacement
+  ---
+  duration_ms: 0.266833
+  type: 'test'
+  ...
+# Subtest: presenting a title explicitly consumes its automatic cue without suppressing later chapter cues
+ok 76 - presenting a title explicitly consumes its automatic cue without suppressing later chapter cues
+  ---
+  duration_ms: 0.287959
+  type: 'test'
+  ...
+# Subtest: a quiet piece normalises to its own climax, then resolves to grey
+ok 77 - a quiet piece normalises to its own climax, then resolves to grey
+  ---
+  duration_ms: 88.62325
+  type: 'test'
+  ...
+# Subtest: the cumulative baseline holds small dips but falls after a sustained >30% breakdown
+ok 78 - the cumulative baseline holds small dips but falls after a sustained >30% breakdown
+  ---
+  duration_ms: 1.6795
+  type: 'test'
+  ...
+# Subtest: mix chapters have individual 1 Hz curves plus a whole-mix journey within the file budget
+ok 79 - mix chapters have individual 1 Hz curves plus a whole-mix journey within the file budget
+  ---
+  duration_ms: 12.975333
+  type: 'test'
+  ...
+# Subtest: the reveal uses the full approved gains at the peak and one-third of them early
+ok 80 - the reveal uses the full approved gains at the peak and one-third of them early
+  ---
+  duration_ms: 0.739
+  type: 'test'
+  ...
+# Subtest: one peak event can only fire on a small forward crossing, never a seek or replay
+ok 81 - one peak event can only fire on a small forward crossing, never a seek or replay
+  ---
+  duration_ms: 1.413583
+  type: 'test'
+  ...
+# Subtest: a highest-energy final section can be the climax and still resolve
+ok 82 - a highest-energy final section can be the climax and still resolve
+  ---
+  duration_ms: 0.222417
+  type: 'test'
+  ...
+# Subtest: every published storyboard expands to valid 1 Hz item and chapter arrays within 6 KiB
+ok 83 - every published storyboard expands to valid 1 Hz item and chapter arrays within 6 KiB
+  ---
+  duration_ms: 461.783625
+  type: 'test'
+  ...
+# Subtest: launch assets advertise only indexable canonical pages, and previews advertise none
+ok 84 - launch assets advertise only indexable canonical pages, and previews advertise none
+  ---
+  duration_ms: 23.234125
+  type: 'test'
+  ...
+# Subtest: production origin rejects credentials, non-HTTPS and non-origin URLs
+ok 85 - production origin rejects credentials, non-HTTPS and non-origin URLs
+  ---
+  duration_ms: 0.670916
+  type: 'test'
+  ...
+# Subtest: failed build removes both stale and partially generated publication output
+ok 86 - failed build removes both stale and partially generated publication output
+  ---
+  duration_ms: 476.011208
+  type: 'test'
+  ...
+# Subtest: byte layers are interpolated by playback time and end at silence
+ok 87 - byte layers are interpolated by playback time and end at silence
+  ---
+  duration_ms: 0.61825
+  type: 'test'
+  ...
+# Subtest: both analysed mixes and real stems obey the same contract; corrupt or wrong-master arrays are rejected
+ok 88 - both analysed mixes and real stems obey the same contract; corrupt or wrong-master arrays are rejected
+  ---
+  duration_ms: 0.303041
+  type: 'test'
+  ...
+# Subtest: drums attack faster than pads, release is gradual, and quiet layers settle in 1–2 seconds
+ok 89 - drums attack faster than pads, release is gradual, and quiet layers settle in 1–2 seconds
+  ---
+  duration_ms: 5.177
+  type: 'test'
+  ...
+# Subtest: onsets select independent cohorts only on uninterrupted playback and never on seek
+ok 90 - onsets select independent cohorts only on uninterrupted playback and never on seek
+  ---
+  duration_ms: 0.47125
+  type: 'test'
+  ...
+# Subtest: buffering holds inputs and event ages; absent layers remain neutral and frames stay bounded
+ok 91 - buffering holds inputs and event ages; absent layers remain neutral and frames stay bounded
+  ---
+  duration_ms: 1.575875
+  type: 'test'
+  ...
+# Subtest: sky navigation maps only supported parents
+ok 92 - sky navigation maps only supported parents
+  ---
+  duration_ms: 1.776458
+  type: 'test'
+  ...
+# Subtest: sky gestures reject content, selection, modifiers, drag and nonprimary buttons
+ok 93 - sky gestures reject content, selection, modifiers, drag and nonprimary buttons
+  ---
+  duration_ms: 0.187958
+  type: 'test'
+  ...
+# Subtest: auto storyboard requires all readiness conditions and exit cooldown
+ok 94 - auto storyboard requires all readiness conditions and exit cooldown
+  ---
+  duration_ms: 0.101583
+  type: 'test'
+  ...
+# Subtest: toast queue replaces duplicates and keeps only the latest two
+ok 95 - toast queue replaces duplicates and keeps only the latest two
+  ---
+  duration_ms: 1.229667
+  type: 'test'
+  ...
+# Subtest: errors remain queued until explicitly dismissed when newer messages arrive
+ok 96 - errors remain queued until explicitly dismissed when newer messages arrive
+  ---
+  duration_ms: 0.105333
+  type: 'test'
+  ...
+# Subtest: AV entry handles fresh starts and album switches during uninterrupted playback
+ok 97 - AV entry handles fresh starts and album switches during uninterrupted playback
+  ---
+  duration_ms: 0.0815
+  type: 'test'
+  ...
+# Local track library: skipped Album/Song.mp3 (could not read its length; is the file complete?)
+# Local track library: skipped Album/Song.mp3 (could not read its length; is the file complete?)
+# Subtest: local library indexes nested audio with opaque URLs and ignores sidecars, hidden files and symlinks
+ok 98 - local library indexes nested audio with opaque URLs and ignores sidecars, hidden files and symlinks
+  ---
+  duration_ms: 52.47075
+  type: 'test'
+  ...
+# Subtest: mix archive keeps only complete unmatched or earlier recordings within its own directory
+ok 99 - mix archive keeps only complete unmatched or earlier recordings within its own directory
+  ---
+  duration_ms: 22.346083
+  type: 'test'
+  ...
+# Subtest: local library route is only registered for development, never either static build mode
+ok 100 - local library route is only registered for development, never either static build mode
+  ---
+  duration_ms: 0.942542
+  type: 'test'
+  ...
+# Subtest: local storyboard caches stop being eligible when a recording changes and only expose local URLs
+ok 101 - local storyboard caches stop being eligible when a recording changes and only expose local URLs
+  ---
+  duration_ms: 0.285375
+  type: 'test'
+  ...
+# Subtest: local SSR receives the actual loopback port rather than a client-supplied value
+ok 102 - local SSR receives the actual loopback port rather than a client-supplied value
+  ---
+  duration_ms: 3.391084
+  type: 'test'
+  ...
+# Subtest: only playable AV covers start an experience; audio covers retain browsing
+ok 103 - only playable AV covers start an experience; audio covers retain browsing
+  ---
+  duration_ms: 0.565333
+  type: 'test'
+  ...
+# Subtest: locator-backed saved plans lose inferred splits, keep deliberate splits and warn without subdivision
+ok 104 - locator-backed saved plans lose inferred splits, keep deliberate splits and warn without subdivision
+  ---
+  duration_ms: 2.456333
+  type: 'test'
+  ...
+# Subtest: cards follow names, duplicate occurrence order, one-for-one renames and bounded time matches without data loss
+ok 105 - cards follow names, duplicate occurrence order, one-for-one renames and bounded time matches without data loss
+  ---
+  duration_ms: 1.204042
+  type: 'test'
+  ...
+# Subtest: linear 120→90 BPM automation integrates logarithmically and respects a nonzero export origin
+ok 106 - linear 120→90 BPM automation integrates logarithmically and respects a nonzero export origin
+  ---
+  duration_ms: 0.376125
+  type: 'test'
+  ...
+# Subtest: ALS inspection returns tempo target events without mistaking other automation for tempo
+ok 107 - ALS inspection returns tempo target events without mistaking other automation for tempo
+  ---
+  duration_ms: 237.719
+  type: 'test'
+  ...
+# Subtest: headline controls reach 70% on the locator, remain continuous, seek-pure and cut under reduced motion
+ok 108 - headline controls reach 70% on the locator, remain continuous, seek-pure and cut under reduced motion
+  ---
+  duration_ms: 3.654875
+  type: 'test'
+  ...
+# Subtest: private notes never enter an analysis bundle
+ok 109 - private notes never enter an analysis bundle
+  ---
+  duration_ms: 14.77275
+  type: 'test'
+  ...
+# Subtest: role shaping is deterministic, in gamut and preserves source hue for authored palettes
+ok 110 - role shaping is deterministic, in gamut and preserves source hue for authored palettes
+  ---
+  duration_ms: 4.82075
+  type: 'test'
+  ...
+# Subtest: OKLab sampling retains authored source and only minors change highlight roles
+ok 111 - OKLab sampling retains authored source and only minors change highlight roles
+  ---
+  duration_ms: 1.809375
+  type: 'test'
+  ...
+# Subtest: framing is native-time sampled on majors, centred on phones, and leaves authored poses alone
+ok 112 - framing is native-time sampled on majors, centred on phones, and leaves authored poses alone
+  ---
+  duration_ms: 0.236875
+  type: 'test'
+  ...
+# Subtest: lossy audio is passed unchanged; only lossless sources are encoded with approved encoders
+ok 113 - lossy audio is passed unchanged; only lossless sources are encoded with approved encoders
+  ---
+  duration_ms: 2.081167
+  type: 'test'
+  ...
+# Subtest: suggestions preserve labels and authored times, and never become player chapters
+ok 114 - suggestions preserve labels and authored times, and never become player chapters
+  ---
+  duration_ms: 3.07175
+  type: 'test'
+  ...
+# Subtest: mix chapters trigger balanced poses at exact times; suggestions only make weak minor gestures
+ok 115 - mix chapters trigger balanced poses at exact times; suggestions only make weak minor gestures
+  ---
+  duration_ms: 33.397042
+  type: 'test'
+  ...
+# Subtest: mood precedence and weights stay within existing visual budgets
+ok 116 - mood precedence and weights stay within existing visual budgets
+  ---
+  duration_ms: 0.405375
+  type: 'test'
+  ...
+# test: excluded 1 unconfirmed/TODO tracklist lines (2)
+# Subtest: real lossless import is idempotent, leaves audio outside repo, and publication verifies source and assets
+ok 117 - real lossless import is idempotent, leaves audio outside repo, and publication verifies source and assets
+  ---
+  duration_ms: 4884.234542
+  type: 'test'
+  ...
+# Subtest: failed analysis cannot change metadata or authored tracklists
+ok 118 - failed analysis cannot change metadata or authored tracklists
+  ---
+  duration_ms: 5.789583
+  type: 'test'
+  ...
+# test: excluded 1 unconfirmed/TODO tracklist lines (2)
+# Subtest: chapter confirmation rejects stale drafts and rolls back a failed rebuild
+ok 119 - chapter confirmation rejects stale drafts and rolls back a failed rebuild
+  ---
+  duration_ms: 9.318083
+  type: 'test'
+  ...
+# Subtest: detector finds synthetic crossfade centres in real decoded audio, and enforces counts and spacing
+ok 120 - detector finds synthetic crossfade centres in real decoded audio, and enforces counts and spacing
+  ---
+  duration_ms: 2497.662834
+  type: 'test'
+  ...
+# Subtest: drums entering mid-section produce a high entry near the right time
+ok 121 - drums entering mid-section produce a high entry near the right time
+  ---
+  duration_ms: 4.503708
+  type: 'test'
+  ...
+# Subtest: a sustained rise that lands becomes a build with a lead-in; a fall becomes a breakdown
+ok 122 - a sustained rise that lands becomes a build with a lead-in; a fall becomes a breakdown
+  ---
+  duration_ms: 2.413875
+  type: 'test'
+  ...
+# Subtest: flat or short audio yields no moments; output is deterministic and capped
+ok 123 - flat or short audio yields no moments; output is deterministic and capped
+  ---
+  duration_ms: 4.205708
+  type: 'test'
+  ...
+# Subtest: moments never sit on top of a section change; the section takes the lead-in
+ok 124 - moments never sit on top of a section change; the section takes the lead-in
+  ---
+  duration_ms: 1.747833
+  type: 'test'
+  ...
+# Subtest: a build's lead-in stretches anticipation across the whole build
+ok 125 - a build's lead-in stretches anticipation across the whole build
+  ---
+  duration_ms: 2.76225
+  type: 'test'
+  ...
+# Subtest: shuffle leaves the album, avoids recent songs, and relaxes when it must
+ok 126 - shuffle leaves the album, avoids recent songs, and relaxes when it must
+  ---
+  duration_ms: 1.159959
+  type: 'test'
+  ...
+# Subtest: everyday glow uses the actual hit inhale and landing; seeks suppress only accents
+ok 127 - everyday glow uses the actual hit inhale and landing; seeks suppress only accents
+  ---
+  duration_ms: 2.863666
+  type: 'test'
+  ...
+# Subtest: evidence selection, flat floor, best Earth, spacing, coverage and determinism
+ok 128 - evidence selection, flat floor, best Earth, spacing, coverage and determinism
+  ---
+  duration_ms: 1.924583
+  type: 'test'
+  ...
+# Subtest: register uses relative band evidence with an absolute floor
+ok 129 - register uses relative band evidence with an absolute floor
+  ---
+  duration_ms: 3.0915
+  type: 'test'
+  ...
+# Subtest: saved overrides beat authored values; off beats auto; malformed data is rejected
+ok 130 - saved overrides beat authored values; off beats auto; malformed data is rejected
+  ---
+  duration_ms: 0.588
+  type: 'test'
+  ...
+# Subtest: mixes only admit confirmed chapter boundaries
+ok 131 - mixes only admit confirmed chapter boundaries
+  ---
+  duration_ms: 0.686666
+  type: 'test'
+  ...
+# Subtest: clock-pure persistent worlds survive seeks; only flourish is suppressed; one world at a time
+ok 132 - clock-pure persistent worlds survive seeks; only flourish is suppressed; one world at a time
+  ---
+  duration_ms: 1.22625
+  type: 'test'
+  ...
+# Subtest: entrances wait for inscriptions and cannot enter climax/storm; active worlds dim 30%
+ok 133 - entrances wait for inscriptions and cannot enter climax/storm; active worlds dim 30%
+  ---
+  duration_ms: 0.617542
+  type: 'test'
+  ...
+# Subtest: legacy boards validate; surface arrays are bounded and optional
+ok 134 - legacy boards validate; surface arrays are bounded and optional
+  ---
+  duration_ms: 0.829792
+  type: 'test'
+  ...
+# Subtest: companions obey distance, lightness and chroma bounds for both cover tones
+ok 135 - companions obey distance, lightness and chroma bounds for both cover tones
+  ---
+  duration_ms: 0.872958
+  type: 'test'
+  ...
+# Subtest: lazy readiness skips a missed entrance; late data fades without a pop
+ok 136 - lazy readiness skips a missed entrance; late data fades without a pop
+  ---
+  duration_ms: 0.5575
+  type: 'test'
+  ...
+# Subtest: mask orientation agrees for body and points at Atlantic, Africa and Australia
+ok 137 - mask orientation agrees for body and points at Atlantic, Africa and Australia
+  ---
+  duration_ms: 80.600292
+  type: 'test'
+  ...
+# Subtest: Earth exits through the body before points, and permits no overlapping world frames
+ok 138 - Earth exits through the body before points, and permits no overlapping world frames
+  ---
+  duration_ms: 12.477208
+  type: 'test'
+  ...
+# Subtest: drift scales authored as well as automatic world strength
+ok 139 - drift scales authored as well as automatic world strength
+  ---
+  duration_ms: 0.152083
+  type: 'test'
+  ...
+# Subtest: artwork pairing follows routes for title clicks, return links and history
+ok 140 - artwork pairing follows routes for title clicks, return links and history
+  ---
+  duration_ms: 0.726
+  type: 'test'
+  ...
+# Subtest: superseded completion cannot clear the latest transition; abort cleanup is idempotent
+ok 141 - superseded completion cannot clear the latest transition; abort cleanup is idempotent
+  ---
+  duration_ms: 1.535292
+  type: 'test'
+  ...
+# Subtest: menu closes for an outside tap, but not panel content, scroll or a drag from inside
+ok 142 - menu closes for an outside tap, but not panel content, scroll or a drag from inside
+  ---
+  duration_ms: 0.195709
+  type: 'test'
+  ...
+# Subtest: surface, dust and exclusion masks remain continuous across extreme threshold requests
+ok 143 - surface, dust and exclusion masks remain continuous across extreme threshold requests
+  ---
+  duration_ms: 130.978291
+  type: 'test'
+  ...
+# Subtest: quality down renders a zero-opacity frame before cutting; up extends at zero then fades for 1.5s
+ok 144 - quality down renders a zero-opacity frame before cutting; up extends at zero then fades for 1.5s
+  ---
+  duration_ms: 0.815833
+  type: 'test'
+  ...
+# Subtest: queued quality changes preserve opacity and exact rounded draw cohorts
+ok 145 - queued quality changes preserve opacity and exact rounded draw cohorts
+  ---
+  duration_ms: 0.167459
+  type: 'test'
+  ...
+# Subtest: independent lifecycle periods stay 4–12 seconds with mean-one brightness
+ok 146 - independent lifecycle periods stay 4–12 seconds with mean-one brightness
+  ---
+  duration_ms: 7.09975
+  type: 'test'
+  ...
+# Subtest: colour front crosses inner particles first, eases individuals and reverses without a global wash
+ok 147 - colour front crosses inner particles first, eases individuals and reverses without a global wash
+  ---
+  duration_ms: 1.867667
+  type: 'test'
+  ...
+# Subtest: the combined visibility/size/exclusion derivative stays below .1 per rendered frame
+ok 148 - the combined visibility/size/exclusion derivative stays below .1 per rendered frame
+  ---
+  duration_ms: 0.179084
+  type: 'test'
+  ...
+# Subtest: a shift tints only particles near the entering orbit, and drains when the band is removed
+ok 149 - a shift tints only particles near the entering orbit, and drains when the band is removed
+  ---
+  duration_ms: 0.740416
+  type: 'test'
+  ...
+# Subtest: visible subsets keep varied lifecycle phases and the whole period range after density culling
+ok 150 - visible subsets keep varied lifecycle phases and the whole period range after density culling
+  ---
+  duration_ms: 5.306167
+  type: 'test'
+  ...
+# Subtest: rain reconstructs arrival, continuous section clock, leaving and exact seeks
+ok 151 - rain reconstructs arrival, continuous section clock, leaving and exact seeks
+  ---
+  duration_ms: 1.835208
+  type: 'test'
+  ...
+# Subtest: short sections start from the interpolated amount and off states stay off
+ok 152 - short sections start from the interpolated amount and off states stay off
+  ---
+  duration_ms: 0.248541
+  type: 'test'
+  ...
+# Subtest: backlight is late, peaks crest, return thins and reduced motion is off
+ok 153 - backlight is late, peaks crest, return thins and reduced motion is off
+  ---
+  duration_ms: 0.802958
+  type: 'test'
+  ...
+# Subtest: private light fields round trip losslessly but never enter public stories
+ok 154 - private light fields round trip losslessly but never enter public stories
+  ---
+  duration_ms: 1.316041
+  type: 'test'
+  ...
+# Subtest: particle saves validate fields and preserve reviewed, redo and source cards
+ok 155 - particle saves validate fields and preserve reviewed, redo and source cards
+  ---
+  duration_ms: 2.385042
+  type: 'test'
+  ...
+# Subtest: tracklist ingest drops placeholders, parses hours and labels, and selects chapter at exact boundaries
+ok 156 - tracklist ingest drops placeholders, parses hours and labels, and selects chapter at exact boundaries
+  ---
+  duration_ms: 2.135834
+  type: 'test'
+  ...
+# Subtest: tracklist validation rejects duplicate, descending and out-of-range timestamps
+ok 157 - tracklist validation rejects duplicate, descending and out-of-range timestamps
+  ---
+  duration_ms: 1.060625
+  type: 'test'
+  ...
+# Subtest: score validation and interpolation reject malformed data and clamp endpoints
+ok 158 - score validation and interpolation reject malformed data and clamp endpoints
+  ---
+  duration_ms: 0.856416
+  type: 'test'
+  ...
+# Subtest: bridge smooths score bands without multiplying by playing and reuses zero-copy windows
+ok 159 - bridge smooths score bands without multiplying by playing and reuses zero-copy windows
+  ---
+  duration_ms: 8.493958
+  type: 'test'
+  ...
+# Subtest: late score loads cannot attach to a different item; shared URLs fetch only once; invalid scores never block
+ok 160 - late score loads cannot attach to a different item; shared URLs fetch only once; invalid scores never block
+  ---
+  duration_ms: 6.610583
+  type: 'test'
+  ...
+# Subtest: exclusion updates reuse the public array and emit only on writer updates
+ok 161 - exclusion updates reuse the public array and emit only on writer updates
+  ---
+  duration_ms: 0.214584
+  type: 'test'
+  ...
+# Subtest: phone gateway requires its private link, restricts requests, and preserves audio ranges
+ok 162 - phone gateway requires its private link, restricts requests, and preserves audio ranges
+  ---
+  duration_ms: 77.636291
+  type: 'test'
+  ...
+# Subtest: phone listener selects only private IPv4 addresses
+ok 163 - phone listener selects only private IPv4 addresses
+  ---
+  duration_ms: 0.284584
+  type: 'test'
+  ...
+# Subtest: player waits 1.5s away and re-entry cancels collapse
+ok 164 - player waits 1.5s away and re-entry cancels collapse
+  ---
+  duration_ms: 0.688583
+  type: 'test'
+  ...
+# Subtest: player stays expanded while focused or scrubbing outside its bounds
+ok 165 - player stays expanded while focused or scrubbing outside its bounds
+  ---
+  duration_ms: 0.17725
+  type: 'test'
+  ...
+# Subtest: touch toggles, explicit close and unmount cancel pending work
+ok 166 - touch toggles, explicit close and unmount cancel pending work
+  ---
+  duration_ms: 0.099041
+  type: 'test'
+  ...
+# Subtest: touch disclosure focus preserves the click toggle and holds details open
+ok 167 - touch disclosure focus preserves the click toggle and holds details open
+  ---
+  duration_ms: 0.059834
+  type: 'test'
+  ...
+# Subtest: outside dismissal clears retained touch focus and hover without interrupting scrubbing
+ok 168 - outside dismissal clears retained touch focus and hover without interrupting scrubbing
+  ---
+  duration_ms: 0.141
+  type: 'test'
+  ...
+# Subtest: particle transport preserves recognisable play, pause and directional silhouettes
+ok 169 - particle transport preserves recognisable play, pause and directional silhouettes
+  ---
+  duration_ms: 9.550917
+  type: 'test'
+  ...
+# Subtest: offline route keys match both flat Cloudflare HTML and directory exports
+ok 170 - offline route keys match both flat Cloudflare HTML and directory exports
+  ---
+  duration_ms: 0.789125
+  type: 'test'
+  ...
+# Subtest: PWA is production-only unless staging explicitly opts in
+ok 171 - PWA is production-only unless staging explicitly opts in
+  ---
+  duration_ms: 0.277583
+  type: 'test'
+  ...
+# Subtest: HTML caching normalizes position links but preserves other query variants
+ok 172 - HTML caching normalizes position links but preserves other query variants
+  ---
+  duration_ms: 0.306459
+  type: 'test'
+  ...
+# Subtest: audio, lab, local-media and sample routes never enter caches
+ok 173 - audio, lab, local-media and sample routes never enter caches
+  ---
+  duration_ms: 0.246
+  type: 'test'
+  ...
+# PWA: 1 pages, 3 assets, 0.03 MiB. Audio excluded; updates wait for closed sessions.
+# Subtest: large bundled screenshots use the runtime image cache while small images remain precached
+ok 174 - large bundled screenshots use the runtime image cache while small images remain precached
+  ---
+  duration_ms: 1584.958417
+  type: 'test'
+  ...
+# Subtest: album lines are limited to five tracks and never three consecutive tracks
+ok 175 - album lines are limited to five tracks and never three consecutive tracks
+  ---
+  duration_ms: 6.463583
+  type: 'test'
+  ...
+# Subtest: line gate requires Reveal and a full arrival after 40 percent
+ok 176 - line gate requires Reveal and a full arrival after 40 percent
+  ---
+  duration_ms: 0.720542
+  type: 'test'
+  ...
+# Subtest: migration preserves reviewed/redo/source cards and rain amount, and is idempotent
+ok 177 - migration preserves reviewed/redo/source cards and rain amount, and is idempotent
+  ---
+  duration_ms: 8.735291
+  type: 'test'
+  ...
+# Subtest: line growth is clock-pure, starts at three faint limb lines, and relaxes in Return
+ok 178 - line growth is clock-pure, starts at three faint limb lines, and relaxes in Return
+  ---
+  duration_ms: 0.897292
+  type: 'test'
+  ...
+# Subtest: particle rain contracts reject malformed state and stay out of public projection
+ok 179 - particle rain contracts reject malformed state and stay out of public projection
+  ---
+  duration_ms: 0.474792
+  type: 'test'
+  ...
+# Subtest: exact transients start a smooth attack in the crossing frame and release between beats at 30 and 60 fps
+ok 180 - exact transients start a smooth attack in the crossing frame and release between beats at 30 and 60 fps
+  ---
+  duration_ms: 2.071291
+  type: 'test'
+  ...
+# Subtest: legacy scores use actual rising edges and constant scores never invent rhythm
+ok 181 - legacy scores use actual rising edges and constant scores never invent rhythm
+  ---
+  duration_ms: 0.20125
+  type: 'test'
+  ...
+# Subtest: pause releases detected accents and seeks skip crossed events
+ok 182 - pause releases detected accents and seeks skip crossed events
+  ---
+  duration_ms: 0.082333
+  type: 'test'
+  ...
+# Subtest: known tempo never invents accents in sustained, empty or unavailable audio
+ok 183 - known tempo never invents accents in sustained, empty or unavailable audio
+  ---
+  duration_ms: 0.29175
+  type: 'test'
+  ...
+# Subtest: play and pause become visible within 350 ms
+ok 184 - play and pause become visible within 350 ms
+  ---
+  duration_ms: 0.2575
+  type: 'test'
+  ...
+# Subtest: optional onset arrays reject malformed timing and strength
+ok 185 - optional onset arrays reject malformed timing and strength
+  ---
+  duration_ms: 0.293459
+  type: 'test'
+  ...
+# Subtest: build and runtime tiers agree
+ok 186 - build and runtime tiers agree
+  ---
+  duration_ms: 1.817708
+  type: 'test'
+  ...
+# Subtest: onset refinement finds a clearly offset hit, keeps the original when nothing is clear
+ok 187 - onset refinement finds a clearly offset hit, keeps the original when nothing is clear
+  ---
+  duration_ms: 396.149708
+  type: 'test'
+  ...
+# Subtest: magnitude and direction from the score
+ok 188 - magnitude and direction from the score
+  ---
+  duration_ms: 2.186584
+  type: 'test'
+  ...
+# Subtest: applyHits moves a section start and its shot onto a refined hit
+ok 189 - applyHits moves a section start and its shot onto a refined hit
+  ---
+  duration_ms: 0.187875
+  type: 'test'
+  ...
+# Subtest: envelope: inhale, strike on the beat, long settle; pure and seek deterministic
+ok 190 - envelope: inhale, strike on the beat, long settle; pure and seek deterministic
+  ---
+  duration_ms: 1.025
+  type: 'test'
+  ...
+# Subtest: seek suppresses a hit already under way, never replays it
+ok 191 - seek suppresses a hit already under way, never replays it
+  ---
+  duration_ms: 0.097583
+  type: 'test'
+  ...
+# Subtest: down hits hush; tiers, cooldown and reduced motion
+ok 192 - down hits hush; tiers, cooldown and reduced motion
+  ---
+  duration_ms: 0.324792
+  type: 'test'
+  ...
+# Subtest: director commits section texture on every boundary, with or without a detected hit
+ok 193 - director commits section texture on every boundary, with or without a detected hit
+  ---
+  duration_ms: 0.968042
+  type: 'test'
+  ...
+# Subtest: published storyboards with hits validate and stay under 6 KiB
+ok 194 - published storyboards with hits validate and stay under 6 KiB
+  ---
+  duration_ms: 20.717042
+  type: 'test'
+  ...
+# Subtest: section looks hold after a seek and reverse flow without resetting phase
+ok 195 - section looks hold after a seek and reverse flow without resetting phase
+  ---
+  duration_ms: 3.642083
+  type: 'test'
+  ...
+# Subtest: legacy boards stay inactive and malformed section controls are rejected
+ok 196 - legacy boards stay inactive and malformed section controls are rejected
+  ---
+  duration_ms: 0.941041
+  type: 'test'
+  ...
+# Subtest: organic backgrounds are opt-in, commit on boundaries and reconstruct after seeks
+ok 197 - organic backgrounds are opt-in, commit on boundaries and reconstruct after seeks
+  ---
+  duration_ms: 0.215167
+  type: 'test'
+  ...
+# Subtest: an authored build grows for the whole section and reconstructs continuously after seeks
+ok 198 - an authored build grows for the whole section and reconstructs continuously after seeks
+  ---
+  duration_ms: 0.151167
+  type: 'test'
+  ...
+# Subtest: plain locators coalesce without changing explicit grammar
+ok 199 - plain locators coalesce without changing explicit grammar
+  ---
+  duration_ms: 4.809167
+  type: 'test'
+  ...
+# Subtest: long gaps split on bars while strong boundaries stay put and sparse data is deterministic
+ok 200 - long gaps split on bars while strong boundaries stay put and sparse data is deterministic
+  ---
+  duration_ms: 6.165541
+  type: 'test'
+  ...
+# Subtest: manual split merge persists labels, and later locators replace inferred boundaries and move saved looks
+ok 201 - manual split merge persists labels, and later locators replace inferred boundaries and move saved looks
+  ---
+  duration_ms: 2.651291
+  type: 'test'
+  ...
+# Subtest: draft compilation uses sectionPlan and palette overrides without changing cover fallback
+ok 202 - draft compilation uses sectionPlan and palette overrides without changing cover fallback
+  ---
+  duration_ms: 17.984208
+  type: 'test'
+  ...
+# Subtest: compact private visuals round-trip control ownership, including disabled signatures
+ok 203 - compact private visuals round-trip control ownership, including disabled signatures
+  ---
+  duration_ms: 1.505333
+  type: 'test'
+  ...
+# Subtest: reduced motion cuts headline palette while build growth retains native progress
+ok 204 - reduced motion cuts headline palette while build growth retains native progress
+  ---
+  duration_ms: 0.665709
+  type: 'test'
+  ...
+# Subtest: publication projection includes every active album, preserves identity, and strips private fields
+ok 205 - publication projection includes every active album, preserves identity, and strips private fields
+  ---
+  duration_ms: 5.207833
+  type: 'test'
+  ...
+# Subtest: broken published tracks and colliding public routes block publication instead of silently disappearing
+ok 206 - broken published tracks and colliding public routes block publication instead of silently disappearing
+  ---
+  duration_ms: 2.967584
+  type: 'test'
+  ...
+# Subtest: a shared published song remains on each album with its original stable ID
+ok 207 - a shared published song remains on each album with its original stable ID
+  ---
+  duration_ms: 0.157833
+  type: 'test'
+  ...
+# Subtest: shared-song playback keeps the selected album's artwork, artist and authored queue order
+ok 208 - shared-song playback keeps the selected album's artwork, artist and authored queue order
+  ---
+  duration_ms: 0.365208
+  type: 'test'
+  ...
+# Subtest: a shared track follows the playback format of its selected album
+ok 209 - a shared track follows the playback format of its selected album
+  ---
+  duration_ms: 0.115458
+  type: 'test'
+  ...
+# Subtest: heritage, automatic, saved override and ambient choices
+ok 210 - heritage, automatic, saved override and ambient choices
+  ---
+  duration_ms: 1.512709
+  type: 'test'
+  ...
+# Subtest: river lead, storm opening, release and bounded playback-clock values
+ok 211 - river lead, storm opening, release and bounded playback-clock values
+  ---
+  duration_ms: 2.468417
+  type: 'test'
+  ...
+# Subtest: seeks reconstruct position and suppress the opening burst; reduced motion stays still
+ok 212 - seeks reconstruct position and suppress the opening burst; reduced motion stays still
+  ---
+  duration_ms: 0.965542
+  type: 'test'
+  ...
+# Subtest: peak snaps to nearby hit; optional fields validate and saved signature survives rebuild
+ok 213 - peak snaps to nearby hit; optional fields validate and saved signature survives rebuild
+  ---
+  duration_ms: 3.339584
+  type: 'test'
+  ...
+# Subtest: hot-path getters reuse objects and sample the active clock
+ok 214 - hot-path getters reuse objects and sample the active clock
+  ---
+  duration_ms: 1.386083
+  type: 'test'
+  ...
+# Subtest: phase events only fire on real transitions and preserve phaseSince
+ok 215 - phase events only fire on real transitions and preserve phaseSince
+  ---
+  duration_ms: 0.861834
+  type: 'test'
+  ...
+# Subtest: staging is not a bridge seek; committed seek emits once and unsubscribe works
+ok 216 - staging is not a bridge seek; committed seek emits once and unsubscribe works
+  ---
+  duration_ms: 0.0975
+  type: 'test'
+  ...
+# Subtest: static metadata identity changes only with item identity
+ok 217 - static metadata identity changes only with item identity
+  ---
+  duration_ms: 0.1445
+  type: 'test'
+  ...
+# Subtest: pose changes ignore query/hash and classify detail routes
+ok 218 - pose changes ignore query/hash and classify detail routes
+  ---
+  duration_ms: 0.669375
+  type: 'test'
+  ...
+# Subtest: native playback exposes only a playing envelope and zero compatibility energy
+ok 219 - native playback exposes only a playing envelope and zero compatibility energy
+  ---
+  duration_ms: 0.571625
+  type: 'test'
+  ...
+# Subtest: URL time parser rejects malformed and unsafe input
+ok 220 - URL time parser rejects malformed and unsafe input
+  ---
+  duration_ms: 0.578292
+  type: 'test'
+  ...
+# Subtest: score metadata preserves confirmed boundaries and clears on unscored items
+ok 221 - score metadata preserves confirmed boundaries and clears on unscored items
+  ---
+  duration_ms: 44.310459
+  type: 'test'
+  ...
+# Subtest: UI mode changes publish once without changing transport
+ok 222 - UI mode changes publish once without changing transport
+  ---
+  duration_ms: 0.480416
+  type: 'test'
+  ...
+# Subtest: storyboards are deterministic, bounded and aligned to authored bars
+ok 223 - storyboards are deterministic, bounded and aligned to authored bars
+  ---
+  duration_ms: 9.342125
+  type: 'test'
+  ...
+# Subtest: scores determine section means and spectral dominance, unrelated masters are rejected
+ok 224 - scores determine section means and spectral dominance, unrelated masters are rejected
+  ---
+  duration_ms: 7.087958
+  type: 'test'
+  ...
+# Subtest: cover palette clamps saturation and lightness, including deterministic fallback
+ok 225 - cover palette clamps saturation and lightness, including deterministic fallback
+  ---
+  duration_ms: 9.522042
+  type: 'test'
+  ...
+# Subtest: authored and feed markers override scores; chapters retain minor analysis markers
+ok 226 - authored and feed markers override scores; chapters retain minor analysis markers
+  ---
+  duration_ms: 0.507625
+  type: 'test'
+  ...
+# Subtest: classification uses strict relative 25% thresholds, silence entry and band changes
+ok 227 - classification uses strict relative 25% thresholds, silence entry and band changes
+  ---
+  duration_ms: 0.128042
+  type: 'test'
+  ...
+# Subtest: 8s score windows classify the marker and bar-align its release
+ok 228 - 8s score windows classify the marker and bar-align its release
+  ---
+  duration_ms: 5.454625
+  type: 'test'
+  ...
+# Subtest: seeks restore layers, breakdown and orbit state without replaying transients
+ok 229 - seeks restore layers, breakdown and orbit state without replaying transients
+  ---
+  duration_ms: 0.9485
+  type: 'test'
+  ...
+# Subtest: home listening shares reactions while browse pages remain neutral
+ok 230 - home listening shares reactions while browse pages remain neutral
+  ---
+  duration_ms: 0.075959
+  type: 'test'
+  ...
+# Subtest: cue edits replace automatic markers verbatim, including reaction strength and fractional times
+ok 231 - cue edits replace automatic markers verbatim, including reaction strength and fractional times
+  ---
+  duration_ms: 2.41725
+  type: 'test'
+  ...
+# Subtest: an empty cue file clears automatic markers; absent files preserve automatic selection
+ok 232 - an empty cue file clears automatic markers; absent files preserve automatic selection
+  ---
+  duration_ms: 6.492
+  type: 'test'
+  ...
+# Subtest: an authored peak controls both event time and the interpolated journey maximum
+ok 233 - an authored peak controls both event time and the interpolated journey maximum
+  ---
+  duration_ms: 78.894375
+  type: 'test'
+  ...
+# Subtest: confident layer beat grids override metadata; low confidence or incomplete grids do not
+ok 234 - confident layer beat grids override metadata; low confidence or incomplete grids do not
+  ---
+  duration_ms: 3.363416
+  type: 'test'
+  ...
+# Subtest: five sections use every pose and adjacent shots never repeat, including the former all-zero case
+ok 235 - five sections use every pose and adjacent shots never repeat, including the former all-zero case
+  ---
+  duration_ms: 11.208541
+  type: 'test'
+  ...
+# Subtest: invalid cue strength, provenance, out-of-range times and duplicate peaks are rejected
+ok 236 - invalid cue strength, provenance, out-of-range times and duplicate peaks are rejected
+  ---
+  duration_ms: 0.425375
+  type: 'test'
+  ...
+# Subtest: reaction strength scales persistent structure, colour, camera angle and anticipation
+ok 237 - reaction strength scales persistent structure, colour, camera angle and anticipation
+  ---
+  duration_ms: 1.145667
+  type: 'test'
+  ...
+# Subtest: the file generator reads optional inputs, enforces the budget and preserves the last good output
+ok 238 - the file generator reads optional inputs, enforces the budget and preserves the last good output
+  ---
+  duration_ms: 385.865083
+  type: 'test'
+  ...
+# Subtest: alias matching accepts version suffixes but exposes conflicting song associations
+ok 239 - alias matching accepts version suffixes but exposes conflicting song associations
+  ---
+  duration_ms: 4.006334
+  type: 'test'
+  ...
+# Subtest: album changes preserve independent session order and enforce complete reorders
+ok 240 - album changes preserve independent session order and enforce complete reorders
+  ---
+  duration_ms: 3.84525
+  type: 'test'
+  ...
+# Subtest: private album projection uses version-specific media identity and never mutates published feed
+ok 241 - private album projection uses version-specific media identity and never mutates published feed
+  ---
+  duration_ms: 18.953958
+  type: 'test'
+  ...
+# Subtest: the editable list roundtrips order, title and album changes while rejecting missing inventory rows
+ok 242 - the editable list roundtrips order, title and album changes while rejecting missing inventory rows
+  ---
+  duration_ms: 11.569125
+  type: 'test'
+  ...
+# Subtest: studio suffixes are parsed in order and preserve the tune family
+ok 243 - studio suffixes are parsed in order and preserve the tune family
+  ---
+  duration_ms: 2.741792
+  type: 'test'
+  ...
+# Subtest: re-anchor a 16:53 arrangement to a 7:33 edit by normalized names
+ok 244 - re-anchor a 16:53 arrangement to a 7:33 edit by normalized names
+  ---
+  duration_ms: 3.738334
+  type: 'test'
+  ...
+# Subtest: draft report retains published Vũ order and counts private versions
+ok 245 - draft report retains published Vũ order and counts private versions
+  ---
+  duration_ms: 1.244458
+  type: 'test'
+  ...
+# Subtest: private selections persist, retain upstream identity, flag changed files and restore with history
+ok 246 - private selections persist, retain upstream identity, flag changed files and restore with history
+  ---
+  duration_ms: 46.025167
+  type: 'test'
+  ...
+# Subtest: concurrent stale edits cannot overwrite a saved selection
+ok 247 - concurrent stale edits cannot overwrite a saved selection
+  ---
+  duration_ms: 17.3605
+  type: 'test'
+  ...
+# Subtest: studio write API rejects remote clients, cross-origin saves and missing tokens before indexing audio
+ok 248 - studio write API rejects remote clients, cross-origin saves and missing tokens before indexing audio
+  ---
+  duration_ms: 292.005917
+  type: 'test'
+  ...
+# Subtest: worksheet notes and names stay attached to stable tune identities through independent reorders
+ok 249 - worksheet notes and names stay attached to stable tune identities through independent reorders
+  ---
+  duration_ms: 12.150625
+  type: 'test'
+  ...
+# Subtest: project scan follows physical renames by identity and reads actual Ableton locators without modifying sets
+ok 250 - project scan follows physical renames by identity and reads actual Ableton locators without modifying sets
+  ---
+  duration_ms: 272.139333
+  type: 'test'
+  ...
+# Subtest: quality gates are manual and working-set confirmation is tied to a fingerprint
+ok 251 - quality gates are manual and working-set confirmation is tied to a fingerprint
+  ---
+  duration_ms: 1.468625
+  type: 'test'
+  ...
+# Subtest: confirmation refuses an actual set that changed after scanning
+ok 252 - confirmation refuses an actual set that changed after scanning
+  ---
+  duration_ms: 14.522292
+  type: 'test'
+  ...
+# Subtest: skip is a reversible flag, new checks are accepted, hidden checks are not counted
+ok 253 - skip is a reversible flag, new checks are accepted, hidden checks are not counted
+  ---
+  duration_ms: 0.8655
+  type: 'test'
+  ...
+# Subtest: done for now stores a pass timestamp
+ok 254 - done for now stores a pass timestamp
+  ---
+  duration_ms: 0.1515
+  type: 'test'
+  ...
+# Subtest: worksheet keeps stage, skip reason and the one-time finish response on the tune
+ok 255 - worksheet keeps stage, skip reason and the one-time finish response on the tune
+  ---
+  duration_ms: 0.265125
+  type: 'test'
+  ...
+# Subtest: authoring owns exact structure and visual channels while analysis supplies energy
+ok 256 - authoring owns exact structure and visual channels while analysis supplies energy
+  ---
+  duration_ms: 4.382792
+  type: 'test'
+  ...
+# Subtest: stale sources, missing boundaries and oversized required authoring are rejected
+ok 257 - stale sources, missing boundaries and oversized required authoring are rejected
+  ---
+  duration_ms: 1.639958
+  type: 'test'
+  ...
+# Subtest: stable IDs preserve reviewed mapping; moved/deleted/ambiguous anchors are reported
+ok 258 - stable IDs preserve reviewed mapping; moved/deleted/ambiguous anchors are reported
+  ---
+  duration_ms: 0.43275
+  type: 'test'
+  ...
+# Subtest: immutable bundle publishing rejects collisions and stale ALS without replacing last-good bytes
+ok 259 - immutable bundle publishing rejects collisions and stale ALS without replacing last-good bytes
+  ---
+  duration_ms: 39.363167
+  type: 'test'
+  ...
+# Subtest: reimport moves stable anchors and gestures without altering reviewed looks
+ok 260 - reimport moves stable anchors and gestures without altering reviewed looks
+  ---
+  duration_ms: 2.063917
+  type: 'test'
+  ...
+# Subtest: musical gains never exceed the locked caps for any variant
+ok 261 - musical gains never exceed the locked caps for any variant
+  ---
+  duration_ms: 2.472958
+  type: 'test'
+  ...
+# Subtest: colour blooms on play within ~3 s and recedes on pause
+ok 262 - colour blooms on play within ~3 s and recedes on pause
+  ---
+  duration_ms: 0.712375
+  type: 'test'
+  ...
+# Subtest: loading inhale returns to idle after ~3 s
+ok 263 - loading inhale returns to idle after ~3 s
+  ---
+  duration_ms: 0.199875
+  type: 'test'
+  ...
+# Subtest: macro envelope is normalised, smooth and deterministic for position
+ok 264 - macro envelope is normalised, smooth and deterministic for position
+  ---
+  duration_ms: 2.078708
+  type: 'test'
+  ...
+# Subtest: boundary priority and ripple crossing ignore seeks
+ok 265 - boundary priority and ripple crossing ignore seeks
+  ---
+  duration_ms: 2.088458
+  type: 'test'
+  ...
+# Subtest: governor steps points down before DPR and holds tiers without measured GPU headroom
+ok 266 - governor steps points down before DPR and holds tiers without measured GPU headroom
+  ---
+  duration_ms: 0.913041
+  type: 'test'
+  ...
+# Subtest: poses keep the planet clear of the content
+ok 267 - poses keep the planet clear of the content
+  ---
+  duration_ms: 0.285042
+  type: 'test'
+  ...
+# Subtest: seeds are stable per item
+ok 268 - seeds are stable per item
+  ---
+  duration_ms: 0.143917
+  type: 'test'
+  ...
+# Subtest: lunar phase matches known dates and stays in a readable light range
+ok 269 - lunar phase matches known dates and stays in a readable light range
+  ---
+  duration_ms: 0.351625
+  type: 'test'
+  ...
+# Subtest: governor treats a browser 30 Hz cap as the cadence, not as overload
+ok 270 - governor treats a browser 30 Hz cap as the cadence, not as overload
+  ---
+  duration_ms: 0.733084
+  type: 'test'
+  ...
+# Subtest: a new item stuck loading releases the previous playing state
+ok 271 - a new item stuck loading releases the previous playing state
+  ---
+  duration_ms: 0.403416
+  type: 'test'
+  ...
+# Subtest: buffering is a held idle tier, not a permanently settling envelope
+ok 272 - buffering is a held idle tier, not a permanently settling envelope
+  ---
+  duration_ms: 0.114584
+  type: 'test'
+  ...
+# Subtest: a different audio master cannot silently use an unrelated score clock
+ok 273 - a different audio master cannot silently use an unrelated score clock
+  ---
+  duration_ms: 0.053125
+  type: 'test'
+  ...
+# Subtest: tempo folds 40–260 BPM, stays bounded and defaults to 120
+ok 274 - tempo folds 40–260 BPM, stays bounded and defaults to 120
+  ---
+  duration_ms: 7.848917
+  type: 'test'
+  ...
+# Subtest: plan 30 playing caps, finite entrance/release, seek suppression and tempo grid
+ok 275 - plan 30 playing caps, finite entrance/release, seek suppression and tempo grid
+  ---
+  duration_ms: 0.234208
+  type: 'test'
+  ...
+# Subtest: GPU pressure steps counts down even when presentation holds 60 fps
+ok 276 - GPU pressure steps counts down even when presentation holds 60 fps
+  ---
+  duration_ms: 0.266917
+  type: 'test'
+  ...
+# Subtest: quality restores DPR and every particle tier with fresh 20s of GPU headroom
+ok 277 - quality restores DPR and every particle tier with fresh 20s of GPU headroom
+  ---
+  duration_ms: 4.810667
+  type: 'test'
+  ...
+# Subtest: recovery needs continuous comfortable frames and never counts a background time jump
+ok 278 - recovery needs continuous comfortable frames and never counts a background time jump
+  ---
+  duration_ms: 2.101625
+  type: 'test'
+  ...
+# Subtest: a failed recovery cannot oscillate at the same GPU load
+ok 279 - a failed recovery cannot oscillate at the same GPU load
+  ---
+  duration_ms: 2.101292
+  type: 'test'
+  ...
+# Subtest: recovery uses 70% of the frame budget, including comfortable 8ms frames
+ok 280 - recovery uses 70% of the frame budget, including comfortable 8ms frames
+  ---
+  duration_ms: 0.139542
+  type: 'test'
+  ...
+# Subtest: full quality never creates a recovery probe that blocks a later legitimate recovery
+ok 281 - full quality never creates a recovery probe that blocks a later legitimate recovery
+  ---
+  duration_ms: 0.159
+  type: 'test'
+  ...
+# Subtest: a visibility reset allows a fresh measured probe after a previous failed upgrade
+ok 282 - a visibility reset allows a fresh measured probe after a previous failed upgrade
+  ---
+  duration_ms: 1.139917
+  type: 'test'
+  ...
+# Subtest: visual controls settle identically at 30 and 60 Hz without a seek cut
+ok 283 - visual controls settle identically at 30 and 60 Hz without a seek cut
+  ---
+  duration_ms: 0.163333
+  type: 'test'
+  ...
+# Subtest: expected table has nine tracks, 69 source rows, all eight joins and full closer
+ok 284 - expected table has nine tracks, 69 source rows, all eight joins and full closer
+  ---
+  duration_ms: 1.21825
+  type: 'test'
+  ...
+# Subtest: Outhere follows its seven original locator times rather than repeating the opener
+ok 285 - Outhere follows its seven original locator times rather than repeating the opener
+  ---
+  duration_ms: 12.997666
+  type: 'test'
+  ...
+# Subtest: short Outhere uses selected-render locator names ahead of scaled source timing
+ok 286 - short Outhere uses selected-render locator names ahead of scaled source timing
+  ---
+  duration_ms: 3.06575
+  type: 'test'
+  ...
+# Subtest: dry planning preserves reviewed/redo bytes and inputs, fills only draft/missing, and is idempotent
+ok 287 - dry planning preserves reviewed/redo bytes and inputs, fills only draft/missing, and is idempotent
+  ---
+  duration_ms: 1.244167
+  type: 'test'
+  ...
+# Subtest: two concrete differences, warning reason propagation, and private projection
+ok 288 - two concrete differences, warning reason propagation, and private projection
+  ---
+  duration_ms: 1.310125
+  type: 'test'
+  ...
+# Subtest: face sampling is seek-pure and kept effects substitutions are reported
+ok 289 - face sampling is seek-pure and kept effects substitutions are reported
+  ---
+  duration_ms: 1.570458
+  type: 'test'
+  ...
+# Subtest: faces commit on a locator; reduced motion cuts to the destination face
+ok 290 - faces commit on a locator; reduced motion cuts to the destination face
+  ---
+  duration_ms: 0.350208
+  type: 'test'
+  ...
+# Subtest: packed private transport round-trips exact weather and marker semantics
+ok 291 - packed private transport round-trips exact weather and marker semantics
+  ---
+  duration_ms: 0.569292
+  type: 'test'
+  ...
+# Subtest: section save, replace and clear preserve unrelated and reviewed cards
+ok 292 - section save, replace and clear preserve unrelated and reviewed cards
+  ---
+  duration_ms: 4.249792
+  type: 'test'
+  ...
+# Subtest: remaining fills only missing looks and skips protected cards
+ok 293 - remaining fills only missing looks and skips protected cards
+  ---
+  duration_ms: 0.16275
+  type: 'test'
+  ...
+# Subtest: saved timeline survives card compilation while public projection strips it
+ok 294 - saved timeline survives card compilation while public projection strips it
+  ---
+  duration_ms: 0.818416
+  type: 'test'
+  ...
+# Subtest: reduced motion cuts saved weather immediately; normal playback commits on the locator
+ok 295 - reduced motion cuts saved weather immediately; normal playback commits on the locator
+  ---
+  duration_ms: 0.197167
+  type: 'test'
+  ...
+# Subtest: atomic save enforces revisions, preserves last-good and marks analysis stale
+ok 296 - atomic save enforces revisions, preserves last-good and marks analysis stale
+  ---
+  duration_ms: 21.465375
+  type: 'test'
+  ...
+# Subtest: normal storyboard rebuild retains authoring weather for dev while public output omits it
+ok 297 - normal storyboard rebuild retains authoring weather for dev while public output omits it
+  ---
+  duration_ms: 3.899459
+  type: 'test'
+  ...
+# Subtest: weather inputs reject invalid values and preserve only supported presets
+ok 298 - weather inputs reject invalid values and preserve only supported presets
+  ---
+  duration_ms: 2.514666
+  type: 'test'
+  ...
+# Subtest: reduced weather freezes clocks and transient drive despite elapsed time and beats
+ok 299 - reduced weather freezes clocks and transient drive despite elapsed time and beats
+  ---
+  duration_ms: 2.346375
+  type: 'test'
+  ...
+# Subtest: music drive bounds rain, freezes at native paused time and sets the phone tier
+ok 300 - music drive bounds rain, freezes at native paused time and sets the phone tier
+  ---
+  duration_ms: 0.336666
+  type: 'test'
+  ...
+# Subtest: weather page and saves require direct loopback, without forwarding
+ok 301 - weather page and saves require direct loopback, without forwarding
+  ---
+  duration_ms: 0.215792
+  type: 'test'
+  ...
+# Subtest: backward track seeks clear a future arrival and reconstruct the current marker once
+ok 302 - backward track seeks clear a future arrival and reconstruct the current marker once
+  ---
+  duration_ms: 0.44225
+  type: 'test'
+  ...
+# Subtest: choosing a preset restores a muted effect without resetting the other effect or drive
+ok 303 - choosing a preset restores a muted effect without resetting the other effect or drive
+  ---
+  duration_ms: 0.310542
+  type: 'test'
+  ...
+# Subtest: save preserves metadata and body, with recoverable previous contents
+ok 304 - save preserves metadata and body, with recoverable previous contents
+  ---
+  duration_ms: 16.655459
+  type: 'test'
+  ...
+# Subtest: stale saves cannot overwrite external edits
+ok 305 - stale saves cannot overwrite external edits
+  ---
+  duration_ms: 4.949167
+  type: 'test'
+  ...
+# Subtest: new drafts have unique stable IDs and safe YAML for punctuation
+ok 306 - new drafts have unique stable IDs and safe YAML for punctuation
+  ---
+  duration_ms: 14.15075
+  type: 'test'
+  ...
+# Subtest: rejects path traversal and symlinks
+ok 307 - rejects path traversal and symlinks
+  ---
+  duration_ms: 2.188459
+  type: 'test'
+  ...
+# Subtest: editor route is registered only in development
+ok 308 - editor route is registered only in development
+  ---
+  duration_ms: 6.14525
+  type: 'test'
+  ...
+# Subtest: retrying a new draft after a lost response does not duplicate it
+ok 309 - retrying a new draft after a lost response does not duplicate it
+  ---
+  duration_ms: 5.512625
+  type: 'test'
+  ...
+# Subtest: new pieces are private drafts outside the content folder
+ok 310 - new pieces are private drafts outside the content folder
+  ---
+  duration_ms: 3.963416
+  type: 'test'
+  ...
+# Subtest: web addresses are validated and unique
+ok 311 - web addresses are validated and unique
+  ---
+  duration_ms: 3.81975
+  type: 'test'
+  ...
+# Subtest: publishing moves a ready piece into the site, named by its address
+ok 312 - publishing moves a ready piece into the site, named by its address
+  ---
+  duration_ms: 10.573459
+  type: 'test'
+  ...
+# Subtest: removing a draft keeps a recoverable copy
+ok 313 - removing a draft keeps a recoverable copy
+  ---
+  duration_ms: 4.100375
+  type: 'test'
+  ...
+# Subtest: seeded and draft posts move out of the public folder
+ok 314 - seeded and draft posts move out of the public folder
+  ---
+  duration_ms: 4.367042
+  type: 'test'
+  ...
+# Subtest: slugify and summarise make readable defaults
+ok 315 - slugify and summarise make readable defaults
+  ---
+  duration_ms: 0.555417
+  type: 'test'
+  ...
+1..315
+# tests 315
+# suites 0
+# pass 315
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8582.647542

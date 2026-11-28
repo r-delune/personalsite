@@ -1,0 +1,189 @@
+{
+  "origin": "https://me.rdelune.dev",
+  "routes": [
+    {
+      "route": "/",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/about",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/projects",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/projects/fhir-preflight",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/projects/rdelune",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/projects/roam-studio",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/projects/rocudo",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/projects/running",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/projects/this-site",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/projects/wagerr",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/music",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/music/vu",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/music/back-to-sleep",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/music/grunglor-paripus",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/mixes",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/mixes/roam-mix-2026",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/rss.xml",
+      "status": 404,
+      "expected": 200
+    },
+    {
+      "route": "/sitemap.xml",
+      "status": 200,
+      "expected": 200
+    },
+    {
+      "route": "/missing-plan34-page",
+      "status": 404,
+      "expected": 404
+    }
+  ],
+  "screenshots": [
+    "artifacts/deployments/2026-11-28/live/screenshots/desktop-home.png",
+    "artifacts/deployments/2026-11-28/live/screenshots/desktop-music.png",
+    "artifacts/deployments/2026-11-28/live/screenshots/desktop-music-vu.png",
+    "artifacts/deployments/2026-11-28/live/screenshots/desktop-projects.png",
+    "artifacts/deployments/2026-11-28/live/screenshots/desktop-about.png",
+    "artifacts/deployments/2026-11-28/live/screenshots/mobile-home.png",
+    "artifacts/deployments/2026-11-28/live/screenshots/mobile-music.png",
+    "artifacts/deployments/2026-11-28/live/screenshots/mobile-music-vu.png",
+    "artifacts/deployments/2026-11-28/live/screenshots/mobile-projects.png",
+    "artifacts/deployments/2026-11-28/live/screenshots/mobile-about.png"
+  ],
+  "metadata": [
+    {
+      "route": "/",
+      "og:image": "https://me.rdelune.dev/social/default.png",
+      "og:title": "Brían Diolún · rdeluna",
+      "og:description": "Brían Diolún makes music, mixes as Roam, and builds software at rdelune."
+    },
+    {
+      "route": "/projects",
+      "og:image": "https://me.rdelune.dev/social/default.png",
+      "og:title": "Projects · Brían Diolún",
+      "og:description": "Professional work, current projects, running and assorted experiments by Brían Diolún."
+    },
+    {
+      "route": "/projects/fhir-preflight",
+      "og:image": "https://me.rdelune.dev/social/default.png",
+      "og:title": "FHIR Preflight · Projects · Brían Diolún",
+      "og:description": "FHIR Preflight: Checks health data before integration and explains the problems in plain English."
+    },
+    {
+      "route": "/projects/rdelune",
+      "og:image": "https://me.rdelune.dev/social/default.png",
+      "og:title": "rdelune · Projects · Brían Diolún",
+      "og:description": "rdelune: Engineering, privacy and AI governance for founders and product teams."
+    },
+    {
+      "route": "/projects/roam-studio",
+      "og:image": "https://me.rdelune.dev/social/default.png",
+      "og:title": "Roam Studio · Projects · Brían Diolún",
+      "og:description": "Roam Studio: Making sense of years of unfinished music."
+    },
+    {
+      "route": "/projects/rocudo",
+      "og:image": "https://me.rdelune.dev/social/default.png",
+      "og:title": "Rocudo · Projects · Brían Diolún",
+      "og:description": "Rocudo: Greenfield web and iOS projects, including a Web Audio library for live jamming and an Irish grammar learning app."
+    },
+    {
+      "route": "/projects/running",
+      "og:image": "https://me.rdelune.dev/social/default.png",
+      "og:title": "Road to 160 km · Projects · Brían Diolún",
+      "og:description": "Road to 160 km: Mountain ultras, working towards my first 100-mile race in 2027."
+    },
+    {
+      "route": "/projects/this-site",
+      "og:image": "https://me.rdelune.dev/social/default.png",
+      "og:title": "rdeluna · Projects · Brían Diolún",
+      "og:description": "rdeluna: A music visualiser for my own tracks and DJ mixes."
+    },
+    {
+      "route": "/projects/wagerr",
+      "og:image": "https://me.rdelune.dev/social/default.png",
+      "og:title": "Wagerr oracle node · Projects · Brían Diolún",
+      "og:description": "Wagerr oracle node: Turning live sports betting data into compact transactions on the Wagerr blockchain."
+    }
+  ],
+  "playback": [
+    {
+      "route": "/music/back-to-sleep",
+      "src": "https://audio.rdelune.dev/renders/188736474/damit_dbn.mp3?v=20260528T141855439481Z",
+      "time": 60,
+      "paused": false,
+      "duration": 250.671
+    },
+    {
+      "route": "/mixes/roam-mix-2026",
+      "src": "https://audio.rdelune.dev/mixes/roam-mix-2026.f843b1b3.mp3",
+      "time": 60,
+      "paused": false,
+      "duration": 4214.360775
+    }
+  ],
+  "errors": [],
+  "reducedMotion": {
+    "renderer": "poster",
+    "rendererRequested": false
+  }
+}
