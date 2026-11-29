@@ -49,3 +49,23 @@ Use `/lab` for renderer diagnostics, deterministic clocks, seed/quality controls
 Use `/studio` to audition and select replacement recordings, restore the published version or export the private resync history. The worksheet shows render/set details; this picker supplies the selection and restoration actions.
 
 Finished plans live in `docs/codex-plans/`; historical reports live in `docs/archive/`. No tool cleanup deletes local music, authoring, saved looks, notes or databases.
+
+## Locator words for Vũ (Ableton)
+
+Capitals only, anywhere in a locator's name. Lowercase words are just part of the label.
+
+| Word | What it does |
+|---|---|
+| any plain name | A new section; the visuals move up one step |
+| `PEAK` | The biggest moment. One per track |
+| `BREAK` | A breakdown: strips back, then the next section returns higher |
+| `DROP` | A hard hit after a build (the section after a `BREAK` is a drop already) |
+| `BUILD` | A build-up: tightens and previews the next set-piece |
+| `BEAUTY` | An emotional moment: the planet turns warm, far particles go soft |
+| `FADEOUT` | Where the outro starts |
+| `SHIFT` | A change of scene without more energy (void, particle planet or digital surface) |
+| `HIT` | One moment, not a section: a full-strength shockwave exactly there |
+| `THEME1` `THEME2` `THEME3` | Marks a recurring album theme (signatures to come) |
+| `~ name` | A small change only: a colour shift |
+
+Words combine: `bass PEAK THEME1`, `stab HIT`, `~ THEME2`. Keep sections at least 8 s apart.
