@@ -1238,7 +1238,8 @@
       "light": "#e6dcc4",
       "accent": "#dcecf4",
       "shadow": "#2a2e35",
-      "stars": 0.35
+      "stars": 0.35,
+      "camera": 0.9
     },
     "roam:1073": {
       "name": "Dawn coast",
@@ -1247,7 +1248,8 @@
       "light": "#e8b55c",
       "accent": "#ee7f62",
       "shadow": "#123b3a",
-      "stars": 0.5
+      "stars": 0.5,
+      "camera": 0.92
     },
     "site:188666117": {
       "name": "Overcast",
@@ -1256,7 +1258,8 @@
       "light": "#cfcabf",
       "accent": "#b4a3cf",
       "shadow": "#2c3440",
-      "stars": 0.3
+      "stars": 0.3,
+      "camera": 0.94
     },
     "site:188631895": {
       "name": "Deep rain",
@@ -1265,7 +1268,8 @@
       "light": "#6fcfdc",
       "accent": "#9b86d6",
       "shadow": "#14223a",
-      "stars": 0.45
+      "stars": 0.45,
+      "camera": 0.96
     },
     "site:188666104": {
       "name": "Moss and copper",
@@ -1274,7 +1278,8 @@
       "light": "#cf8a4f",
       "accent": "#b8d062",
       "shadow": "#26311b",
-      "stars": 0.5
+      "stars": 0.5,
+      "camera": 0.98
     },
     "roam:726": {
       "name": "Neon night",
@@ -1283,7 +1288,8 @@
       "light": "#d85fa8",
       "accent": "#52d6e8",
       "shadow": "#21173f",
-      "stars": 0.8
+      "stars": 0.8,
+      "camera": 1.0
     },
     "roam:982": {
       "name": "Sunset",
@@ -1292,7 +1298,8 @@
       "light": "#e9934f",
       "accent": "#e8c25c",
       "shadow": "#43233a",
-      "stars": 0.55
+      "stars": 0.55,
+      "camera": 1.02
     },
     "roam:229": {
       "name": "Embers",
@@ -1301,7 +1308,8 @@
       "light": "#e2742f",
       "accent": "#f2c64a",
       "shadow": "#2d0f0d",
-      "stars": 0.4
+      "stars": 0.4,
+      "camera": 1.04
     },
     "draft:cf7edf2db44c": {
       "name": "Return",
@@ -1310,7 +1318,8 @@
       "light": "#f1ece2",
       "accent": "#dcecf4",
       "shadow": "#2a2e35",
-      "stars": 0.9
+      "stars": 0.9,
+      "camera": 1.06
     }
   }
 }

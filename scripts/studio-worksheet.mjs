@@ -1,3 +1,4 @@
+import {locatorHygiene} from './locator-hygiene.mjs';
 import { withStoryboardWrite } from './album-storyboard.mjs';
 import { basename } from 'node:path';
 import { stat, readFile, realpath } from 'node:fs/promises';
@@ -144,7 +145,7 @@ export function worksheetStore(root = process.cwd()) {
       const lastVersionChange = library.history.findLast(entry => entry.id === track.id && entry.action === 'version:auto');
       const src = local ? `/__local-tracks/audio/${local.localId.slice(6)}` : original?.r2_url || '';
       const demo = local ? `/?weather-song=${encodeURIComponent(track.id)}&demo=1&returnTo=%2Fworksheet` : original ? `/music/${albumSlug(original.album)}?track=${original.id}&demo=1&returnTo=%2Fworksheet` : '';
-      return { weatherCount:(track.shotCards||[]).filter(card=>card.weather).length, id: track.id, title: track.title, aliases: track.aliases || [], status: track.status || '', nextAction: track.nextAction || '', notes: track.notes || '', locatorsDone: !!track.locatorsDone, skipped: !!track.skipped, parkedAt: track.parkedAt || '', visualNotes: track.visualNotes || '', agentLog: track.agentLog || '',
+      return { locatorHygiene:locatorHygiene(project?.locators??[],local?.duration||original?.duration_seconds||Infinity,project?.bpm??120),weatherCount:(track.shotCards||[]).filter(card=>card.weather).length, id: track.id, title: track.title, aliases: track.aliases || [], status: track.status || '', nextAction: track.nextAction || '', notes: track.notes || '', locatorsDone: !!track.locatorsDone, skipped: !!track.skipped, parkedAt: track.parkedAt || '', visualNotes: track.visualNotes || '', agentLog: track.agentLog || '',
         songStage: track.songStage || 'Sketch', visualStage: worksheetVisual(track), manualVisualStage: track.visualStage || 'None',
         skipReason: track.skipReason || '', skippedAt: track.skippedAt || '', gigStageAsked: !!track.gigStageAsked,
         siteStatus: track.siteStatus || '', publicId: track.id.startsWith('site:') ? Number(track.id.slice(5)) : null,
