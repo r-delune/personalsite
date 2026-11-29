@@ -35,6 +35,7 @@ vec3 atmospheric(vec2 uv,vec2 centre,float radius,float aspect,vec3 accent,vec3 
  if(uPrivateStage>.5){
   float technique=uAtmosphere.x,energy=uAtmosphere.y;
   float cloud=fieldNoise(p*2.+vec2(clock*.016,0.));cloud=fieldNoise(p*3.+cloud*2.+vec2(0.,clock*.012));
+  if(uSynth.w>.5){float shared=synthField(vec3(p*.65,.3),time,uModulation.y);c+=mix(accent,light,shared)*shared*.025*behind*uSynth.z;}
   float nebula=fieldNoise(p*1.5+vec2(cloud*1.5,clock*.01));
   c+=mix(accent,light,nebula)*pow(nebula,3.)*.035*behind*(.7+.3*uModulation.z);
   if(uMusicScene.w>2.5&&uMusicScene.w<3.5)c+=mix(accent,light,cloud)*cloud*nebula*.12*uMusicDetail.z;

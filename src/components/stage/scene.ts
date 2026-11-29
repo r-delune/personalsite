@@ -1,3 +1,4 @@
+import {SURFACE_SYNTH_GLSL} from './surface-synth-glsl.ts';
 import {ATMOSPHERE_GLSL} from './atmosphere-glsl.ts';
 // The one scene (D-014): a lit particle moon with a terminator, a thin
 // atmosphere, three parallax depths of dust and (variant B) a debris ring,
@@ -148,6 +149,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uEvolution:{value:new Vector4(1,0,0,0)},uEvolutionPhase:{value:new Vector3()},uEvolutionModes:{value:new Vector3()},uEvolutionTime:{value:0},uEvolutionCounts:{value:new Vector2(1,1)},uEvolutionOld:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNew:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNext:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},
     uBeauty:{value:new Vector4(1,.5,.1,0)},uBeautyBody:{value:0},
     uDevice: {value:new Vector4(0,0,0,0)},uDeviceRain:{value:new Vector4(1,1,1,0)},uDeviceEnabled:{value:0},
+    uSynth:{value:new Vector4()},uSynthParams:{value:new Vector4(2,.5,.04,0)},
     uModulation:{value:new Vector4()},uMusicDetail:{value:new Vector4()},uMusicScene:{value:new Vector4()},
     uPrivateStage:{value:0},uParticleState:{value:new Vector4()},uBackdrop:{value:new Vector4()},uAtmosphere:{value:new Vector4()},
     uParticleDirection: {value:1},
@@ -219,6 +221,7 @@ uniform vec4 uFlareA[12]; // per burst slot: age (-99 idle), life, limb angle, e
 uniform vec4 uFlareB[12]; // per burst slot: eject, branch depth, heavy, seed
 uniform vec3 uLookRoles[4]; // deep, body, key, air; prepared in OKLab on item load
 ${FACE_NOISE_GLSL}
+${SURFACE_SYNTH_GLSL}
 ${FACES_GLSL}
 uniform vec4 uExcl[${MAX_EXCLUSIONS}];
 uniform int uExclCount;
@@ -1069,7 +1072,7 @@ float terrainNoise(vec3 p){
 }
 float terrainFbm(vec3 p){
   float h=0., a=.55;
-  for(int j=0;j<5;j++){ h+=a*terrainNoise(p); p=p*2.13+vec3(7.1,3.7,11.3); a*=.48; }
+  for(int j=0;j<5;j++){if(uSynth.w>.5&&j>=3)break; h+=a*terrainNoise(p); p=p*2.13+vec3(7.1,3.7,11.3); a*=.48; }
   return h;
 }
 void main(){
@@ -1311,6 +1314,7 @@ void main(){
   vec3 ringColour=beautyTint(max(mix(uAccent,uAccent2,.4),vec3(.09)),uBeauty.w);
   float ringLine=exp(-pow((r-1.)/max(.007,px*2.),2.));
   atmo=mix(atmo,ringColour*ringLine*.65,empty)*(1.-.15*heavy);
+  if(uSynth.w>.5){float pattern=synthField(vec3(d,n.z),uAtmosphere.w,uModulation.y);vec3 tone=mix(uAccent,uAccent2,pattern);body=mix(body,body*.55+tone*(.035+.19*pattern)*(.35+.65*lam),uSynth.z);}
   body*=sceneVisibility(p);atmo*=sceneVisibility(p);
   body*=1.+.025*uModulation.w;
   vec3 col = (body * inside + atmo) * uDim;
@@ -1345,6 +1349,8 @@ ${COMMON}
 ${ATMOSPHERE_GLSL}
 uniform vec3 uAccent,uAccent2;
 uniform sampler2D tScene, tBloom;
+uniform sampler2D tHistory;
+uniform float uHistoryMix;
 uniform float uBloom;
 uniform vec2 uResolution;
 uniform float uTime, uGrain, uVignette, uExposure;
@@ -1355,6 +1361,7 @@ void main(){
   vec3 c = texture2D(tScene, lensUV(vUv,uCenter,uRadius,uAspect,uTime)).rgb;
   if(uBloom>0.) c+=texture2D(tBloom,vUv).rgb*uBloom*.22;
   c+=atmospheric(vUv,uCenter,uRadius,uAspect,uAccent,uAccent2,uTime);
+  if(uHistoryMix>.001){vec2 shift=vec2(sin(vUv.y*9.+uTime*.07),cos(vUv.x*8.-uTime*.04))*.0025*(.5+uSynthParams.y);c=mix(c,texture2D(tHistory,clamp(vUv+shift,vec2(.001),vec2(.999))).rgb,uHistoryMix);}
   c*=uExposure;
   vec2 v = vUv - .5;
   v.x *= uResolution.x / uResolution.y;
@@ -1557,6 +1564,8 @@ export function buildScene(
   if(waveTarget){waveTarget.texture.internalFormat="RGBA16F";uniforms.tWaveField.value=waveTarget.texture;}
   let waveWidth=1,waveHeight=1;
   let bloomEnabled = !mobile;
+  const historyA=new WebGLRenderTarget(1,1,{type:UnsignedByteType,depthBuffer:false}),historyB=historyA.clone();
+  let historyRead=historyA,historyWrite=historyB,historyReady=false,lastHistoryTime=-1;
   const bloomA = mobile ? null : new WebGLRenderTarget(1,1,{type:UnsignedByteType,depthBuffer:false});
   const bloomB = bloomA?.clone() || null;
   const bloomMaterial = new ShaderMaterial({uniforms:{tInput:{value:target.texture},uStep:{value:new Vector2(1,0)},uThreshold:{value:.42}},vertexShader:QUAD_VERTEX,fragmentShader:BLOOM_FRAGMENT,depthTest:false,depthWrite:false,toneMapped:false});
@@ -1568,6 +1577,7 @@ export function buildScene(
   const composite = new ShaderMaterial({
     uniforms: {
       ...uniforms,
+      tHistory:{value:historyRead.texture},uHistoryMix:{value:0},
       tScene: { value: target.texture },
       tBloom: { value: bloomB?.texture || target.texture },
       uResolution: { value: new Vector2(1, 1) },
@@ -1657,6 +1667,7 @@ export function buildScene(
       uniforms.uViewport.value.set(width, height);
       uniforms.uDpr.value = dpr;
       composite.uniforms.uResolution.value.set(width, height);
+      historyA.setSize(Math.max(1,Math.round(width*dpr/4)),Math.max(1,Math.round(height*dpr/4)));historyB.setSize(historyA.width,historyA.height);historyReady=false;
     },
     setBloom(enabled) { bloomEnabled=enabled&&!mobile; uniforms.uBloom.value=bloomEnabled?1:0; },
     ensureEarth,releaseEarth,
@@ -1711,8 +1722,13 @@ export function buildScene(
         bloomMaterial.uniforms.uStep.value.set(0,2/bloomA.height);
         renderer.setRenderTarget(bloomB);renderer.render(bloomScene,camera);
       }
-      renderer.setRenderTarget(null);
-      renderer.render(post, camera);
+      const nativeTime=uniforms.uAtmosphere.value.w,historyEnabled=uniforms.uMotion.value>.001&&uniforms.uSynth.value.w>.5&&(Math.abs(uniforms.uSynth.value.x-1.)<.1||Math.abs(uniforms.uMusicScene.value.w-5.)<.1);
+      if(nativeTime<lastHistoryTime||nativeTime-lastHistoryTime>.25)historyReady=false;
+      composite.uniforms.tHistory.value=historyRead.texture;composite.uniforms.uHistoryMix.value=historyEnabled&&historyReady?.28:0;
+      if(historyEnabled){renderer.setRenderTarget(historyWrite);renderer.render(post,camera);}
+      renderer.setRenderTarget(null);renderer.render(post,camera);
+      if(historyEnabled){const swap=historyRead;historyRead=historyWrite;historyWrite=swap;historyReady=true;}else historyReady=false;
+      lastHistoryTime=nativeTime;
       if(measuring)gl.endQuery(timer.TIME_ELAPSED_EXT);
       cpuMs=performance.now()-cpuStart;
     },
@@ -1730,6 +1746,7 @@ export function buildScene(
       releaseEarth();
       mainGeometry.dispose();
       farGeometry.dispose();
+      historyA.dispose();historyB.dispose();
       quad.dispose();
       pointsMaterial.dispose();
       bodyMaterial.dispose();

@@ -1,3 +1,4 @@
+import {surfaceRecipe,publicVisualCue,validSurfaceRecipe,type SurfaceRecipe} from './surface-synth.ts';
 import {prepareModulation,modulationAt,createModulationBus,type ModulationPlan} from './modulation.ts';
 import {particleStateAt,createParticleFrame} from './particle-states.ts';
 import {prepareEvolution,evolutionAt,createEvolutionFrame} from './particle-evolution.ts';
@@ -135,6 +136,7 @@ export interface StageController {
   params(): SceneParams;
   /** Editor saves invalidate the optional music data without restarting audio. */
   refreshMusicData(): Promise<void>;
+  setSurfaceRecipe(recipe:SurfaceRecipe|null):void;
   setSeed(seed: number | null): void;
   renderNow(): void;
   surfaceProbe(mode: string | null): void;
@@ -211,6 +213,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const arcFrame=createArcFrame(),ladderEnabled=query.get('ladder')!=='0';
   const composition:CompositionInput={arc:arcFrame,persistent:{authoredPalette:null,fixedCamera:false,cx:0,cy:0,radius:1},phases:{spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0},transients:{textCalm:0,hit:createHitFrame(),hitPresence:0,reduced:false,rippleStrength:0,rippleAngle:0,sparkleBase:params.sparkle,surfaceLight:0},director:createDirectorContribution()};
   const nativePhases={spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0};
+  let surfacePreview:SurfaceRecipe|null=null,publicReroll=0;
   const modulationBus=createModulationBus();let modulationPlan:ModulationPlan|null=null;
   let motionTimeline:MotionTimeline|null=null;
   let outgoingPlanVersion=0, outgoingTime=0, renderedTime=0;
@@ -412,6 +415,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(bridge.getSnapshot().positionSec>0)requestHandoff();
     layerEnvelopes.seek(bridge.getSnapshot().positionSec);
     story = data;
+    const desiredDpr=story?.particleCues&&!mobile?Math.min(baseDpr,.75):governor.dpr(baseDpr);if(desiredDpr!==dpr){dpr=desiredDpr;built.setSize(width,height,dpr);}
     // Saved development looks must play on the normal home URL too.
     // Keep explicit comparison overrides and production review gating intact.
     if(import.meta.env.DEV&&!query.has('look')){
@@ -614,7 +618,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     requestHandoff();
     width = weatherPhone?390:Math.max(1, options.contained?host.clientWidth:innerWidth);
     height = Math.max(1, options.contained?host.clientHeight:innerHeight);
-    if (bridge.getSnapshot().phase !== "playing") dpr = governor.dpr(baseDpr);
+    if (bridge.getSnapshot().phase !== "playing") dpr = story?.particleCues&&!mobile?Math.min(baseDpr,.75):governor.dpr(baseDpr);
     built.setSize(width, height, dpr);albumCameras();deviceCameras();
     if (!frozen()) glideTo(poseRoute, presentationClock());
     updateExclusions();
@@ -1315,7 +1319,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   }
   function currentDeviceLevel(id:number){const f=renderU.uDevice.value;return (f.x===id?f.y:0)+(f.z===id?f.w:0);}
   function applyDevices(){
-    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);renderU.uDevice.value.set(0,0,0,0);renderU.uBeauty.value.w=0;renderU.uBeautyBody.value=0;renderU.uEvolution.value.set(1,0,0,0);renderU.uDeviceRain.value.set(1,1,1,0);return;}
+    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uSynth.value.w=0;renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);renderU.uDevice.value.set(0,0,0,0);renderU.uBeauty.value.w=0;renderU.uBeautyBody.value=0;renderU.uEvolution.value.set(1,0,0,0);renderU.uDeviceRain.value.set(1,1,1,0);return;}
     const f=deviceFrame,config=devicePlan![f.index],fromFlags=config.previous[5]??0,toFlags=config.row[5]??0;renderU.uDevice.value.set(f.from,f.fromGain*(f.from===2?wetDeviceGain(albumVars.wetness,!!(fromFlags&1),!!(fromFlags&2)):1),f.to,f.toGain*(f.to===2?wetDeviceGain(albumVars.wetness,!!(toFlags&1),!!(toFlags&2)):1));
     // The plan can outlive its story for a frame while tracks change; skip rather than throw.
     if(evolutionPlan&&story?.devices){const e=evolutionFrame,cols=sectionLookColours[e.index],next=sectionLookColours[Math.min(sectionLookColours.length-1,e.index+1)],last=e.index===evolutionPlan.length-1;for(let i=0;i<2;i++){renderU.uEvolutionOld.value[i].copy(e.index===0&&story?.albumArc?albumEntryColours[i]:cols.previous[i]);renderU.uEvolutionNew.value[i].copy(cols.current[i]);if(last&&story?.albumArc)renderU.uEvolutionNew.value[i].lerp(albumExitColours[i],albumBoundary.closing);renderU.uEvolutionNext.value[i].copy(last&&story?.evolution?evolutionExit[i]:next.current[i]);}renderU.uEvolution.value.set(e.progress,e.drift,e.source,0);renderU.uEvolutionPhase.value.set(e.oldPhase,e.phase,e.nextPhase);renderU.uEvolutionTime.value=e.time;const rows=story!.devices!;renderU.uEvolutionModes.value.set(e.index===0?(story!.evolution?.m?.[0]??rows[0][4]):rows[e.index-1][4],rows[e.index][4],last?(story!.evolution?.m?.[1]??rows[e.index][4]):rows[e.index+1][4]);}
@@ -1338,6 +1342,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       const depth=modulationBus.depth*cue[1];
       renderU.uModulation.value.set(modulationBus.kick*depth,modulationBus.bass*depth,modulationBus.pads*depth,modulationBus.hats*depth);
       renderU.uMusicDetail.value.set(modulationBus.lead*depth,modulationBus.bright*depth,modulationBus.energy*depth,depth);
+      const recipe=story.surfaceCues?.[frame.index];if(recipe){renderU.uSynth.value.set(recipe[0],recipe[1],recipe[5],1);renderU.uSynthParams.value.set(recipe[2],recipe[3],recipe[4],0);}else renderU.uSynth.value.w=0;
       const oldCue=story.musicCues?.[Math.max(0,frame.index-1)]??cue,sceneMix=reduced()?1:Math.min(1,Math.max(0,t-section.start)/6);
       renderU.uMusicScene.value.set(oldCue[2],cue[2],sceneMix,cue[0]);
       renderU.uRimGain.value*=1+.045*modulationBus.kick*depth;renderU.uAtmoThick.value*=1+.08*modulationBus.energy*depth;
@@ -1352,7 +1357,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(currentDeviceLevel(2)>0)renderU.uBackdrop.value.x=Math.max(frame.rain,currentDeviceLevel(2));
       if(currentDeviceLevel(4)>0)renderU.uBackdrop.value.z=1;
       renderU.uDevice.value.set(f.from===3||f.from===12?0:f.from,f.fromGain,f.to===3||f.to===12?0:f.to,f.toGain);
-    }else{renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);}
+    }else{renderU.uSynth.value.w=0;renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);}
     if(story?.particleCues){renderU.uOutflow.value[0].x=0;renderU.uOutflowB.value[0].x=0;}
     const oldSign=(f.index-1)%2===0?-1:1,newSign=f.index%2===0?-1:1,variation=oldSign+(newSign-oldSign)*f.blend;renderU.uRimGain.value*=1+variation*.06;renderU.uAtmoThick.value*=1+variation*.08;
   }
@@ -1375,6 +1380,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     rootStyle.setProperty('--orbit-squash',String(lookEnabled?LOOK_RINGS.squash:1));
     rootStyle.setProperty('--orbit-tilt',`${lookEnabled?-LOOK_RINGS.tilt:0}rad`);
   }
+  const rerollPublic=()=>{publicReroll++;requestHandoff();schedule();};document.addEventListener('stage:reroll-public',rerollPublic);
   function draw(dt=0) {
     built.setBloom(!mobile && !reduced());
     if(import.meta.env.DEV && probeMode!==null) {
@@ -1392,6 +1398,16 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(m==='earth+inscription'){u.uInscription.value.x=1;u.uInscription.value.w=Math.max(1,u.uInscription.value.w);}
     }
     commitControls(dt);applyDevices();applyAlbumLight();
+    const snap=bridge.getSnapshot();
+    if(host?.dataset.publicVisuals==='shuffle'&&!story?.albumArc&&isListeningSurface(snap.ui,snap.route)&&snap.itemId){
+      const index=story?storyboardAt(story,snap.positionSec).section:Math.floor(snap.positionSec/45),cue=publicVisualCue(snap.itemId,index,publicReroll),r=cue.surface;
+      renderU.uSynth.value.set(r[0],r[1],r[5],1);renderU.uSynthParams.value.set(r[2],r[3],r[4],0);renderU.uParticleState.value.set(cue.state,cue.state,1,6);renderU.uBackdrop.value.set(cue.rain,.1,0,reduced()?1:0);
+      // Public subset has no themes, void, embers, rising or off-planet scenes.
+      renderU.uPrivateStage.value=1;renderU.uMusicScene.value.set(0,0,0,0);renderU.uAtmosphere.value.set(1,nativeFeatures.energy,0,snap.positionSec);
+      modulationAt(modulationPlan,snap.positionSec,0,0,modulationBus,reduced());renderU.uModulation.value.set(modulationBus.kick*.2,modulationBus.bass*.2,modulationBus.pads*.2,modulationBus.hats*.2);
+    }
+    if(surfacePreview){const r=surfacePreview;renderU.uSynth.value.set(r[0],r[1],r[5],1);renderU.uSynthParams.value.set(r[2],r[3],r[4],0);renderU.uPrivateStage.value=1;renderU.uAtmosphere.value.set(5,.3,0,performance.now()/1000);}
+
     if(story?.particleCues&&!mobile)built.setQuality(Math.min(governor.quality,.7));
     built.render(dt);
     if(import.meta.env.DEV&&document.getElementById('locator-timing')){
@@ -1524,7 +1540,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
         built.setQuality(governor.quality);
       }
       if (bridge.getSnapshot().phase !== "playing") {
-        const next = governor.dpr(baseDpr);
+        const next = story?.particleCues&&!mobile?Math.min(baseDpr,.75):governor.dpr(baseDpr);
         if (next !== dpr) { dpr = next; built.setSize(width, height, dpr); }
       }
       msEma = msEma ? msEma + (frameMs - msEma) * 0.08 : frameMs;
@@ -1832,6 +1848,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     },
     params: () => params,
     refreshMusicData,
+    setSurfaceRecipe(recipe){if(import.meta.env.DEV&&(recipe===null||validSurfaceRecipe(recipe))){surfacePreview=recipe;schedule();}},
     setSeed(seed) {
       requestHandoff();
       seedOverride = seed;
@@ -1866,6 +1883,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     destroy() {
       captureButton?.remove();removeEventListener('keydown',onMarkJump);
       ownersOverlay?.remove();arcStrip?.remove();if(ownersTimer)clearInterval(ownersTimer);
+      document.removeEventListener('stage:reroll-public',rerollPublic);
       destroyed = true;
       storyRequest++;
       if(import.meta.env.DEV)removeEventListener('stage:musicdata',onMusicData);

@@ -24,7 +24,7 @@ async function request(input:Record<string,unknown>,weather=false){
  const text=await response.text();let data;try{data=JSON.parse(text);}catch{throw Error(text||'Save failed');}if(!response.ok)throw Error(data.error||text);return data;
 }
 function queuePatch(track:ReviewTrack,index:number,patch:Record<string,unknown>){
- writes=writes.catch(()=>{}).then(async()=>{feedback.textContent='Saving…';const data=await request({action:'editCard',id:track.id,index,revision:track.revision,patch,confirmReviewed:!!patch.weather&&track.cards[index].status==='looks-right'});track.revision=data.revision;Object.assign(track.cards[index],patch);feedback.textContent='Saved on this Mac.';if(selected===track)renderCard();});return writes;
+ writes=writes.catch(()=>{}).then(async()=>{feedback.textContent='Saving…';const data=await request({action:'editCard',id:track.id,index,revision:track.revision,patch,confirmReviewed:!!patch.weather&&track.cards[index].status==='looks-right'});track.revision=data.revision;Object.assign(track.cards[index],patch);feedback.textContent='Saved on this Mac.';if(selected===track){renderCard();if(patch.particles!==undefined||patch.surfaceSeed!==undefined||patch.surfacePreset!==undefined)await controller?.refreshMusicData();}});return writes;
 }
 function flushNote(){clearTimeout(noteTimer);if(!pending)return writes.catch(error=>{if(pending)throw error;});const p=pending;pending=null;return queuePatch(p.track,p.index,{note:p.value}).catch(error=>{if(!pending)pending=p;throw error;});}
 function activeCard(){if(!selected)return null;const i=selected.sections[sectionIndex]?.cardIndex;return i==null?null:{index:i,card:selected.cards[i]};}
@@ -46,6 +46,8 @@ function renderAdvanced(){
  const host=byId('advanced-card'),found=activeCard();host.replaceChildren();if(!selected||!found)return;const track=selected,{card,index}=found;
  const control=(name:string,values:(string|number)[],value:unknown,save:(value:string)=>void)=>{const label=document.createElement('label');label.textContent=name;const select=document.createElement('select');for(const v of values)select.add(new Option(String(v),String(v)));select.value=String(value??values[0]);select.onchange=()=>save(select.value);label.append(select);host.append(label);};
  const patch=(value:Record<string,unknown>)=>void flushNote().then(()=>queuePatch(track,index,value)).catch(fail);
+ void fetch('/__lab/surface-presets').then(r=>r.json()).then(presets=>{if(selected===track&&activeCard()?.index===index)control('Surface preset',['auto',...Object.keys(presets)],card.surfacePreset??'auto',v=>patch({surfacePreset:v}));}).catch(fail);
+ const reroll=document.createElement('button');reroll.textContent='New surface seed';reroll.onclick=()=>patch({surfaceSeed:crypto.getRandomValues(new Uint32Array(1))[0]});host.append(reroll);
  control('Particles',['auto',...PARTICLE_STATES],card.particles??'auto',v=>patch({particles:v}));
  control('Rung',[1,2,3,4,5],card.rung,v=>patch({rung:Number(v),overrideReason:card.overrideReason??''}));control('Pose',[0,1,2,3,4],card.pose,v=>patch({pose:Number(v)}));control('Character',['still','flowing','driving','bright','deep'],card.character,v=>patch({character:v}));
  control('Status',['draft','looks-right','redo'],card.status,v=>patch({status:v}));control('Signature',['off','on'],card.signature?'on':'off',v=>patch({signature:v==='on'}));control('Rain mode',['auto','off'],typeof card.rain==='string'?card.rain:'auto',v=>patch({rain:v}));

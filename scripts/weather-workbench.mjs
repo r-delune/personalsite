@@ -92,6 +92,7 @@ export function privateWeatherStory(row){
  if(story.arc)delete story.arc.minorSources;
  if(row.albumArc){const {range,curve,entry,exit,opening,closing,rising}=row.albumArc;story.albumArc={range,curve,entry,exit,opening,closing,rising};}
  if(row.particlePlan)story.particleCues=row.particlePlan.cues;
+ if(row.surfaceCues)story.surfaceCues=row.surfaceCues;
  if(row.musicCues)story.musicCues=row.musicCues;
  if(row.deviceRows){story.devices=row.deviceRows;story.deviceClock=row.deviceClock;story.deviceColours=row.deviceColours;story.evolution=row.evolution;}
  // [space, accent]; the rest of the world stays in authoring.

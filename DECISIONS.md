@@ -275,3 +275,10 @@ Newest first. Each entry records the decision, who made it and why. Changing a *
 | --- | --- | --- | --- | --- |
 | D-157 | 2026-11-29 | Prepare a seek-pure 50 Hz modulation envelope bus from existing instrument layers, falling back to the 4 Hz score bands. | Plan 44 A/B | No new audio processing, volume dependency or sidecar. Attack 40 ms; releases 350–850 ms. Score fallback kick uses the tempo grid and is reported as inferred. |
 | D-158 | 2026-11-29 | Use seeded particle behaviours and slow six-second scene transitions for private late-album sections. | Plan 44 C–E | Rising veils are capped at two per track, builds breathe, endings use ash, and noise hints drive turbulent nebulae. Deep field, cloud, curved horizon and distant framing share the existing stage; the final section returns the globe. |
+
+## Soft generative surfaces (29 November 2026)
+
+| ID | Date | Decision | Basis | Consequence |
+| --- | --- | --- | --- | --- |
+| D-159 | 2026-11-29 | Preserve legacy face IDs while softening their patterns and replacing the digital grid with blurred compression noise; seed eight reusable surface layers per section. | Plan 45 A/B | Main layers avoid adjacent repeats and elapsed-time overuse; presets and seeds stay private authoring data. Planet and background share the field. |
+| D-160 | 2026-11-29 | Use one quarter-resolution ping-pong history pair for feedback/trails, reset across seeks, seed changes and resize. Cap Vũ desktop render density to 0.75 DPR. | Plans 44 cost gate and 45 B/C | Feedback adds one small draw only when selected. Classic public playback keeps its existing resolution; final GPU probes determine acceptance. |

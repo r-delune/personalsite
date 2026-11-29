@@ -1,3 +1,4 @@
+import {planSurfaces} from './surface-synth.mjs';
 import {planMusicCues} from './music-cues.mjs';
 import {PARTICLE_STATES} from '../src/components/stage/particle-states.ts';
 import {planParticleStates} from './particle-states.mjs';
@@ -43,6 +44,8 @@ const fail = (message) => {
   throw Object.assign(Error(message), { status: 400 });
 };
 export function validateCard(card) {
+  if(card.surfaceSeed!==undefined&&(!Number.isInteger(card.surfaceSeed)||card.surfaceSeed<0||card.surfaceSeed>4294967295))fail('Invalid surface seed');
+  if(card.surfacePreset!==undefined&&(typeof card.surfacePreset!=='string'||!/^[-a-z0-9]{1,64}$/.test(card.surfacePreset)))fail('Invalid surface preset');
   if(card.particles!==undefined&&!['auto',...PARTICLE_STATES].includes(card.particles))fail('Invalid particle state');
   if(card.deviceOverride!==undefined&&!['auto',...DEVICE_NAMES].includes(card.deviceOverride)||card.colourMode!==undefined&&!['auto',...COLOUR_MODES].includes(card.colourMode))fail('Invalid device or colour mode');
   if(!validParticleLight(Object.fromEntries(['backlight','wind','rays'].filter(key=>card?.[key]!==undefined).map(key=>[key,card[key]]))))fail('Invalid particle light');
@@ -101,7 +104,7 @@ export function validateCard(card) {
   )
     fail("Choose an existing cover tone");
   const allowed = [
-    "deviceOverride", "colourMode", "particles",
+    "deviceOverride", "colourMode", "particles", "surfaceSeed", "surfacePreset",
     "palette", "surface", "texture",
     "orchestration", "progression",
     "weather", "backlight", "wind", "rays",
@@ -592,6 +595,7 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu", options 
   const deviceInput=await readJSON(join(root,'inputs/vu-progressions.json'));
   if(deviceInput.album){const {planAlbumDevices}=await import('./devices.mjs');const devicePlans=planAlbumDevices(ordered,deviceInput);for(const row of ordered){const p=devicePlans.find(p=>p.id===row.id);row.deviceRows=p.rows;row.deviceClock=p.clock;row.world=p.world;row.albumIntensity=p.intensity;row.deviceColours=p.colours;row.evolution=p.evolution;row.deviceAudit=p;}}
   const voidBudgets=[{used:0},{used:0}];for(const [i,row]of ordered.entries()){row.particlePlan=planParticleStates(row,i,voidBudgets[i<5?0:1]);row.musicCues=planMusicCues(row,i);}
+  let surfacePresets={};try{surfacePresets=await readJSON(join(root,'inputs/surface-presets.json'));}catch(error){if(error.code!=='ENOENT')throw error;}for(const row of ordered)row.surfaceCues=planSurfaces(row,surfacePresets);
   return {
     album:{...album,runningOrder:ordered.map(r=>r.id)},
     library,
@@ -659,7 +663,7 @@ export function updateAlbumCard(input, root = process.cwd()) {
     const card = row.cards[input.index];
     if (!card) fail("Unknown shot card");
     const allowed = [
-      "deviceOverride", "colourMode", "particles",
+      "deviceOverride", "colourMode", "particles", "surfaceSeed", "surfacePreset",
       "anchor",
       "weather", "backlight", "wind", "rays",
       "rung",

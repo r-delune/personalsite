@@ -22,10 +22,10 @@ vec3 faceRGB(vec3 lab){
 float facePattern(float id,vec3 p,float n,float phase,float low,float high){
  float h=.5+.5*n;
  if(id<.5)return 0.;
- if(id<1.5)return pow(faceRidged(n),16.);
+ if(id<1.5)return pow(faceRidged(n),3.);
  if(id<2.5)return smoothstep(.61,.82,h)*smoothstep(.3,.8,faceRidged(sin(p.x*17.)*cos(p.z*13.)));
  if(id<3.5)return .5+.5*sin(p.y*11.+n*5.+phase*.3);
- if(id<4.5){float a=abs(sin(h*48.+phase*.35)),b=abs(sin(h*51.-phase*.22));return pow(1.-a,6.)*.7+pow(1.-b,6.)*.3;}
+ if(id<4.5){float a=abs(sin(h*48.+phase*.35)),b=abs(sin(h*51.-phase*.22));return pow(1.-a,2.)*.7+pow(1.-b,2.)*.3;}
  if(id<5.5){
   vec3 sphere=normalize(p+vec3(n*.2,-n*.1,n*.15));float first=-2.,second=-2.,d;
   d=dot(sphere,vec3(0.3996526,0.0000000,0.9166667));if(d>first){second=first;first=d;}else second=max(second,d);
@@ -40,44 +40,35 @@ float facePattern(float id,vec3 p,float n,float phase,float low,float high){
   d=dot(sphere,vec3(-0.7507838,0.3099127,-0.5833333));if(d>first){second=first;first=d;}else second=max(second,d);
   d=dot(sphere,vec3(0.2803478,-0.5990869,-0.7500000));if(d>first){second=first;first=d;}else second=max(second,d);
   d=dot(sphere,vec3(0.1196096,0.3813342,-0.9166667));if(d>first){second=first;first=d;}else second=max(second,d);
-  return 1.-smoothstep(.012,.07,first-second);
+  return 1.-smoothstep(.005,.16,first-second);
  }
  if(id<6.5){float a=length(p-vec3(.3,.8,1.)),b=length(p-vec3(-.9,-.1,.6));return pow(.5+.5*sin(a*16.-phase)*sin(b*15.-phase*.8),4.);}
  if(id<7.5){float r=length(p.xy);return pow(.5+.5*sin(atan(p.y,p.x)*3.+log(r+.08)*9.+n*3.-phase*.2),5.);}
  if(id<8.5)return smoothstep(.2,.85,h+high*.12);
  if(id>9.5){
-  // Plan 40 B: digital surface. A latitude/longitude grid, tiles that light up
-  // in time with the music, and faint scan lines drifting over the planet.
-  vec3 q=normalize(p);
-  vec2 g=vec2(atan(q.z,q.x),asin(clamp(q.y,-1.,1.)))*(12./3.14159265);
-  vec2 f=abs(fract(g)-.5);
-  float grid=smoothstep(.455,.5,max(f.x,f.y))*.6;
-  vec2 cell=floor(g*vec2(1.,1.15));
-  float hsh=fract(sin(dot(cell,vec2(127.1,311.7)))*43758.5453);
-  float tick=floor(phase*1.5+hsh*3.);
-  float lit=step(.9-.14*high,fract(hsh*17.13+tick*.618034));
-  float tile=lit*(.3+.45*fract(hsh*7.31))*(1.-smoothstep(.36,.46,max(f.x,f.y)));
-  float scan=pow(.5+.5*sin(q.y*120.-phase*2.2),24.)*.3;
-  return clamp(grid+tile+scan,0.,1.);
+  // Saved digital IDs now resolve to warm, softly warped compression noise.
+  vec3 q=p*2.+vec3(phase*.025,0.,0.);float broad=synthNoise(q),blocks=synthNoise(floor(q*3.)/3.);
+  return smoothstep(.15,.85,mix(broad,blocks,.28)+low*.025);
  }
- return pow(1.-abs(n),9.)*.75+exp(-dot(p.xy,p.xy)*5.)*(.1+.15*low);
+
+ return pow(1.-abs(n),3.)*.75+exp(-dot(p.xy,p.xy)*5.)*(.1+.15*low);
 }
 vec4 faceComposite(vec3 p,float n,float phase,float day,vec4 bands){
  // The digital surface arrives behind a straight scan line instead of a noise edge.
  bool digital=uFace.x>9.5||uFace.y>9.5;
- float edge=digital?clamp(normalize(p).x,-1.,1.)*1.1:n;
- float mask=smoothstep(edge-(digital?.03:.18),edge+(digital?.03:.18),mix(-1.3,1.3,uFace.z));
+ float angle=uFaceClock*.07;float edge=digital?dot(normalize(p),normalize(vec3(cos(angle),sin(angle),.35)))*.8+n*.35:n;
+ float mask=smoothstep(edge-(digital?.18:.18),edge+(digital?.18:.18),mix(-1.3,1.3,uFace.z));
  float a=facePattern(uFace.x,p,n,phase,bands.x,bands.z);
  float b=facePattern(uFace.y,p,n,phase,bands.x,bands.z);
  // Night lights only show on the night side; apply that to whichever face is night lights.
  if(uFace.x>1.5&&uFace.x<2.5)a*=1.-day;
  if(uFace.y>1.5&&uFace.y<2.5)b*=1.-day;
  float pattern=mix(a,b,mask);
- float burn=(1.-smoothstep(.02,digital?.06:.13,abs(edge-mix(-1.3,1.3,uFace.z))))*step(.001,uFace.z)*step(uFace.z,.999)*(digital?4.:1.);
+ float burn=(1.-smoothstep(.02,digital?.2:.13,abs(edge-mix(-1.3,1.3,uFace.z))))*step(.001,uFace.z)*step(uFace.z,.999)*(digital?1.:1.);
  float sweep=clamp(.5+.5*n+bands.z*.12+uFaceMod.z*.3,0.,1.);
  vec3 tone=faceRGB(mix(faceLab(uLookRoles[2]),faceLab(uLookRoles[3]),sweep));
  // Digital light is brighter than the world's own tones so it reads on dark sections.
- if(digital)tone=mix(tone,vec3(.85,.9,.95),.45)*1.6;
+ if(digital)tone=mix(tone,uLookRoles[3],.2)*1.1;
  // The digital surface glows on the night side too, so the whole planet reads as a screen.
  float gain=uFace.w*(pattern+burn*.15)*(digital?.7+.3*day:.3+.7*day)*(1.+uFaceMod.w*.6);
  return vec4(tone*gain,gain);
