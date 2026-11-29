@@ -1,6 +1,6 @@
 # Codex: what to do next (kept current by Claude)
 
-_Last updated by Claude, 2026-11-29. Read this first whenever you are asked to continue the Vũ work. Claude keeps this file current, so trust it over older instructions._
+_Last updated by Claude, 2026-11-29 20:45. Read this first whenever you are asked to continue the Vũ work. Claude keeps this file current, so trust it over older instructions._
 
 ## 1. Get your bearings (don't redo finished work)
 
@@ -11,10 +11,9 @@ _Last updated by Claude, 2026-11-29. Read this first whenever you are asked to c
 
 ## 2. Run these plans, in order, one report each
 
-1. `claude-prompt-codex-43-particle-states-and-rain.md` (includes 41; its Part E overrides anything earlier). Report: `CODEX-PARTICLE-STATES.md`.
-2. `claude-prompt-codex-44-music-in-the-picture.md`. Report: `CODEX-MUSIC-IN-THE-PICTURE.md`.
-3. `claude-prompt-codex-45-soft-generative-surfaces.md`. Report: `CODEX-SOFT-SURFACES.md`.
-4. `claude-prompt-codex-42-themes-and-navigation.md`. Report: `CODEX-THEMES.md`.
+Plans 43, 44, 45 and 42 are done (reports `CODEX-PARTICLE-STATES.md`, `CODEX-MUSIC-IN-THE-PICTURE.md`, `CODEX-SOFT-SURFACES.md`, `CODEX-THEMES.md`). Since then Claude fixed storyboard notes, added a dev-only Vũ preview on `/music/vu`, made Cloud Again's rain steady and only growing, kept progress bars visible, added a Visuals button to the dock and switched `publicVisuals` to `shuffle` for review. Don't undo those.
+
+1. `claude-prompt-codex-46-smooth-camera-titles-and-touch.md`. Report: `CODEX-SMOOTH.md`.
 
 If a plan file changed since you last read it, re-read it before starting that plan. Before each plan, re-read this file in case Claude has changed the order.
 
