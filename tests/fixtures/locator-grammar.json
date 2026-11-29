@@ -206,8 +206,8 @@
     "input": "sun bEaUtY",
     "expected": {
       "kind": "major",
-      "name": "sun bEaUtY",
-      "beauty": false
+      "name": "sun",
+      "beauty": true
     }
   },
   {
@@ -360,10 +360,10 @@
     "input": "return to original beauty",
     "expected": {
       "kind": "major",
-      "name": "return to original beauty",
+      "name": "return to original",
       "peak": false,
       "break": false,
-      "beauty": false,
+      "beauty": true,
       "drop": false,
       "build": false,
       "fadeout": false
@@ -530,16 +530,16 @@
     "input": "return to original beauty",
     "expected": {
       "kind": "major",
-      "name": "return to original beauty",
-      "beauty": false
+      "name": "return to original",
+      "beauty": true
     }
   },
   {
     "input": "final bells before break",
     "expected": {
       "kind": "major",
-      "name": "final bells before break",
-      "break": false
+      "name": "final bells before",
+      "break": true
     }
   },
   {

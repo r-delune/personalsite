@@ -52,7 +52,7 @@ Finished plans live in `docs/codex-plans/`; historical reports live in `docs/arc
 
 ## Locator words for Vũ (Ableton)
 
-Write the words in any case at the start of a locator's name (`break with strings`, `beauty bell arrives`). In capitals they count anywhere in the name (`bells PEAK`). Lowercase words later in the name are just part of the label, so `cymbal back in drop` is a plain section. If a track has a lowercase `peak` and a capital `PEAK`, the capital one wins. A locator called `end`, `ends` or `song finished` marks the end. Locators after the render ends are ignored with a warning.
+Marker words count in any case, anywhere in a locator's name, as whole words: `drop cymbal comes in`, `cymbal back in drop` and `return to original beauty` all count. Write the rest of the name as a description of the music, it helps. If a track has two peaks, a `PEAK` in capitals wins, otherwise the first one. A locator called `end`, `ends` or `song finished` marks the end. Locators after the render ends are ignored with a warning.
 
 | Word | What it does |
 |---|---|

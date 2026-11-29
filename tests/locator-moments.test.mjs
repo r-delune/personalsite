@@ -22,22 +22,22 @@ test('a HIT is a moment, merges into a section start within 2 s, and themes trav
   assert.deepEqual(r.structure.minors,[{t:45,name:'',theme:1}]);
   assert.equal(validateStructure(r.structure,120).structure.hits.length,1);
 });
-test('marker words only count in capitals and marked locators are never merged away',()=>{
-  const r=parseLocators([[0,'a'],[10,'a hit me'],[14,'b HIT'],[40,'c'],[44,'d THEME1']].map(([t,name])=>({t,name})),120);
-  assert.equal(r.structure.majors.find(m=>m.name==='a hit me').hit,undefined);
+test('marker words count as whole words in any case, and marked locators are never merged away',()=>{
+  const r=parseLocators([[0,'a'],[10,'a hitter me'],[14,'b HIT'],[40,'c'],[44,'d THEME1']].map(([t,name])=>({t,name})),120);
+  assert.equal(r.structure.majors.find(m=>m.name==='a hitter me').hit,undefined,'part of a word never counts');
   assert.ok(r.structure.majors.some(m=>m.name==='d'&&m.theme===1),'a themed locator survives the 8 s merge');
 });
 test('invalid theme numbers are rejected by structure validation',()=>{
   assert.throws(()=>validateStructure({version:1,source:'locators',majors:[{t:0,name:'a',theme:4}],minors:[],peak:null,arc:null,sig:null},60));
 });
-test('lowercase marker words count at the start of a name, and a capital PEAK wins over a lowercase one',()=>{
+test('lowercase marker words count anywhere in a name, and a capital PEAK wins over a lowercase one',()=>{
   const r=parseLocators(['BUILD','peak: arp arrives','beauty bell arrives','return to original beauty','drop','PEAK','fadeout','end'].map((name,i)=>({name,t:i*12})),8*12+30);
   assert.deepEqual(r.errors,[]);
   const m=r.structure.majors;
   assert.equal(m.filter(x=>x.peak).length,1);assert.equal(m.find(x=>x.peak).t,60);
   assert(r.warnings.some(w=>w.startsWith('Lowercase peak ignored')));
   assert.equal(m.find(x=>x.name==='bell arrives').beauty,true);
-  assert.equal(m.find(x=>x.name==='return to original beauty').beauty,false);
+  assert.equal(m.find(x=>x.name==='return to original').beauty,true);
   assert.equal(m.find(x=>x.t===48).drop,true);assert.equal(m.find(x=>x.t===72).fadeout,true);
   assert.equal(r.endMarkers.length,1,'"end" is never a section');
 });

@@ -7,15 +7,13 @@ const SECTION_WORDS=/\b(PEAK|BREAK|BEAUTY|DROP|BUILD|FADEOUT|SHIFT)\b/;
 const themeOf=name=>{const m=String(name).match(/\bTHEME([123])\b/);return m?Number(m[1]):0;};
 const stripMoment=name=>name.replace(/\b(HIT|THEME[123])\b/g,' ').replace(/\s+/g,' ').trim();
 const marked=item=>MARKERS.some(key=>item[key])||!!item.theme||!!item.hit;
-// Brian writes marker words in lowercase at the start of a locator ("drop", "break vocals enter",
-// "theme2 peak"). Leading marker words count in any case; elsewhere only CAPITALS count, so
-// "return to original beauty" or "final bells before break" stay plain labels.
+// Marker words count in any case, anywhere in a locator's name, as whole words: "drop cymbal comes in",
+// "cymbal back in drop", "return to original beauty". The rest of the name stays as the description.
+// The explicit "== …" grammar keeps its capitals-only rule.
 const LEAD=new Set([...MARKERS,'hit','theme1','theme2','theme3']);
 function capitaliseLead(name){
-  if(/^==/.test(name))return name; // explicit v1 grammar: capitals only
-  const prefix=name.match(/^(~\s*)?/)[0],tokens=name.slice(prefix.length).split(/(\s+)/);
-  for(let i=0;i<tokens.length;i+=2){const word=tokens[i].toLowerCase().replace(/[^a-z0-9]/g,'');if(!LEAD.has(word))break;tokens[i]=tokens[i].toUpperCase();}
-  return prefix+tokens.join('');
+  if(/^==/.test(name))return name;
+  return name.replace(/[A-Za-z0-9]+/g,word=>LEAD.has(word.toLowerCase())?word.toUpperCase():word);
 }
 const END_NAME=/^(the\s+)?(end|ends|song finished)$/i;
 export function parseLocator(raw) {
@@ -48,7 +46,7 @@ export function parseLocator(raw) {
     for(const key of MARKERS){item[key]=new RegExp('\\b'+key.toUpperCase()+'\\b').test(item.name);}
     item.name=stripMoment(item.name.replace(/\b(PEAK|BREAK|BEAUTY|DROP|BUILD|FADEOUT|SHIFT)\b/g,' ')).replace(/\s+/g,' ').trim().replace(/^[\s:;,.\-\]\[)(]+|[\s:;,.\-\]\[)(]+$/g,'');
     if(item.name!==written.replace(/^==\s*/,''))item.label=written.replace(/^==\s*/,'');
-    // A PEAK written in lowercase at the start gives way to one written in capitals.
+    // A peak written in lowercase gives way to one written in capitals.
     if(item.peak&&!/\bPEAK\b/.test(written))item.softPeak=true;
     // Explicit intensities may precede a marker; parse after stripping markers.
     if(!item.plain&&/(?:^|\s)[+-]?\d+$/.test(item.name)){const words=item.name.split(' ');item.intensity=Number(words.pop());item.name=words.join(' ');if(item.intensity<1||item.intensity>5)errors.push('Intensity must be 1–5');}
@@ -80,6 +78,7 @@ export function parseLocators(raw,duration=Infinity) {
   const active=items.filter(x=>!['ignored','end'].includes(x.kind)&&!discarded.has(x));
   if(active.some(x=>!Number.isFinite(x.t)||x.t<0))errors.push('Locator outside render');
   const majors=active.filter(x=>x.kind==='major');let peaks=active.filter(x=>x.kind==='peak'||x.peak);
+  if(peaks.length>1&&peaks.every(p=>p.softPeak)){for(const p of peaks.slice(1)){p.peak=false;warnings.push(`Second peak ignored (the first one wins; write PEAK in capitals to choose): ${p.label??p.name}`);}peaks=peaks.slice(0,1);}
   if(peaks.length>1&&peaks.some(p=>!p.softPeak)){for(const p of peaks)if(p.softPeak){p.peak=false;warnings.push(`Lowercase peak ignored (a PEAK in capitals wins): ${p.label??p.name}`);}peaks=peaks.filter(p=>p.peak||p.kind==='peak');}
   if(peaks.length>1)errors.push('More than one PEAK');
   if(!peaks.length)warnings.push('No PEAK; inferred from score');
