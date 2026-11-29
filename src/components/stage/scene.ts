@@ -805,6 +805,7 @@ void main(){
       pos=target;
       // Rain stays entirely behind; storm/river occasionally cross the face.
       float behind=rainGrain?(kind>2.5?0.:1.):max(rain,1.-smoothstep(-.08,.08,column.z));
+      if(rainGrain&&kind>1.5)behind*=1.-deviceLevel(2.)*step(.5,aSeed.y);
       vec2 disc=(pos-uCenter-uParallax*.25)/uRadius;
       float occlusion=mix(1.,smoothstep(.96,1.04,length(disc)),behind);
       float ends=smoothstep(.02,.08,cycle)*(1.-smoothstep(.92,.98,cycle));
@@ -1247,7 +1248,7 @@ void main(){
   atmo += near * (shell + inner * .35) * litSide * uAtmoIntensity * uBeat.z
     * (.09 * pulseArc + .03 * (.5 + .5 * cos(uBeat.y * 6.2831853)) + .20 * uBeat.w) * mix(1., .15, excl);
   float empty=deviceLevel(3.),heavy=deviceLevel(2.);
-  body=beautyTint(body,uBeautyBody);body*=1.-empty;body*=1.-.18*heavy;atmo=beautyTint(atmo,uBeauty.w);
+  body=beautyTint(body,uBeautyBody);body*=1.-empty;body*=1.-.5*heavy;atmo=beautyTint(atmo,uBeauty.w);
   vec3 ringColour=beautyTint(max(mix(uAccent,uAccent2,.4),vec3(.09)),uBeauty.w);
   float ringLine=exp(-pow((r-1.)/max(.007,px*2.),2.));
   atmo=mix(atmo,ringColour*ringLine*.65,empty)*(1.-.15*heavy);

@@ -1,5 +1,5 @@
 import {prepareEvolution,evolutionAt,createEvolutionFrame} from './particle-evolution.ts';
-import {prepareDevices,devicesAt,createDeviceFrame} from './devices.ts';
+import {prepareDevices,devicesAt,createDeviceFrame,deviceBlend,wetDeviceGain} from './devices.ts';
 import {albumRainFloor,prepareAlbumCurve,sampleAlbumCurve,albumBoundaryAt} from './album-weather.ts';
 import {unpackWeather} from './weather-cards.ts';
 import {createRainFrame,particleRainAt} from './particle-weather.ts';
@@ -300,8 +300,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
   let evolutionPlan:ReturnType<typeof prepareEvolution>|null=null;const evolutionFrame=createEvolutionFrame(),evolutionExit=fixedPalette.map(c=>c.clone());
   let devicePlan:ReturnType<typeof prepareDevices>|null=null;
   const beautyColours=fixedPalette.map(c=>c.clone()),beautyMix=fixedPalette[0].clone(),beautyTemp=fixedPalette[0].clone();
+  let deviceCameraFrom:{cx:number;cy:number;r:number}[]=[],deviceCameraTo:{cx:number;cy:number;r:number}[]=[];
   const deviceFrame=createDeviceFrame(),devicePoses=Array.from({length:5},()=>({cx:0,cy:0,r:.7}));
-  function deviceCameras(){const aspect=width/Math.max(1,height),radii=[.68,.95,1.4,.22,2.4];for(let i=0;i<5;i++){devicePoses[i].cx=i===2?.18:i===4?-.45:0;devicePoses[i].cy=i===4?-1.4:-.04;devicePoses[i].r=radii[i]*(mobile?Math.min(1,aspect/.8):1);}}
+  function deviceCameras(){const aspect=width/Math.max(1,height),radii=[.68,.95,1.4,.22,2.4];for(let i=0;i<5;i++){devicePoses[i].cx=i===2?.18:i===4?-.45:0;devicePoses[i].cy=i===4?-1.4:-.04;devicePoses[i].r=radii[i]*(mobile?Math.min(1,aspect/.8):1);}if(devicePlan){deviceCameraTo=devicePlan.map(s=>{const target={...devicePoses[s.row[2]]};if(s.row[1]<1&&(s.row[0]===9||s.row[0]===10)){const preset=devicePoses[s.row[0]===9?4:3];target.cx+=(preset.cx-target.cx)*s.row[1];target.cy+=(preset.cy-target.cy)*s.row[1];target.r+=(preset.r-target.r)*s.row[1];}return target;});deviceCameraFrom=[];devicePlan.forEach((s,i)=>{if(!i){deviceCameraFrom.push({...deviceCameraTo[0]});return;}const p=devicePlan![i-1],q=deviceBlend(s.start-s.ease-p.start,p.ease),a=deviceCameraFrom[i-1],b=deviceCameraTo[i-1];deviceCameraFrom.push({cx:a.cx+(b.cx-a.cx)*q,cy:a.cy+(b.cy-a.cy)*q,r:a.r+(b.r-a.r)*q});});}}
   let albumPlan:ReturnType<typeof prepareAlbumCurve>|null=null;
   const albumVars={wetness:0,haze:0,warmth:0,daylight:.5},albumBoundary={opening:0,closing:0};
   const albumEntryColours=fixedPalette.map(c=>c.clone()),albumExitColours=fixedPalette.map(c=>c.clone()),albumMixColours=fixedPalette.map(c=>c.clone());
@@ -1271,10 +1272,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
       }else weatherDrive.frame(renderU,dt,reduced(),mobile,weatherMusic);
     }
   }
-  function currentDeviceLevel(id:number){const f=deviceFrame;return (f.from===id?f.fromGain:0)+(f.to===id?f.toGain:0);}
+  function currentDeviceLevel(id:number){const f=renderU.uDevice.value;return (f.x===id?f.y:0)+(f.z===id?f.w:0);}
   function applyDevices(){
     const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uDevice.value.set(0,0,0,0);renderU.uBeauty.value.w=0;renderU.uBeautyBody.value=0;renderU.uEvolution.value.set(1,0,0,0);renderU.uDeviceRain.value.set(1,1,1,0);return;}
-    const f=deviceFrame;renderU.uDevice.value.set(f.from,f.fromGain,f.to,f.toGain);
+    const f=deviceFrame,config=devicePlan![f.index],fromFlags=config.previous[5]??0,toFlags=config.row[5]??0;renderU.uDevice.value.set(f.from,f.fromGain*(f.from===2?wetDeviceGain(albumVars.wetness,!!(fromFlags&1),!!(fromFlags&2)):1),f.to,f.toGain*(f.to===2?wetDeviceGain(albumVars.wetness,!!(toFlags&1),!!(toFlags&2)):1));
     if(evolutionPlan){const e=evolutionFrame,cols=sectionLookColours[e.index],next=sectionLookColours[Math.min(sectionLookColours.length-1,e.index+1)],last=e.index===evolutionPlan.length-1;for(let i=0;i<2;i++){renderU.uEvolutionOld.value[i].copy(e.index===0&&story?.albumArc?albumEntryColours[i]:cols.previous[i]);renderU.uEvolutionNew.value[i].copy(cols.current[i]);if(last&&story?.albumArc)renderU.uEvolutionNew.value[i].lerp(albumExitColours[i],albumBoundary.closing);renderU.uEvolutionNext.value[i].copy(last&&story?.evolution?evolutionExit[i]:next.current[i]);}renderU.uEvolution.value.set(e.progress,e.drift,e.source,0);renderU.uEvolutionPhase.value.set(e.oldPhase,e.phase,e.nextPhase);renderU.uEvolutionTime.value=e.time;const rows=story!.devices!;renderU.uEvolutionModes.value.set(rows[Math.max(0,e.index-1)][4],rows[e.index][4],rows[Math.min(rows.length-1,e.index+1)][4]);}
 
     const beauty=f.beauty+f.beautyPrevious;beautyMix.copy(beautyColours[Math.max(0,f.beautyPreviousTone)]).multiplyScalar(f.beautyPrevious);beautyMix.add(beautyTemp.copy(beautyColours[Math.max(0,f.beautyTone)]).multiplyScalar(f.beauty));if(beauty>0)beautyMix.multiplyScalar(1/beauty);renderU.uBeauty.value.set(beautyMix.r,beautyMix.g,beautyMix.b,beauty);renderU.uBeautyBody.value=beauty*(1-Math.min(1,currentDeviceLevel(3)+currentDeviceLevel(10)));
@@ -1284,8 +1285,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     renderU.uRainClock.value=f.clock;renderU.uDeviceRain.value.set(f.rate,1+down*2.5-snow*.94,1+down*.5+snow*2.5,snow);
     if(orbit+vortex>0){renderU.uStorm.value.x=Math.max(renderU.uStorm.value.x,orbit*.75+vortex);renderU.uStorm.value.y=vortex*.8;renderU.uStorm.value.z=0;renderU.uStorm.value.w=f.clock;}
     renderU.uEclipse.value.x=Math.max(renderU.uEclipse.value.x,back);renderU.uProgressionFlip.value=Math.max(renderU.uProgressionFlip.value,flip);
-    const a=devicePoses[f.cameraFrom],b=devicePoses[f.cameraTo];renderU.uCenter.value.set(a.cx+(b.cx-a.cx)*f.blend,a.cy+(b.cy-a.cy)*f.blend);renderU.uRadius.value=a.r+(b.r-a.r)*f.blend;
-    const row=devicePlan![f.index].row;if(row[1]<1&&(f.to===9||f.to===10)){const target=devicePoses[f.to===9?4:3];renderU.uCenter.value.x+=(target.cx-renderU.uCenter.value.x)*f.toGain;renderU.uCenter.value.y+=(target.cy-renderU.uCenter.value.y)*f.toGain;renderU.uRadius.value+=(target.r-renderU.uRadius.value)*f.toGain;}
+    const a=deviceCameraFrom[f.index],b=deviceCameraTo[f.index];renderU.uCenter.value.set(a.cx+(b.cx-a.cx)*f.blend,a.cy+(b.cy-a.cy)*f.blend);renderU.uRadius.value=a.r+(b.r-a.r)*f.blend;
     const oldSign=(f.index-1)%2===0?-1:1,newSign=f.index%2===0?-1:1,variation=oldSign+(newSign-oldSign)*f.blend;renderU.uRimGain.value*=1+variation*.06;renderU.uAtmoThick.value*=1+variation*.08;
   }
   function applyAlbumLight(){

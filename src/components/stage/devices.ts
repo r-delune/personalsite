@@ -21,3 +21,5 @@ export function devicesAt(plan:ReturnType<typeof prepareDevices>,time:number,red
  out.beautyTone=beauty.row[3];out.beautyPreviousTone=beauty.previous[3];out.beauty=beauty.row[3]>=0?.7*beautyMix:0;out.beautyPrevious=beauty.previous[3]>=0?.7*(1-beautyMix):0;return out;
 }
 export function validDevices(rows:unknown,count:number):rows is DeviceRow[]{return Array.isArray(rows)&&rows.length===count&&rows.every(r=>Array.isArray(r)&&r.length>=5&&r.length<=6&&r.every(Number.isFinite)&&Number.isInteger(r[0])&&r[0]>=0&&r[0]<DEVICE_NAMES.length&&r[1]>=0&&r[1]<=1&&Number.isInteger(r[2])&&r[2]>=0&&r[2]<=4&&Number.isInteger(r[3])&&r[3]>=-1&&r[3]<=1&&Number.isInteger(r[4])&&r[4]>=0&&r[4]<4&&(r[5]===undefined||Number.isInteger(r[5])&&r[5]>=0&&r[5]<=3));}
+
+export const wetDeviceGain=(wetness:number,forced=false,ash=false)=>forced||ash?1:smooth((wetness-.4)/.1);

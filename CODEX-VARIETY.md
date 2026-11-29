@@ -85,3 +85,9 @@ Existing index/seed attributes supply stable per-particle shades; no attribute b
 A fixed maximum 3% dust cohort changes to the accent on hits and fades within .5 s. Colour changes preserve linear luminance; shade variation is stable rather than flickering. All per-particle work is in the existing vertex shader. CPU work is limited to preallocated uniform colours and scalar native-time sampling—no particle loop or per-frame allocation is introduced.
 
 Four controlled cover-derived cool-to-amber demonstrations, each 5 seconds at 24 fps, are in artifacts/devices/colour-spread.mp4, colour-depth.mp4, colour-height.mp4 and colour-age.mp4. The first-frame shader progress assertion is .2; the last frame reaches 1. The clips show a controlled change, not an edit to Kohnut’s saved authoring. Colour and device tests, real shader checks and the full suite pass; final performance follows below.
+
+## Part E — album constraints
+
+The current nine-track audit passes all 71 section crossings, distinct neighbouring opening device/camera targets, distinct neighbouring peak devices and the 6 KiB payload cap. Opening targets differ while the inherited first sample still honors Plan 36’s smooth handover. Automatic downpour is eligible only at wetness ≥.4 and fades in between .4 and .5; explicit overrides and F’s ash interpretation bypass the water gate. Rising and snowfall remain available anywhere.
+
+The signed stream clock meets exactly at each selected render’s actual endpoint; using rounded storyboard ends had introduced 0.45–3.9 ms seams, which is now corrected. Camera transitions precompute their incoming pose, so closely spaced locators cannot jump from an unfinished blend to a fully settled old target. All of this is native-time reconstructible and allocation-free in the frame loop. Detailed audit: artifacts/variety/album-checks.json.
