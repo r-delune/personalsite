@@ -955,6 +955,8 @@ void main(){
   float empty=deviceLevel(3.),points=deviceLevel(12.);
   if(kind<.5){alpha*=1.-empty;col=beautyTint(col,uBeautyBody);}else col=beautyTint(col,uBeauty.w);
   // Plan 40 C: the planet's own grains become the planet, breathing with the bass.
+  // Plan 40 G3: soft focus during BEAUTY. Far dust grows larger and softer, like an out-of-focus lens.
+  if(kind>.5&&kind<1.5){size*=1.+1.4*uBeauty.w;alpha*=1.-.45*uBeauty.w;}
   if(kind<.5&&points>.001){alpha=max(alpha*(1.+1.8*points),.5*points);col=mix(col,max(col,uAccent2*1.1),.6*points);size*=1.+.45*points;pos=uCenter+(pos-uCenter)*(1.+points*(.015+.03*uBands.x)*sin(uLifeTime*1.7+aSeed.x*6.2831853));}
   if(kind>.5&&kind<3.5){pos=uCenter+(pos-uCenter)*(1.-empty*.12*fract(uRainClock*.08+aSeed.x));coverage*=mix(1.,smoothstep(.99,1.035,length((pos-uCenter)/max(.001,uRadius))),empty);}
   if(uQualityFade.w>.5 && aOrder>uQualityFade.x && aOrder<=uQualityFade.y)coverage*=uQualityFade.z;

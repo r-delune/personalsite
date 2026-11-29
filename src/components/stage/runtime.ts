@@ -914,6 +914,14 @@ async function start(options: StageOptions): Promise<StageController | null> {
       u.uAccent2.value.lerp(storyPalette[0],Math.max(0,-nudge)).lerp(warm,mood.warmth);
     }
     updateCaption(snap,now);
+    // Plan 40 G2: a quiet "best with headphones" card as the album's first track begins, once per visit.
+    if(storyMode&&story?.albumArc?.range?.[0]===0&&!options.contained&&snap.phase==='playing'&&snap.positionSec<2.5&&host){
+      let seen=false;try{seen=sessionStorage.getItem('av-headphones')==='1';sessionStorage.setItem('av-headphones','1');}catch{}
+      if(!seen){const card=document.createElement('div');card.className='av-headphones';card.textContent='Best with headphones';card.setAttribute('aria-hidden','true');
+        Object.assign(card.style,{position:'absolute',left:'0',right:'0',bottom:'22%',textAlign:'center',font:'400 14px/1.4 inherit',letterSpacing:'.12em',textTransform:'uppercase',color:'rgba(235,238,242,.78)',pointerEvents:'none',opacity:'0',transition:reduced()?'none':'opacity 1.2s ease',zIndex:'2'});
+        (host.parentElement??host).appendChild(card);requestAnimationFrame(()=>{card.style.opacity='1';});
+        setTimeout(()=>{card.style.opacity='0';setTimeout(()=>card.remove(),1400);},reduced()?2000:3000);}
+    }
     // ---- pose (route camera move, ease-in-out)
     const chapterStrength=mood ? (story?.chapterStarts?.length ? .65 : .45) : 0;
     cameraStrength=approach(cameraStrength,Math.max(chapterStrength,structure?.strength ?? 0),dt,1.2);
