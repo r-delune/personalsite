@@ -91,6 +91,8 @@ export function resolveProgression({majors=[],minors=[],duration,energy=[],progr
    stage=Math.min(max,reverse?Math.max(1,max+startStage-target):target);
    if(shape!=='fade'&&!reverse&&i!==eye)stage=Math.max(last,stage);else if(reverse)stage=Math.min(stage,last||max);
    if(drop&&i!==eye)stage=Math.min(max,reverse?Math.max(1,last-1):last+1);
+   // SHIFT changes the scene, not the energy: hold the stage reached so far.
+   if(s.shift&&!drop&&i!==eye)stage=Math.min(max,Math.max(1,last||startStage));
    role='stage';look=structuredClone(progression.stages[stage-1]);last=stage;
   }
   if(i===eye&&i!==peak){stage=Math.min(max,2);last=stage;look={...look,rain:{amount:0,wind:0},lines:'off',flow:0};}
@@ -108,7 +110,7 @@ export function resolveProgression({majors=[],minors=[],duration,energy=[],progr
   if(previous&&difference(previous,card)<2){card.orchestration.lead=previous.orchestration.lead==='key'?'air':'key';card.weather.mist=!previous.weather.mist;card.weather.overrides.mist=card.weather.mist?.3:0;}
   if(s.build){card.weather.overrides.buildGain=.6;card.weather.overrides.highFine=.6;}
   previous=card;lastStage=stage;
-  return {section:s.name,t:s.t,end:s.end,role,stage,cycle,family:family??'cover',inferred:i===peak&&inferred,drop,hit:i===peak&&settings.progression==='F'?.8:drop?(i>peak||i>=coda?.15:Math.min(.65,.15+.2*Math.max(0,cycle-1))):0,build:!!s.build,eye:i===eye,rising:settings.progression==='F'||!!look.rising,daylight:look.daylight??.5,flip:look.palette==='flip',signature:role==='peak'?look.signature:'none',...card};
+  return {section:s.name,t:s.t,end:s.end,role,stage,cycle,family:family??'cover',inferred:i===peak&&inferred,drop,shift:!!s.shift,theme:s.theme||0,moment:!!s.hit,hit:i===peak&&settings.progression==='F'?.8:drop?(i>peak||i>=coda?.15:Math.min(.65,.15+.2*Math.max(0,cycle-1))):0,build:!!s.build,eye:i===eye,rising:settings.progression==='F'||!!look.rising,daylight:look.daylight??.5,flip:look.palette==='flip',signature:role==='peak'?look.signature:'none',...card};
  });
  return {sections:resolved,peak:sections[peak].t,inferred,warnings,minors:structuredClone(minors)};
 }

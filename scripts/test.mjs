@@ -6,6 +6,7 @@ const result = spawnSync(
     "--test",
     "tests/coming-soon.test.mjs",
     "tests/vu-update.test.mjs",
+    "tests/locator-moments.test.mjs",
     "tests/variety-metrics.test.mjs",
     "tests/devices.test.ts",
     "tests/particle-evolution.test.ts",

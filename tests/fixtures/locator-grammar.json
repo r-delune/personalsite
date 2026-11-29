@@ -445,5 +445,71 @@
       "build": false,
       "fadeout": false
     }
+  },
+  {
+    "input": "bass PEAK THEME1",
+    "expected": {
+      "kind": "major",
+      "name": "bass",
+      "peak": true,
+      "theme": 1
+    }
+  },
+  {
+    "input": "snare HIT",
+    "expected": {
+      "kind": "hit",
+      "name": "snare",
+      "hit": true
+    }
+  },
+  {
+    "input": "~ stab HIT",
+    "expected": {
+      "kind": "hit",
+      "name": "stab",
+      "hit": true
+    }
+  },
+  {
+    "input": "~ THEME2",
+    "expected": {
+      "kind": "minor",
+      "name": "",
+      "theme": 2
+    }
+  },
+  {
+    "input": "weird interlude SHIFT",
+    "expected": {
+      "kind": "major",
+      "name": "weird interlude",
+      "shift": true,
+      "peak": false
+    }
+  },
+  {
+    "input": "drop DROP THEME3",
+    "expected": {
+      "kind": "major",
+      "name": "drop",
+      "drop": true,
+      "theme": 3
+    }
+  },
+  {
+    "input": "hit the road",
+    "expected": {
+      "kind": "major",
+      "name": "hit the road",
+      "hit": false
+    }
+  },
+  {
+    "input": "theme1 lowercase",
+    "expected": {
+      "kind": "major",
+      "name": "theme1 lowercase"
+    }
   }
 ]

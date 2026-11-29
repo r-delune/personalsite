@@ -89,3 +89,11 @@ test('BUILD compiles an existing arrival gather at the next locator without sche
  const story=unpackPrivateStory(privateWeatherStory({...row,cards:plan.doc.shotCards})),marker=story.markers.find(m=>m.at===40);
  assert.equal(marker.lead,20);assert.equal(marker.kind,'arrival');assert.equal(story.sections[1].look.build,true);assert.equal(story.sections.filter(s=>s.signature).length,1);assert.equal(story.peakAt,80);
 });
+test('SHIFT changes the scene without stepping the stage; themes and hits pass through',()=>{
+ const plain=resolve(make({9:{peak:true}}));
+ const shifted=resolve(make({4:{shift:true,theme:2,hit:true},9:{peak:true}}));
+ assert.equal(shifted.sections[4].stage,shifted.sections[3].stage,'SHIFT holds the stage reached so far');
+ assert(plain.sections[4].stage>=plain.sections[3].stage);
+ assert.equal(shifted.sections[4].shift,true);assert.equal(shifted.sections[4].theme,2);assert.equal(shifted.sections[4].moment,true);
+ assert(shifted.sections[5].stage>=shifted.sections[4].stage,'the climb continues after a SHIFT');
+});
