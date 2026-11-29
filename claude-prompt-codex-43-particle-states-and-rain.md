@@ -58,10 +58,36 @@ Build plan 41 Parts A to F, with these changes:
 - C3. Cloud Again: rain from the first locator (Brian's note there asks for it), light at first, growing section by section to a storm at its PEAK (beats 496), thinning in the break (`break` at beats 382) and coming back after the drop. This replaces plan 41's Cloud Again row.
 - C4. The rest of plan 41's table stands. Sometimes Rain++ starts where Cloud Again ends.
 
+## Part E: Brian's review, 29 Nov 17:56 (these override anything above)
+
+Screenshots from Cloud Again, Eve and the storyboard. Brian: "I don't like the stripes line effect that comes out, and it only appears on the very right." "The playhead goes past sections and then it takes another couple of seconds to see the change." "I don't like the close shifts, they should be used sparingly … they definitely don't work for Cloud Again." "The rain … doesn't really look organic or look like anything. I was imagining rain taking up all the background, outside of the globe, not just above it. It should appear at the start." "Eve is better but the centre of the globe is very static and boring." "The squiggly line effect that's rhythmic only appears at the bottom. I see these squiggly lines everywhere across tracks. Surely we can think of a more interesting set of techniques."
+
+E1. **Rain fills the whole background.** Today's rain is fat white rectangles in a ring around the planet. Replace it with the screen-space backdrop: thin, varied streaks with motion blur across the **entire frame behind the planet**, denser and finer in the distance, wind-slanted, with gusts, faint mist. Nothing concentrated around the planet and nothing drawn over it. Correction to C2: the halo does not become rain locally. It dissolves (falls away and fades over 4 to 6 s) while the full-frame rain fades in. Cloud Again rains from 0:00, light, and grows. Judge it against real footage of rain at night lit from the side: if it reads as "particles with streaks", it isn't done.
+
+E2. **Retire the contour lines as the default.** The rhythmic topographic "squiggle" lines (weather `lines`: exhale and the rest) are on almost everywhere and only show in part of the frame (right side, bottom) because of their mask. Turn them off by default for Vũ. If a track keeps them anywhere, they cover the whole frame evenly and appear in at most one section per track. Move the rhythm they carried to other techniques (E3).
+
+E3. **New techniques to replace the lines** (moody, organic, textural; pick at least five, prototype them in the lab, contact sheet each on two tracks, then let the generator use them per section with the same variety rules as the states):
+- Volumetric light shafts from behind the planet through dust or rain (god rays), breathing with the kick.
+- Drifting fog banks in two or three parallax layers (low-res noise), parting on drops.
+- Aurora curtains on the night side (overlaps plan 42's THEME2; share the code).
+- Lightning flickering inside the planet's night-side clouds (photosensitivity rules: small, soft, rare).
+- Ink-in-water or smoke: a low-resolution fluid field behind the planet, pushed by the bass.
+- Depth of field: far particles as soft bokeh discs, near ones sharp; the focus pulls on section changes.
+- Lens and film texture: grain, faint dust and scratches, slow light leaks at the frame edge, subtle vignette breathing. No neon, no clean vector lines.
+- Ripples: a slow concentric distortion of the starfield and fog from the planet on HITs (the shockwave, but in the medium, not just the particles).
+- Starfield parallax drift and slow warp in builds.
+The rhythmic layer is carried by brightness and density in these (fog brightening on the beat, shafts breathing, grain pulsing), never by strobing lines.
+
+E4. **Changes land on the locator.** In the storyboard the playhead passes a section start and the visual change arrives seconds later. Measure the lag for every channel (palette, look blend, devices, particle state, camera) against the locator time, on desktop and the phone profile, including audio output latency (`AudioContext.outputLatency` / `baseLatency`; compensate the visual clock by it). Targets: on DROP, HIT and PEAK the change is clearly visible within 0.25 s of the locator; every other change starts at the locator (or a lead-in that ends exactly on it) and is half done within 1.5 s. The 4.5 s palette fade is too slow for drops: use 0.6 s on drops and peaks, 2 s elsewhere, 4.5 s only for BEAUTY and FADEOUT. Add a test that steps through each Vũ section and checks the uniforms at locator + 0.25 s and + 1.5 s.
+
+E5. **Close-ups are rare.** The `close` camera and the `closeup` device appear at most once per track, never in Cloud Again, and never two sections in a row. Prefer slow dolly moves (far → mid over a whole section). Brian can still choose them by override.
+
+E6. **The void needs life inside.** Eve's break shows a flat black disc with a ring: static. Inside the void, add slow swirling darkness (dim noise, faint spiral arms of dust being drawn in), gravitational lensing that bends the starfield and particles around the edge, a faint warm or accent glow at the very centre that breathes with the music, and grain. It should feel like something is there, not like a hole in the picture.
+
 ## Part D: check it
 
 D1. For Cloud Again, Kohnut Charm and Sa Pa, render a contact strip (one frame 6 s into each section, label, state, rain amount) to `.cache/particle-states/<slug>.png`.
-D2. Pass if: Cloud Again is visibly raining from the start and is a storm at the peak; rain is never drawn over the planet; every track has at least three states; at least one break per track has no halo; the `void` reads as the planet gone with particles circling where it was.
+D2. Pass if: Cloud Again is visibly raining across the whole frame from 0:00 and is a storm at the peak; no contour lines by default; changes land on locators within the E4 targets; close-ups within E5; rain is never drawn over the planet; every track has at least three states; at least one break per track has no halo; the `void` reads as the planet gone with particles circling where it was.
 D3. Report frame times per state on desktop and the phone profile.
 
 ## Report
