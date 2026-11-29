@@ -1847,12 +1847,15 @@ html[data-ui="storyboard"] .play-hud.is-on .play-hud-exit { cursor:pointer !impo
 /* Plan 24: the planet has no transport decoration. The existing range remains
    the keyboard/screen-reader control; the hairline adds a generous touch area. */
 .focus-progress { position:fixed; inset:auto 0 0; height:24px; cursor:pointer; touch-action:none; pointer-events:auto; }
-.focus-progress-track { position:absolute; inset:auto 0 0; height:1px; background:rgba(255,255,255,.08); }
-.focus-progress-fill { display:block; height:100%; background:rgba(255,255,255,.25); }
-.focus-progress:hover .focus-progress-track, .focus-progress:active .focus-progress-track { height:3px; }
+.focus-progress-track { position:absolute; inset:auto 0 0; height:2px; background:rgba(255,255,255,.14); transition:height .2s ease; }
+.focus-progress-fill { display:block; height:100%; background:rgba(255,255,255,.6); }
+.focus-progress:hover .focus-progress-track, .focus-progress:active .focus-progress-track { height:4px; }
 .focus-progress:hover .focus-progress-fill, .focus-progress:active .focus-progress-fill { background:rgba(255,255,255,.7); }
-.focus-progress-mark { display:none; position:absolute; bottom:0; width:1px; height:5px; background:rgba(255,255,255,.45); }
-.focus-progress:hover .focus-progress-mark { display:block; }
+.focus-progress-mark { display:block; position:absolute; bottom:0; width:1px; height:6px; background:rgba(255,255,255,.3); }
+.focus-progress:hover .focus-progress-mark { background:rgba(255,255,255,.6); height:9px; }
 .play-hud.is-on.is-awake .progress-hud { opacity:1; clip-path:none; pointer-events:auto; }
 
 .dock-section-tick{position:absolute;top:50%;width:2px;height:7px;transform:translateY(-50%);background:#c5cec680;pointer-events:none}.dock-section-time{position:absolute;right:0;top:-22px;font-size:12px;pointer-events:none}
+
+/* While something plays, the dock's progress bar stays visible (not only when the dock is expanded). */
+.player-dock:is([data-phase="playing"],[data-phase="paused"],[data-phase="buffering"]) .dock-scrub { pointer-events:auto; opacity:1; visibility:visible; transition-delay:0s; }

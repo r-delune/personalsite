@@ -18,17 +18,17 @@ vec3 atmospheric(vec2 uv,vec2 centre,float radius,float aspect,vec3 accent,vec3 
  float behind=mix(1.,smoothstep(1.,1.065,r),visible),rain=0.;float clock=time*(uBackdrop.w>.5?.33:1.);
  float amount=uBackdrop.x*(uBackdrop.w>.5?.25:1.);
  if(amount>.001)for(int i=0;i<2;i++){
-  float depth=float(i),scale=uBackdrop.z>.5?mix(35.,22.,depth):mix(150.,87.,depth),speed=mix(.55,1.1,depth)*(1.+amount);
+  float depth=float(i),scale=uBackdrop.z>.5?mix(35.,22.,depth):mix(150.,87.,depth),speed=mix(.55,1.1,depth)*1.35; // never tied to amount: the clock is absolute, so a changing speed would make the rain jump up and down
   float gust=sin(clock*.27+depth)*uBackdrop.y*(uBackdrop.w>.5?0.:1.);
   float column=floor((p.x+p.y*(.08+uBackdrop.y*.3+gust*.05))*scale);
   float lane=fieldHash(vec2(column,depth+5.));
   float fall=p.y*(uBackdrop.z>.5?scale*.5:mix(2.7,1.6,depth))+clock*(uBackdrop.z>.5?.12:speed)*(.6+lane)+lane*97.;
   vec2 cell=vec2(column,floor(fall));float seed=fieldHash(cell+depth*37.);
   vec2 f=vec2(fract((p.x+p.y*(.08+uBackdrop.y*.3+gust*.05))*scale),fract(fall));
-  float width=mix(.025,.13,seed)*uRainDropSize;float x=abs(f.x-(.2+.6*lane));
-  float streak=exp(-x*x/(width*width))*smoothstep(.02,.06,f.y)*(1.-smoothstep(.07+.2*seed,.13+.25*seed,f.y));
+  float width=mix(.025,.13,seed)*uRainDropSize;float x=abs(f.x-(.15+.7*fieldHash(cell+vec2(3.1,depth)))); // each drop sits at its own x, so columns never read as dotted lines
+  float streak=exp(-x*x/(width*width))*smoothstep(.02,.06,f.y)*(1.-smoothstep(.16+.24*seed,.26+.3*seed,f.y));
   float snow=exp(-pow(length(f-.5)*6.,2.));
-  rain+=mix(streak,snow,uBackdrop.z)*step(seed,amount*.72)*mix(.12,.24,depth);
+  rain+=mix(streak,snow,uBackdrop.z)*step(seed,amount*.72)*mix(.2,.34,depth);
  }
  float fog=fieldNoise(p*2.2+vec2(clock*.018,-clock*.011));
  vec3 c=mix(light,accent,.25)*rain*behind*(.4+.6*smoothstep(-1.,1.,d.x));

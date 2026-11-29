@@ -64,7 +64,16 @@ export async function getReleases() {
   // Album edits as last published, read fresh, so Music changes only when you
   // press Publish on /albums (drafts there stay off this page).
   const { readLiveEdits } = await import("../../scripts/catalogue-edits.mjs");
-  return releaseList(await privateFeed(feed), readLiveEdits() as Edits);
+  const list = releaseList(await privateFeed(feed), readLiveEdits() as Edits);
+  // Preview: Vũ is "coming soon" on the live site; in development it plays end to end with the
+  // storyboard's running order and newest renders, so it can be watched as it will be released.
+  const { vuPreviewTracks } = await import("../../scripts/vu-preview.mjs");
+  const preview = vuPreviewTracks();
+  return list.map((r) => r.slug !== "vu" || !preview.length ? r : {
+    ...r,
+    listing: preview.map((t) => ({ id: t.id, title: t.title, duration: t.duration, nameOnly: false })),
+    tracks: preview.map((t) => ({ id: t.id, title: t.title, src: t.src, duration: t.duration, artist: r.artist, artwork: r.artwork, href: `/music/${r.slug}`, experience: "audiovisual" as const })),
+  });
 }
 export const tracks = releases.flatMap((a) => a.tracks).filter((track, index, all) =>
   all.findIndex((other) => other.id === track.id) === index,

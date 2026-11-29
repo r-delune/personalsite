@@ -21,6 +21,8 @@ export async function weatherCatalogue(root=process.cwd()){
  return songs.sort((a,b)=>(a.vu<0?999:a.vu)-(b.vu<0?999:b.vu)||a.title.localeCompare(b.title));
 }
 export async function weatherRow(id,root=process.cwd()){
+ // Dev: a recording added to an album on the worksheet plays under its catalogue id; find its render by local id.
+ if(id&&!id.includes(':')){try{const edits=JSON.parse(await readFile(join(root,'inputs/catalogue-edits.json'),'utf8'));for(const album of Object.values(edits.albums??{}))for(const entry of album.added??[])if(String(entry.id)===id&&entry.local?.localId){id=`local:${entry.local.localId}`;break;}}catch{}}
  const catalog=await weatherCatalogue(root),item=catalog.find(t=>t.id===id||t.localId===id||t.aliases.includes(id.startsWith('site:')?id:`site:${id}`));if(!item)throw Object.assign(Error('Unknown song'),{status:404});
  if(item.vu>=0)return (await loadAlbumBoard(root,'vu',{allowUnavailable:true})).rows.find(r=>r.id===item.id);
  const library=await read(join(root,'.local-tracks/studio/library.json')),tune=library.tracks.find(t=>t.id===item.id),selected=tune?.selectedVersion;

@@ -91,11 +91,11 @@ export default function Dock({ item, active, state, inert }: {
       </div>
 
     </div>
-      {active && <div id="dock-scrub" class="dock-scrub" inert={!expanded} aria-hidden={!expanded}>
+      {active && <div id="dock-scrub" class="dock-scrub">
         <div class="dock-hairline" aria-hidden="true"><span style={{ transform: `scaleX(${duration ? Math.min(1, shown / duration) : 0})` }}/></div>
         {starts.map(at=><i class="dock-section-tick" style={{left:`${duration?100*at/duration:0}%`}} title={time(at)} aria-hidden="true"/>)}
         {hoverTime!==null&&<span class="dock-section-time" aria-hidden="true">{time(hoverTime)}</span>}
-        <input type="range" aria-label="Playback position" aria-valuetext={`${time(shown)} of ${time(duration)}`} min="0" max={duration} step="1" value={shown} disabled={!duration || !expanded}
+        <input type="range" aria-label="Playback position" aria-valuetext={`${time(shown)} of ${time(duration)}`} min="0" max={duration} step="1" value={shown} disabled={!duration}
           onPointerDown={e => { controls.scrub(true); e.currentTarget.setPointerCapture(e.pointerId); }}
           onPointerMove={e=>{const r=e.currentTarget.getBoundingClientRect();setHoverTime(snapToSection(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*duration,duration,starts));}}
           onPointerLeave={()=>setHoverTime(null)}
