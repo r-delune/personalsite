@@ -98,7 +98,7 @@ if (import.meta.env.DEV) {
   for (const album of albums) for (const track of album.tracks) {
     if (seen.has(track.id)) continue;
     seen.add(track.id);
-    const analysis = publishedMedia.find(item => item.id === track.id);
+    const analysis = publishedMedia.find(item => item.id === track.id) as { peaksUrl?:string|null; scoreUrl?:string|null; boundariesSec?:number[]; bpm?:number|null; beatStartAtSec?:number|null } | undefined;
     pageMedia.push({ ...track, kind: "track", peaksUrl: track.peaksUrl || analysis?.peaksUrl || null, scoreUrl: track.scoreUrl || (analysis && 'scoreUrl' in analysis && typeof analysis.scoreUrl === 'string' ? analysis.scoreUrl : null),
       tracklist: [], boundariesSec: track.boundariesSec || analysis?.boundariesSec || [], bpm: track.bpm ?? analysis?.bpm ?? null, beatStartAtSec: track.beatStartAtSec ?? analysis?.beatStartAtSec ?? null,
       albums: albums.filter(a => a.tracks.some(t => t.id === track.id)).map(a => ({ href: `/music/${a.slug}`, experience: a.experience, artist: a.artist, artwork: a.artwork, trackIds: a.tracks.map(t => t.id) })),

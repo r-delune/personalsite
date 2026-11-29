@@ -149,6 +149,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uEvolution:{value:new Vector4(1,0,0,0)},uEvolutionPhase:{value:new Vector3()},uEvolutionModes:{value:new Vector3()},uEvolutionTime:{value:0},uEvolutionCounts:{value:new Vector2(1,1)},uEvolutionOld:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNew:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNext:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},
     uBeauty:{value:new Vector4(1,.5,.1,0)},uBeautyBody:{value:0},
     uDevice: {value:new Vector4(0,0,0,0)},uDeviceRain:{value:new Vector4(1,1,1,0)},uDeviceEnabled:{value:0},
+    uFocus:{value:0},
     uRainDropSize:{value:1},
     uStarDensity:{value:1},
     uTheme:{value:new Vector4()},uColourMoment:{value:0},
@@ -285,7 +286,7 @@ vec2 earthGeography(vec3 ground) {
 
 const DEVICE_GLSL=/* glsl */ `
 uniform vec4 uTheme;
-uniform float uStarDensity;
+uniform float uFocus,uStarDensity;
 uniform float uColourMoment;
 uniform vec4 uModulation,uMusicDetail,uMusicScene;
 uniform vec4 uParticleState,uBackdrop,uAtmosphere;
@@ -1006,7 +1007,7 @@ void main(){
   if(uTheme.y>.001){col=mix(col,mix(uAccent,uAccent2,aSeed.x),uTheme.y*.7);if(kind>.5&&kind<3.5){if(uTheme.x<1.5)pos.y+=fract(aSeed.x+uTheme.z*.02)*uTheme.y*.18;else if(uTheme.x<2.5)size*=1.+.1*uTheme.y*sin(pos.x*3.+uTheme.z*.1);}}
   // Plan 40 C: the planet's own grains become the planet, breathing with the bass.
   // Plan 40 G3: soft focus during BEAUTY. Far dust grows larger and softer, like an out-of-focus lens.
-  if(kind>.5&&kind<1.5){size*=1.+1.4*uBeauty.w;alpha*=1.-.45*uBeauty.w;}
+  if(kind>.5&&kind<1.5){size*=1.+1.4*uFocus;alpha*=1.-.45*uFocus;}
   if(kind<.5&&points>.001){alpha=max(alpha*(1.+1.8*points),.5*points);col=mix(col,max(col,uAccent2*1.1),.6*points);size*=1.+.45*points;pos=uCenter+(pos-uCenter)*(1.+points*(.015+.03*uBands.x)*sin(uLifeTime*1.7+aSeed.x*6.2831853));}
   if(kind>.5&&kind<3.5){pos=uCenter+(pos-uCenter)*(1.-empty*.12*fract(uRainClock*.08+aSeed.x));coverage*=mix(1.,smoothstep(.99,1.035,length((pos-uCenter)/max(.001,uRadius))),empty);}
   if(uQualityFade.w>.5 && aOrder>uQualityFade.x && aOrder<=uQualityFade.y)coverage*=uQualityFade.z;

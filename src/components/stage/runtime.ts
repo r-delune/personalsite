@@ -1,3 +1,4 @@
+import {CameraRig,type CameraTarget,type CameraContext} from './camera.ts';
 import {THEME_SIGNATURES,themeAt} from './themes.ts';
 import {publicVisualCue,validSurfaceRecipe,type SurfaceRecipe} from './surface-synth.ts';
 import {prepareModulation,modulationAt,createModulationBus,type ModulationPlan} from './modulation.ts';
@@ -119,7 +120,7 @@ export interface StageController {
   probePass(kind:'points'|'body'|'post',rain?:number):Promise<number|null>;
   continuityReference(view:{width:number;height:number;cx:number;cy:number;radius:number}):number[];
   continuityVertex(source:string|null):void;
-  continuityFrame(options:{dt:number;uniforms?:Record<string,number|number[]>;quality?:number;render?:boolean;readback?:boolean}):any;
+  continuityFrame(options:{cameraOnly?:boolean;dt:number;uniforms?:Record<string,number|number[]>;quality?:number;render?:boolean;readback?:boolean}):any;
   jumpCapture():void;
   inscribe(text:string,options?:{cohort?:number;assembly?:number;debug?:boolean}):Promise<void>;
   directorInfo(): {plan:DirectorPlan|null;frame:ReturnType<typeof createDirectorFrame>;preview:string|null};
@@ -196,6 +197,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
     return null;
   }
   const renderU=built.uniforms;
+  const cameraRig=new CameraRig(renderU.uCenter.value.x,renderU.uCenter.value.y,renderU.uRadius.value);
+  const cameraTarget:CameraTarget={x:0,y:0,r:1,focus:0},cameraContext:CameraContext={item:null,section:'',critical:false,reduced:false,interactive:false,aspect:1};
+  const springPose:Pose={cx:0,cy:0,r:1,calm:1};
   const weatherSecond={...renderU,uOutflow:renderU.uOutflowB,uRainLab:renderU.uRainLabB,uMistLab:renderU.uMistLabB,uLightDir:{value:renderU.uLightDir.value.clone()},uEclipse:{value:renderU.uEclipse.value.clone()}};
   const weatherLightA=renderU.uLightDir.value.clone(),weatherEclipseA=renderU.uEclipse.value.clone();
   const controlsDraft=createControlDraft(renderU),u=controlsDraft.draft;
@@ -1358,7 +1362,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(cue[2]===4)renderU.uRadius.value*=1-.65*sceneMix;
       if(cue[2]===3){renderU.uCenter.value.y-=1.4*sceneMix;renderU.uRadius.value*=1+.6*sceneMix;}
       renderU.uPrivateStage.value=1;renderU.uParticleState.value.set(frame.from,frame.to,frame.mix,frame.age);
-      if(story.title.toLowerCase().includes('cloud again')&&!f.forced&&renderU.uRadius.value>1.05)renderU.uRadius.value=1.05;
+
       renderU.uBackdrop.value.set(Math.min(1,frame.rain*(.925+.15*Math.min(1,nativeFeatures.energy))),frame.wind,0,reduced()?1:0);
       const forcedVoid=(config.row[5]??0)&1?currentDeviceLevel(3):0;
       if(forcedVoid>.001){renderU.uParticleState.value.y=4;renderU.uParticleState.value.z=Math.max(frame.mix,forcedVoid);}
@@ -1392,7 +1396,24 @@ async function start(options: StageOptions): Promise<StageController | null> {
     rootStyle.setProperty('--orbit-squash',String(lookEnabled?LOOK_RINGS.squash:1));
     rootStyle.setProperty('--orbit-tilt',`${lookEnabled?-LOOK_RINGS.tilt:0}rad`);
   }
+  function applyCamera(dt:number){
+    if(fixedCamera)return; // Explicit development-only calibration, not a playback view.
+    const snap=bridge.getSnapshot(),listening=isListeningSurface(snap.ui,snap.route);
+    let index=0;if(story)while(index+1<story.sections.length&&snap.positionSec>=story.sections[index+1].start)index++;
+    cameraTarget.x=renderU.uCenter.value.x;cameraTarget.y=renderU.uCenter.value.y;cameraTarget.r=renderU.uRadius.value;cameraTarget.focus=renderU.uBeauty.value.w;
+    if(listening&&story){
+      const device=deviceCameraTo[index];if(device&&devicePlan){cameraTarget.x=device.cx;cameraTarget.y=device.cy;cameraTarget.r=device.r;}
+      else{poseFor(`storyboard-${story.shots[index]?.pose??0}`,renderU.uAspect.value,springPose);cameraTarget.x=springPose.cx;cameraTarget.y=springPose.cy;cameraTarget.r=springPose.r;}
+      const scene=story.musicCues?.[index]?.[2]??0;if(scene===4)cameraTarget.r*=.35;if(scene===3){cameraTarget.y-=1.4;cameraTarget.r*=1.6;}
+      if(story.worldView)cameraTarget.r*=story.worldView[0];
+      if(story.albumArc){cameraTarget.x+=(albumEntryPose.cx-cameraTarget.x)*albumBoundary.opening;cameraTarget.y+=(albumEntryPose.cy-cameraTarget.y)*albumBoundary.opening;cameraTarget.r+=(albumEntryPose.r-cameraTarget.r)*albumBoundary.opening;cameraTarget.x+=(albumExitPose.cx-cameraTarget.x)*albumBoundary.closing;cameraTarget.y+=(albumExitPose.cy-cameraTarget.y)*albumBoundary.closing;cameraTarget.r+=(albumExitPose.r-cameraTarget.r)*albumBoundary.closing;}
+    }
+    cameraContext.item=listening?snap.itemId:null;cameraContext.section=listening&&story?index:snap.route;cameraContext.critical=!!(listening&&story&&(story.particleCues?.[index]?.[4]===1||story.sections[index]?.act==='peak'));
+    cameraContext.reduced=reduced();cameraContext.aspect=renderU.uAspect.value;
+    const c=cameraRig.step(cameraTarget,dt,cameraContext);renderU.uCenter.value.set(c.x,c.y);renderU.uRadius.value=c.r;renderU.uFocus.value=c.focus;
+  }
   const rerollPublic=()=>{publicReroll++;requestHandoff();schedule();};document.addEventListener('stage:reroll-public',rerollPublic);
+  let cameraProbeOnly=false;
   function draw(dt=0) {
     built.setBloom(!mobile && !reduced());
     if(import.meta.env.DEV && probeMode!==null) {
@@ -1427,8 +1448,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(import.meta.env.DEV&&atmospherePreview!==null){renderU.uPrivateStage.value=1;renderU.uAtmosphere.value.x=atmospherePreview;}
     renderU.uRainDropSize.value=1;
     if(import.meta.env.DEV&&backdropPreview){renderU.uBackdrop.value.set(backdropPreview.amount,backdropPreview.wind,backdropPreview.snow?1:0,reduced()?1:0);renderU.uRainDropSize.value=backdropPreview.size;renderU.uRainLab.value[0].x=0;renderU.uRainLabB.value[0].x=0;}
+    applyCamera(dt);
     if(story?.particleCues&&!mobile)built.setQuality(Math.min(governor.quality,.3));
-    built.render(dt);
+    if(cameraProbeOnly)built.update(dt);else built.render(dt);
     if(import.meta.env.DEV&&document.getElementById('locator-timing')){
       const native=bridge.getSnapshot();
       const section=story?.sections[sectionLookFrame.index];
@@ -1464,7 +1486,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       host!.dataset.palette=u.uAccent.value.getHexString()+","+u.uAccent2.value.getHexString();
       host!.dataset.journey=u.uJourney.value.x.toFixed(3);
       host!.dataset.colour=u.uColour.value.toFixed(3);
-      host!.dataset.radius=u.uRadius.value.toFixed(3);
+      host!.dataset.radius=renderU.uRadius.value.toFixed(3);
       host!.dataset.density=u.uDensity.value.toFixed(3);
       host!.dataset.marker=u.uMarker.value.toArray().map(n=>n.toFixed(3)).join(",");
       host!.dataset.storyItem=storyItem??'';
@@ -1597,6 +1619,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const unsubscribe = [
     bridge.subscribe("phase", () => {journal?.event(JUMP_EVENTS.phase);if(options.contained)handoff.cut();else requestHandoff();if(reduced())renderNow();schedule();}),
     bridge.subscribe("seek", (s) => {
+      cameraRig.seek();
       journal?.event(JUMP_EVENTS.seek);
       if(options.contained||story?.albumArc)handoff.cut();else requestHandoff();
       reconstruct=true;
@@ -1805,6 +1828,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(!import.meta.env.DEV)throw Error('Development-only probe');
       manualContinuity=true;cancelAnimationFrame(frame);frame=0;manualNow+=settings.dt*1000;
       step(manualNow,settings.dt);
+      if(settings.cameraOnly){cameraProbeOnly=true;try{draw(settings.dt);}finally{cameraProbeOnly=false;}return {x:renderU.uCenter.value.x,y:renderU.uCenter.value.y,r:renderU.uRadius.value,focus:renderU.uFocus.value,px:renderU.uParallax.value.x,py:renderU.uParallax.value.y};}
       if(settings.quality!==undefined){built.setQuality(settings.quality);journal?.event(JUMP_EVENTS.quality);}
       for(const [key,value] of Object.entries(settings.uniforms??{})){
         const entry=(u as any)[key];if(!entry)throw Error(`Unknown probe uniform ${key}`);
@@ -1883,7 +1907,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     inspect: import.meta.env.DEV ? () => {const u=renderU;return ({
       look:{enabled:lookEnabled,rings:ringVariant,roles:rolePlan?.map(p=>({start:p.start,end:p.end,authored:p.authored,roles:p.roles})),lightDirection:renderU.uLightDir.value.toArray()},
       uniforms:debugReaders?Object.fromEntries(Object.entries(debugReaders).map(([key,read])=>[key,read()])):null,
-      camera:{fixed:fixedCamera,center:u.uCenter.value.toArray(),radius:u.uRadius.value},
+      camera:{fixed:fixedCamera,center:renderU.uCenter.value.toArray(),radius:renderU.uRadius.value},
       inscription:{age:u.uInscription.value.x,count:u.uInscription.value.w,rect:u.uInscriptionRect.value.toArray(),active:inscriptions.active},
       tempo: { ...tempo },
       breath, high,
