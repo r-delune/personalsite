@@ -26,6 +26,7 @@ const result = spawnSync(
     "tests/navigation.test.ts",
     "tests/dev-navigation.test.mjs",
     "tests/retired-albums.test.mjs",
+    "tests/retired-local-list.test.mjs",
     "tests/showcase.test.ts",
     "tests/local-tracks.test.ts",
     "tests/studio-versions.test.mjs",

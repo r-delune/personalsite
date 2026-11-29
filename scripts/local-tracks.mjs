@@ -120,7 +120,6 @@ export function localTracks({ directory }) {
     hooks: {
       "astro:config:setup": ({ command, injectRoute }) => {
         if (command === "dev") {
-          injectRoute({ pattern: "/unreleased", entrypoint: "./src/lab/local-tracks.astro" });
           injectRoute({ pattern: "/studio", entrypoint: "./src/lab/studio.astro" });
           injectRoute({ pattern: "/worksheet", entrypoint: "./src/lab/worksheet.astro" });
           injectRoute({ pattern: "/lab/storyboard", entrypoint: "./src/lab/storyboard.astro" });

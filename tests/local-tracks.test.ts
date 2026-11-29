@@ -65,7 +65,8 @@ test("local library route is only registered for development, never either stati
   }
   const routes: any[] = [];
   plugin.hooks["astro:config:setup"]({ command: "dev", injectRoute: (route: unknown) => routes.push(route) });
-  assert.equal(routes[0].pattern, "/unreleased");
+  assert.ok(!routes.some((route:any)=>route.pattern==="/unreleased"));
+  assert.ok(routes.some((route:any)=>route.pattern==="/studio"));
 });
 test("local storyboard caches stop being eligible when a recording changes and only expose local URLs", () => {
   const entry = { key: "a".repeat(64), sourceSha256: "b".repeat(64), size: 100, mtimeMs: 123, duration: 90, boundaries: [30, 60] };
