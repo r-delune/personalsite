@@ -39,7 +39,7 @@ Ten-second clips in .cache/plan44/: modulation-off.webm, modulation-on.webm, ris
 | Sometimes Rain++ | 7 | 186.74 | long exposure | 0.9 | planet |
 | Sometimes Rain++ | 8 | 247.83 | ash | 0.55 | planet |
 | Cloud Again | 1 | 0.00 | long exposure | 0.55 | planet |
-| Cloud Again | 2 | 31.48 | breath | 0.55 | planet |
+| Cloud Again | 2 | 31.48 | breath | 0.75 | planet |
 | Cloud Again | 3 | 78.69 | flow | 0.9 | planet |
 | Cloud Again | 4 | 94.43 | long exposure | 0.3 | planet |
 | Cloud Again | 5 | 125.90 | suggested shapes | 0.55 | planet |
@@ -107,7 +107,7 @@ Ten-second clips in .cache/plan44/: modulation-off.webm, modulation-on.webm, ris
 | Sa Pa | 3 | 80.00 | breath | 0.55 | planet |
 | Sa Pa | 4 | 106.67 | long exposure | 0.3 | distant planet |
 | Sa Pa | 5 | 120.00 | breath | 0.55 | planet |
-| Sa Pa | 6 | 133.23 | flow | 0.55 | planet |
+| Sa Pa | 6 | 133.23 | flow | 0.25 | planet |
 | Sa Pa | 7 | 146.67 | long exposure | 0.9 | planet |
 | Sa Pa | 8 | 160.00 | flow | 0.9 | planet |
 | Sa Pa | 9 | 186.67 | suggested shapes | 0.9 | planet |
@@ -124,34 +124,32 @@ Ten-second clips in .cache/plan44/: modulation-off.webm, modulation-on.webm, ris
 
 ## Frame times
 
-Whole-stage GPU timer queries, desktop 1280×800 and phone viewport 390×844. The phone profile runs the mobile renderer on this Mac, not a physical phone. .cache/plan44/cost.json retains raw sample counts and p95 values. The Vũ desktop particle draw cap is 0.7; the existing adaptive governor remains active.
+Whole-stage GPU timer queries, desktop 1280×800 and phone viewport 390×844. The phone profile runs the mobile renderer on this Mac, not a physical phone. .cache/plan44/cost.json retains raw sample counts and p95 values. These are final per-behaviour/scene costs after correcting the initial desktop budget failure. The earlier 7–8 ms checkpoint is superseded. The baseline and breath case were repeated with a 5 s window and 1.5 s warm-up after a noisy short-window sample; the prior data remain in .cache/plan44/short-window-checkpoint.json. The Vũ desktop particle draw cap is 0.3 at 0.65 DPR; the existing adaptive governor remains active.
 
 | Profile | Behaviour/scene | Median ms | p95 ms |
 | --- | --- | --- | --- |
-| Desktop | flow | 8.067 | 8.183 |
-| Desktop | rising | 8.047 | 8.179 |
-| Desktop | breath | 7.447 | 8.196 |
-| Desktop | wall of noise | 7.684 | 8.218 |
-| Desktop | ash | 6.995 | 8.160 |
-| Desktop | long exposure | 7.944 | 8.239 |
-| Desktop | suggested shapes | 8.079 | 8.172 |
-| Desktop | deep field | 7.663 | 8.085 |
-| Desktop | inside the cloud | 7.917 | 8.024 |
-| Desktop | horizon | 7.861 | 7.950 |
-| Desktop | distant planet | 7.804 | 8.176 |
-| Phone profile | flow | 2.273 | 2.304 |
-| Phone profile | rising | 2.272 | 2.364 |
-| Phone profile | breath | 2.282 | 2.396 |
-| Phone profile | wall of noise | 2.277 | 2.293 |
-| Phone profile | ash | 2.273 | 2.309 |
-| Phone profile | long exposure | 2.289 | 2.302 |
-| Phone profile | suggested shapes | 2.283 | 2.322 |
-| Phone profile | deep field | 2.232 | 2.258 |
-| Phone profile | inside the cloud | 2.245 | 2.274 |
-| Phone profile | horizon | 2.182 | 2.192 |
-| Phone profile | distant planet | 2.235 | 2.259 |
-
-The desktop medians at this checkpoint exceed the 6 ms plan-44 target. This is an explicit failed performance gate, not an accepted budget. Plan 45 continues optimization of the shared shader and render resolution; its final measurements supersede this checkpoint.
+| Desktop | flow | 4.943 | 5.073 |
+| Desktop | rising | 5.590 | 9.033 |
+| Desktop | breath | 4.907 | 4.956 |
+| Desktop | wall of noise | 4.913 | 6.515 |
+| Desktop | ash | 5.227 | 7.610 |
+| Desktop | long exposure | 5.245 | 6.785 |
+| Desktop | suggested shapes | 4.951 | 6.884 |
+| Desktop | deep field | 4.510 | 8.817 |
+| Desktop | inside the cloud | 4.924 | 9.290 |
+| Desktop | horizon | 4.917 | 6.742 |
+| Desktop | distant planet | 5.078 | 6.857 |
+| Phone profile | flow | 4.942 | 5.213 |
+| Phone profile | rising | 3.327 | 5.533 |
+| Phone profile | breath | 3.320 | 5.011 |
+| Phone profile | wall of noise | 3.829 | 4.974 |
+| Phone profile | ash | 4.467 | 4.997 |
+| Phone profile | long exposure | 3.817 | 5.269 |
+| Phone profile | suggested shapes | 3.363 | 5.035 |
+| Phone profile | deep field | 3.288 | 5.095 |
+| Phone profile | inside the cloud | 3.276 | 5.230 |
+| Phone profile | horizon | 2.967 | 3.263 |
+| Phone profile | distant planet | 3.455 | 4.980 |
 
 ## Validation and limits
 

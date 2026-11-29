@@ -2,9 +2,9 @@
 
 Implemented on main, locally only. Existing uncommitted catalogue selections and generated files were preserved in 6d4db4b before implementation. D-155/D-156 record the implementation decisions.
 
-The private generator chooses eight states, reads whole-word description hints with bounded typo tolerance, limits void use per album side, provides a saved Particles control, and restricts generated close framing (none in Cloud Again). Rain uses two procedural full-frame depth layers behind the soft planet disc. Both contour channels are disabled for Vũ. Seven atmospheric techniques share the compositor: shafts, fog, aurora, ink, bokeh, film and warp. Lightning remains disabled. Reduced motion thins/slows rain. The original geometry budget is reused; the new paths perform no per-frame CPU particle allocation.
+The private generator chooses eight states, reads whole-word description hints with bounded typo tolerance, limits void use per album side, provides a saved Particles control, and restricts generated close framing (none in Cloud Again). Rain uses two procedural full-frame depth layers behind the soft planet disc. Both contour channels are disabled for Vũ. Rain curves for all nine tracks: .cache/particle-states/rain-curves.png (SVG alongside). Two-track technique sheets (Kohnut Charm left, Eve right) are in .cache/particle-states/techniques/<technique>-two-tracks.png. The Soft surfaces lab exposes their selector and backdrop amount/wind/size/snow controls. Seven atmospheric techniques share the compositor: shafts, fog, aurora, ink, bokeh, film and warp. Lightning remains disabled. Reduced motion thins/slows rain. The original geometry budget is reused; the new paths perform no per-frame CPU particle allocation.
 
-Changes reconstruct from native time, with a lead-in and shorter drop/peak palette transition. Deliberate seeking settles the selected look. The renderer caps Vũ desktop draw quality at 0.7 for headroom; public playback is unchanged.
+Changes reconstruct from native time, with a lead-in and shorter drop/peak palette transition. Deliberate seeking settles the selected look. The renderer caps Vũ desktop draw quality at 0.3 and DPR at 0.65 for headroom; public playback is unchanged.
 
 ## Evidence
 
@@ -22,34 +22,30 @@ Contact strips (one frame six seconds into every section, clamped to the section
 
 Rain clips: artifacts/rain/{cloud-first,cloud-ending,sometimes-storm,eve-night,phone-rain}.webm (ten seconds each). Full-frame screenshots were inspected and corrected after they exposed a second contour channel and a regular rain grid.
 
-Native-time samples for all 109 sections: .cache/particle-states/timing.json. Palette blend is at least 0.7 at +0.25 s and above half at +1.5 s. These are control tests, not a measurement of physical speaker latency. The player uses HTMLMediaElement, whose output latency is not exposed. An unrelated AudioContext's latency would be misleading, so hardware audio/visual latency remains unverified.
+Native-time control tests: .cache/particle-states/timing.json. Actual final rendered uniforms at +0.25/+1.5 s for all 109 sections on both profiles: .cache/themes/native-channels.json. Palette blend is at least 0.7 at +0.25 s and above half at +1.5 s. These are control tests, not a measurement of physical speaker latency. The player uses HTMLMediaElement, whose output latency is not exposed. An unrelated AudioContext's latency would be misleading, so hardware audio/visual latency remains unverified.
 
 ## GPU measurements
 
-.cache/particle-states/cost.json contains whole-stage GPU query medians (not isolated particle/rain costs). Phone means 390×844 viewport with the mobile renderer, not physical phone hardware. These are corrected per-case samples with the desktop quality cap; the first invalid helper run was discarded. Do not interpret these total times as proof of the separate 2/3 ms particle or 1/1.5 ms rain delta budgets.
+Direct GPU queries in .cache/particle-states/component-cost.json time both point draws (including surface grains, a conservative bound) plus a paired rain-on/off compositor delta at fixed native time. Six samples are retained per measurement. Desktop combined particle/rain budget is 2 ms, phone profile 3 ms; isolated rain is below 1 / 1.5 ms. Phone means a 390×844 mobile renderer on this Mac, not physical phone hardware. The earlier whole-stage checkpoint in cost.json is superseded by these component samples and the final whole-stage timings in CODEX-THEMES.md.
 
-| Profile | State | Rain | Whole stage median ms |
-| --- | --- | --- | --- |
-| Desktop | halo | 0 | 6.909 |
-| Desktop | rain | 0.2 | 7.953 |
-| Desktop | rain | 0.6 | 7.469 |
-| Desktop | rain | 1 | 7.760 |
-| Desktop | still | 0 | 7.715 |
-| Desktop | smoke | 0 | 7.295 |
-| Desktop | void | 0 | 7.689 |
-| Desktop | swarm | 0 | 7.966 |
-| Desktop | burst | 0 | 8.040 |
-| Desktop | embers | 0 | 7.327 |
-| Phone profile | halo | 0 | 2.294 |
-| Phone profile | rain | 0.2 | 2.278 |
-| Phone profile | rain | 0.6 | 2.285 |
-| Phone profile | rain | 1 | 2.283 |
-| Phone profile | still | 0 | 2.205 |
-| Phone profile | smoke | 0 | 2.281 |
-| Phone profile | void | 0 | 2.248 |
-| Phone profile | swarm | 0 | 2.277 |
-| Phone profile | burst | 0 | 2.305 |
-| Phone profile | embers | 0 | 2.291 |
+| Profile | State | Points ms | Rain .2 delta ms | Rain .6 delta ms | Rain 1 delta ms | Combined worst ms | Pass |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Desktop | halo | 1.626 | 0.115 | 0.114 | 0.116 | 1.742 | yes |
+| Desktop | rain | 1.459 | 0.118 | 0.117 | 0.116 | 1.577 | yes |
+| Desktop | still | 1.459 | 0.121 | 0.115 | 0.119 | 1.580 | yes |
+| Desktop | smoke | 1.648 | 0.117 | 0.117 | 0.117 | 1.765 | yes |
+| Desktop | void | 1.459 | 0.115 | 0.118 | 0.116 | 1.577 | yes |
+| Desktop | swarm | 1.614 | 0.116 | 0.228 | 0.119 | 1.842 | yes |
+| Desktop | burst | 1.642 | 0.113 | 0.119 | 0.119 | 1.761 | yes |
+| Desktop | embers | 1.612 | 0.116 | 0.117 | 0.119 | 1.731 | yes |
+| Phone profile | halo | 0.795 | 0.105 | 0.087 | 0.085 | 0.900 | yes |
+| Phone profile | rain | 0.724 | 0.089 | 0.088 | 0.090 | 0.814 | yes |
+| Phone profile | still | 0.735 | 0.139 | 0.080 | 0.082 | 0.874 | yes |
+| Phone profile | smoke | 0.800 | 0.086 | 0.080 | 0.087 | 0.886 | yes |
+| Phone profile | void | 0.719 | 0.106 | 0.092 | 0.088 | 0.825 | yes |
+| Phone profile | swarm | 0.806 | 0.091 | 0.106 | 0.091 | 0.912 | yes |
+| Phone profile | burst | 0.805 | 0.090 | 0.084 | 0.108 | 0.914 | yes |
+| Phone profile | embers | 0.799 | 0.099 | 0.110 | 0.097 | 0.909 | yes |
 
 ## Every section
 
@@ -72,7 +68,7 @@ The current catalogue order is preserved, including Sometimes Rain++ before Clou
 | Kohnut Charm | 6 | 141.64 | DROP heavy jungle breaks | burst | 0 | warp |
 | Kohnut Charm | 7 | 157.38 | DROP electro drums come in | burst | 0 | shafts |
 | Kohnut Charm | 8 | 169.18 | return to original beauty | embers | 0 | fog |
-| Kohnut Charm | 9 | 188.85 | BEAUTY | embers | 0 | aurora |
+| Kohnut Charm | 9 | 188.85 | BEAUTY | smoke | 0 | aurora |
 | Kohnut Charm | 10 | 208.52 | PEAK | halo | 0 | ink |
 | Kohnut Charm | 11 | 220.33 | FADEOUT | still | 0 | bokeh |
 | Sometimes Rain++ | 1 | 0.00 | Opening | rain | 0.8 | aurora |
@@ -169,6 +165,6 @@ The current catalogue order is preserved, including Sometimes Rain++ before Clou
 
 ## Validation and limits
 
-Full npm test, npm run check, npm run build and node scripts/check-locator-privacy.mjs were run. The initial test failures included obsolete grammar/camera assertions and sandbox socket restrictions; those were corrected or rerun with local socket access. The production build verifies coming-soon exclusions and private renderer removal; note scan passed for 63 private descriptions. No source audio or Ableton files changed, no deployment and no push.
+Full npm test, npm run check, npm run build and node scripts/check-locator-privacy.mjs were run. The initial test failures included obsolete grammar/camera assertions and sandbox socket restrictions; those were corrected or rerun with local socket access. The production build verifies coming-soon exclusions and private renderer removal; the private-description scan passed. No source audio or Ableton files changed, no deployment and no push.
 
 Visual review remains appropriate: the void uses suggestive spiral dust and central glow rather than physical gravitational lensing; fog/ink are analytic noise rather than fluid simulations. No claim of physical-phone or measured audio-output-latency acceptance is made.
