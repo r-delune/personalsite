@@ -274,3 +274,4 @@ Newest first. Each entry records the decision, who made it and why. Changing a *
 | ID | Date | Decision | Basis | Consequence |
 | --- | --- | --- | --- | --- |
 | D-157 | 2026-11-29 | Prepare a seek-pure 50 Hz modulation envelope bus from existing instrument layers, falling back to the 4 Hz score bands. | Plan 44 A/B | No new audio processing, volume dependency or sidecar. Attack 40 ms; releases 350–850 ms. Score fallback kick uses the tempo grid and is reported as inferred. |
+| D-158 | 2026-11-29 | Use seeded particle behaviours and slow six-second scene transitions for private late-album sections. | Plan 44 C–E | Rising veils are capped at two per track, builds breathe, endings use ash, and noise hints drive turbulent nebulae. Deep field, cloud, curved horizon and distant framing share the existing stage; the final section returns the globe. |

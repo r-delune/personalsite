@@ -1342,6 +1342,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       renderU.uMusicScene.value.set(oldCue[2],cue[2],sceneMix,cue[0]);
       renderU.uRimGain.value*=1+.045*modulationBus.kick*depth;renderU.uAtmoThick.value*=1+.08*modulationBus.energy*depth;
       if(cue[2]===4)renderU.uRadius.value*=1-.65*sceneMix;
+      if(cue[2]===3){renderU.uCenter.value.y-=1.4*sceneMix;renderU.uRadius.value*=1+.6*sceneMix;}
       renderU.uPrivateStage.value=1;renderU.uParticleState.value.set(frame.from,frame.to,frame.mix,frame.age);
       if(story.title.toLowerCase().includes('cloud again')&&renderU.uRadius.value>1.05)renderU.uRadius.value=1.05;
       renderU.uBackdrop.value.set(Math.min(1,frame.rain*(.925+.15*Math.min(1,nativeFeatures.energy))),frame.wind,0,reduced()?1:0);

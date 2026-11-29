@@ -148,6 +148,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uEvolution:{value:new Vector4(1,0,0,0)},uEvolutionPhase:{value:new Vector3()},uEvolutionModes:{value:new Vector3()},uEvolutionTime:{value:0},uEvolutionCounts:{value:new Vector2(1,1)},uEvolutionOld:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNew:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNext:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},
     uBeauty:{value:new Vector4(1,.5,.1,0)},uBeautyBody:{value:0},
     uDevice: {value:new Vector4(0,0,0,0)},uDeviceRain:{value:new Vector4(1,1,1,0)},uDeviceEnabled:{value:0},
+    uModulation:{value:new Vector4()},uMusicDetail:{value:new Vector4()},uMusicScene:{value:new Vector4()},
     uPrivateStage:{value:0},uParticleState:{value:new Vector4()},uBackdrop:{value:new Vector4()},uAtmosphere:{value:new Vector4()},
     uParticleDirection: {value:1},
     uParticleRain: { value: new Vector4(0,0,0,-1) },
@@ -277,12 +278,19 @@ vec2 earthGeography(vec3 ground) {
 `;
 
 const DEVICE_GLSL=/* glsl */ `
+uniform vec4 uModulation,uMusicDetail,uMusicScene;
 uniform vec4 uParticleState,uBackdrop,uAtmosphere;
 uniform float uPrivateStage;
 uniform vec4 uDevice, uDeviceRain;
 uniform float uDeviceEnabled,uBeautyBody;
 uniform vec4 uBeauty;
 vec3 beautyTint(vec3 c,float amount){float y=dot(c,vec3(.2126,.7152,.0722));return mix(c,uBeauty.rgb*y/max(.01,dot(uBeauty.rgb,vec3(.2126,.7152,.0722))),amount);}
+float sceneVisibility(vec2 p){
+ float a=uMusicScene.x,b=uMusicScene.y;
+ float va=a<.5||a>3.5?1.:a>2.5?1.-smoothstep(-.6,-.3,p.y):0.;
+ float vb=b<.5||b>3.5?1.:b>2.5?1.-smoothstep(-.6,-.3,p.y):0.;
+ return mix(va,vb,uMusicScene.z);
+}
 float deviceLevel(float id){return uDeviceEnabled*(step(abs(uDevice.x-id),.1)*uDevice.y+step(abs(uDevice.z-id),.1)*uDevice.w);}
 `;
 const POINTS_VERTEX = /* glsl */ `
@@ -956,6 +964,7 @@ void main(){
     size = .9 + aSeed.z * .9;
   }
   if(uDeviceEnabled>.5){if(kind<.5)col*=.9+.2*stableColourSeed();else col=evolveParticle(col,(pos-uCenter)/max(.001,uRadius));}
+  if(uPrivateStage>.5&&kind<.5){pos=uCenter+(pos-uCenter)*(1.+uModulation.y*.004);alpha*=sceneVisibility(pos);col*=1.+uModulation.w*.04;}
   if(uPrivateStage>.5&&kind>.5&&kind<3.5){
     vec2 targetA=pos,targetB=pos;float gainA=1.,gainB=1.;
     for(int j=0;j<2;j++){
@@ -970,7 +979,16 @@ void main(){
       else if(state>6.5){float cycle=fract(aSeed.x+clock*.035);target=uCenter+vec2((aSeed.y-.5)*2.5,(cycle-.4)*3.)*uRadius;gain=sin(cycle*3.14159)*.7;col=mix(col,uAccent,.5);}
       if(j==0){targetA=target;gainA=gain;}else{targetB=target;gainB=gain;}
     }
-    pos=mix(targetA,targetB,uParticleState.z);alpha*=mix(gainA,gainB,uParticleState.z);
+    pos=mix(targetA,targetB,uParticleState.z);
+    float behaviour=uMusicScene.w;
+    if(behaviour>.5&&behaviour<1.5){float cycle=fract(aSeed.x+uRainClock*(.025+.01*uMusicDetail.x));pos=mix(pos,uCenter+vec2((aSeed.y-.5)*3.,(cycle-.5)*4.)*uRadius,.8);alpha*=sin(cycle*3.14159);}
+    else if(behaviour>1.5&&behaviour<2.5)pos=uCenter+(pos-uCenter)*(1.-uMusicDetail.w*.12+uModulation.x*.08);
+    else if(behaviour>2.5&&behaviour<3.5)pos+=vec2(sin(pos.y*4.+uRainClock*.1),cos(pos.x*4.-uRainClock*.08))*.15*uModulation.y;
+    else if(behaviour>3.5&&behaviour<4.5)pos.y-=fract(aSeed.x+uRainClock*.015)*.8;
+    else if(behaviour>5.5){float a=aSeed.x*6.2831853+uRainClock*.025;pos=mix(pos,uCenter+vec2(cos(a),sin(a)*.6)*uRadius*(1.3+.2*sin(a*3.)),.45);}
+    pos=uCenter+(pos-uCenter)*(1.+.025*uModulation.x);size*=1.+.08*uModulation.x;
+    alpha*=1.+.12*uMusicDetail.x+.06*uModulation.z;
+    alpha*=mix(gainA,gainB,uParticleState.z);
     coverage*=smoothstep(.97,1.04,length((pos-uCenter)/max(.001,uRadius)));
   }
   float empty=max(deviceLevel(3.),uAtmosphere.z),points=deviceLevel(12.);
@@ -1075,7 +1093,7 @@ void main(){
     vec3 ground=n;
     ground.yz=mat2(cos(.38),-sin(.38),sin(.38),cos(.38))*ground.yz;
     ground.xz=mat2(cos(uSpin),sin(uSpin),-sin(uSpin),cos(uSpin))*ground.xz;
-    float h=uFaceNoise>.5 ? .5+.5*simplex3D(ground*5.+uSeedPhase).w : terrainFbm(ground*5.+uSeedPhase);
+    float h=uFaceNoise>.5 ? .5+.5*simplex3D(ground*5.+uSeedPhase).w : terrainFbm(ground*5.+uSeedPhase+vec3(uModulation.z*.07,uModulation.y*.025,0.));
     vec3 sx=dFdx(n), sy=dFdy(n);
     vec3 rx=cross(sy,n), ry=cross(n,sx);
     float det=dot(sx,rx);
@@ -1293,8 +1311,10 @@ void main(){
   vec3 ringColour=beautyTint(max(mix(uAccent,uAccent2,.4),vec3(.09)),uBeauty.w);
   float ringLine=exp(-pow((r-1.)/max(.007,px*2.),2.));
   atmo=mix(atmo,ringColour*ringLine*.65,empty)*(1.-.15*heavy);
+  body*=sceneVisibility(p);atmo*=sceneVisibility(p);
+  body*=1.+.025*uModulation.w;
   vec3 col = (body * inside + atmo) * uDim;
-  float opacity=inside;
+  float opacity=inside*sceneVisibility(p);
   if(uOrganic.x>.001) {
     // A rare authored section replaces the sphere with a slowly living field.
     // Native playback time keeps pause/seek behaviour aligned with the music.
@@ -1332,7 +1352,7 @@ varying vec2 vUv;
 float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 void main(){
-  vec3 c = texture2D(tScene, vUv).rgb;
+  vec3 c = texture2D(tScene, lensUV(vUv,uCenter,uRadius,uAspect,uTime)).rgb;
   if(uBloom>0.) c+=texture2D(tBloom,vUv).rgb*uBloom*.22;
   c+=atmospheric(vUv,uCenter,uRadius,uAspect,uAccent,uAccent2,uTime);
   c*=uExposure;
@@ -1557,7 +1577,7 @@ export function buildScene(
       uExposure: { value: 1.15 },
     },
     vertexShader: QUAD_VERTEX,
-    fragmentShader: opts.weather ? COMPOSITE_FRAGMENT.replace("uniform sampler2D tScene, tBloom;", "uniform vec2 uParallax;\nuniform sampler2D tScene, tBloom;").replace("void main(){", weatherGLSL+"\nvoid main(){"+WEATHER_COMPOSITE).replace("texture2D(tScene, vUv)", "texture2D(tScene, clamp(weatherUV,vec2(.001),vec2(.999)))").replace("  c*=uExposure;",WEATHER_FRONT+"\n  c*=uExposure;") : COMPOSITE_FRAGMENT,
+    fragmentShader: opts.weather ? COMPOSITE_FRAGMENT.replace("uniform sampler2D tScene, tBloom;", "uniform vec2 uParallax;\nuniform sampler2D tScene, tBloom;").replace("void main(){", weatherGLSL+"\nvoid main(){"+WEATHER_COMPOSITE).replace("lensUV(vUv,", "lensUV(clamp(weatherUV,vec2(.001),vec2(.999)),").replace("  c*=uExposure;",WEATHER_FRONT+"\n  c*=uExposure;") : COMPOSITE_FRAGMENT,
     depthTest: false,
     depthWrite: false,
     toneMapped: true,
