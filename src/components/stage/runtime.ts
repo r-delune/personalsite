@@ -1,3 +1,4 @@
+import {particleStateAt,createParticleFrame} from './particle-states.ts';
 import {prepareEvolution,evolutionAt,createEvolutionFrame} from './particle-evolution.ts';
 import {prepareShocks,shockAt,type ShockPlan} from './shockwave.ts';
 import {prepareDevices,devicesAt,createDeviceFrame,deviceBlend,wetDeviceGain} from './devices.ts';
@@ -328,6 +329,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   let soloKind=-1,soloAt=-1,soloCharacter:Character|null=null;
   let signaturePlan:SignaturePlan|null=null,signatureBuild=true;
   const signatureFrame=createSignatureFrame();
+  const particleStateFrame=createParticleFrame();
   const particleRainFrame=createRainFrame();
   const solarFrame=createSolarFrame();
   let particlePreview:Storyboard|null=null;
@@ -745,7 +747,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(evolutionPlan)evolutionAt(evolutionPlan,snap.positionSec,reduced(),evolutionFrame);
     if(devicePlan&&story)devicesAt(devicePlan,reduced()?story.sections[settledSection].start:snap.positionSec,reduced(),deviceFrame);
     if(seekLookSection!==settledSection)seekLookSection=-1;
-    const sectionLook=storyMode&&story&&storyItem===snap.itemId&&sectionLooks?sectionLookAt(sectionLooks,snap.positionSec,sectionLookFrame,reduced()):null;
+    const sectionLook=storyMode&&story&&storyItem===snap.itemId&&sectionLooks?sectionLookAt(sectionLooks,snap.positionSec,sectionLookFrame,reduced()||seekLookSection===settledSection):null;
     const directing=directorEnabled&&storyMode&&!!directorPlan;
     if(directing)directorAt(directorPlan!,snap.positionSec,reduced(),directorFrame,directorSuppressedAt);
     else {directorFrame.surface.fill(0);directorFrame.texture.fill(0);directorFrame.channels.fill(0);directorFrame.hero=-1;directorFrame.budget=0;}
@@ -1310,7 +1312,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   }
   function currentDeviceLevel(id:number){const f=renderU.uDevice.value;return (f.x===id?f.y:0)+(f.z===id?f.w:0);}
   function applyDevices(){
-    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uDevice.value.set(0,0,0,0);renderU.uBeauty.value.w=0;renderU.uBeautyBody.value=0;renderU.uEvolution.value.set(1,0,0,0);renderU.uDeviceRain.value.set(1,1,1,0);return;}
+    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);renderU.uDevice.value.set(0,0,0,0);renderU.uBeauty.value.w=0;renderU.uBeautyBody.value=0;renderU.uEvolution.value.set(1,0,0,0);renderU.uDeviceRain.value.set(1,1,1,0);return;}
     const f=deviceFrame,config=devicePlan![f.index],fromFlags=config.previous[5]??0,toFlags=config.row[5]??0;renderU.uDevice.value.set(f.from,f.fromGain*(f.from===2?wetDeviceGain(albumVars.wetness,!!(fromFlags&1),!!(fromFlags&2)):1),f.to,f.toGain*(f.to===2?wetDeviceGain(albumVars.wetness,!!(toFlags&1),!!(toFlags&2)):1));
     // The plan can outlive its story for a frame while tracks change; skip rather than throw.
     if(evolutionPlan&&story?.devices){const e=evolutionFrame,cols=sectionLookColours[e.index],next=sectionLookColours[Math.min(sectionLookColours.length-1,e.index+1)],last=e.index===evolutionPlan.length-1;for(let i=0;i<2;i++){renderU.uEvolutionOld.value[i].copy(e.index===0&&story?.albumArc?albumEntryColours[i]:cols.previous[i]);renderU.uEvolutionNew.value[i].copy(cols.current[i]);if(last&&story?.albumArc)renderU.uEvolutionNew.value[i].lerp(albumExitColours[i],albumBoundary.closing);renderU.uEvolutionNext.value[i].copy(last&&story?.evolution?evolutionExit[i]:next.current[i]);}renderU.uEvolution.value.set(e.progress,e.drift,e.source,0);renderU.uEvolutionPhase.value.set(e.oldPhase,e.phase,e.nextPhase);renderU.uEvolutionTime.value=e.time;const rows=story!.devices!;renderU.uEvolutionModes.value.set(e.index===0?(story!.evolution?.m?.[0]??rows[0][4]):rows[e.index-1][4],rows[e.index][4],last?(story!.evolution?.m?.[1]??rows[e.index][4]):rows[e.index+1][4]);}
@@ -1325,6 +1327,19 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(orbit+vortex>0){renderU.uStorm.value.x=Math.max(renderU.uStorm.value.x,orbit*.75+vortex);renderU.uStorm.value.y=vortex*.8;renderU.uStorm.value.z=0;renderU.uStorm.value.w=f.clock;}
     renderU.uEclipse.value.x=Math.max(renderU.uEclipse.value.x,back);renderU.uProgressionFlip.value=Math.max(renderU.uProgressionFlip.value,flip);
     const a=deviceCameraFrom[f.index],b=deviceCameraTo[f.index];renderU.uCenter.value.set(a.cx+(b.cx-a.cx)*f.blend,a.cy+(b.cy-a.cy)*f.blend);renderU.uRadius.value=a.r+(b.r-a.r)*f.blend;
+    if(story?.particleCues){
+      const t=snap.positionSec,frame=particleStateAt(story.sections,story.particleCues,t,particleStateFrame,reduced()||seekLookSection===sectionLookFrame.index);
+      renderU.uPrivateStage.value=1;renderU.uParticleState.value.set(frame.from,frame.to,frame.mix,frame.age);
+      if(story.title.toLowerCase().includes('cloud again')&&renderU.uRadius.value>1.05)renderU.uRadius.value=1.05;
+      renderU.uBackdrop.value.set(Math.min(1,frame.rain*(.925+.15*Math.min(1,nativeFeatures.energy))),frame.wind,0,reduced()?1:0);
+      renderU.uAtmosphere.value.set(frame.texture,nativeFeatures.energy,frame.void,t);
+      renderU.uParticleRain.value.x=0;renderU.uStorm.value.x=0;renderU.uSolar.value.set(0,0,0,0);
+      // Legacy overrides remain aliases; no duplicate rain/void particle paths.
+      if(currentDeviceLevel(2)>0)renderU.uBackdrop.value.x=Math.max(frame.rain,currentDeviceLevel(2));
+      if(currentDeviceLevel(4)>0)renderU.uBackdrop.value.z=1;
+      renderU.uDevice.value.set(f.from===3||f.from===12?0:f.from,f.fromGain,f.to===3||f.to===12?0:f.to,f.toGain);
+    }else{renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);}
+    if(story?.particleCues){renderU.uOutflow.value[0].x=0;renderU.uOutflowB.value[0].x=0;}
     const oldSign=(f.index-1)%2===0?-1:1,newSign=f.index%2===0?-1:1,variation=oldSign+(newSign-oldSign)*f.blend;renderU.uRimGain.value*=1+variation*.06;renderU.uAtmoThick.value*=1+variation*.08;
   }
   function applyAlbumLight(){

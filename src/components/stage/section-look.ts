@@ -10,7 +10,7 @@ export function prepareSectionLooks(story:Storyboard,ladder=true){
   const fallback={palette:story.palette,flow:story.arc&&ladder?.3:0,stream:0,glow:0};let phase=0;
   return story.sections.map((s,i)=>{const look={...fallback,...s.look},previous={...fallback,...story.sections[i-1]?.look},duration=look.build?s.end-s.start:Math.min(4,(s.end-s.start)/2),offset=phase;
     phase+=distance(s.end-s.start,duration,previous.flow,look.flow);
-    return {start:s.start,end:s.end,look,previous,duration,offset};});
+    return {start:s.start,end:s.end,look,previous,duration,offset,paletteDuration:story.particleCues?.[i]?.[4]===1?.6:story.particleCues?.[i]?.[4]===2?4.5:2};});
 }
 export function sectionLookAt(plan:NonNullable<ReturnType<typeof prepareSectionLooks>>,time:number,out={index:0,blend:0,phase:0,stream:0,glow:0,background:0,density:1,build:-1,flip:0,paletteBlend:0},settle=false){
   let physical=0;while(physical+1<plan.length&&time>=plan[physical+1].start)physical++;
@@ -22,7 +22,7 @@ export function sectionLookAt(plan:NonNullable<ReturnType<typeof prepareSectionL
   const flipMix=settle?1:smooth(Math.min(1,age/4.5));
   out.flip=Number(!!flipSection.previous.flip)+(Number(!!flipSection.look.flip)-Number(!!flipSection.previous.flip))*flipMix;
   const slowPalette=!!s.look.flip!==!!s.previous.flip;
-  out.paletteBlend=slowPalette?(settle?1:smooth(Math.min(1,Math.max(0,time-s.start)/4.5))):blend;
+  out.paletteBlend=s.paletteDuration===.6?(settle?1:.7+.3*smooth(Math.min(1,Math.max(0,time-s.start)/.6))):slowPalette?(settle?1:smooth(Math.min(1,Math.max(0,time-s.start)/4.5))):blend;
   out.index=i;out.blend=blend;out.phase=plan[physical].offset+distance(Math.max(0,time-plan[physical].start),plan[physical].duration,plan[physical].previous.flow,plan[physical].look.flow);out.stream=s.previous.stream+(s.look.stream-s.previous.stream)*blend;out.glow=s.previous.glow+(s.look.glow-s.previous.glow)*blend;
   const backgroundBlend=blend;
   out.background=(s.previous.background??0)+((s.look.background??0)-(s.previous.background??0))*backgroundBlend;

@@ -1,3 +1,4 @@
+import {ATMOSPHERE_GLSL} from './atmosphere-glsl.ts';
 // The one scene (D-014): a lit particle moon with a terminator, a thin
 // atmosphere, three parallax depths of dust and (variant B) a debris ring,
 // shot through one lens (ACES + sRGB, grain, vignette, dither).
@@ -147,6 +148,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uEvolution:{value:new Vector4(1,0,0,0)},uEvolutionPhase:{value:new Vector3()},uEvolutionModes:{value:new Vector3()},uEvolutionTime:{value:0},uEvolutionCounts:{value:new Vector2(1,1)},uEvolutionOld:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNew:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNext:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},
     uBeauty:{value:new Vector4(1,.5,.1,0)},uBeautyBody:{value:0},
     uDevice: {value:new Vector4(0,0,0,0)},uDeviceRain:{value:new Vector4(1,1,1,0)},uDeviceEnabled:{value:0},
+    uPrivateStage:{value:0},uParticleState:{value:new Vector4()},uBackdrop:{value:new Vector4()},uAtmosphere:{value:new Vector4()},
     uParticleDirection: {value:1},
     uParticleRain: { value: new Vector4(0,0,0,-1) },
     uRainClock: { value: 0 },
@@ -275,6 +277,8 @@ vec2 earthGeography(vec3 ground) {
 `;
 
 const DEVICE_GLSL=/* glsl */ `
+uniform vec4 uParticleState,uBackdrop,uAtmosphere;
+uniform float uPrivateStage;
 uniform vec4 uDevice, uDeviceRain;
 uniform float uDeviceEnabled,uBeautyBody;
 uniform vec4 uBeauty;
@@ -952,7 +956,24 @@ void main(){
     size = .9 + aSeed.z * .9;
   }
   if(uDeviceEnabled>.5){if(kind<.5)col*=.9+.2*stableColourSeed();else col=evolveParticle(col,(pos-uCenter)/max(.001,uRadius));}
-  float empty=deviceLevel(3.),points=deviceLevel(12.);
+  if(uPrivateStage>.5&&kind>.5&&kind<3.5){
+    vec2 targetA=pos,targetB=pos;float gainA=1.,gainB=1.;
+    for(int j=0;j<2;j++){
+      float state=j==0?uParticleState.x:uParticleState.y;
+      vec2 target=pos;float gain=1.;float clock=uRainClock;
+      if(state>.5&&state<1.5){target.y-=fract(clock*.07+aSeed.x)*.35;gain=0.;}
+      else if(state<2.5&&state>1.5){target=uCenter+vec2((aSeed.x-.5)*4.,(aSeed.y-.5)*3.)+vec2(sin(clock*.03+aSeed.z*6.)*.04);gain=step(.998,aSeed.z)*.45;}
+      else if(state<3.5&&state>2.5){target+=vec2(sin(clock*.05+aSeed.x*9.),cos(clock*.04+aSeed.y*9.))*.2;gain=.25;soft+=1.;size*=1.4;}
+      else if(state<4.5&&state>3.5){float angle=aSeed.x*6.2831853+clock*.12;float rad=.9+aSeed.y*.65;target=uCenter+vec2(cos(angle)*rad,sin(angle)*rad*.23)*uRadius;gain=.65;}
+      else if(state<5.5&&state>4.5){target=uCenter+vec2(sin(aSeed.x*6.+clock*.07),cos(aSeed.x*6.+clock*.07)*.3+(aSeed.y-.5)*.2)*uRadius*1.6;gain=.8;}
+      else if(state<6.5&&state>5.5){target=uCenter+(pos-uCenter)*(1.+.6*exp(-uParticleState.w*.6));}
+      else if(state>6.5){float cycle=fract(aSeed.x+clock*.035);target=uCenter+vec2((aSeed.y-.5)*2.5,(cycle-.4)*3.)*uRadius;gain=sin(cycle*3.14159)*.7;col=mix(col,uAccent,.5);}
+      if(j==0){targetA=target;gainA=gain;}else{targetB=target;gainB=gain;}
+    }
+    pos=mix(targetA,targetB,uParticleState.z);alpha*=mix(gainA,gainB,uParticleState.z);
+    coverage*=smoothstep(.97,1.04,length((pos-uCenter)/max(.001,uRadius)));
+  }
+  float empty=max(deviceLevel(3.),uAtmosphere.z),points=deviceLevel(12.);
   if(kind<.5){alpha*=1.-empty;col=beautyTint(col,uBeautyBody);}else col=beautyTint(col,uBeauty.w);
   // Plan 40 C: the planet's own grains become the planet, breathing with the bass.
   // Plan 40 G3: soft focus during BEAUTY. Far dust grows larger and softer, like an out-of-focus lens.
@@ -1265,7 +1286,7 @@ void main(){
   float pulseArc = pow(.5 + .5 * cos(ang - uBeat.x * 6.2831853), 8.);
   atmo += near * (shell + inner * .35) * litSide * uAtmoIntensity * uBeat.z
     * (.09 * pulseArc + .03 * (.5 + .5 * cos(uBeat.y * 6.2831853)) + .20 * uBeat.w) * mix(1., .15, excl);
-  float empty=deviceLevel(3.),heavy=deviceLevel(2.);
+  float empty=max(deviceLevel(3.),uAtmosphere.z),heavy=deviceLevel(2.);
   // Plan 40 C: the particle planet peels the solid body away from the limb inwards.
   float points=deviceLevel(12.);
   body=beautyTint(body,uBeautyBody);body*=1.-empty;body*=1.-.5*heavy;body*=1.-smoothstep(1.-r-.15,1.-r+.15,points*1.3);atmo=beautyTint(atmo,uBeauty.w);
@@ -1301,6 +1322,8 @@ void main(){
 
 const COMPOSITE_FRAGMENT = /* glsl */ `
 ${COMMON}
+${ATMOSPHERE_GLSL}
+uniform vec3 uAccent,uAccent2;
 uniform sampler2D tScene, tBloom;
 uniform float uBloom;
 uniform vec2 uResolution;
@@ -1311,11 +1334,12 @@ float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453
 void main(){
   vec3 c = texture2D(tScene, vUv).rgb;
   if(uBloom>0.) c+=texture2D(tBloom,vUv).rgb*uBloom*.22;
+  c+=atmospheric(vUv,uCenter,uRadius,uAspect,uAccent,uAccent2,uTime);
   c*=uExposure;
   vec2 v = vUv - .5;
   v.x *= uResolution.x / uResolution.y;
   c *= 1. - uVignette * smoothstep(.35, 1.05, length(v));
-  float g = hash(gl_FragCoord.xy + fract(uTime * 7.31) * 113.) - .5;
+  float g = hash(floor(gl_FragCoord.xy*.65)+floor(uTime*.5)*.017) - .5;
   c += g * uGrain * (.015 + dot(c, vec3(.3, .5, .2)));
   gl_FragColor = vec4(max(c, 0.), 1.);
   #include <tonemapping_fragment>

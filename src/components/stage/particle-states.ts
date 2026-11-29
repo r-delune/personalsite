@@ -11,7 +11,7 @@ export function particleStateAt(sections:readonly {start:number;end:number}[],cu
  const cue=cues[i],prev=cues[Math.max(0,i-1)],age=time-sections[i].start;
  // Lead-ins finish most of the motion on the locator; quiet states retain a soft tail.
  const duration=cue[4]===1?.6:cue[0]===4?3.5:cue[0]===1?5:3;
- const blend=settle||i===0?1:age<0?.7*smooth((age+.5)/.5):.7+.3*smooth(age/duration);
+ const blend=settle||i===0?1:cue[0]===1?smooth((age+.5)/5):cue[0]===4?smooth((age+.5)/3.5):age<0?.7*smooth((age+.5)/.5):.7+.3*smooth(age/duration);
  out.index=i;out.from=prev[0];out.to=cue[0];out.mix=blend;out.age=age;out.texture=cue[3];
  out.void=(prev[0]===4?1:0)*(1-blend)+(cue[0]===4?1:0)*blend;
  const r=settle||i===0?1:smooth(age/(cue[4]===1?.6:3));
