@@ -549,6 +549,19 @@ async function start(options: StageOptions): Promise<StageController | null> {
     schedule();
   };
   addEventListener("pointermove", onPointer, { passive: true });
+  // Plan 40 E: phones tilt the scene. Motion permission is only ever asked from a tap.
+  let tiltAsked=false;
+  const onTilt=(event:DeviceOrientationEvent)=>{
+    if(fine.matches||options.still||frozen()||reduced()||event.gamma==null||event.beta==null)return;
+    parallax.tx=Math.max(-1,Math.min(1,event.gamma/30));parallax.ty=Math.max(-1,Math.min(1,(event.beta-45)/30));schedule();
+  };
+  const onFirstTap=()=>{
+    if(tiltAsked||fine.matches||reduced())return;tiltAsked=true;
+    const request=(globalThis.DeviceOrientationEvent as unknown as {requestPermission?:()=>Promise<string>})?.requestPermission;
+    if(request)request().then(state=>{if(state==='granted')addEventListener("deviceorientation",onTilt,{passive:true});}).catch(()=>{});
+    else if('DeviceOrientationEvent' in globalThis)addEventListener("deviceorientation",onTilt,{passive:true});
+  };
+  addEventListener("pointerdown", onFirstTap, { passive: true });
   let fpsEma = 0,
     msEma = 0;
 
@@ -605,7 +618,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
   };
 
   const updateExclusions = () => {
-    const rects = bridge.getExclusionRects();
+    // A contained stage (the storyboard review) sits inside page UI whose window
+    // rectangles don't map to its canvas; text-safe dimming is for the full-screen view.
+    const rects = options.contained ? [] : bridge.getExclusionRects();
     const slots = u.uExcl.value;
     let n = 0;
     for (let i = 0; i < rects.length; i++) {
@@ -1293,6 +1308,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
     const beauty=f.beauty+f.beautyPrevious;beautyMix.copy(beautyColours[Math.max(0,f.beautyPreviousTone)]).multiplyScalar(f.beautyPrevious);beautyMix.add(beautyTemp.copy(beautyColours[Math.max(0,f.beautyTone)]).multiplyScalar(f.beauty));if(beauty>0)beautyMix.multiplyScalar(1/beauty);renderU.uBeauty.value.set(beautyMix.r,beautyMix.g,beautyMix.b,beauty);renderU.uBeautyBody.value=beauty*(1-Math.min(1,currentDeviceLevel(3)+currentDeviceLevel(10)));
 
+    // Plan 40 B: the digital surface is revealed by the face mix's scan line.
+    {const digital=currentDeviceLevel(11);if(digital>.001){const face=renderU.uFace.value;if(renderU.uFaceEnabled.value<.5){face.set(0,10,0,0);renderU.uFaceParams.value.set(2,1,.5,.5);renderU.uFaceMod.value.set(0,.3,0,.3);renderU.uFaceClock.value=reduced()?0:bridge.getSnapshot().positionSec*.12;}renderU.uFaceEnabled.value=1;face.y=10;face.z=Math.max(face.z,digital);face.w=Math.max(face.w,.85*digital);}}
     const rise=currentDeviceLevel(1),down=currentDeviceLevel(2),snow=currentDeviceLevel(4),rain=Math.min(1,rise+down+snow),orbit=currentDeviceLevel(5),vortex=currentDeviceLevel(6),back=currentDeviceLevel(7),flip=currentDeviceLevel(8);
     renderU.uParticleRain.value.x=Math.max(renderU.uParticleRain.value.x,rain);if(rain>0){renderU.uParticleRain.value.y=.3;renderU.uParticleRain.value.z=100;renderU.uParticleRain.value.w=-1;renderU.uRainMusic.value=1;}
     renderU.uRainClock.value=f.clock;renderU.uDeviceRain.value.set(f.rate,1+down*2.5-snow*.94,1+down*.5+snow*2.5,snow);
@@ -1402,6 +1419,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       host!.dataset.beatSource=instrumentLayers ? 'layers' : (bridge.getScoreWindow(0,0)?.onsets ? 'onsets' : story?.bpm ? 'metadata' : 'score');
       host!.dataset.rhythm=u.uBeat.value.toArray().map(n=>n.toFixed(3)).join(',');
       host!.dataset.onsets=u.uOnsets.value.map(e=>e.toArray().map(n=>n.toFixed(3)).join(',')).join(';');
+      host!.dataset.face=renderU.uFace.value.toArray().map(n=>n.toFixed(2)).join(',')+'|'+renderU.uFaceEnabled.value;host!.dataset.device=renderU.uDevice.value.toArray().map(n=>n.toFixed(2)).join(',');host!.dataset.shock=renderU.uShock.value.toArray().slice(0,2).map(n=>n.toFixed(2)).join(',');
       host!.dataset.bands=u.uBands.value.toArray().map(n=>n.toFixed(3)).join(",");
     }
     frames++;
@@ -1823,7 +1841,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       document.removeEventListener("astro:page-load", controls);
       document.removeEventListener("visibilitychange", onVisibility);
       removeEventListener("resize", resize);
-      removeEventListener("pointermove", onPointer);
+      removeEventListener("pointermove", onPointer);removeEventListener("pointerdown", onFirstTap);removeEventListener("deviceorientation", onTilt);
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("webglcontextrestored", onRestored);
       built.dispose();

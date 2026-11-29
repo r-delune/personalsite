@@ -2,7 +2,7 @@ import {Color} from 'three';
 import {DEVICE_NAMES,DEVICE_POOLS,COLOUR_MODES,defaultColourMode,prepareDevices,integrateRate} from '../src/components/stage/devices.ts';
 import {prepareAlbumCurve,sampleAlbumCurve} from '../src/components/stage/album-weather.ts';
 import {cardPlacements} from './album-storyboard.mjs';import {planProgression,introducedBy,escalationAt} from './progressions.mjs';
-/** @param {{sections:any[],progression:string,wetness?:number[],overrides?:string[],modes?:string[],previousOpening?:{device:number,camera:number},previousPeak?:string,trackIndex?:number}} options */
+/** @param {{sections:any[],progression:string,wetness?:number[],overrides?:string[],modes?:string[],previousOpening?:{device:number,camera:number},previousPeak?:string,trackIndex?:number,allowed?:Set<string>|null,intensity?:number}} options */
 export function assignDevices({sections,progression,wetness=[],overrides=[],modes=[],previousOpening,previousPeak,trackIndex=0,allowed=null,intensity=1}){
  // Plan 40 I: only devices the album has introduced by this position; the pool order is kept.
  const open=allowed&&!allowed.has('*')?n=>allowed.has(n):()=>true,own=DEVICE_POOLS[progression].filter(open),pool=own.length?own:[...(allowed??[])].filter(n=>n!=='*'&&DEVICE_NAMES.includes(n));if(!pool.length)pool.push('tiny');
@@ -17,7 +17,8 @@ export function assignDevices({sections,progression,wetness=[],overrides=[],mode
   let name='none',intensity=0,camera=(i+trackIndex)%3;const forced=overrides[i]&&overrides[i]!=='auto';
   if(s.break){if(pool.includes('void')&&breakCount++%2===0){name='void';used.add(name);}}
   else if(s.peak)name=peakDevice;
-  else if(s.drop||s.shift||sections[i-1]?.break){const avoid=sections[i+1]?.peak?peakDevice:DEVICE_NAMES[rows.at(-1)?.[0]??0];name=choose(i,avoid);}
+  else if(s.shift){const pick=pool.find(n=>['void','particles','digital'].includes(n)&&eligible(n,i)&&!used.has(n)&&DEVICE_NAMES.indexOf(n)!==rows.at(-1)?.[0]);if(pick){name=pick;used.add(pick);}else name=choose(i,DEVICE_NAMES[rows.at(-1)?.[0]??0]);}
+  else if(s.drop||sections[i-1]?.break){const avoid=sections[i+1]?.peak?peakDevice:DEVICE_NAMES[rows.at(-1)?.[0]??0];name=choose(i,avoid);}
   if(forced)name=overrides[i];if(name!=='none')intensity=1;
   if(name==='tiny')camera=3;if(name==='closeup')camera=4;
   if(round&&name!=='none'&&!s.peak&&!forced)camera=round%2?4:3;

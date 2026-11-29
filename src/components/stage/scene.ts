@@ -445,7 +445,8 @@ void main(){
     p = vec3(ca * p.x + sa * p.z, p.y, -sa * p.x + ca * p.z);
     float ct = cos(.38), st = sin(.38);
     p.yz = vec2(ct * p.y - st * p.z, st * p.y + ct * p.z);
-    float xray=uFaceEnabled*uFace.w*mix(step(8.5,uFace.x),step(8.5,uFace.y),uFace.z)*(1.-uMobile);
+    // x-ray is face 9 only; the digital surface (10) keeps the far side hidden.
+    float xray=uFaceEnabled*uFace.w*mix(step(8.5,uFace.x)*step(uFace.x,9.5),step(8.5,uFace.y)*step(uFace.y,9.5),uFace.z)*(1.-uMobile);
     coverage *= mix(smoothstep(-.04,.04,p.z),mix(.08,.3,smoothstep(-.04,.04,p.z)),xray);
     if(coverage<.0005) {hide();return;}
     // Tangential wind vanishes at the silhouette; all added motion shares
@@ -582,7 +583,8 @@ void main(){
     }
     if(uFaceEnabled>.5){
       vec4 paint=faceLight(materialPosition,day,uMobile,uSeedPhase,uBands*uMotion,uBeat*uMotion);
-      col+=paint.rgb*(1.-excl)*uLook.z*.7;
+      float digital=uFace.w*mix(step(9.5,uFace.x),step(9.5,uFace.y),uFace.z);
+      col+=paint.rgb*(1.-excl)*(uLook.z*.7+digital*.9);
       alpha*=1.+paint.a*.35*(1.-excl);
     }
   } else if (kind < 3.5) {
@@ -950,8 +952,10 @@ void main(){
     size = .9 + aSeed.z * .9;
   }
   if(uDeviceEnabled>.5){if(kind<.5)col*=.9+.2*stableColourSeed();else col=evolveParticle(col,(pos-uCenter)/max(.001,uRadius));}
-  float empty=deviceLevel(3.);
+  float empty=deviceLevel(3.),points=deviceLevel(12.);
   if(kind<.5){alpha*=1.-empty;col=beautyTint(col,uBeautyBody);}else col=beautyTint(col,uBeauty.w);
+  // Plan 40 C: the planet's own grains become the planet, breathing with the bass.
+  if(kind<.5&&points>.001){alpha=max(alpha*(1.+1.8*points),.5*points);col=mix(col,max(col,uAccent2*1.1),.6*points);size*=1.+.45*points;pos=uCenter+(pos-uCenter)*(1.+points*(.015+.03*uBands.x)*sin(uLifeTime*1.7+aSeed.x*6.2831853));}
   if(kind>.5&&kind<3.5){pos=uCenter+(pos-uCenter)*(1.-empty*.12*fract(uRainClock*.08+aSeed.x));coverage*=mix(1.,smoothstep(.99,1.035,length((pos-uCenter)/max(.001,uRadius))),empty);}
   if(uQualityFade.w>.5 && aOrder>uQualityFade.x && aOrder<=uQualityFade.y)coverage*=uQualityFade.z;
   alpha=min(1.,alpha*uDim*mix(.8,1.,uCalm))*coverage*uPathFade;
@@ -1121,8 +1125,9 @@ void main(){
       // Reuse existing terrain height for body relief; only the point canvas
       // evaluates evolving 4D noise. No duplicate per-fragment noise workload.
       vec4 paint=faceComposite(ground*uFaceParams.x,(h-.5)*2.,uFaceClock*uFaceParams.y,day,uBands*uMotion);
-      body+=paint.rgb*.12*(1.-excl)*uLook.z;
-      float xray=uFace.w*mix(step(8.5,uFace.x),step(8.5,uFace.y),uFace.z)*(1.-uMobile);
+      float digital=uFace.w*mix(step(9.5,uFace.x),step(9.5,uFace.y),uFace.z);
+      body+=paint.rgb*(.12*uLook.z+.55*digital)*(1.-excl);
+      float xray=uFace.w*mix(step(8.5,uFace.x)*step(uFace.x,9.5),step(8.5,uFace.y)*step(uFace.y,9.5),uFace.z)*(1.-uMobile);
       body*=1.-.8*xray;
       body+=uLookRoles[2]*exp(-dot(d,d)*12.)*.025*xray*(1.-excl);
     }
@@ -1259,7 +1264,9 @@ void main(){
   atmo += near * (shell + inner * .35) * litSide * uAtmoIntensity * uBeat.z
     * (.09 * pulseArc + .03 * (.5 + .5 * cos(uBeat.y * 6.2831853)) + .20 * uBeat.w) * mix(1., .15, excl);
   float empty=deviceLevel(3.),heavy=deviceLevel(2.);
-  body=beautyTint(body,uBeautyBody);body*=1.-empty;body*=1.-.5*heavy;atmo=beautyTint(atmo,uBeauty.w);
+  // Plan 40 C: the particle planet peels the solid body away from the limb inwards.
+  float points=deviceLevel(12.);
+  body=beautyTint(body,uBeautyBody);body*=1.-empty;body*=1.-.5*heavy;body*=1.-smoothstep(1.-r-.15,1.-r+.15,points*1.3);atmo=beautyTint(atmo,uBeauty.w);
   vec3 ringColour=beautyTint(max(mix(uAccent,uAccent2,.4),vec3(.09)),uBeauty.w);
   float ringLine=exp(-pow((r-1.)/max(.007,px*2.),2.));
   atmo=mix(atmo,ringColour*ringLine*.65,empty)*(1.-.15*heavy);
