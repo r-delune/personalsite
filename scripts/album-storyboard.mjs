@@ -1,3 +1,4 @@
+import {DEVICE_NAMES,COLOUR_MODES} from '../src/components/stage/devices.ts';
 import {locatorTiming} from './tempo-map.mjs';
 import {validParticleLight} from '../src/components/stage/particle-light.ts';
 import {validScoreLook,unpackPrivateStory} from '../src/components/stage/orchestration.ts';
@@ -39,6 +40,7 @@ const fail = (message) => {
   throw Object.assign(Error(message), { status: 400 });
 };
 export function validateCard(card) {
+  if(card.deviceOverride!==undefined&&!['auto',...DEVICE_NAMES].includes(card.deviceOverride)||card.colourMode!==undefined&&!['auto',...COLOUR_MODES].includes(card.colourMode))fail('Invalid device or colour mode');
   if(!validParticleLight(Object.fromEntries(['backlight','wind','rays'].filter(key=>card?.[key]!==undefined).map(key=>[key,card[key]]))))fail('Invalid particle light');
   if(card?.palette!==undefined&&!validPalette(card.palette))fail('Invalid section palette');
   if(card?.surface!==undefined&&!validSurface(card.surface))fail('Invalid section surface');
@@ -95,6 +97,7 @@ export function validateCard(card) {
   )
     fail("Choose an existing cover tone");
   const allowed = [
+    "deviceOverride", "colourMode",
     "palette", "surface", "texture",
     "orchestration", "progression",
     "weather", "backlight", "wind", "rays",
@@ -582,6 +585,8 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu", options 
   }
   let ordered=rows;
   try{const input=await readJSON(join(root,'inputs/vu-progressions.json')),edits=await readJSON(join(root,'inputs/catalogue-edits.json'));if(input.album){const {albumContexts}=await import('./album-arc.mjs');const arc=albumContexts(rows,library,edits,input);ordered=arc.rows;for(const row of ordered)row.albumArc=arc.contexts.get(row.id);}}catch(error){if(error.code!=='ENOENT')throw error;}
+  const deviceInput=await readJSON(join(root,'inputs/vu-progressions.json'));
+  if(deviceInput.album){const {planAlbumDevices}=await import('./devices.mjs');const devicePlans=planAlbumDevices(ordered,deviceInput);for(const row of ordered){const p=devicePlans.find(p=>p.id===row.id);row.deviceRows=p.rows;row.deviceClock=p.clock;row.deviceAudit=p;}}
   return {
     album:{...album,runningOrder:ordered.map(r=>r.id)},
     library,
@@ -648,6 +653,7 @@ export function updateAlbumCard(input, root = process.cwd()) {
     const card = row.cards[input.index];
     if (!card) fail("Unknown shot card");
     const allowed = [
+      "deviceOverride", "colourMode",
       "anchor",
       "weather", "backlight", "wind", "rays",
       "rung",

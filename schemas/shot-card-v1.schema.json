@@ -377,6 +377,31 @@
           "maximum": 1
         }
       }
+    },
+    "deviceOverride": {
+      "enum": [
+        "auto",
+        "none",
+        "rising",
+        "downpour",
+        "void",
+        "snowfall",
+        "orbit",
+        "vortex",
+        "backlight",
+        "flip",
+        "closeup",
+        "tiny"
+      ]
+    },
+    "colourMode": {
+      "enum": [
+        "auto",
+        "spread",
+        "depth",
+        "height",
+        "age"
+      ]
     }
   },
   "if": {

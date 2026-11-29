@@ -1,0 +1,38 @@
+import {DEVICE_NAMES,DEVICE_POOLS,COLOUR_MODES,defaultColourMode,prepareDevices,integrateRate} from '../src/components/stage/devices.ts';
+import {prepareAlbumCurve,sampleAlbumCurve} from '../src/components/stage/album-weather.ts';
+import {cardPlacements} from './album-storyboard.mjs';import {planProgression} from './progressions.mjs';
+export function assignDevices({sections,progression,wetness=[],overrides=[],modes=[],previousOpening,previousPeak,trackIndex=0}){
+ const pool=DEVICE_POOLS[progression],used=new Set(),rows=[],events=[];let breakCount=0,round=0,peakDevice=pool[0];
+ const eligible=(name,i)=>name!=='downpour'||progression==='F'||(wetness[i]??0)>=.4;
+ if(peakDevice===previousPeak||!eligible(peakDevice,Math.max(0,sections.findIndex(s=>s.peak))))peakDevice=pool.find(n=>n!==previousPeak&&eligible(n,Math.max(0,sections.findIndex(s=>s.peak))))??'tiny';
+ const choose=(i,avoid='none')=>{let options=pool.filter(n=>eligible(n,i)&&n!==avoid&&!used.has(n));if(!options.length){used.clear();round++;options=pool.filter(n=>eligible(n,i)&&n!==avoid);}const name=options[0]??'tiny';used.add(name);return name;};
+ let beauty=0;
+ for(const [i,s]of sections.entries()){
+  let name='none',intensity=0,camera=(i+trackIndex)%3;const forced=overrides[i]&&overrides[i]!=='auto';
+  if(s.break){if(pool.includes('void')&&breakCount++%2===0){name='void';used.add(name);}}
+  else if(s.peak)name=peakDevice;
+  else if(s.drop||sections[i-1]?.break){const avoid=sections[i+1]?.peak?peakDevice:DEVICE_NAMES[rows.at(-1)?.[0]??0];name=choose(i,avoid);}
+  if(forced)name=overrides[i];if(name!=='none')intensity=1;
+  if(name==='tiny')camera=3;if(name==='closeup')camera=4;
+  if(round&&name!=='none'&&!s.peak&&!forced)camera=round%2?4:3;
+  const tone=s.beauty?beauty++%2:-1,id=DEVICE_NAMES.indexOf(name),mode=modes[i]&&modes[i]!=='auto'?modes[i]:defaultColourMode(id);
+  rows.push([id,intensity,camera,tone,COLOUR_MODES.indexOf(mode),(forced?1:0)|(progression==='F'&&name==='downpour'?2:0)]);events.push({role:s.break?'break':s.peak?'peak':s.drop?'drop':s.build?'build':'section',round});
+ }
+ // Quiet openings alternate with a distinctive pool device when needed.
+ if(!overrides[0]||overrides[0]==='auto'){
+  if(rows[0][0]===0&&previousOpening?.device===0){const name=[...pool].reverse().find(n=>eligible(n,0)&&DEVICE_NAMES.indexOf(n)!==rows[1]?.[0])??'tiny';rows[0][0]=DEVICE_NAMES.indexOf(name);rows[0][1]=1;rows[0][2]=name==='tiny'?3:name==='closeup'?4:rows[0][2];}
+  if(rows[0][2]===previousOpening?.camera&&![9,10].includes(rows[0][0]))rows[0][2]=(rows[0][2]+1)%3;
+ }
+ for(let i=rows.length-1;i>=0;i--)if(sections[i].build&&(!overrides[i]||overrides[i]==='auto')){const next=rows.slice(i+1).find((r,j)=>r[0]>0&&!sections[i+1+j].build),id=next?.[0]??DEVICE_NAMES.indexOf(pool.find(n=>eligible(n,i))??'tiny');rows[i][0]=id;rows[i][1]=.2;rows[i][2]=(i+trackIndex)%3;rows[i][4]=COLOUR_MODES.indexOf(defaultColourMode(id));}
+ // Two adjacent full presentations never reuse a device; BUILD is its deliberate 20% preview.
+ for(let i=1;i<rows.length;i++)if(rows[i][0]>0&&rows[i][0]===rows[i-1][0]&&!sections[i-1].build&&!sections[i].build&&(!overrides[i]||overrides[i]==='auto')&&(!overrides[i-1]||overrides[i-1]==='auto')){
+  const at=sections[i].peak?i-1:i,name=choose(at,DEVICE_NAMES[rows[i][0]]);rows[at][0]=DEVICE_NAMES.indexOf(name);rows[at][1]=1;rows[at][2]=name==='tiny'?3:name==='closeup'?4:rows[at][2];rows[at][4]=COLOUR_MODES.indexOf(defaultColourMode(rows[at][0]));
+ }
+ return {rows,events,peak:DEVICE_NAMES[rows[Math.max(0,sections.findIndex(s=>s.peak))][0]]};
+}
+export function planAlbumDevices(rows,input){let previousOpening,previousPeak,clock=0,previousRate=1;const curve=prepareAlbumCurve(input.album.keyframes.map(k=>[k.p,k.wetness,k.haze,k.warmth,k.daylight]));return rows.map((row,trackIndex)=>{
+ const progression=input.tracks[row.id].progression,plan=planProgression(row,input),placements=cardPlacements(row.cards,row.majors,row.duration),flags=row.story.sections.map((s,i)=>{const m=row.majors.find(m=>Math.abs(m.t-s.start)<.011);return {break:!!m?.break,drop:!!m?.drop,build:!!m?.build,beauty:!!m?.beauty,peak:!!m?.peak||plan.sections[i].role==='peak'};}),cards=row.story.sections.map(s=>placements.find(p=>p.active&&Math.abs(p.t-s.start)<.011)?.card),wetness=row.story.sections.map(s=>sampleAlbumCurve(curve,row.albumArc.range[0]+(row.albumArc.range[1]-row.albumArc.range[0])*s.start/row.duration).wetness);
+ const device=assignDevices({sections:flags,progression,wetness,overrides:cards.map(c=>c?.deviceOverride),modes:cards.map(c=>c?.colourMode),previousOpening,previousPeak,trackIndex});
+ const deviceClock=[clock,previousRate,progression==='F'?-1:1],prepared=prepareDevices(row.story.sections,device.rows,deviceClock),last=prepared.at(-1);clock=last.offset+integrateRate(last.end-last.start,2,last.previousRate,last.rate);previousRate=last.rate;previousOpening={device:device.rows[0][0],camera:device.rows[0][2]};previousPeak=device.peak;
+ return {id:row.id,rows:device.rows,clock:deviceClock,flags,events:device.events,wetness};
+ });}

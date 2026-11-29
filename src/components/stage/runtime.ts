@@ -1276,6 +1276,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(orbit+vortex>0){renderU.uStorm.value.x=Math.max(renderU.uStorm.value.x,orbit*.75+vortex);renderU.uStorm.value.y=vortex*.8;renderU.uStorm.value.z=0;renderU.uStorm.value.w=f.clock;}
     renderU.uEclipse.value.x=Math.max(renderU.uEclipse.value.x,back);renderU.uProgressionFlip.value=Math.max(renderU.uProgressionFlip.value,flip);
     const a=devicePoses[f.cameraFrom],b=devicePoses[f.cameraTo];renderU.uCenter.value.set(a.cx+(b.cx-a.cx)*f.blend,a.cy+(b.cy-a.cy)*f.blend);renderU.uRadius.value=a.r+(b.r-a.r)*f.blend;
+    const row=devicePlan![f.index].row;if(row[1]<1&&(f.to===9||f.to===10)){const target=devicePoses[f.to===9?4:3];renderU.uCenter.value.x+=(target.cx-renderU.uCenter.value.x)*f.toGain;renderU.uCenter.value.y+=(target.cy-renderU.uCenter.value.y)*f.toGain;renderU.uRadius.value+=(target.r-renderU.uRadius.value)*f.toGain;}
+    const oldSign=(f.index-1)%2===0?-1:1,newSign=f.index%2===0?-1:1,variation=oldSign+(newSign-oldSign)*f.blend;renderU.uRimGain.value*=1+variation*.06;renderU.uAtmoThick.value*=1+variation*.08;
   }
   function applyAlbumLight(){
     if(!story?.albumArc)return;

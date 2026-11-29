@@ -1,5 +1,6 @@
 ---
 export const prerender=false;
+import {DEVICE_NAMES,COLOUR_MODES} from '../components/stage/devices.ts';
 import DevBar from './DevBar.astro';
 import {readFile} from 'node:fs/promises';
 import {loadAlbumBoard} from '../../scripts/album-storyboard.mjs';
@@ -66,6 +67,8 @@ const lanes=ALBUM_FIELDS.map(field=>({field,path:Array.from({length:101},(_,i)=>
       <details id="review-orphans" hidden><summary>Needs a home · <span id="orphan-count"></span></summary><div id="orphan-list"></div></details>
       <p class="eyebrow" id="section-time"></p><h2 id="section-title">Select a section</h2><p id="section-role" class="role-copy"></p>
       <label>Look override<select id="section-override"><option value="">Automatic</option>{[1,2,3,4,5,'break','beauty','peak'].map(v=><option value={v}>{typeof v==='number'?`Stage ${v}`:v}</option>)}</select></label>
+      <label>Device<select id="section-device"><option value="auto">Automatic</option>{DEVICE_NAMES.map(n=><option value={n}>{n}</option>)}</select></label>
+      <label>Particle colours<select id="section-colour-mode"><option value="auto">Automatic</option>{COLOUR_MODES.map(n=><option value={n}>{n}</option>)}</select></label>
       <label class="note-label">Note<textarea id="section-note" rows="7" placeholder="What should happen in this section?"></textarea></label>
       <div class="review-verdict"><button id="looks-right" aria-pressed="false" title="Mark this card looks right; preserves its note and look.">Looks right</button><button id="redo" aria-pressed="false" title="Mark this card redo; preserves its note and look.">Redo</button></div><p id="section-status" class="muted"></p>
     </aside>

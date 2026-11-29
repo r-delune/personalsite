@@ -16,8 +16,10 @@ const KINDS=['arrival','drop','shift','turn','peak'],BANDS=['low','mid','high'],
 const ACTS=['intro','rise','peak','release','outro'],CHARACTERS=['still','flowing','driving','bright','deep'];
 export function packMarkers(markers:any[]):any[][]{return markers.map(m=>[m.at,KINDS.indexOf(m.kind),m.strength,BANDS.indexOf(m.band),BANDS.indexOf(m.from),m.minor?1:0,SOURCES.indexOf(m.source),m.time,m.lead??null,m.moment?MOMENTS.indexOf(m.moment):null,m.confidence??null]);}
 export function unpackPrivateStory(story:any):any{
- if(!story?.markersPacked&&!story?.sectionVisuals&&!story?.weatherRows&&!story?.faceRows)return story;
+ if(!story?.markersPacked&&!story?.sectionVisuals&&!story?.weatherRows&&!story?.faceRows&&!story?.sectionRows)return story;
  const result={...story};
+ if(story.sectionRows){if(!Array.isArray(story.sectionRows)||story.sectionRows.length>64||story.sectionRows.some((r:any)=>!Array.isArray(r)||r.length<2||r.length>5||!r.slice(0,2).every(Number.isFinite)||r[2]!=null&&!Number.isFinite(r[2])||r.slice(3).some((v:any)=>v!=null&&v!==0&&v!==1)))throw Error('Invalid compact sections');result.sections=story.sectionRows.map((r:any[])=>({start:r[0],end:r[1],...(r[2]!=null?{energy:r[2]}:{}),...(r[3]!=null?{break:!!r[3]}:{}),...(r[4]!=null?{pulse:!!r[4]}:{})}));delete result.sectionRows;}
+
  for(const [rows,keys,target] of [['weatherRows','weatherKeys','weatherPacked'],['faceRows','faceKeys','faceScore']])if(story[rows]){
   if(!Array.isArray(story[rows])||!Array.isArray(story[keys])||story[rows].length>64||story[keys].length>64)throw Error('Invalid indexed timeline');
   result[target]=story[rows].map((row:any[])=>{if(row.length!==2||!Number.isInteger(row[1])||!Array.isArray(story[keys][row[1]]))throw Error('Invalid timeline reference');return [row[0],...story[keys][row[1]]];});delete result[rows];delete result[keys];
@@ -25,8 +27,8 @@ export function unpackPrivateStory(story:any):any{
  if(story.lookKeys&&story.sectionVisuals){result.sectionVisuals=story.sectionVisuals.map((r:any[])=>{const row=[...r];if(typeof row[0]==='number'){if(!story.lookKeys[row[0]])throw Error('Invalid look reference');row[0]=story.lookKeys[row[0]];}return row;});delete result.lookKeys;}
 
  if(result.sectionVisuals){
-  if(!Array.isArray(result.sectionVisuals)||result.sectionVisuals.length!==story.sections?.length)throw Error('Invalid section visuals');
-  result.sections=story.sections.map((s:any,i:number)=>{
+  if(!Array.isArray(result.sectionVisuals)||result.sectionVisuals.length!==result.sections?.length)throw Error('Invalid section visuals');
+  result.sections=result.sections.map((s:any,i:number)=>{
    const row=result.sectionVisuals[i];if(!Array.isArray(row)||row.length>12||[[5,BANDS.length],[6,ACTS.length],[8,CHARACTERS.length]].some(([i,n])=>row[i]!=null&&(!Number.isInteger(row[i])||row[i]<0||row[i]>=n)))throw Error('Invalid section visual row');
    const rain=Array.isArray(row[4])?{amount:row[4][0],wind:row[4][1],arrive:row[4][2]===1}:row[4];
    if(Array.isArray(row[4])&&(row[4].length!==3||![0,1].includes(row[4][2])))throw Error('Invalid particle rain row');
@@ -57,5 +59,6 @@ export function packPrivateTimelines(story:any){
   const next={...result,[keys]:pool,[rows]:timeline};delete next[target];if(JSON.stringify(next).length<JSON.stringify(result).length)result=next;
  }
  if(result.sectionVisuals){const pool:any[]=[],index=new Map<string,number>();const rows=result.sectionVisuals.map((r:any[])=>{const row=[...r];if(row[0]!=null){const key=JSON.stringify(row[0]);if(!index.has(key)){index.set(key,pool.length);pool.push(row[0]);}row[0]=index.get(key);}return row;});const next={...result,sectionVisuals:rows,lookKeys:pool};if(JSON.stringify(next).length<JSON.stringify(result).length)result=next;}
+ if(result.sectionVisuals&&result.sections.every((s:any)=>Object.keys(s).every(k=>['start','end','energy','break','pulse'].includes(k)))){const rows=result.sections.map((s:any)=>{const r=[s.start,s.end,s.energy??null,s.break==null?null:Number(s.break),s.pulse==null?null:Number(s.pulse)];while(r.length>2&&r.at(-1)===null)r.pop();return r;});const next={...result,sectionRows:rows};delete next.sections;if(JSON.stringify(next).length<JSON.stringify(result).length)result=next;}
  return result;
 }
