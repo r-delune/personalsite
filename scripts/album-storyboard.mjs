@@ -586,7 +586,7 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu", options 
   let ordered=rows;
   try{const input=await readJSON(join(root,'inputs/vu-progressions.json')),edits=await readJSON(join(root,'inputs/catalogue-edits.json'));if(input.album){const {albumContexts}=await import('./album-arc.mjs');const arc=albumContexts(rows,library,edits,input);ordered=arc.rows;for(const row of ordered)row.albumArc=arc.contexts.get(row.id);}}catch(error){if(error.code!=='ENOENT')throw error;}
   const deviceInput=await readJSON(join(root,'inputs/vu-progressions.json'));
-  if(deviceInput.album){const {planAlbumDevices}=await import('./devices.mjs');const devicePlans=planAlbumDevices(ordered,deviceInput);for(const row of ordered){const p=devicePlans.find(p=>p.id===row.id);row.deviceRows=p.rows;row.deviceClock=p.clock;row.deviceColours=p.colours;row.evolution=p.evolution;row.deviceAudit=p;}}
+  if(deviceInput.album){const {planAlbumDevices}=await import('./devices.mjs');const devicePlans=planAlbumDevices(ordered,deviceInput);for(const row of ordered){const p=devicePlans.find(p=>p.id===row.id);row.deviceRows=p.rows;row.deviceClock=p.clock;row.world=p.world;row.albumIntensity=p.intensity;row.deviceColours=p.colours;row.evolution=p.evolution;row.deviceAudit=p;}}
   return {
     album:{...album,runningOrder:ordered.map(r=>r.id)},
     library,

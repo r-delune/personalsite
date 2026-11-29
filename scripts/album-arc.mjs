@@ -19,7 +19,7 @@ export function albumContexts(rows,library,edits,input){
   const start=elapsed/total;elapsed+=row.duration;const end=elapsed/total,entryVars=sampleAlbumCurve(plan,start),exitVars=sampleAlbumCurve(plan,end),previous=own[i-1]?.last??own[i].first;
   const mod=(look,vars,allowRain=true)=>[allowRain?Math.max(look[0],vars.wetness*.3):look[0],Math.max(look[1],vars.haze*.3),Math.max(-1,Math.min(1,look[2]+vars.warmth*.25)),look[3],look[4],look[5],look[6],look[7]];
   const entry=mod(previous,entryVars,own[i].s.progression!=='F'),exit=mod(own[i].last,exitVars,own[i].s.progression!=='F');
-  contexts.set(row.id,{range:[start,end],curve,entry,exit,opening:Math.min(8,row.story.sections[0].end),closing:Math.min(8,row.duration-(row.story.sections.at(-1)?.start??0)),rising:own[i].s.progression==='F',entryVariables:entryVars,exitVariables:exitVars});
+  contexts.set(row.id,{index:i,range:[start,end],curve,entry,exit,opening:Math.min(8,row.story.sections[0].end),closing:Math.min(8,row.duration-(row.story.sections.at(-1)?.start??0)),rising:own[i].s.progression==='F',entryVariables:entryVars,exitVariables:exitVars});
   if(i&&own[i-1].s.progression===own[i].s.progression&&(own[i-1].s.startStage??1)===(own[i].s.startStage??1)&&own[i-1].s.maxStage===own[i].s.maxStage&&own[i-1].s.reverse===own[i].s.reverse)warnings.push(`Adjacent ${row.title} shares a configured opening/peak; review its progression settings`);
  }
  // A shared seam: outgoing closing and incoming opening meet at exactly one state.

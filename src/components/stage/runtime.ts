@@ -297,6 +297,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const smooth = new VisualSmoother();
   const { Color, SRGBColorSpace } = await import("three");
   const fixedPalette = [new Color(PALETTE.accent),new Color(PALETTE.accent2)];
+  // Plan 40 H: each track's colour world sets the space behind the planet and the particle accent.
+  const defaultSpace=new Color(PALETTE.bg),spaceTarget=new Color(PALETTE.bg),worldAccent=new Color(PALETTE.accent);let worldStory:unknown=null;
   const storyPalette = fixedPalette.map(c=>c.clone());
   let evolutionPlan:ReturnType<typeof prepareEvolution>|null=null;const evolutionFrame=createEvolutionFrame(),evolutionExit=fixedPalette.map(c=>c.clone());
   let devicePlan:ReturnType<typeof prepareDevices>|null=null;
@@ -885,6 +887,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uAccent2.value.copy(fixedPalette[1]).lerp(storyPalette[1], tint);
     if(story?.albumArc&&sectionLook){for(let i=0;i<2;i++){storyPalette[i].lerp(albumEntryColours[i],albumBoundary.opening).lerp(albumExitColours[i],albumBoundary.closing);albumMixColours[i].copy(storyPalette[i]);}storyPalette[0].lerp(albumMixColours[1],Math.max(0,-albumVars.warmth)*.2);storyPalette[1].lerp(albumMixColours[0],Math.max(0,albumVars.warmth)*.2);}
     if(sectionLook){u.uAccent.value.copy(storyPalette[0]);u.uAccent2.value.copy(storyPalette[1]);for(let i=0;i<4;i++)particlePalette[i].copy(storyPalette[Math.floor(i/2)]);}
+    {const world=storyMode&&story?.world&&storyItem===snap.itemId?story.world:null;
+     if(world&&worldStory!==story){worldStory=story;spaceTarget.set(world[0]);worldAccent.set(world[1]);}else if(!world){worldStory=null;spaceTarget.copy(defaultSpace);}
+     if(world&&sectionLook)particlePalette[3].lerp(worldAccent,.6);
+     const k=reconstruct||reduced()?1:Math.min(1,dt/1.2);u.uSpace.value.lerp(spaceTarget,k);}
     if(mood) {
       const nudge=story?.sections[directorFrame.section]?.surface?.[0]?0:chapterPaletteStep(story?.chapterStarts,snap.positionSec);
       const firstWarm=storyPalette[0].r-storyPalette[0].b>storyPalette[1].r-storyPalette[1].b;
@@ -1019,7 +1025,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uLayerTexture.value.set(layer.air,layer.brightness,reduced()?0:layerMix*c,0);
     layerEnvelopes.events.forEach((event,i)=>u.uOnsets.value[i].set(event.age,event.strength*(reduced()?0:layerMix*c),event.seed,0));
     if(story?.devices&&storyMode&&storyItem===snap.itemId){
-      if(shockStory!==story||shockLayers!==instrumentLayers){shockStory=story;shockLayers=instrumentLayers;shockPlan=prepareShocks(instrumentLayers,story.sections,story.moments??[]);}
+      if(shockStory!==story||shockLayers!==instrumentLayers){shockStory=story;shockLayers=instrumentLayers;shockPlan=prepareShocks(instrumentLayers,story.sections,story.moments??[],{scale:story.intensity??1});}
       shockAt(shockPlan,snap.positionSec,reduced(),shockFrame);u.uShock.value.set(shockFrame.age,shockFrame.strength,0,0);
     }else u.uShock.value.set(-1,0,0,0);
     u.uCalm.value = pose.calm;

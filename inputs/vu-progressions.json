@@ -1160,6 +1160,157 @@
         "warmth": 0,
         "daylight": 0.1
       }
+    ],
+    "escalation": [
+      {
+        "ceiling": 3,
+        "intensity": 0.45,
+        "introduces": [
+          "backlight"
+        ]
+      },
+      {
+        "ceiling": 4,
+        "intensity": 0.55,
+        "introduces": [
+          "rising",
+          "closeup"
+        ]
+      },
+      {
+        "ceiling": 4,
+        "intensity": 0.6,
+        "introduces": [
+          "snowfall",
+          "orbit"
+        ]
+      },
+      {
+        "ceiling": 4,
+        "intensity": 0.66,
+        "introduces": [
+          "downpour",
+          "vortex"
+        ]
+      },
+      {
+        "ceiling": 4,
+        "intensity": 0.72,
+        "introduces": [
+          "flip",
+          "digital"
+        ]
+      },
+      {
+        "ceiling": 4,
+        "intensity": 0.66,
+        "introduces": [
+          "void",
+          "tiny"
+        ]
+      },
+      {
+        "ceiling": 4,
+        "intensity": 0.7,
+        "introduces": []
+      },
+      {
+        "ceiling": 5,
+        "intensity": 0.88,
+        "introduces": [
+          "particles"
+        ]
+      },
+      {
+        "ceiling": 5,
+        "intensity": 1,
+        "introduces": [
+          "*"
+        ]
+      }
     ]
+  },
+  "worlds": {
+    "site:188754103": {
+      "name": "Silver eclipse",
+      "space": "#07080b",
+      "body": "#8d939c",
+      "light": "#e6dcc4",
+      "accent": "#dcecf4",
+      "shadow": "#2a2e35",
+      "stars": 0.35
+    },
+    "roam:1073": {
+      "name": "Dawn coast",
+      "space": "#04110f",
+      "body": "#3fa79b",
+      "light": "#e8b55c",
+      "accent": "#ee7f62",
+      "shadow": "#123b3a",
+      "stars": 0.5
+    },
+    "site:188666117": {
+      "name": "Overcast",
+      "space": "#090c10",
+      "body": "#6e8098",
+      "light": "#cfcabf",
+      "accent": "#b4a3cf",
+      "shadow": "#2c3440",
+      "stars": 0.3
+    },
+    "site:188631895": {
+      "name": "Deep rain",
+      "space": "#040814",
+      "body": "#3f6ea6",
+      "light": "#6fcfdc",
+      "accent": "#9b86d6",
+      "shadow": "#14223a",
+      "stars": 0.45
+    },
+    "site:188666104": {
+      "name": "Moss and copper",
+      "space": "#080b05",
+      "body": "#5d7a3e",
+      "light": "#cf8a4f",
+      "accent": "#b8d062",
+      "shadow": "#26311b",
+      "stars": 0.5
+    },
+    "roam:726": {
+      "name": "Neon night",
+      "space": "#07051a",
+      "body": "#6a4fb0",
+      "light": "#d85fa8",
+      "accent": "#52d6e8",
+      "shadow": "#21173f",
+      "stars": 0.8
+    },
+    "roam:982": {
+      "name": "Sunset",
+      "space": "#120712",
+      "body": "#b66b86",
+      "light": "#e9934f",
+      "accent": "#e8c25c",
+      "shadow": "#43233a",
+      "stars": 0.55
+    },
+    "roam:229": {
+      "name": "Embers",
+      "space": "#120404",
+      "body": "#6e2a24",
+      "light": "#e2742f",
+      "accent": "#f2c64a",
+      "shadow": "#2d0f0d",
+      "stars": 0.4
+    },
+    "draft:cf7edf2db44c": {
+      "name": "Return",
+      "space": "#07080b",
+      "body": "#8d939c",
+      "light": "#f1ece2",
+      "accent": "#dcecf4",
+      "shadow": "#2a2e35",
+      "stars": 0.9
+    }
   }
 }

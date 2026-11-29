@@ -30,6 +30,8 @@ export interface Storyboard {
   devices?:DeviceRow[];deviceClock?:[number,number,number?];deviceColours?:[string,string];
   /** Plan 40: HIT moments [at, strength 0-1, theme 0-3] and theme marks [at, theme 1-3]. */
   moments?:number[][];themes?:number[][];
+  /** Plan 40 H/I: the track's colour world and its album intensity (0-1). */
+  world?:[string,string];intensity?:number;
   albumArc?:AlbumArc;
   progressionLooks?:boolean;
   faceScore?:number[][];
@@ -68,6 +70,8 @@ export function validStoryboard(value: unknown): value is Storyboard {
   const s=value as Storyboard;
   if(s?.evolution!==undefined&&(!Number.isInteger(s.evolution.start)||s.evolution.start<0||!Array.isArray(s.evolution.end)||s.evolution.end.length!==2||s.evolution.end.some(c=>!/^#[a-f0-9]{6}$/i.test(c))||s.evolution.m!==undefined&&(!Array.isArray(s.evolution.m)||s.evolution.m.length!==2||s.evolution.m.some(n=>!Number.isInteger(n)||n<0||n>3))))return false;
   if(s?.deviceColours!==undefined&&(!Array.isArray(s.deviceColours)||s.deviceColours.length!==2||s.deviceColours.some(c=>!/^#[a-f0-9]{6}$/i.test(c))))return false;
+  if(s?.world!==undefined&&(!Array.isArray(s.world)||s.world.length!==2||s.world.some(c=>!/^#[a-f0-9]{6}$/i.test(String(c)))))return false;
+  if(s?.intensity!==undefined&&(!Number.isFinite(s.intensity)||s.intensity<0||s.intensity>1))return false;
   if(s?.moments!==undefined&&(!Array.isArray(s.moments)||s.moments.length>64||s.moments.some((m:any)=>!Array.isArray(m)||m.length!==3||!m.every(Number.isFinite)||m[0]<0||m[1]<0||m[1]>1||![0,1,2,3].includes(m[2]))))return false;
   if(s?.themes!==undefined&&(!Array.isArray(s.themes)||s.themes.length>32||s.themes.some((m:any)=>!Array.isArray(m)||m.length!==2||!Number.isFinite(m[0])||m[0]<0||![1,2,3].includes(m[1]))))return false;
   if(s?.devices!==undefined&&(!validDevices(s.devices,s.sections?.length)||s.deviceClock!==undefined&&(!Array.isArray(s.deviceClock)||s.deviceClock.length<2||s.deviceClock.length>3||s.deviceClock.some(n=>!Number.isFinite(n)))))return false;

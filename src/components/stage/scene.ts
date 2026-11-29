@@ -180,6 +180,8 @@ function makeUniforms(mobile: boolean, flow = false) {
     uMoon: { value: linear(PALETTE.moon) },
     uMoonDark: { value: linear(PALETTE.moonDark) },
     uBg: { value: linear(PALETTE.bg) },
+    /** Plan 40 H: the track's space colour behind everything (clear colour). */
+    uSpace: { value: linear(PALETTE.bg) },
     uBloom: { value: 0 },
     uMobile: { value: mobile ? 1 : 0 },
   };
@@ -1643,7 +1645,7 @@ export function buildScene(
         renderer.setRenderTarget(waveTarget);renderer.render(waveScene,camera);
       }
       renderer.setRenderTarget(target);
-      renderer.setClearColor(PALETTE.bg, 1);
+      renderer.setClearColor(uniforms.uSpace.value, 1);
       renderer.clear();
       renderer.render(scene, camera);
       if(bloomEnabled && bloomA && bloomB) {

@@ -25,9 +25,11 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export function progressionPalette(cover,family,held=false){
  return cover.map(hex=>{
   const c=new Color(hex),h=c.getHSL({h:0,s:0,l:0},SRGBColorSpace);
-  const shift={cool:-.09,warm:.075,amber:.13,flip:.5}[family]??0;
+  // Plan 40 H: cycles stay inside the track's colour world (at most about ±25° of hue).
+  const shift={cool:-.06,warm:.05,amber:.069,flip:.5}[family]??0;
   const chroma=family==='dark'?.4:family==='open'?.7:1;
-  c.setHSL((h.h+shift+1)%1,Math.min(held?.7:1,h.s*chroma),clamp(h.l+(family==='dark'?-.12:0),.12,.78),SRGBColorSpace);
+  // Worlds stay below full saturation; only the THEME signatures may reach it.
+  c.setHSL((h.h+shift+1)%1,Math.min(held?.7:.82,h.s*chroma),clamp(h.l+(family==='dark'?-.12:0),.12,.78),SRGBColorSpace);
   return '#'+c.getHexString(SRGBColorSpace);
  });
 }
@@ -66,10 +68,10 @@ export function resolveProgression({majors=[],minors=[],duration,energy=[],progr
  const pre=sections.map((s,i)=>i<peak&&i<coda&&!isBreak(i)?i:-1).filter(i=>i>=0);
  const eyeBreak=sections.findIndex((s,i)=>i<peak&&s.break&&s.t>=duration*.35),eye=shape==='two-peak'?(eyeBreak>=0?eyeBreak:pre.reduce((a,i)=>Math.abs(sections[i].t-duration*.5)<Math.abs(sections[a].t-duration*.5)?i:a,pre[0]??0)):-1;
  const colours=['cover','cool','warm','amber',...(progression.stages.some(s=>s.palette==='flip')?['flip']:[])];
- let last=reverse?max:0,cycle=0,family=null,previous=null,lastStage=null,repeats=0;
+ let last=reverse?max:0,cycle=0,family=null,previous=null,lastStage=null,repeats=0,flipDone=false,flipOpen=false;
  const resolved=sections.map((s,i)=>{
   const override=overrideAt(i),before=sections[i-1],drop=!isBreak(i)&&i!==peak&&(!!s.drop||i>0&&(isBreak(i-1)||!!before.build));
-  if(isBreak(i)||drop&&!(i>0&&isBreak(i-1))) {cycle++;family=colours[(cycle-1)%colours.length];}
+  if(isBreak(i)||drop&&!(i>0&&isBreak(i-1))) {cycle++;family=colours[(cycle-1)%colours.length];if(family==='flip'&&flipDone)family=colours[cycle%colours.length];}
   let stage,role,look;
   const codaIndex=sections.slice(coda,i+1).filter((_,j)=>!isBreak(coda+j)).length-1;
   const codaCount=sections.slice(coda).filter((_,j)=>!isBreak(coda+j)).length;
@@ -106,6 +108,8 @@ export function resolveProgression({majors=[],minors=[],duration,energy=[],progr
   if(s.beauty||override==='beauty'){
    const camera=look.camera;Object.assign(look,progression.beauty);look.camera=['far','mid','close'][Math.min(2,['far','mid','close'].indexOf(camera)+(progression.beauty.cameraStep??0))];if(role==='stage'||override==='beauty')role='beauty';
   }
+  // The colour flip happens in one run of sections per track at most.
+  if(look.palette==='flip'){if(flipDone&&!flipOpen)look.palette='cool';else flipOpen=true;}else if(flipOpen){flipOpen=false;flipDone=true;}
   const card=compileLook(look,cover,settings.palette??progression.palette);
   if(previous&&difference(previous,card)<2){card.orchestration.lead=previous.orchestration.lead==='key'?'air':'key';card.weather.mist=!previous.weather.mist;card.weather.overrides.mist=card.weather.mist?.3:0;}
   if(s.build){card.weather.overrides.buildGain=.6;card.weather.overrides.highFine=.6;}
@@ -114,19 +118,25 @@ export function resolveProgression({majors=[],minors=[],duration,energy=[],progr
  });
  return {sections:resolved,peak:sections[peak].t,inferred,warnings,minors:structuredClone(minors)};
 }
+/** Plan 40 H/I: the track's own colour world and its album position's ceiling. */
+export const trackWorld=(row,input)=>input.worlds?.[row.id]??null;
+export function escalationAt(input,index){const list=input.album?.escalation;if(!list?.length||!Number.isInteger(index))return null;return list[Math.max(0,Math.min(list.length-1,index))];}
+export function introducedBy(input,index){const list=input.album?.escalation;if(!list?.length||!Number.isInteger(index))return null;const out=new Set();for(const e of list.slice(0,index+1))for(const n of e.introduces)out.add(n);return out;}
 export function planProgression(row,input){
  const settings=input.tracks[row.id];validateSettings(settings,input);
+ const world=trackWorld(row,input),esc=escalationAt(input,row.albumArc?.index),cap=esc?.ceiling??5;
  if(row.locatorReport?.errors?.length)throw Error(`${row.title}: invalid locators: ${row.locatorReport.errors.join('; ')}`);
  const placements=cardPlacements(row.cards,row.majors,row.duration),boundaries=row.story.sections.map(s=>({...row.majors.find(m=>Math.abs(m.t-s.start)<.01),t:s.start,name:row.majors.find(m=>Math.abs(m.t-s.start)<.01)?.name??''}));
  // Standalone legacy PEAK times and the score-derived peak use the same section mapping.
  if(row.structure?.peak!=null&&!boundaries.some(s=>s.peak)){const p=boundaries.findLast(s=>s.t<=row.structure.peak);if(p)p.peak=true;}
  const placed=boundaries.map(s=>placements.find(p=>p.active&&Math.abs(p.t-s.t)<.01));
- const result=resolveProgression({majors:boundaries,minors:row.structure?.minors,duration:row.duration,energy:row.story.sections.map(s=>s.energy),progression:input.progressions[settings.progression],settings,overrides:placed.map(p=>p?.card.progression?.override),cover:row.doc.palette??row.palette});
+ const result=resolveProgression({majors:boundaries,minors:row.structure?.minors,duration:row.duration,energy:row.story.sections.map(s=>s.energy),progression:input.progressions[settings.progression],settings,overrides:placed.map(p=>p?.card.progression?.override),cover:world?[world.body,world.light]:row.doc.palette??row.palette});
  const cards=structuredClone(row.cards),changes=[],protectedSections=[];
  for(const [i,s] of result.sections.entries()){
   const old=placed[i]?.card,index=old?row.cards.indexOf(old):-1;
   if(old&&(old.status!=='draft'||['manual','edited'].includes(old.source))){protectedSections.push(s.t);continue;}
-  const {rung,pose,palette,orchestration,weather,rain,backlight}=s;
+  // The album's ceiling for this position: the PEAK reaches it, nothing else exceeds it.
+  const {pose,palette,orchestration,weather,rain,backlight}=s,rung=s.role==='peak'?cap:Math.min(s.rung,cap);
   const next={...old,anchor:placed[i]?.anchor??{fallbackT:s.t,...(s.section?{locator:normalizeAnchor(s.section)}:{})},rung,pose,palette,orchestration,weather,rain,backlight,signature:s.role==='peak',note:old?.note??'',status:'draft',source:'progression',updatedAt:old?.updatedAt??'2026-11-29T00:00:00.000Z',progression:{id:settings.progression,stage:s.stage,role:s.role,...(old?.progression?.override!==undefined?{override:old.progression.override}:{}),flip:s.flip,build:s.build,hit:s.hit,signature:s.signature,rising:s.rising,daylight:s.daylight,eye:s.eye}};
   delete next.surface;delete next.texture;
   // Orphans are never reused or deleted. Notes are copied byte-for-byte.
