@@ -23,3 +23,5 @@ test('framing is native-time sampled on majors, centred on phones, and leaves au
  const authored=structuredClone(story);authored.sections[4].look={palette:authored.palette,flow:0,stream:0,glow:.2};assert.equal(lookFraming(authored,45,.7,false,false).scale,1);
  assert.deepEqual(lookFraming(story,23,.7,false,false),lookFraming(story,23,.7,false,false));assert.equal(LOOK_RINGS.squash,.28);
 });
+
+test('look startup has visible body roles before asynchronous song data exists',async()=>{const {initialLookRoleColours}=await import('../src/components/stage/look-pass.ts');const roles=initialLookRoleColours(['#649fb7','#cbda77']);assert.equal(roles.length,4);assert(roles.every(c=>c.every(Number.isFinite)));assert(roles[1].reduce((a,b)=>a+b,0)>.05);assert(roles[2].reduce((a,b)=>a+b,0)>.5);});

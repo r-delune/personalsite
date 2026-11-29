@@ -32,6 +32,7 @@ import { MAX_EXCLUSIONS, PALETTE } from "./params.ts";
 import { createMotionReadback } from './motion-readback.ts';
 import { FLOW_GLSL, flowVolume } from './flow.ts';
 
+import {initialLookRoleColours} from './look-pass.ts';
 import { FACE_NOISE_GLSL } from "./face-noise.ts";
 import { WEATHER_TRANSITION_GLSL as WEATHER_GLSL, WEATHER_TRANSITION_BODY as WEATHER_BODY, WEATHER_TRANSITION_COMPOSITE as WEATHER_COMPOSITE, WEATHER_TRANSITION_FRONT as WEATHER_FRONT } from "./weather-transition-glsl.ts";
 import {WAVE_FIELD_FRAGMENT} from "./wave-field";
@@ -92,7 +93,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uFlare: { value: new Vector4(0,0,1,0) },
     uFlareA: { value: Array.from({length:12},()=>new Vector4(-99,1,0,0)) },
     uFlareB: { value: Array.from({length:12},()=>new Vector4(0,0,0,0)) },
-    uLookRoles: {value:[new Vector3(),new Vector3(),new Vector3(),new Vector3()]},
+    uLookRoles: {value:initialLookRoleColours([PALETTE.accent,PALETTE.accent2]).map(c=>new Vector3().fromArray(c))},
     uOrganic: { value: new Vector2(0,0) },
     uSurfaceMood: { value: new Vector4(0, 0, 0, 0) },
     uComplement: { value: linear('#7ca8bb') },

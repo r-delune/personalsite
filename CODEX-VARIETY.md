@@ -51,3 +51,9 @@ Why: discrete shape targets repeat where there are more locators than available 
 Baseline performance: desktop 1280×720, DPR 1, full requested quality, eleven section midpoints, 60 native-time rendered frames each. GPU median 4.308 ms, p95 5.290 ms; CPU median 0.100 ms, p95 6.100 ms; draw calls 6/7. Raw query samples and frames remain in artifacts/variety/.
 
 Device, colour, safety and final evidence will follow in the subsequent part commits.
+
+## Part B1 — accidental black disc, reproduced and fixed separately
+
+The look treatment could be enabled before asynchronous storyboard data arrived, while all four `uLookRoles` vectors still contained zero. Its opaque body shader then drew a black disc; the independent dust/rim systems remained visible. Delaying the storyboard request reproduced this exact mechanism with every role component zero (`artifacts/devices/startup-before.png` and JSON). This is a concrete normal-startup bug; the historical frame itself was not recorded, so it cannot be identified uniquely.
+
+The fix seeds these uniforms from the existing cover-role calculation before any data arrives. The same delayed-data test now has finite, nonzero body/key colours and a visible planet (`startup-fixed.png`). It does not brighten authored dark sections after their data loads. The deliberate void below will have its own explicit body fade and ring.

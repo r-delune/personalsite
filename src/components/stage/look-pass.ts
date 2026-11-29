@@ -45,3 +45,6 @@ export function lookFraming(story:Storyboard|null,time:number,seed:number,mobile
  const a=framingScale(story,Math.max(0,i-1)),b=framingScale(story,i),u=reduced?1:clamp((time-story.sections[i].start)/3,0,1),q=i?u*u*(3-2*u):1;
  out.scale=a+(b-a)*q;out.x=mobile?0:(seed>.5?1:-1)*.20*((1-a)/.25*(1-q)+(1-b)/.25*q);return out;
 }
+
+/** Visible cover-derived fallback before any asynchronous storyboard arrives. */
+export function initialLookRoleColours(palette:readonly string[]){const r=colourRoles(palette);return [r.deep,r.body,r.key,r.air].map(labRGB);}
