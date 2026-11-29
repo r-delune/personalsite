@@ -57,4 +57,4 @@ test('development route registration remains absent from production builds', () 
   assert.deepEqual(routes.map(route=>route.pattern),['/writing','/writing/[slug]']);
 });
 
-test('top bar keeps three main tools and the audited specialist tools are in Tools',()=>{assert.deepEqual(devLinks.map(([name])=>name),['Worksheet','Storyboard','Writing']);assert.deepEqual(toolLinks.map(([,href])=>href),['/lab/weather','/sky','/lab/faces','/photo-review','/cues','/lab','/studio']);});
+test('top bar keeps three main tools and the audited specialist tools are in Tools',()=>{assert.deepEqual(devLinks.map(([name])=>name),['Worksheet','Storyboard','Writing']);assert.deepEqual(toolLinks.map(([,href])=>href),['/lab/weather','/lab/surfaces','/sky','/lab/faces','/photo-review','/cues','/lab','/studio']);});

@@ -19,9 +19,10 @@ export function planParticleStates(row,trackIndex=0,voidBudget={used:0}){
   else if(slug.includes('sa pa')){const rainAt=row.majors.find(m=>particleHints(m.rawName??m.name).some(h=>h.state==='rain'))?.t??row.duration*.65;amount=s.start>=rainAt?(flags.peak?1:.25+.75*progress):0;if(i===row.story.sections.length-1)amount=.2;}
   const rainHint=h.find(h=>h.state==='rain');if(rainHint)amount=Math.max(amount,slug.includes('cloud again')&&i===0?.18:({drizzle:.2,storm:.9}[rainHint.word]??.5));
   if(amount>.12&&!flags.break&&!flags.build&&!flags.beauty)state='rain';
+  if(state==='embers'&&(counts.get('embers')??0)>=2)state='smoke';
   if(state==='void'&&(voidBudget.used>=2||breaks<2))state='smoke';
   const card=row.cards.find(c=>Math.abs(c.anchor.fallbackT-s.start)<.011);if(card?.particles&&card.particles!=='auto')state=card.particles;
-  if(!card?.particles&&(durations.get(state)??0)+(s.end-s.start)>row.duration*.4&&row.story.sections.length>=3)state=['smoke','still','swarm','embers','halo'].filter(n=>n!==state&&(amount<=.12||n!=='halo')).sort((a,b)=>(counts.get(a)??0)-(counts.get(b)??0))[0];
+  if(!card?.particles&&(durations.get(state)??0)+(s.end-s.start)>row.duration*.4&&row.story.sections.length>=3)state=['smoke','still','swarm','embers','halo'].filter(n=>n!==state&&(amount<=.12||n!=='halo')&&(n!=='embers'||(counts.get('embers')??0)<2)).sort((a,b)=>(counts.get(a)??0)-(counts.get(b)??0))[0];
   if(state==='void')voidBudget.used++;used.add(state);counts.set(state,(counts.get(state)??0)+1);durations.set(state,(durations.get(state)??0)+s.end-s.start);
   return [PARTICLE_STATES.indexOf(state),Math.round(amount*100)/100,Math.min(.8,amount*.65), (i+trackIndex)%7,flags.drop||flags.peak||flags.hit?1:flags.beauty||m.fadeout?2:0];
  });

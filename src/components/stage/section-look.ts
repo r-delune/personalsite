@@ -1,3 +1,4 @@
+import {momentPalette} from './colour-moments.ts';
 import {locatorBlend,transitionIndex} from './section-transition.ts';
 import type { Storyboard } from './storyboard.ts';
 export interface SectionLook { palette:[string,string]; flow?:number; stream?:number; glow?:number; background?:number; build?:boolean; flip?:boolean; daylight?:number; eye?:boolean }
@@ -9,6 +10,7 @@ export function prepareSectionLooks(story:Storyboard,ladder=true){
   if((!story.arc||!ladder)&&!story.sections.some(s=>s.look))return null;
   const fallback={palette:story.palette,flow:story.arc&&ladder?.3:0,stream:0,glow:0};let phase=0;
   return story.sections.map((s,i)=>{const look={...fallback,...s.look},previous={...fallback,...story.sections[i-1]?.look},duration=look.build?s.end-s.start:Math.min(4,(s.end-s.start)/2),offset=phase;
+    look.palette=momentPalette(look.palette,story.colourMoments?.[i]??0);previous.palette=momentPalette(previous.palette,story.colourMoments?.[Math.max(0,i-1)]??0);
     phase+=distance(s.end-s.start,duration,previous.flow,look.flow);
     return {start:s.start,end:s.end,look,previous,duration,offset,paletteDuration:story.particleCues?(story.particleCues[i][4]===1?.6:story.particleCues[i][4]===2?4.5:2):undefined};});
 }

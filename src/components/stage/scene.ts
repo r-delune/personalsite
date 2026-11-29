@@ -149,6 +149,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uEvolution:{value:new Vector4(1,0,0,0)},uEvolutionPhase:{value:new Vector3()},uEvolutionModes:{value:new Vector3()},uEvolutionTime:{value:0},uEvolutionCounts:{value:new Vector2(1,1)},uEvolutionOld:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNew:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNext:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},
     uBeauty:{value:new Vector4(1,.5,.1,0)},uBeautyBody:{value:0},
     uDevice: {value:new Vector4(0,0,0,0)},uDeviceRain:{value:new Vector4(1,1,1,0)},uDeviceEnabled:{value:0},
+    uRainDropSize:{value:1},
     uStarDensity:{value:1},
     uTheme:{value:new Vector4()},uColourMoment:{value:0},
     uSynth:{value:new Vector4()},uSynthParams:{value:new Vector4(2,.5,.04,0)},
@@ -1323,6 +1324,7 @@ void main(){
   atmo=mix(atmo,ringColour*ringLine*.65,empty)*(1.-.15*heavy);
   if(uSynth.w>.5){float pattern=synthField(vec3(d,n.z),uAtmosphere.w,uModulation.y);vec3 tone=mix(uAccent,uAccent2,pattern);tone.r+=uSynthParams.z*(pattern-.5)*.04;body=mix(body,body*.55+tone*(.035+.19*pattern)*(.35+.65*lam),uSynth.z);}
   if(uColourMoment>.5)body=mix(body,body*.65+mix(uAccent,uAccent2,.4)*(.025+.15*lam),.4);
+  if(uColourMoment>1.5){body*=1.12;atmo*=1.08;}
   if(uTheme.y>.001)atmo+=uAccent*exp(-pow((r-1.03)/.1,2.))*.1*uTheme.y;
   body*=sceneVisibility(p);atmo*=sceneVisibility(p);
   body*=1.+.025*uModulation.w;
@@ -1361,6 +1363,7 @@ uniform sampler2D tScene, tBloom;
 uniform sampler2D tHistory;
 uniform float uHistoryMix;
 uniform float uBloom;
+uniform vec2 uParallax;
 uniform vec2 uResolution;
 uniform float uTime, uGrain, uVignette, uExposure;
 varying vec2 vUv;
@@ -1369,14 +1372,16 @@ float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453
 void main(){
   vec3 c = texture2D(tScene, lensUV(vUv,uCenter,uRadius,uAspect,uTime)).rgb;
   if(uBloom>0.) c+=texture2D(tBloom,vUv).rgb*uBloom*.22;
-  c+=atmospheric(vUv,uCenter,uRadius,uAspect,uAccent,uAccent2,uTime);
+  c+=atmospheric(vUv,uCenter+uParallax*.25,uRadius,uAspect,uAccent,uAccent2,uTime);
   if(uHistoryMix>.001){vec2 shift=vec2(sin(vUv.y*9.+uTime*.07),cos(vUv.x*8.-uTime*.04))*.0025*(.5+uSynthParams.y);c=mix(c,texture2D(tHistory,clamp(vUv+shift,vec2(.001),vec2(.999))).rgb,uHistoryMix);}
   c*=uExposure;
   vec2 v = vUv - .5;
   v.x *= uResolution.x / uResolution.y;
   c *= 1. - uVignette * smoothstep(.35, 1.05, length(v));
-  float g = hash(floor(gl_FragCoord.xy*.65)+floor(uTime*.5)*.017) - .5;
-  c += g * uGrain * (.015 + dot(c, vec3(.3, .5, .2)));
+  float grainTime=uTime*.5;float grainMix=fract(grainTime);grainMix=grainMix*grainMix*(3.-2.*grainMix);
+  float g = (uPrivateStage>.5?mix(hash(floor(gl_FragCoord.xy*.65)+floor(grainTime)*.017),hash(floor(gl_FragCoord.xy*.65)+(floor(grainTime)+1.)*.017),grainMix):hash(gl_FragCoord.xy+fract(uTime*7.31)*113.))-.5;
+  float grainGain=uPrivateStage>.5?(1.+.5*uAtmosphere.z+.35*step(1.5,uParticleState.y)*step(uParticleState.y,2.5))*(.85+.15*uAtmosphere.y):1.;
+  c += g * uGrain * grainGain * (.015 + dot(c, vec3(.3, .5, .2)));
   gl_FragColor = vec4(max(c, 0.), 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -1409,6 +1414,7 @@ void main(){
 `;
 
 export interface BuiltScene {
+  probePass(kind:'points'|'body'|'post'):Promise<number|null>;
   probeVertex(source:string|null):void;
   update(dt:number):void;
   motionReadback(dt?:number,reference?:boolean): {ids:ReturnType<typeof createMotionReadback>['ids'];pixels:Float32Array};
@@ -1596,7 +1602,7 @@ export function buildScene(
       uExposure: { value: 1.15 },
     },
     vertexShader: QUAD_VERTEX,
-    fragmentShader: opts.weather ? COMPOSITE_FRAGMENT.replace("uniform sampler2D tScene, tBloom;", "uniform vec2 uParallax;\nuniform sampler2D tScene, tBloom;").replace("void main(){", weatherGLSL+"\nvoid main(){"+WEATHER_COMPOSITE).replace("lensUV(vUv,", "lensUV(clamp(weatherUV,vec2(.001),vec2(.999)),").replace("  c*=uExposure;",WEATHER_FRONT+"\n  c*=uExposure;") : COMPOSITE_FRAGMENT,
+    fragmentShader: opts.weather ? COMPOSITE_FRAGMENT.replace("void main(){", weatherGLSL+"\nvoid main(){"+WEATHER_COMPOSITE).replace("lensUV(vUv,", "lensUV(clamp(weatherUV,vec2(.001),vec2(.999)),").replace("  c*=uExposure;",WEATHER_FRONT+"\n  c*=uExposure;") : COMPOSITE_FRAGMENT,
     depthTest: false,
     depthWrite: false,
     toneMapped: true,
@@ -1680,6 +1686,17 @@ export function buildScene(
     },
     setBloom(enabled) { bloomEnabled=enabled&&!mobile; uniforms.uBloom.value=bloomEnabled?1:0; },
     ensureEarth,releaseEarth,
+    async probePass(kind){
+      if(!import.meta.env.DEV||!timer)return null;
+      if(pending){gl.deleteQuery(pending);pending=null;}
+      const query=gl.createQuery();if(!query)return null;
+      const bodyWas=body.visible,farWas=far.visible,mainWas=main.visible;
+      gl.beginQuery(timer.TIME_ELAPSED_EXT,query);
+      try{if(kind==='post'){renderer.setRenderTarget(null);renderer.render(post,camera);}else{body.visible=kind==='body';far.visible=main.visible=kind==='points';renderer.setRenderTarget(target);renderer.render(scene,camera);}}
+      finally{gl.endQuery(timer.TIME_ELAPSED_EXT);body.visible=bodyWas;far.visible=farWas;main.visible=mainWas;renderer.setRenderTarget(null);}
+      gl.flush();const started=performance.now();while(!gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE)&&performance.now()-started<2000)await new Promise(r=>setTimeout(r,16));
+      const result=gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE)&&!gl.getParameter(timer.GPU_DISJOINT_EXT)?gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6:null;gl.deleteQuery(query);return result;
+    },
     gpuMs: () => gpu,
     probeStats:()=>({gpu:rawGpu,serial:querySerial,cpu:cpuMs,calls:renderer.info.render.calls,submitted:renderer.info.render.points,visible:null}),
     render(dt=0) {

@@ -1,5 +1,5 @@
 import {THEME_SIGNATURES,themeAt} from './themes.ts';
-import {surfaceRecipe,publicVisualCue,validSurfaceRecipe,type SurfaceRecipe} from './surface-synth.ts';
+import {publicVisualCue,validSurfaceRecipe,type SurfaceRecipe} from './surface-synth.ts';
 import {prepareModulation,modulationAt,createModulationBus,type ModulationPlan} from './modulation.ts';
 import {particleStateAt,createParticleFrame} from './particle-states.ts';
 import {prepareEvolution,evolutionAt,createEvolutionFrame} from './particle-evolution.ts';
@@ -116,6 +116,7 @@ export interface StageController {
   previewLife(enabled:boolean):void;
   previewFaces(settings:Record<string,string>):void;
   reviewLook(enabled:boolean):void;
+  probePass(kind:'points'|'body'|'post',rain?:number):Promise<number|null>;
   continuityReference(view:{width:number;height:number;cx:number;cy:number;radius:number}):number[];
   continuityVertex(source:string|null):void;
   continuityFrame(options:{dt:number;uniforms?:Record<string,number|number[]>;quality?:number;render?:boolean;readback?:boolean}):any;
@@ -137,6 +138,8 @@ export interface StageController {
   params(): SceneParams;
   /** Editor saves invalidate the optional music data without restarting audio. */
   refreshMusicData(): Promise<void>;
+  setAtmosphereTechnique(technique:number|null):void;
+  previewBackdrop(value:{amount:number;wind:number;size:number;snow:boolean}|null):void;
   setSurfaceRecipe(recipe:SurfaceRecipe|null):void;
   setSeed(seed: number | null): void;
   renderNow(): void;
@@ -214,6 +217,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const arcFrame=createArcFrame(),ladderEnabled=query.get('ladder')!=='0';
   const composition:CompositionInput={arc:arcFrame,persistent:{authoredPalette:null,fixedCamera:false,cx:0,cy:0,radius:1},phases:{spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0},transients:{textCalm:0,hit:createHitFrame(),hitPresence:0,reduced:false,rippleStrength:0,rippleAngle:0,sparkleBase:params.sparkle,surfaceLight:0},director:createDirectorContribution()};
   const nativePhases={spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0};
+  let atmospherePreview:number|null=null,backdropPreview:{amount:number;wind:number;size:number;snow:boolean}|null=null;
+  const emptyThemeSections:readonly {start:number;end:number}[]=[];
   let surfacePreview:SurfaceRecipe|null=null,publicReroll=0,publicCueItem='',publicCueIndex=-1,publicCueRoll=-1,publicCueCache=publicVisualCue('',0);
   const themeFrame={id:0,amount:0};
   const modulationBus=createModulationBus();let modulationPlan:ModulationPlan|null=null;
@@ -1353,14 +1358,16 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(cue[2]===4)renderU.uRadius.value*=1-.65*sceneMix;
       if(cue[2]===3){renderU.uCenter.value.y-=1.4*sceneMix;renderU.uRadius.value*=1+.6*sceneMix;}
       renderU.uPrivateStage.value=1;renderU.uParticleState.value.set(frame.from,frame.to,frame.mix,frame.age);
-      if(story.title.toLowerCase().includes('cloud again')&&renderU.uRadius.value>1.05)renderU.uRadius.value=1.05;
+      if(story.title.toLowerCase().includes('cloud again')&&!f.forced&&renderU.uRadius.value>1.05)renderU.uRadius.value=1.05;
       renderU.uBackdrop.value.set(Math.min(1,frame.rain*(.925+.15*Math.min(1,nativeFeatures.energy))),frame.wind,0,reduced()?1:0);
-      renderU.uAtmosphere.value.set(frame.texture,nativeFeatures.energy,frame.void,t);
+      const forcedVoid=(config.row[5]??0)&1?currentDeviceLevel(3):0;
+      if(forcedVoid>.001){renderU.uParticleState.value.y=4;renderU.uParticleState.value.z=Math.max(frame.mix,forcedVoid);}
+      renderU.uAtmosphere.value.set(frame.texture,nativeFeatures.energy,Math.max(frame.void,forcedVoid),t);
       renderU.uParticleRain.value.x=0;renderU.uStorm.value.x=0;renderU.uSolar.value.set(0,0,0,0);
       // Legacy overrides remain aliases; no duplicate rain/void particle paths.
       if(currentDeviceLevel(2)>0)renderU.uBackdrop.value.x=Math.max(frame.rain,currentDeviceLevel(2));
       if(currentDeviceLevel(4)>0)renderU.uBackdrop.value.z=1;
-      renderU.uDevice.value.set(f.from===3||f.from===12?0:f.from,f.fromGain,f.to===3||f.to===12?0:f.to,f.toGain);
+      renderU.uDevice.value.set(f.from===3?0:f.from,f.fromGain,f.to===3?0:f.to,f.toGain);
     }else{renderU.uSynth.value.w=0;renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);}
     if(story?.particleCues){renderU.uOutflow.value[0].x=0;renderU.uOutflowB.value[0].x=0;}
     if(story?.worldView){renderU.uRadius.value*=story.worldView[0];renderU.uStarDensity.value=story.worldView[1];}else renderU.uStarDensity.value=1;
@@ -1404,12 +1411,12 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }
     commitControls(dt);applyDevices();applyAlbumLight();
     const snap=bridge.getSnapshot();
-    const moment=story?.colourMoments?.[sectionLookFrame.index]??0;renderU.uColourMoment.value=moment?1:0;
-    themeAt(story?.albumArc?story.themes:undefined,story?.sections??[],snap.positionSec,themeFrame);
-    renderU.uTheme.value.set(themeFrame.id,reduced()?0:themeFrame.amount,reduced()?0:snap.positionSec,story?.intensity??1);
-    if(themeFrame.id&&themeFrame.amount){const signature=THEME_SIGNATURES[themeFrame.id-1],colours=themeColours[themeFrame.id-1],amount=signature.mix*themeFrame.amount;renderU.uAccent.value.lerp(colours[0],amount);renderU.uAccent2.value.lerp(colours[1],amount);for(let i=0;i<4;i++)renderU.uParticlePalette.value[i].lerp(colours[Math.floor(i/2)],amount);renderU.uColourMoment.value=1;}
+    const moment=story?.colourMoments?.[sectionLookFrame.index]??0;renderU.uColourMoment.value=moment;
+    themeAt(story?.albumArc?story.themes:undefined,story?.sections??emptyThemeSections,snap.positionSec,themeFrame);
+    renderU.uTheme.value.set(themeFrame.id,reduced()?0:themeFrame.amount*(.6+.4*(story?.intensity??1)),reduced()?0:snap.positionSec,story?.intensity??1);
+    if(themeFrame.id&&themeFrame.amount){const signature=THEME_SIGNATURES[themeFrame.id-1],colours=themeColours[themeFrame.id-1],amount=signature.mix*themeFrame.amount*(.6+.4*(story?.intensity??1));renderU.uAccent.value.lerp(colours[0],amount);renderU.uAccent2.value.lerp(colours[1],amount);for(let i=0;i<4;i++)renderU.uParticlePalette.value[i].lerp(colours[Math.floor(i/2)],amount);renderU.uColourMoment.value=1;}
     if(host?.dataset.publicVisuals==='shuffle'&&!story?.albumArc&&isListeningSurface(snap.ui,snap.route)&&snap.itemId){
-      const index=story?storyboardAt(story,snap.positionSec).section:Math.floor(snap.positionSec/45);if(snap.itemId!==publicCueItem||index!==publicCueIndex||publicReroll!==publicCueRoll){publicCueItem=snap.itemId;publicCueIndex=index;publicCueRoll=publicReroll;publicCueCache=publicVisualCue(snap.itemId,index,publicReroll);}const cue=publicCueCache,r=cue.surface;
+      const index=story?storyboardAt(story,snap.positionSec).section:Math.floor(snap.positionSec/45);if(snap.itemId!==publicCueItem)publicReroll=0;if(snap.itemId!==publicCueItem||index!==publicCueIndex||publicReroll!==publicCueRoll){publicCueItem=snap.itemId;publicCueIndex=index;publicCueRoll=publicReroll;publicCueCache=publicVisualCue(snap.itemId,index,publicReroll);}const cue=publicCueCache,r=cue.surface;
       renderU.uSynth.value.set(r[0],r[1],r[5],1);renderU.uSynthParams.value.set(r[2],r[3],r[4],0);renderU.uParticleState.value.set(cue.state,cue.state,1,6);renderU.uBackdrop.value.set(cue.rain,.1,0,reduced()?1:0);
       // Public subset has no themes, void, embers, rising or off-planet scenes.
       renderU.uPrivateStage.value=1;renderU.uMusicScene.value.set(0,0,0,0);renderU.uAtmosphere.value.set(1,nativeFeatures.energy,0,snap.positionSec);
@@ -1417,7 +1424,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }
     if(surfacePreview){const r=surfacePreview;renderU.uSynth.value.set(r[0],r[1],r[5],1);renderU.uSynthParams.value.set(r[2],r[3],r[4],0);renderU.uPrivateStage.value=1;renderU.uAtmosphere.value.set(5,.3,0,performance.now()/1000);}
 
-    if(story?.particleCues&&!mobile)built.setQuality(Math.min(governor.quality,.4));
+    if(import.meta.env.DEV&&atmospherePreview!==null){renderU.uPrivateStage.value=1;renderU.uAtmosphere.value.x=atmospherePreview;}
+    renderU.uRainDropSize.value=1;
+    if(import.meta.env.DEV&&backdropPreview){renderU.uBackdrop.value.set(backdropPreview.amount,backdropPreview.wind,backdropPreview.snow?1:0,reduced()?1:0);renderU.uRainDropSize.value=backdropPreview.size;renderU.uRainLab.value[0].x=0;renderU.uRainLabB.value[0].x=0;}
+    if(story?.particleCues&&!mobile)built.setQuality(Math.min(governor.quality,.3));
     built.render(dt);
     if(import.meta.env.DEV&&document.getElementById('locator-timing')){
       const native=bridge.getSnapshot();
@@ -1790,6 +1800,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     },
     continuityVertex(source){built.probeVertex(source);},
     jumpCapture,
+    async probePass(kind,rain){if(!import.meta.env.DEV)return null;const previous=renderU.uBackdrop.value.x;if(rain!==undefined)renderU.uBackdrop.value.x=rain;try{return await built.probePass(kind);}finally{renderU.uBackdrop.value.x=previous;}},
     continuityFrame(settings){
       if(!import.meta.env.DEV)throw Error('Development-only probe');
       manualContinuity=true;cancelAnimationFrame(frame);frame=0;manualNow+=settings.dt*1000;
@@ -1857,6 +1868,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     },
     params: () => params,
     refreshMusicData,
+    setAtmosphereTechnique(technique){if(import.meta.env.DEV&&(technique===null||Number.isInteger(technique)&&technique>=0&&technique<7)){atmospherePreview=technique;schedule();}},
+    previewBackdrop(value){if(import.meta.env.DEV&&(value===null||[value.amount,value.wind,value.size].every(Number.isFinite)&&value.amount>=0&&value.amount<=1&&value.wind>=0&&value.wind<=1&&value.size>=.4&&value.size<=2&&typeof value.snow==='boolean')){backdropPreview=value;schedule();}},
     setSurfaceRecipe(recipe){if(import.meta.env.DEV&&(recipe===null||validSurfaceRecipe(recipe))){surfacePreview=recipe;schedule();}},
     setSeed(seed) {
       requestHandoff();

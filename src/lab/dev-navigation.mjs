@@ -1,5 +1,5 @@
 export const devLinks = [['Worksheet','/worksheet'],['Storyboard','/lab/storyboard'],['Writing','/writing']];
-export const toolLinks = [['Weather','/lab/weather'],['Sky','/sky'],['Faces','/lab/faces'],['Photo review','/photo-review'],['Cues','/cues'],['Stage lab','/lab'],['Studio versions','/studio']];
+export const toolLinks = [['Weather','/lab/weather'],['Soft surfaces','/lab/surfaces'],['Sky','/sky'],['Faces','/lab/faces'],['Photo review','/photo-review'],['Cues','/cues'],['Stage lab','/lab'],['Studio versions','/studio']];
 
 export const albumSlug = (name) => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
