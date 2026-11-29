@@ -1314,7 +1314,7 @@ void main(){
   vec3 ringColour=beautyTint(max(mix(uAccent,uAccent2,.4),vec3(.09)),uBeauty.w);
   float ringLine=exp(-pow((r-1.)/max(.007,px*2.),2.));
   atmo=mix(atmo,ringColour*ringLine*.65,empty)*(1.-.15*heavy);
-  if(uSynth.w>.5){float pattern=synthField(vec3(d,n.z),uAtmosphere.w,uModulation.y);vec3 tone=mix(uAccent,uAccent2,pattern);body=mix(body,body*.55+tone*(.035+.19*pattern)*(.35+.65*lam),uSynth.z);}
+  if(uSynth.w>.5){float pattern=synthField(vec3(d,n.z),uAtmosphere.w,uModulation.y);vec3 tone=mix(uAccent,uAccent2,pattern);tone.r+=uSynthParams.z*(pattern-.5)*.04;body=mix(body,body*.55+tone*(.035+.19*pattern)*(.35+.65*lam),uSynth.z);}
   body*=sceneVisibility(p);atmo*=sceneVisibility(p);
   body*=1.+.025*uModulation.w;
   vec3 col = (body * inside + atmo) * uDim;
@@ -1565,7 +1565,7 @@ export function buildScene(
   let waveWidth=1,waveHeight=1;
   let bloomEnabled = !mobile;
   const historyA=new WebGLRenderTarget(1,1,{type:UnsignedByteType,depthBuffer:false}),historyB=historyA.clone();
-  let historyRead=historyA,historyWrite=historyB,historyReady=false,lastHistoryTime=-1;
+  let historyRead=historyA,historyWrite=historyB,historyReady=false,lastHistoryTime=-1,lastHistorySeed=-1;
   const bloomA = mobile ? null : new WebGLRenderTarget(1,1,{type:UnsignedByteType,depthBuffer:false});
   const bloomB = bloomA?.clone() || null;
   const bloomMaterial = new ShaderMaterial({uniforms:{tInput:{value:target.texture},uStep:{value:new Vector2(1,0)},uThreshold:{value:.42}},vertexShader:QUAD_VERTEX,fragmentShader:BLOOM_FRAGMENT,depthTest:false,depthWrite:false,toneMapped:false});
@@ -1723,7 +1723,7 @@ export function buildScene(
         renderer.setRenderTarget(bloomB);renderer.render(bloomScene,camera);
       }
       const nativeTime=uniforms.uAtmosphere.value.w,historyEnabled=uniforms.uMotion.value>.001&&uniforms.uSynth.value.w>.5&&(Math.abs(uniforms.uSynth.value.x-1.)<.1||Math.abs(uniforms.uMusicScene.value.w-5.)<.1);
-      if(nativeTime<lastHistoryTime||nativeTime-lastHistoryTime>.25)historyReady=false;
+      if(nativeTime<lastHistoryTime||nativeTime-lastHistoryTime>.25||uniforms.uSynth.value.y!==lastHistorySeed)historyReady=false;lastHistorySeed=uniforms.uSynth.value.y;
       composite.uniforms.tHistory.value=historyRead.texture;composite.uniforms.uHistoryMix.value=historyEnabled&&historyReady?.28:0;
       if(historyEnabled){renderer.setRenderTarget(historyWrite);renderer.render(post,camera);}
       renderer.setRenderTarget(null);renderer.render(post,camera);

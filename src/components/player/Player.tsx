@@ -219,6 +219,7 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
       {track && (
         <OrbitPlayhead onWake={wakeHud} id={track.id} storyboardUrl={track.storyboardUrl} value={shown} max={duration} onPreview={setPreview} onCommit={seek} />
       )}
+      {typeof document!=='undefined'&&document.getElementById('stage')?.dataset.publicVisuals==='shuffle'&&!track?.id.startsWith('local:')&&<button onClick={()=>document.dispatchEvent(new Event('stage:reroll-public'))}>New visuals</button>}
       <p class="focus-track-announcement sr-only" aria-live="polite">
         {track?.title ?? idleFeatured?.title ?? "rdeluna"}
         {chapter ? ` · ${chapter.artist} — ${chapter.title}` : track ? ` · ${track.artist}` : ""}

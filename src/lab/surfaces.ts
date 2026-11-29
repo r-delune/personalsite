@@ -1,0 +1,6 @@
+import {initStage} from '../components/stage/runtime';import {surfaceRecipe,type SurfaceRecipe} from '../components/stage/surface-synth';
+const stage=await initStage(),input=<T extends HTMLElement>(id:string)=>document.getElementById(id) as T;let recipe:SurfaceRecipe=surfaceRecipe('lab',0,26);
+function update(){const seed=Number(input<HTMLInputElement>('seed').value);recipe=surfaceRecipe('lab',0,seed);recipe[0]=Number(input<HTMLSelectElement>('layer').value);for(const [i,key]of ['scale','warp','bleed','strength'].entries())recipe[i+2]=Number(document.querySelector<HTMLInputElement>(`[data-param=${key}]`)!.value);stage?.setSurfaceRecipe(recipe);}
+for(const control of document.querySelectorAll('input,select'))control.addEventListener('input',update);
+input('random').onclick=()=>{input<HTMLInputElement>('seed').value=String(crypto.getRandomValues(new Uint32Array(1))[0]);input<HTMLSelectElement>('layer').value=String(Math.floor(Math.random()*8));update();};
+input('save').onclick=async()=>{const res=await fetch('/__lab/surface-presets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:input<HTMLInputElement>('name').value,recipe})});input('status').textContent=res.ok?'Preset saved on this Mac.':'Save failed. Check the preset name.';};update();

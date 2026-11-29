@@ -1,3 +1,4 @@
+import {surfacePresets} from './surface-server.mjs';
 import {weatherWorkbench} from '../../scripts/weather-workbench.mjs';
 import { weatherLocal, weatherPresets } from './weather-server.mjs';
 import {validSurfaceOverrides} from '../../scripts/surface-worlds.mjs';
@@ -75,6 +76,7 @@ export function stageLab() {
     hooks: {
       "astro:config:setup": ({ command, injectRoute }) => {
         if (command !== "dev") return;
+        injectRoute({ pattern: "/lab/surfaces", entrypoint: "./src/lab/surfaces.astro" });
         injectRoute({ pattern: "/lab/weather", entrypoint: "./src/lab/weather.astro" });
         injectRoute({ pattern: "/lab/faces", entrypoint: "./src/lab/faces.astro" });
         injectRoute({ pattern: "/lab", entrypoint: "./src/lab/lab.astro" });
@@ -93,6 +95,7 @@ export function stageLab() {
           )) {res.statusCode=403;return res.end('Face gallery is only available on your Mac.');}
           if ((/^\/lab\/weather(?:\/|$)/.test(url.pathname)||url.pathname.startsWith('/__lab/weather-'))&&!weatherLocal(req)){res.statusCode=403;return res.end('Weather lab is only available on your Mac.');}
           try {
+            if(url.pathname==='/__lab/surface-presets')return await surfacePresets(req,res);
             if(url.pathname==='/__lab/weather-workbench')return await weatherWorkbench(req,res,url);
             if(url.pathname==='/__lab/weather-presets')return await weatherPresets(req,res);
             if (req.method === "GET" && url.pathname === "/__lab/audio") {

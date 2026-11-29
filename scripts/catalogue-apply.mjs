@@ -33,6 +33,7 @@ export function validEdits(edits) {
   if (!edits || edits.version !== 1 || !Array.isArray(edits.albumOrder) || typeof edits.albums !== "object" || Array.isArray(edits.albums))
     return false;
   if (edits.albumOrder.some((name) => typeof name !== "string") || new Set(edits.albumOrder).size !== edits.albumOrder.length) return false;
+  if(edits.publicVisuals!==undefined&&!['classic','shuffle'].includes(edits.publicVisuals))return false;
   if (edits.siteDefault !== undefined && !["on", "off"].includes(edits.siteDefault)) return false;
   for (const key of ["published", "nameOnly"])
     if (edits[key] !== undefined && !(Array.isArray(edits[key]) && edits[key].every(Number.isInteger))) return false;

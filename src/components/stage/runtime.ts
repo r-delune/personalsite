@@ -213,7 +213,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const arcFrame=createArcFrame(),ladderEnabled=query.get('ladder')!=='0';
   const composition:CompositionInput={arc:arcFrame,persistent:{authoredPalette:null,fixedCamera:false,cx:0,cy:0,radius:1},phases:{spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0},transients:{textCalm:0,hit:createHitFrame(),hitPresence:0,reduced:false,rippleStrength:0,rippleAngle:0,sparkleBase:params.sparkle,surfaceLight:0},director:createDirectorContribution()};
   const nativePhases={spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0};
-  let surfacePreview:SurfaceRecipe|null=null,publicReroll=0;
+  let surfacePreview:SurfaceRecipe|null=null,publicReroll=0,publicCueItem='',publicCueIndex=-1,publicCueRoll=-1,publicCueCache=publicVisualCue('',0);
   const modulationBus=createModulationBus();let modulationPlan:ModulationPlan|null=null;
   let motionTimeline:MotionTimeline|null=null;
   let outgoingPlanVersion=0, outgoingTime=0, renderedTime=0;
@@ -1400,7 +1400,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     commitControls(dt);applyDevices();applyAlbumLight();
     const snap=bridge.getSnapshot();
     if(host?.dataset.publicVisuals==='shuffle'&&!story?.albumArc&&isListeningSurface(snap.ui,snap.route)&&snap.itemId){
-      const index=story?storyboardAt(story,snap.positionSec).section:Math.floor(snap.positionSec/45),cue=publicVisualCue(snap.itemId,index,publicReroll),r=cue.surface;
+      const index=story?storyboardAt(story,snap.positionSec).section:Math.floor(snap.positionSec/45);if(snap.itemId!==publicCueItem||index!==publicCueIndex||publicReroll!==publicCueRoll){publicCueItem=snap.itemId;publicCueIndex=index;publicCueRoll=publicReroll;publicCueCache=publicVisualCue(snap.itemId,index,publicReroll);}const cue=publicCueCache,r=cue.surface;
       renderU.uSynth.value.set(r[0],r[1],r[5],1);renderU.uSynthParams.value.set(r[2],r[3],r[4],0);renderU.uParticleState.value.set(cue.state,cue.state,1,6);renderU.uBackdrop.value.set(cue.rain,.1,0,reduced()?1:0);
       // Public subset has no themes, void, embers, rising or off-planet scenes.
       renderU.uPrivateStage.value=1;renderU.uMusicScene.value.set(0,0,0,0);renderU.uAtmosphere.value.set(1,nativeFeatures.energy,0,snap.positionSec);
