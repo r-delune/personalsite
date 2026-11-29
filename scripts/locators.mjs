@@ -7,8 +7,20 @@ const SECTION_WORDS=/\b(PEAK|BREAK|BEAUTY|DROP|BUILD|FADEOUT|SHIFT)\b/;
 const themeOf=name=>{const m=String(name).match(/\bTHEME([123])\b/);return m?Number(m[1]):0;};
 const stripMoment=name=>name.replace(/\b(HIT|THEME[123])\b/g,' ').replace(/\s+/g,' ').trim();
 const marked=item=>MARKERS.some(key=>item[key])||!!item.theme||!!item.hit;
+// Brian writes marker words in lowercase at the start of a locator ("drop", "break vocals enter",
+// "theme2 peak"). Leading marker words count in any case; elsewhere only CAPITALS count, so
+// "return to original beauty" or "final bells before break" stay plain labels.
+const LEAD=new Set([...MARKERS,'hit','theme1','theme2','theme3']);
+function capitaliseLead(name){
+  if(/^==/.test(name))return name; // explicit v1 grammar: capitals only
+  const prefix=name.match(/^(~\s*)?/)[0],tokens=name.slice(prefix.length).split(/(\s+)/);
+  for(let i=0;i<tokens.length;i+=2){const word=tokens[i].toLowerCase().replace(/[^a-z0-9]/g,'');if(!LEAD.has(word))break;tokens[i]=tokens[i].toUpperCase();}
+  return prefix+tokens.join('');
+}
+const END_NAME=/^(the\s+)?(end|ends|song finished)$/i;
 export function parseLocator(raw) {
-  const name=String(raw.name??'').split('#')[0].trim(),item={t:raw.t??raw.seconds,beats:raw.beats??raw.quarterNotes,kind:'ignored',name};
+  const written=String(raw.name??'').split('#')[0].trim(),name=capitaliseLead(written),item={t:raw.t??raw.seconds,beats:raw.beats??raw.quarterNotes,kind:'ignored',name:written};
+  if(END_NAME.test(written)){item.kind='end';item.endMarker=true;return {item,errors:[]};}
   const errors=[];
   if(/^==(?:\s|$)/.test(name)) {
     item.kind='major';const tokens=name.slice(2).trim().split(/\s+/).filter(Boolean),words=[];
@@ -20,13 +32,13 @@ export function parseLocator(raw) {
     item.name=words.join(' ');
   } else if(/^~/.test(name)){item.kind='minor';item.name=name.slice(1).trim();}
   else if(/\bHIT\b/.test(name)&&!SECTION_WORDS.test(name)){item.kind='hit';item.name=name;}
-  else if(/^peak$/i.test(name)){item.kind='major';item.plain=true;}
-  else if(/^break$/i.test(name)){item.kind='major';item.plain=true;}
+  else if(/^peak$/i.test(name)){item.kind='major';item.plain=true;item.name=name;}
+  else if(/^break$/i.test(name)){item.kind='major';item.plain=true;item.name=name;}
   else if(/^@(arc|sig)(?:\s|$)/i.test(name)) {
     const [,kind,value='']=name.match(/^@(arc|sig)\s*(.*)$/i);item.kind=kind.toLowerCase();item.name=value.toLowerCase();
     if(!(item.kind==='arc'?ARCS:SIGS).includes(item.name))errors.push(`Unknown @${item.kind}: ${value}`);
   }
-  else if(name&&!/^[@~]/.test(name)){item.kind='major';item.plain=true;}
+  else if(name&&!/^[@~]/.test(name)){item.kind='major';item.plain=true;item.name=name;}
   // A minor carrying HIT becomes a hit; minors and hits may carry a theme.
   if(item.kind==='minor'&&/\bHIT\b/.test(item.name))item.kind='hit';
   if(['minor','hit','major'].includes(item.kind)){const theme=themeOf(item.name);if(theme)item.theme=theme;if(item.kind==='hit')item.hit=true;}
@@ -34,8 +46,10 @@ export function parseLocator(raw) {
   if(item.kind==='major'){
     item.hit=/\bHIT\b/.test(item.name);
     for(const key of MARKERS){item[key]=new RegExp('\\b'+key.toUpperCase()+'\\b').test(item.name);}
-    item.name=stripMoment(item.name.replace(/\b(PEAK|BREAK|BEAUTY|DROP|BUILD|FADEOUT|SHIFT)\b/g,' ')).replace(/\s+/g,' ').trim();
-    if(item.name!==name.replace(/^==\s*/,''))item.label=name.replace(/^==\s*/,'');
+    item.name=stripMoment(item.name.replace(/\b(PEAK|BREAK|BEAUTY|DROP|BUILD|FADEOUT|SHIFT)\b/g,' ')).replace(/\s+/g,' ').trim().replace(/^[\s:;,.\-\]\[)(]+|[\s:;,.\-\]\[)(]+$/g,'');
+    if(item.name!==written.replace(/^==\s*/,''))item.label=written.replace(/^==\s*/,'');
+    // A PEAK written in lowercase at the start gives way to one written in capitals.
+    if(item.peak&&!/\bPEAK\b/.test(written))item.softPeak=true;
     // Explicit intensities may precede a marker; parse after stripping markers.
     if(!item.plain&&/(?:^|\s)[+-]?\d+$/.test(item.name)){const words=item.name.split(' ');item.intensity=Number(words.pop());item.name=words.join(' ');if(item.intensity<1||item.intensity>5)errors.push('Intensity must be 1–5');}
   }
@@ -61,9 +75,12 @@ export function parseLocators(raw,duration=Infinity) {
     }
     previous=item;
   }
+  // A locator after the render ends (notes past the outro, or a render shorter than the set) is ignored, not fatal.
+  for(const x of items)if(!['ignored','end'].includes(x.kind)&&!discarded.has(x)&&Number.isFinite(x.t)&&Number.isFinite(duration)&&x.t>=duration){discarded.add(x);warnings.push(`Locator after the render ends ignored: ${x.label??x.name} at ${x.t.toFixed(1)} s`);}
   const active=items.filter(x=>!['ignored','end'].includes(x.kind)&&!discarded.has(x));
-  if(active.some(x=>!Number.isFinite(x.t)||x.t<0||x.t>=duration))errors.push('Locator outside render');
-  const majors=active.filter(x=>x.kind==='major'),peaks=active.filter(x=>x.kind==='peak'||x.peak);
+  if(active.some(x=>!Number.isFinite(x.t)||x.t<0))errors.push('Locator outside render');
+  const majors=active.filter(x=>x.kind==='major');let peaks=active.filter(x=>x.kind==='peak'||x.peak);
+  if(peaks.length>1&&peaks.some(p=>!p.softPeak)){for(const p of peaks)if(p.softPeak){p.peak=false;warnings.push(`Lowercase peak ignored (a PEAK in capitals wins): ${p.label??p.name}`);}peaks=peaks.filter(p=>p.peak||p.kind==='peak');}
   if(peaks.length>1)errors.push('More than one PEAK');
   if(!peaks.length)warnings.push('No PEAK; inferred from score');
   for(let i=1;i<majors.length;i++){const d=majors[i].t-majors[i-1].t;if(d<4&&!(marked(majors[i])&&marked(majors[i-1])))errors.push('Majors within 4 s');else if(d<15)warnings.push('Majors closer than 15 s');}

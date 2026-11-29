@@ -2,6 +2,14 @@
 
 Newest first. Each entry records the decision, who made it and why. Changing a **[LOCKED]** item in `SPEC.md` requires a new entry here that Brian has approved.
 
+## Lowercase locators, colour moments and private story budget (29 November 2026)
+
+| ID | Date | Decision | Basis | Consequence |
+| --- | --- | --- | --- | --- |
+| D-154 | 2026-11-29 | **PROPOSED — Brian's review pending.** Private Vũ stories (`privateWeatherStory`) may reach 8 KiB (`PRIVATE_STORY_BYTES`); compaction still aims for 6 KiB first. Public storyboards and analysis bundles stay at 6 KiB. | Atlya, AiMB and Sa Pa now have 13 to 17 locator sections; fully packed they were 6.4 to 6.9 KiB. Nothing at runtime depends on 6 KiB. | Section looks are never dropped to meet the budget. |
+| D-153 | 2026-11-29 | **PROPOSED — Brian's review pending.** BEAUTY sections use a rose-gold palette (`beauty`); the PEAK section a brighter, more open one (`peak`). Both still start from the track's world. | Brian could not see a colour change at BEAUTY or PEAK. The previous shifts were 0 (peak) and 0.05 of a hue turn (beauty). | Plan 42 Part A checks overrides don't wash the moments out. |
+| D-152 | 2026-11-29 | **PROPOSED — implemented.** Leading marker words count in any case; capitals count anywhere; a capital `PEAK` beats a lowercase `peak`; `end` / `ends` / `song finished` end a track; locators after the render ends are ignored with a warning. Update Vũ is render-led. | Brian writes locators in lowercase. | Fixture `tests/fixtures/locator-grammar.json` covers the cases. |
+
 ## Dev tools and docs — plan 32 (27 November 2026)
 
 | ID | Date | Decision | Basis | Consequence |

@@ -1,6 +1,6 @@
 import { parseLocator, MARKERS } from './locators.mjs';
 
-export const locatorAnchorName=m=>m.name||MARKERS.filter(k=>m[k]).join(' ').toUpperCase();
+export const locatorAnchorName=m=>m.name||m.label||MARKERS.filter(k=>m[k]).join(' ').toUpperCase();
 
 export function normalizeAnchor(name) {
   const text = name.normalize('NFKC').trim();
@@ -14,7 +14,7 @@ export function reanchorCards(cards, majors, previous=[]) {
   const used=new Set(), results=new Array(cards.length);
   const assign=(index,marker,state)=>{
     used.add(marker);const card=cards[index];
-    results[index]={state,card,t:marker.t,anchor:{locator:locatorAnchorName(marker),fallbackT:marker.t}};
+    const locator=locatorAnchorName(marker).trim();results[index]={state,card,t:marker.t,anchor:{...(locator?{locator}:{}),fallbackT:marker.t}};
   };
   cards.forEach((card,index)=>{if(card.anchor.orphaned)results[index]={state:'orphaned',card,anchor:{...card.anchor}};});
   // Name + occurrence order handles repeated names without losing any cards.

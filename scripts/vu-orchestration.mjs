@@ -101,7 +101,7 @@ export async function albumScore({root=process.cwd(),apply=false,revision}={}){
   const {privateWeatherStory}=await import('./weather-workbench.mjs');
   const {validStoryboard}=await import('../src/components/stage/storyboard.ts');
   const {unpackPrivateStory}=await import('../src/components/stage/orchestration.ts');
-  for(const row of planned){const story=privateWeatherStory({...row,cards:row.proposal.doc.shotCards});if(Buffer.byteLength(JSON.stringify(story))>6144||!validStoryboard(unpackPrivateStory(story)))fail(`Invalid or oversized private score for ${row.title}`);}
+  for(const row of planned){const story=privateWeatherStory({...row,cards:row.proposal.doc.shotCards});if(Buffer.byteLength(JSON.stringify(story))>8192||!validStoryboard(unpackPrivateStory(story)))fail(`Invalid or oversized private score for ${row.title}`);}
   const writes=[...planned.filter(r=>r.proposal.changes.length).map(r=>({file:r.file,doc:r.proposal.doc,old:r.doc})),{file:join(root,'.local-tracks/authoring/album-vu.json'),doc:album,old:board.album}];
   const written=[];try{for(const item of writes){await atomicStoryboardWrite(item.file,item.doc);written.push(item);}}catch(error){for(const item of written.reverse())await atomicStoryboardWrite(item.file,item.old);throw error;}
   const {readLibrary,saveLibrary}=await import('./studio-library.mjs');const library=await readLibrary(root);

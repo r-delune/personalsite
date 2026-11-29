@@ -52,16 +52,16 @@ Finished plans live in `docs/codex-plans/`; historical reports live in `docs/arc
 
 ## Locator words for Vũ (Ableton)
 
-Capitals only, anywhere in a locator's name. Lowercase words are just part of the label.
+Write the words in any case at the start of a locator's name (`break with strings`, `beauty bell arrives`). In capitals they count anywhere in the name (`bells PEAK`). Lowercase words later in the name are just part of the label, so `cymbal back in drop` is a plain section. If a track has a lowercase `peak` and a capital `PEAK`, the capital one wins. A locator called `end`, `ends` or `song finished` marks the end. Locators after the render ends are ignored with a warning.
 
 | Word | What it does |
 |---|---|
 | any plain name | A new section; the visuals move up one step |
-| `PEAK` | The biggest moment. One per track |
+| `PEAK` | The biggest moment, one per track: the colours brighten and open up |
 | `BREAK` | A breakdown: strips back, then the next section returns higher |
 | `DROP` | A hard hit after a build (the section after a `BREAK` is a drop already) |
 | `BUILD` | A build-up: tightens and previews the next set-piece |
-| `BEAUTY` | An emotional moment: the planet turns warm, far particles go soft |
+| `BEAUTY` | An emotional moment: the colours turn rose gold, far particles go soft |
 | `FADEOUT` | Where the outro starts |
 | `SHIFT` | A change of scene without more energy (void, particle planet or digital surface) |
 | `HIT` | One moment, not a section: a full-strength shockwave exactly there |

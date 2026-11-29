@@ -71,7 +71,7 @@ export function validateCard(card) {
     card.note.length > 8000 ||
     !Number.isFinite(Date.parse(card.updatedAt))
   )
-    fail("Invalid shot card");
+    fail("Invalid shot card: "+JSON.stringify({anchor:card?.anchor,status:card?.status,source:card?.source,signature:card?.signature,rain:card?.rain,updatedAt:card?.updatedAt}));
   if (
     (card.rung !== undefined &&
       (!Number.isInteger(card.rung) || card.rung < 1 || card.rung > 5)) ||
@@ -370,7 +370,7 @@ export function proposeCards({
       story.arc.peak >= section.start && story.arc.peak < section.end;
     next.push({
       anchor: {
-        ...(major ? { locator: normalizeAnchor(major.name) } : {}),
+        ...(major && normalizeAnchor(locatorAnchorName(major)) ? { locator: normalizeAnchor(locatorAnchorName(major)) } : {}),
         fallbackT: section.start,
       },
       rung: section.rung,

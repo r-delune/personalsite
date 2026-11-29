@@ -49,7 +49,7 @@ export async function saveWeatherAuthoring(row,input,root=process.cwd()){
   const edited=editWeatherCards(doc,row.story.sections,input,row.majors);
   if(!edited.changes.length)return {revision:storyboardDigest(doc),changes:[],stale:false};
   const {privateWeatherStory}=await import('./weather-workbench.mjs');
-  if(Buffer.byteLength(JSON.stringify(privateWeatherStory({...row,cards:edited.doc.shotCards})))>6144)fail('Weather storyboard exceeds 6 KiB. Reduce overrides.');
+  if(Buffer.byteLength(JSON.stringify(privateWeatherStory({...row,cards:edited.doc.shotCards})))>8192)fail('Weather storyboard exceeds 8 KiB. Reduce overrides.');
   await atomicStoryboardWrite(row.file,edited.doc);
   const manifestFile=join(root,'.local-tracks/manifest.json');let manifest;try{manifest=await read(manifestFile);}catch(e){if(e.code!=='ENOENT')throw e;}
   const local=row.selected?.localId?.slice(6);if(local&&manifest?.entries[local]){manifest.entries[local].storyboardStale=true;await atomicStoryboardWrite(manifestFile,manifest);}

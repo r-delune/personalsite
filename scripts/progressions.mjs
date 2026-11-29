@@ -22,8 +22,16 @@ export function validateProgressions(input){
 function validateSettings(s,input){if(!s||!input.progressions[s.progression]||!Number.isInteger(s.maxStage)||s.maxStage<1||s.maxStage>5||typeof s.reverse!=='boolean'||s.startStage!==undefined&&(!Number.isInteger(s.startStage)||s.startStage<1||s.startStage>s.maxStage)||s.shape!==undefined&&!SHAPES.includes(s.shape)||s.palette!==undefined&&!['cover','cover-held'].includes(s.palette))throw Error('Invalid track progression settings');}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 /** Rotate only the cover's tones; never invent a separate fixed palette. */
+// BEAUTY pulls both tones towards rose gold; PEAK brightens and opens the second tone away from the first.
+function moment(c,h,family,i,held){
+ const cap=held?.78:.9;
+ if(family==='beauty'){c.lerp(new Color(i===1?'#f2c49a':'#d9825e'),.55);const w=c.getHSL({h:0,s:0,l:0},SRGBColorSpace);c.setHSL(w.h,Math.min(cap,Math.max(.45,w.s)),clamp(w.l+.04,.3,.8),SRGBColorSpace);}
+ else c.setHSL((h.h+(i===1?.12:0)+1)%1,Math.min(cap,Math.max(.55,h.s*1.25)),clamp(h.l+.12,.32,.82),SRGBColorSpace);
+ return '#'+c.getHexString(SRGBColorSpace);
+}
 export function progressionPalette(cover,family,held=false){
- return cover.map(hex=>{
+ return cover.map((hex,i)=>{
+  if(family==='beauty'||family==='peak'){const c=new Color(hex);return moment(c,c.getHSL({h:0,s:0,l:0},SRGBColorSpace),family,i,held);}
   const c=new Color(hex),h=c.getHSL({h:0,s:0,l:0},SRGBColorSpace);
   // Plan 40 H: cycles stay inside the track's colour world (at most about ±25° of hue).
   const shift={cool:-.06,warm:.05,amber:.069,flip:.5}[family]??0;
@@ -109,6 +117,7 @@ export function resolveProgression({majors=[],minors=[],duration,energy=[],progr
    const camera=look.camera;Object.assign(look,progression.beauty);look.camera=['far','mid','close'][Math.min(2,['far','mid','close'].indexOf(camera)+(progression.beauty.cameraStep??0))];if(role==='stage'||override==='beauty')role='beauty';
   }
   // The colour flip happens in one run of sections per track at most.
+  if(role==='beauty'||s.beauty||override==='beauty')look.palette='beauty';else if(role==='peak')look.palette='peak';
   if(look.palette==='flip'){if(flipDone&&!flipOpen)look.palette='cool';else flipOpen=true;}else if(flipOpen){flipOpen=false;flipDone=true;}
   const card=compileLook(look,cover,settings.palette??progression.palette);
   if(previous&&difference(previous,card)<2){card.orchestration.lead=previous.orchestration.lead==='key'?'air':'key';card.weather.mist=!previous.weather.mist;card.weather.overrides.mist=card.weather.mist?.3:0;}
@@ -137,7 +146,7 @@ export function planProgression(row,input){
   if(old&&(old.status!=='draft'||['manual','edited'].includes(old.source))){protectedSections.push(s.t);continue;}
   // The album's ceiling for this position: the PEAK reaches it, nothing else exceeds it.
   const {pose,palette,orchestration,weather,rain,backlight}=s,rung=s.role==='peak'?cap:Math.min(s.rung,cap);
-  const next={...old,anchor:placed[i]?.anchor??{fallbackT:s.t,...(s.section?{locator:normalizeAnchor(s.section)}:{})},rung,pose,palette,orchestration,weather,rain,backlight,signature:s.role==='peak',note:old?.note??'',status:'draft',source:'progression',updatedAt:old?.updatedAt??'2026-11-29T00:00:00.000Z',progression:{id:settings.progression,stage:s.stage,role:s.role,...(old?.progression?.override!==undefined?{override:old.progression.override}:{}),flip:s.flip,build:s.build,hit:s.hit,signature:s.signature,rising:s.rising,daylight:s.daylight,eye:s.eye}};
+  const next={...old,anchor:placed[i]?.anchor??{fallbackT:s.t,...(s.section&&normalizeAnchor(s.section)?{locator:normalizeAnchor(s.section)}:{})},rung,pose,palette,orchestration,weather,rain,backlight,signature:s.role==='peak',note:old?.note??'',status:'draft',source:'progression',updatedAt:old?.updatedAt??'2026-11-29T00:00:00.000Z',progression:{id:settings.progression,stage:s.stage,role:s.role,...(old?.progression?.override!==undefined?{override:old.progression.override}:{}),flip:s.flip,build:s.build,hit:s.hit,signature:s.signature,rising:s.rising,daylight:s.daylight,eye:s.eye}};
   delete next.surface;delete next.texture;
   // Orphans are never reused or deleted. Notes are copied byte-for-byte.
   validateCard(next);if(index>=0)cards[index]=next;else cards.push(next);
@@ -162,8 +171,8 @@ export async function rebuildProgressions({root=process.cwd(),write=false,id,set
   if(override){if(rows.length!==1)throw Error('Choose a track for the override');rows=rows.map(row=>overrideProgressionCard(row,override));}
   const tracks=rows.map(row=>({row,plan:planProgression(row,input)}));
   // Validate all private projections before any write.
-  const {privateWeatherStory}=await import('./weather-workbench.mjs');const {validStoryboard}=await import('../src/components/stage/storyboard.ts');
-  for(const {row,plan} of tracks){const story=privateWeatherStory({...row,cards:plan.doc.shotCards});if(!validStoryboard(story)||Buffer.byteLength(JSON.stringify(story))>6144)throw Error(`Invalid or oversized progression story for ${row.title}`);}
+  const {privateWeatherStory,PRIVATE_STORY_BYTES}=await import('./weather-workbench.mjs');const {validStoryboard}=await import('../src/components/stage/storyboard.ts');
+  for(const {row,plan} of tracks){const story=privateWeatherStory({...row,cards:plan.doc.shotCards});{const bytes=Buffer.byteLength(JSON.stringify(story)),valid=validStoryboard(story);if(!valid||bytes>PRIVATE_STORY_BYTES)throw Error(`${valid?"Oversized":"Invalid"} progression story for ${row.title} (${bytes} bytes, ${plan.doc.shotCards.length} cards)`);}}
   if(write){
    for(const {row,plan} of tracks)if(plan.changes.length||override)await atomicStoryboardWrite(row.file,plan.doc);
    if(settings)await atomicStoryboardWrite(file,input);

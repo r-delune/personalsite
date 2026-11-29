@@ -281,23 +281,24 @@
     "input": "peak: arp arrives",
     "expected": {
       "kind": "major",
-      "name": "peak: arp arrives",
-      "peak": false,
+      "name": "arp arrives",
+      "peak": true,
       "break": false,
       "beauty": false,
       "drop": false,
       "build": false,
-      "fadeout": false
+      "fadeout": false,
+      "softPeak": true
     }
   },
   {
     "input": "beauty bell arrives",
     "expected": {
       "kind": "major",
-      "name": "beauty bell arrives",
+      "name": "bell arrives",
       "peak": false,
       "break": false,
-      "beauty": false,
+      "beauty": true,
       "drop": false,
       "build": false,
       "fadeout": false
@@ -307,9 +308,9 @@
     "input": "break ~ gets easier",
     "expected": {
       "kind": "major",
-      "name": "break ~ gets easier",
+      "name": "~ gets easier",
       "peak": false,
-      "break": false,
+      "break": true,
       "beauty": false,
       "drop": false,
       "build": false,
@@ -408,23 +409,10 @@
     }
   },
   {
-    "input": "SONG FINISHED",
-    "expected": {
-      "kind": "major",
-      "name": "SONG FINISHED",
-      "peak": false,
-      "break": false,
-      "beauty": false,
-      "drop": false,
-      "build": false,
-      "fadeout": false
-    }
-  },
-  {
     "input": "PEAK:",
     "expected": {
       "kind": "major",
-      "name": ":",
+      "name": "",
       "peak": true,
       "break": false,
       "beauty": false,
@@ -437,7 +425,7 @@
     "input": "(BREAK)",
     "expected": {
       "kind": "major",
-      "name": "( )",
+      "name": "",
       "peak": false,
       "break": true,
       "beauty": false,
@@ -492,7 +480,7 @@
     "input": "drop DROP THEME3",
     "expected": {
       "kind": "major",
-      "name": "drop",
+      "name": "",
       "drop": true,
       "theme": 3
     }
@@ -500,16 +488,70 @@
   {
     "input": "hit the road",
     "expected": {
-      "kind": "major",
-      "name": "hit the road",
-      "hit": false
+      "kind": "hit",
+      "name": "the road",
+      "hit": true
     }
   },
   {
     "input": "theme1 lowercase",
     "expected": {
       "kind": "major",
-      "name": "theme1 lowercase"
+      "name": "lowercase",
+      "theme": 1
+    }
+  },
+  {
+    "input": "drop cymbal comes in",
+    "expected": {
+      "kind": "major",
+      "name": "cymbal comes in",
+      "drop": true
+    }
+  },
+  {
+    "input": "break vocals enter",
+    "expected": {
+      "kind": "major",
+      "name": "vocals enter",
+      "break": true
+    }
+  },
+  {
+    "input": "theme2 peak",
+    "expected": {
+      "kind": "major",
+      "name": "",
+      "theme": 2,
+      "peak": true
+    }
+  },
+  {
+    "input": "return to original beauty",
+    "expected": {
+      "kind": "major",
+      "name": "return to original beauty",
+      "beauty": false
+    }
+  },
+  {
+    "input": "final bells before break",
+    "expected": {
+      "kind": "major",
+      "name": "final bells before break",
+      "break": false
+    }
+  },
+  {
+    "input": "end",
+    "expected": {
+      "kind": "end"
+    }
+  },
+  {
+    "input": "SONG FINISHED",
+    "expected": {
+      "kind": "end"
     }
   }
 ]

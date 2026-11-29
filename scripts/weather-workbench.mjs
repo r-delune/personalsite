@@ -43,6 +43,8 @@ export function weatherTimeline(row){
  const placements=cardPlacements(row.cards,row.majors,row.story.sections.at(-1).end);
  const timeline=[];let previous=null;for(const s of row.story.sections){const value=placements.find(p=>p.active&&Math.abs(p.t-s.start)<.01)?.card.weather??null;if(JSON.stringify(settingsFromCard(value))!==JSON.stringify(settingsFromCard(previous)))timeline.push({at:s.start,value});previous=value;}return timeline;
 }
+/** Private Vũ stories aim for 6 KiB but may reach 8 KiB when a track has many locator sections. */
+export const PRIVATE_STORY_BYTES=8192;
 export function privateWeatherStory(row){
  const base=structuredClone(row.story),peak=cardPlacements(row.cards,row.majors,row.duration??base.sections.at(-1).end).find(p=>p.active&&p.card.signature);
  if(peak&&row.structure?.peak==null){base.peakAt=peak.t;if(base.arc)base.arc.peak=peak.t;}
@@ -58,7 +60,7 @@ export function privateWeatherStory(row){
   events.push({time:at,at,source:'edited',minor:false,kind:build?'turn':'arrival',strength:row.settings?.peak==='full'?.65:.4,band:'low',from:'low',...(build?{lead:7}:{})});previousEvent=at;
  }
  if(events.length){story.markers=[...(story.markers||[]),...events.filter(e=>!story.markers?.some(m=>Math.abs(m.at-e.at)<2))].sort((a,b)=>a.at-b.at);}
- const generated=cardPlacements(row.cards,row.majors,row.duration??base.sections.at(-1).end).filter(p=>p.active&&p.card.source==='progression');
+ const generated=cardPlacements(row.cards,row.majors,row.duration??base.sections.at(-1).end).filter(p=>p.active&&p.card.source==='progression').sort((a,b)=>a.t-b.t);
  if(generated.length){
    story.progressionLooks=true;
    const peakCard=generated.find(p=>p.card.signature);
@@ -68,7 +70,7 @@ export function privateWeatherStory(row){
      const next=generated[index+1];
      if(p.card.progression.build&&next){
        const marker=story.markers?.find(m=>!m.minor&&Math.abs(m.at-next.t)<.01);
-       const build={time:next.t,at:next.t,source:'edited',minor:false,kind:'arrival',strength:next.card.progression.hit||.15,band:'mid',from:'mid',lead:Math.min(40,next.t-p.t)};
+       const build={time:next.t,at:next.t,source:'edited',minor:false,kind:'arrival',strength:next.card.progression.hit||.15,band:'mid',from:'mid',lead:Math.max(.5,Math.min(40,next.t-p.t))};
        if(marker)Object.assign(marker,build);else{story.markers??=[];story.markers.push(build);story.markers.sort((a,b)=>a.at-b.at);}
      }
      if(!p.card.progression.hit||p.t===0)continue;
@@ -135,7 +137,7 @@ export async function weatherWorkbench(req,res,url,root=process.cwd()){
   if(!url.searchParams.has('id'))return res.end(JSON.stringify({songs:await weatherCatalogue(root)}));
   const row=await weatherRow(url.searchParams.get('id'),root);
   if(url.searchParams.get('story')==='1'){
-   const story=privateWeatherStory(row);if(Buffer.byteLength(JSON.stringify(story))>6144)throw Object.assign(Error('Weather storyboard exceeds 6 KiB. Reduce overrides.'),{status:422});
+   const story=privateWeatherStory(row);if(Buffer.byteLength(JSON.stringify(story))>PRIVATE_STORY_BYTES)throw Object.assign(Error('Weather storyboard exceeds 8 KiB. Reduce overrides.'),{status:422});
    return res.end(JSON.stringify(story));
   }
   return res.end(JSON.stringify(weatherView(row)));

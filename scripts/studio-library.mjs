@@ -173,6 +173,17 @@ export function newestMatchingRender(versions,project,selected){
  return {render:matching[0]??selected,matched:!!matching[0],warning:matching.length?'':'set newer than render, re-render',considered};
 }
 
+/** The version Brian means is the newest full render whose name matches a set in the
+ * project family: renders are deliberate, saves are not. Returns that render and its set. */
+export function renderLedChoice(versions,sets,project){
+ const stemOf=path=>normalize(String(path??'').split(/[\\/]/).at(-1).replace(/\.als$/i,''));
+ const bySet=new Map();for(const s of sets??[])if(s?.path)bySet.set(stemOf(s.path),s);
+ if(project?.path&&!bySet.has(stemOf(project.path)))bySet.set(stemOf(project.path),{path:project.path,mtimeMs:project.mtimeMs});
+ const hasFull=versions.some(v=>!v.missing&&v.duration>=120);
+ const usable=versions.filter(v=>!v.missing&&!v.relativePath?.split(/[\\/]/).some(p=>p.toLowerCase()==='backup')&&!(v.duration<90&&hasFull)).sort((a,b)=>b.mtimeMs-a.mtimeMs);
+ for(const v of usable){const set=bySet.get(normalize((v.title??v.relativePath).replace(/\.(mp3|wav|m4a|flac|ogg)$/i,'')));if(set)return {render:v,set};}
+ return null;
+}
 export function olderSetSavedLater(project,sets,render){
  const suffixed=path=>/[_ -](?:cm\d|safe|mycm|dn)/i.test(path?.split(/[\\/]/).at(-1)??'');
  return !!project&&!suffixed(project.path)&&sets.some(s=>suffixed(s.path))&&project.mtimeMs>(render?.mtimeMs??0);

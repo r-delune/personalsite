@@ -12,7 +12,7 @@ import { validateScore } from "../src/lib/visual-score.ts";
 import { validStoryboard } from "../src/components/stage/storyboard.ts";
 import { prepareJourney } from "../src/components/stage/journey.ts";
 import { validateAlbum, verifiedRain } from './album-storyboard.mjs';
-import {findAuthoring,verifyAuthoringSources,digest,writeAnalysisBundle} from './track-authoring.mjs';
+import {findAuthoring,verifyAuthoringSources,digest,writeAnalysisBundle,prepareAnalysisStory} from './track-authoring.mjs';
 
 const exec = promisify(execFile);
 const directory = process.env.LOCAL_TRACKS_DIR || loadEnv("development", process.cwd(), "LOCAL_TRACKS_DIR").LOCAL_TRACKS_DIR;
@@ -86,7 +86,9 @@ await Promise.all(Array.from({ length: 2 }, async () => {
         const palette=album?await paletteFromArt(join(process.cwd(),'public/artwork/optimized',album.slug+'.webp')):["#7d919e", "#a6a18b"];
         story = makeStoryboard({ ...track, boundariesSec: score.boundaries, boundariesSource: "detected", releaseSlug: track.group }, score, palette,{authoring,albumTrack});
         if(album)story.rainTexture=await verifiedRain();
-        if (!validStoryboard(story) || Buffer.byteLength(JSON.stringify(story)) + 1 >= 6144) throw new Error("Invalid or oversized storyboard");
+        // The budget applies to the packed bundle that is actually written, not the unpacked draft.
+        if (!validStoryboard(story)) throw new Error("Invalid storyboard");
+        if (Buffer.byteLength(JSON.stringify(prepareAnalysisStory(story))) + 1 >= 6144) throw new Error(`Oversized storyboard (${story.sections.length} sections)`);
         await prepareJourney(story);
         await writeAnalysisBundle(cache,key,{score,storyboard:story,peaks});
       }
