@@ -71,3 +71,9 @@ Device pools rotate on explicit DROP markers and sections following BREAK. Eligi
 Every section receives a far/mid/close camera target unless its device sets tiny/closeup. All current album crossings change camera or device; two gently alternating secondary controls (rim and atmosphere) supplement the existing progression variations. Device and particle-colour-mode overrides are stored on cards, pass revision checks and follow named locator reattachment. They do not delete notes or replace source selections.
 
 The private playback payload adds compact device tuples and a continuous, signed album device clock. Core section packing is lossless and keeps all nine stories below the existing 6 KiB cap. Authoring remains readable and unchanged by automatic assignment. B’s specified pool intentionally has no automatic void; it is available as an explicit override for a Kohnut interlude.
+
+## Part D — warm BEAUTY surface
+
+BEAUTY now applies a luminance-preserving warm tint at strength .7 to the solid surface and its surface grains, with matching atmosphere/particles. Warm cover tones are preferred; when the cover has none, gold and rose are used. Subsequent BEAUTY sections alternate tones. Native-time envelopes place 70% of the tint at the locator, settle over two seconds, and fade out over three seconds; reduced motion cuts. Void/tiny retain their picture, with warmth on the ring/particles rather than their body.
+
+The real Kohnut surface-centre comparison at 194.85 s changes mean display RGB from (59.44, 76.12, 67.81) to (77.38, 72.95, 51.68), with the same camera and timing. `uBeautyBody` is .7. Evidence: artifacts/devices/beauty-before.png, beauty-warm.png and beauty-check.json; no shader/page errors.

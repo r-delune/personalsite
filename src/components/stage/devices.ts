@@ -16,6 +16,8 @@ export function devicesAt(plan:ReturnType<typeof prepareDevices>,time:number,red
  let i=0;while(i+1<plan.length&&time>=plan[i+1].start-(reduced?0:plan[i+1].ease))i++;
  const s=plan[i],age=time-s.start,b=deviceBlend(age,s.ease,reduced);out.index=i;out.from=s.previous[0];out.fromGain=s.previous[1]*(1-b);out.to=s.row[0];out.toGain=s.row[1]*b;out.cameraFrom=s.previous[2];out.cameraTo=s.row[2];out.blend=b;out.mode=s.row[4];out.forced=!!((s.row[5]??0)&1);
  let physical=0;while(physical+1<plan.length&&time>=plan[physical+1].start)physical++;const p=plan[physical],t=Math.max(0,time-p.start);out.clock=p.offset+integrateRate(t,2,p.previousRate,p.rate);out.rate=reduced?0:p.previousRate+(p.rate-p.previousRate)*smooth(t/2);
- out.beautyTone=s.row[3];out.beautyPreviousTone=s.previous[3];out.beauty=out.beautyPrevious=0;return out;
+ let bi=0;while(bi+1<plan.length&&time>=plan[bi+1].start-(reduced?0:plan[bi+1].row[3]>=0||plan[bi].row[3]>=0?2:0))bi++;
+ const beauty=plan[bi],beautyAge=time-beauty.start,beautyMix=reduced?Number(beautyAge>=0):beautyAge<0?.7*smooth((beautyAge+2)/2):.7+.3*smooth(beautyAge/(beauty.row[3]>=0?2:3));
+ out.beautyTone=beauty.row[3];out.beautyPreviousTone=beauty.previous[3];out.beauty=beauty.row[3]>=0?.7*beautyMix:0;out.beautyPrevious=beauty.previous[3]>=0?.7*(1-beautyMix):0;return out;
 }
 export function validDevices(rows:unknown,count:number):rows is DeviceRow[]{return Array.isArray(rows)&&rows.length===count&&rows.every(r=>Array.isArray(r)&&r.length>=5&&r.length<=6&&r.every(Number.isFinite)&&Number.isInteger(r[0])&&r[0]>=0&&r[0]<DEVICE_NAMES.length&&r[1]>=0&&r[1]<=1&&Number.isInteger(r[2])&&r[2]>=0&&r[2]<=4&&Number.isInteger(r[3])&&r[3]>=-1&&r[3]<=1&&Number.isInteger(r[4])&&r[4]>=0&&r[4]<4&&(r[5]===undefined||Number.isInteger(r[5])&&r[5]>=0&&r[5]<=3));}

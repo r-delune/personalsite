@@ -1,3 +1,4 @@
+import {Color} from 'three';
 import {DEVICE_NAMES,DEVICE_POOLS,COLOUR_MODES,defaultColourMode,prepareDevices,integrateRate} from '../src/components/stage/devices.ts';
 import {prepareAlbumCurve,sampleAlbumCurve} from '../src/components/stage/album-weather.ts';
 import {cardPlacements} from './album-storyboard.mjs';import {planProgression} from './progressions.mjs';
@@ -34,5 +35,7 @@ export function planAlbumDevices(rows,input){let previousOpening,previousPeak,cl
  const progression=input.tracks[row.id].progression,plan=planProgression(row,input),placements=cardPlacements(row.cards,row.majors,row.duration),flags=row.story.sections.map((s,i)=>{const m=row.majors.find(m=>Math.abs(m.t-s.start)<.011);return {break:!!m?.break,drop:!!m?.drop,build:!!m?.build,beauty:!!m?.beauty,peak:!!m?.peak||plan.sections[i].role==='peak'};}),cards=row.story.sections.map(s=>placements.find(p=>p.active&&Math.abs(p.t-s.start)<.011)?.card),wetness=row.story.sections.map(s=>sampleAlbumCurve(curve,row.albumArc.range[0]+(row.albumArc.range[1]-row.albumArc.range[0])*s.start/row.duration).wetness);
  const device=assignDevices({sections:flags,progression,wetness,overrides:cards.map(c=>c?.deviceOverride),modes:cards.map(c=>c?.colourMode),previousOpening,previousPeak,trackIndex});
  const deviceClock=[clock,previousRate,progression==='F'?-1:1],prepared=prepareDevices(row.story.sections,device.rows,deviceClock),last=prepared.at(-1);clock=last.offset+integrateRate(last.end-last.start,2,last.previousRate,last.rate);previousRate=last.rate;previousOpening={device:device.rows[0][0],camera:device.rows[0][2]};previousPeak=device.peak;
- return {id:row.id,rows:device.rows,clock:deviceClock,flags,events:device.events,wetness};
+ return {id:row.id,rows:device.rows,clock:deviceClock,colours:beautyTones(row.doc.palette??row.palette),flags,events:device.events,wetness};
  });}
+
+export function beautyTones(cover){const warm=cover.map(hex=>{const c=new Color(hex),h=c.getHSL({h:0,s:0,l:0});return {c,h};}).filter(({h})=>(h.h<.16||h.h>.91)&&h.s>.12).sort((a,b)=>b.h.s-a.h.s);if(!warm.length)return ['#d8a84e','#d98778'];const first=warm[0].c.clone(),second=(warm[1]?.c??warm[0].c).clone();if(!warm[1])second.offsetHSL(0,-.08,.12);return ['#'+first.getHexString(),'#'+second.getHexString()];}

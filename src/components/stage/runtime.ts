@@ -297,6 +297,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const fixedPalette = [new Color(PALETTE.accent),new Color(PALETTE.accent2)];
   const storyPalette = fixedPalette.map(c=>c.clone());
   let devicePlan:ReturnType<typeof prepareDevices>|null=null;
+  const beautyColours=fixedPalette.map(c=>c.clone()),beautyMix=fixedPalette[0].clone(),beautyTemp=fixedPalette[0].clone();
   const deviceFrame=createDeviceFrame(),devicePoses=Array.from({length:5},()=>({cx:0,cy:0,r:.7}));
   function deviceCameras(){const aspect=width/Math.max(1,height),radii=[.68,.95,1.4,.22,2.4];for(let i=0;i<5;i++){devicePoses[i].cx=i===2?.18:i===4?-.45:0;devicePoses[i].cy=i===4?-1.4:-.04;devicePoses[i].r=radii[i]*(mobile?Math.min(1,aspect/.8):1);}}
   let albumPlan:ReturnType<typeof prepareAlbumCurve>|null=null;
@@ -414,7 +415,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
         for(const t of [story.arc.peak,...story.arc.minors]){const el=document.createElement('span');el.textContent=t===story.arc.peak?'◆':'│';el.style.cssText=`position:absolute;left:${100*t/duration}%;top:0`;arcStrip.append(el);}
       }
     }
-    devicePlan=story?.devices?prepareDevices(story.sections,story.devices,story.deviceClock):null;deviceCameras();
+    devicePlan=story?.devices?prepareDevices(story.sections,story.devices,story.deviceClock):null;if(story?.deviceColours)for(let i=0;i<2;i++)beautyColours[i].set(story.deviceColours[i]);deviceCameras();
     applySeed(story?.albumArc?'album:vu':id);albumCameras();
     albumPlan=story?.albumArc?prepareAlbumCurve(story.albumArc.curve):null;
     if(story?.albumArc){for(let i=0;i<2;i++){albumEntryColours[i].set(story.albumArc.entry[i+5] as string);albumExitColours[i].set(story.albumArc.exit[i+5] as string);}}
@@ -1268,8 +1269,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
   }
   function currentDeviceLevel(id:number){const f=deviceFrame;return (f.from===id?f.fromGain:0)+(f.to===id?f.toGain:0);}
   function applyDevices(){
-    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uDevice.value.set(0,0,0,0);renderU.uDeviceRain.value.set(1,1,1,0);return;}
+    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uDevice.value.set(0,0,0,0);renderU.uBeauty.value.w=0;renderU.uBeautyBody.value=0;renderU.uDeviceRain.value.set(1,1,1,0);return;}
     const f=deviceFrame;renderU.uDevice.value.set(f.from,f.fromGain,f.to,f.toGain);
+    const beauty=f.beauty+f.beautyPrevious;beautyMix.copy(beautyColours[Math.max(0,f.beautyPreviousTone)]).multiplyScalar(f.beautyPrevious);beautyMix.add(beautyTemp.copy(beautyColours[Math.max(0,f.beautyTone)]).multiplyScalar(f.beauty));if(beauty>0)beautyMix.multiplyScalar(1/beauty);renderU.uBeauty.value.set(beautyMix.r,beautyMix.g,beautyMix.b,beauty);renderU.uBeautyBody.value=beauty*(1-Math.min(1,currentDeviceLevel(3)+currentDeviceLevel(10)));
+
     const rise=currentDeviceLevel(1),down=currentDeviceLevel(2),snow=currentDeviceLevel(4),rain=Math.min(1,rise+down+snow),orbit=currentDeviceLevel(5),vortex=currentDeviceLevel(6),back=currentDeviceLevel(7),flip=currentDeviceLevel(8);
     renderU.uParticleRain.value.x=Math.max(renderU.uParticleRain.value.x,rain);if(rain>0){renderU.uParticleRain.value.y=.3;renderU.uParticleRain.value.z=100;renderU.uParticleRain.value.w=-1;renderU.uRainMusic.value=1;}
     renderU.uRainClock.value=f.clock;renderU.uDeviceRain.value.set(f.rate,1+down*2.5-snow*.94,1+down*.5+snow*2.5,snow);

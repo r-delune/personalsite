@@ -142,6 +142,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     // Signature envelope, column spread, direction (-1 = rain), clock age.
     uStorm: { value: new Vector4(0,0,0,0) },
     uStormTempo: { value: 120 },
+    uBeauty:{value:new Vector4(1,.5,.1,0)},uBeautyBody:{value:0},
     uDevice: {value:new Vector4(0,0,0,0)},uDeviceRain:{value:new Vector4(1,1,1,0)},uDeviceEnabled:{value:0},
     uParticleDirection: {value:1},
     uParticleRain: { value: new Vector4(0,0,0,-1) },
@@ -270,7 +271,9 @@ vec2 earthGeography(vec3 ground) {
 
 const DEVICE_GLSL=/* glsl */ `
 uniform vec4 uDevice, uDeviceRain;
-uniform float uDeviceEnabled;
+uniform float uDeviceEnabled,uBeautyBody;
+uniform vec4 uBeauty;
+vec3 beautyTint(vec3 c,float amount){float y=dot(c,vec3(.2126,.7152,.0722));return mix(c,uBeauty.rgb*y/max(.01,dot(uBeauty.rgb,vec3(.2126,.7152,.0722))),amount);}
 float deviceLevel(float id){return uDeviceEnabled*(step(abs(uDevice.x-id),.1)*uDevice.y+step(abs(uDevice.z-id),.1)*uDevice.w);}
 `;
 const POINTS_VERTEX = /* glsl */ `
@@ -901,8 +904,8 @@ void main(){
     size = .9 + aSeed.z * .9;
   }
   float empty=deviceLevel(3.);
-  if(kind<.5)alpha*=1.-empty;
-  else if(kind<3.5){pos=uCenter+(pos-uCenter)*(1.-empty*.12*fract(uRainClock*.08+aSeed.x));coverage*=mix(1.,smoothstep(.99,1.035,length((pos-uCenter)/max(.001,uRadius))),empty);}
+  if(kind<.5){alpha*=1.-empty;col=beautyTint(col,uBeautyBody);}else col=beautyTint(col,uBeauty.w);
+  if(kind>.5&&kind<3.5){pos=uCenter+(pos-uCenter)*(1.-empty*.12*fract(uRainClock*.08+aSeed.x));coverage*=mix(1.,smoothstep(.99,1.035,length((pos-uCenter)/max(.001,uRadius))),empty);}
   if(uQualityFade.w>.5 && aOrder>uQualityFade.x && aOrder<=uQualityFade.y)coverage*=uQualityFade.z;
   alpha=min(1.,alpha*uDim*mix(.8,1.,uCalm))*coverage*uPathFade;
   size*=sqrt(max(0.,coverage));
@@ -1209,8 +1212,8 @@ void main(){
   atmo += near * (shell + inner * .35) * litSide * uAtmoIntensity * uBeat.z
     * (.09 * pulseArc + .03 * (.5 + .5 * cos(uBeat.y * 6.2831853)) + .20 * uBeat.w) * mix(1., .15, excl);
   float empty=deviceLevel(3.),heavy=deviceLevel(2.);
-  body*=1.-empty;body*=1.-.18*heavy;
-  vec3 ringColour=max(mix(uAccent,uAccent2,.4),vec3(.09));
+  body=beautyTint(body,uBeautyBody);body*=1.-empty;body*=1.-.18*heavy;atmo=beautyTint(atmo,uBeauty.w);
+  vec3 ringColour=beautyTint(max(mix(uAccent,uAccent2,.4),vec3(.09)),uBeauty.w);
   float ringLine=exp(-pow((r-1.)/max(.007,px*2.),2.));
   atmo=mix(atmo,ringColour*ringLine*.65,empty)*(1.-.15*heavy);
   vec3 col = (body * inside + atmo) * uDim;

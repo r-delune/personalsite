@@ -83,7 +83,7 @@ export function privateWeatherStory(row){
  // Diagnostic provenance and raw locator text stay in authoring/the board.
  if(story.arc)delete story.arc.minorSources;
  if(row.albumArc){const {range,curve,entry,exit,opening,closing,rising}=row.albumArc;story.albumArc={range,curve,entry,exit,opening,closing,rising};}
- if(row.deviceRows){story.devices=row.deviceRows;story.deviceClock=row.deviceClock;}
+ if(row.deviceRows){story.devices=row.deviceRows;story.deviceClock=row.deviceClock;story.deviceColours=row.deviceColours;}
  const compact=JSON.parse(JSON.stringify(story,(_key,value)=>typeof value==='number'?Math.round(value*1000)/1000:value));
  if(row.deviceClock)compact.deviceClock=row.deviceClock.map(n=>Math.round(n*1e8)/1e8);
  if(row.albumArc)compact.albumArc.range=row.albumArc.range.map(n=>Math.round(n*1e8)/1e8);
