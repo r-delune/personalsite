@@ -1,3 +1,4 @@
+import {prepareModulation,modulationAt,createModulationBus,type ModulationPlan} from './modulation.ts';
 import {particleStateAt,createParticleFrame} from './particle-states.ts';
 import {prepareEvolution,evolutionAt,createEvolutionFrame} from './particle-evolution.ts';
 import {prepareShocks,shockAt,type ShockPlan} from './shockwave.ts';
@@ -210,6 +211,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const arcFrame=createArcFrame(),ladderEnabled=query.get('ladder')!=='0';
   const composition:CompositionInput={arc:arcFrame,persistent:{authoredPalette:null,fixedCamera:false,cx:0,cy:0,radius:1},phases:{spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0},transients:{textCalm:0,hit:createHitFrame(),hitPresence:0,reduced:false,rippleStrength:0,rippleAngle:0,sparkleBase:params.sparkle,surfaceLight:0},director:createDirectorContribution()};
   const nativePhases={spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0};
+  const modulationBus=createModulationBus();let modulationPlan:ModulationPlan|null=null;
   let motionTimeline:MotionTimeline|null=null;
   let outgoingPlanVersion=0, outgoingTime=0, renderedTime=0;
   const nativeFeatures={energy:0,low:0,mid:0,high:0,playing:1};
@@ -219,6 +221,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   function prepareMotion(){
     const s=bridge.getSnapshot(),candidate=bridge.getScoreWindow(0,s.durationSec??0);
     const score=candidate&&scoreMatchesDuration(candidate.duration,s.durationSec)?candidate:null;
+    modulationPlan=s.durationSec?prepareModulation(s.durationSec,score?.data??null,score?.rateHz??4,story?.bpm??120,instrumentLayers as unknown as Record<string,readonly number[]>|null,story?.beatStartAtSec??0):null;
     motionTimeline=s.durationSec?prepareMotionTimeline(s.durationSec,score?.data.energy??null,score?.rateHz??4,params,directorPlan,hitPlan,score?.data):null;
     if(lifeEnabled&&story?.arc&&story.arc.source!=='reviewed'&&score){const minors=inferMinors(story,score);if(minors.length){story.arc.minors=[...story.arc.minors,...minors].sort((a,b)=>a-b);story.arc.minorSources=[...(story.arc.minorSources??[]),...minors.map(at=>({at,source:'inferred' as const}))].slice(0,12);}}
     emberPlan=prepareEmber(score?.data.energy,score?.rateHz??4,score?.data.low);
@@ -1312,7 +1315,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   }
   function currentDeviceLevel(id:number){const f=renderU.uDevice.value;return (f.x===id?f.y:0)+(f.z===id?f.w:0);}
   function applyDevices(){
-    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);renderU.uDevice.value.set(0,0,0,0);renderU.uBeauty.value.w=0;renderU.uBeautyBody.value=0;renderU.uEvolution.value.set(1,0,0,0);renderU.uDeviceRain.value.set(1,1,1,0);return;}
+    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);renderU.uDevice.value.set(0,0,0,0);renderU.uBeauty.value.w=0;renderU.uBeautyBody.value=0;renderU.uEvolution.value.set(1,0,0,0);renderU.uDeviceRain.value.set(1,1,1,0);return;}
     const f=deviceFrame,config=devicePlan![f.index],fromFlags=config.previous[5]??0,toFlags=config.row[5]??0;renderU.uDevice.value.set(f.from,f.fromGain*(f.from===2?wetDeviceGain(albumVars.wetness,!!(fromFlags&1),!!(fromFlags&2)):1),f.to,f.toGain*(f.to===2?wetDeviceGain(albumVars.wetness,!!(toFlags&1),!!(toFlags&2)):1));
     // The plan can outlive its story for a frame while tracks change; skip rather than throw.
     if(evolutionPlan&&story?.devices){const e=evolutionFrame,cols=sectionLookColours[e.index],next=sectionLookColours[Math.min(sectionLookColours.length-1,e.index+1)],last=e.index===evolutionPlan.length-1;for(let i=0;i<2;i++){renderU.uEvolutionOld.value[i].copy(e.index===0&&story?.albumArc?albumEntryColours[i]:cols.previous[i]);renderU.uEvolutionNew.value[i].copy(cols.current[i]);if(last&&story?.albumArc)renderU.uEvolutionNew.value[i].lerp(albumExitColours[i],albumBoundary.closing);renderU.uEvolutionNext.value[i].copy(last&&story?.evolution?evolutionExit[i]:next.current[i]);}renderU.uEvolution.value.set(e.progress,e.drift,e.source,0);renderU.uEvolutionPhase.value.set(e.oldPhase,e.phase,e.nextPhase);renderU.uEvolutionTime.value=e.time;const rows=story!.devices!;renderU.uEvolutionModes.value.set(e.index===0?(story!.evolution?.m?.[0]??rows[0][4]):rows[e.index-1][4],rows[e.index][4],last?(story!.evolution?.m?.[1]??rows[e.index][4]):rows[e.index+1][4]);}
@@ -1329,6 +1332,16 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const a=deviceCameraFrom[f.index],b=deviceCameraTo[f.index];renderU.uCenter.value.set(a.cx+(b.cx-a.cx)*f.blend,a.cy+(b.cy-a.cy)*f.blend);renderU.uRadius.value=a.r+(b.r-a.r)*f.blend;
     if(story?.particleCues){
       const t=snap.positionSec,frame=particleStateAt(story.sections,story.particleCues,t,particleStateFrame,reduced()||seekLookSection===sectionLookFrame.index);
+      const section=story.sections[frame.index],cue=story.musicCues?.[frame.index]??[0,.5,0];
+      modulationAt(modulationPlan,t,story.particleCues[frame.index][4],(t-section.start)/(section.end-section.start),modulationBus,reduced());
+      if(story.modulationOff)modulationBus.depth=0;
+      const depth=modulationBus.depth*cue[1];
+      renderU.uModulation.value.set(modulationBus.kick*depth,modulationBus.bass*depth,modulationBus.pads*depth,modulationBus.hats*depth);
+      renderU.uMusicDetail.value.set(modulationBus.lead*depth,modulationBus.bright*depth,modulationBus.energy*depth,depth);
+      const oldCue=story.musicCues?.[Math.max(0,frame.index-1)]??cue,sceneMix=reduced()?1:Math.min(1,Math.max(0,t-section.start)/6);
+      renderU.uMusicScene.value.set(oldCue[2],cue[2],sceneMix,cue[0]);
+      renderU.uRimGain.value*=1+.045*modulationBus.kick*depth;renderU.uAtmoThick.value*=1+.08*modulationBus.energy*depth;
+      if(cue[2]===4)renderU.uRadius.value*=1-.65*sceneMix;
       renderU.uPrivateStage.value=1;renderU.uParticleState.value.set(frame.from,frame.to,frame.mix,frame.age);
       if(story.title.toLowerCase().includes('cloud again')&&renderU.uRadius.value>1.05)renderU.uRadius.value=1.05;
       renderU.uBackdrop.value.set(Math.min(1,frame.rain*(.925+.15*Math.min(1,nativeFeatures.energy))),frame.wind,0,reduced()?1:0);
@@ -1338,7 +1351,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(currentDeviceLevel(2)>0)renderU.uBackdrop.value.x=Math.max(frame.rain,currentDeviceLevel(2));
       if(currentDeviceLevel(4)>0)renderU.uBackdrop.value.z=1;
       renderU.uDevice.value.set(f.from===3||f.from===12?0:f.from,f.fromGain,f.to===3||f.to===12?0:f.to,f.toGain);
-    }else{renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);}
+    }else{renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);}
     if(story?.particleCues){renderU.uOutflow.value[0].x=0;renderU.uOutflowB.value[0].x=0;}
     const oldSign=(f.index-1)%2===0?-1:1,newSign=f.index%2===0?-1:1,variation=oldSign+(newSign-oldSign)*f.blend;renderU.uRimGain.value*=1+variation*.06;renderU.uAtmoThick.value*=1+variation*.08;
   }
@@ -1383,7 +1396,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(import.meta.env.DEV&&document.getElementById('locator-timing')){
       const native=bridge.getSnapshot();
       const section=story?.sections[sectionLookFrame.index];
-      document.dispatchEvent(new CustomEvent('stage:locator-frame',{detail:{itemId:native.itemId,time:native.positionSec,at:section?.start??0,blend:sectionLookFrame.blend,stable:!handoff.active,weatherBlend:renderU.uWeatherMix.value,arcBlend:arcFrame.blend,reduced:reduced()}}));
+      document.dispatchEvent(new CustomEvent('stage:locator-frame',{detail:{itemId:native.itemId,time:native.positionSec,at:section?.start??0,modulation:modulationBus,blend:sectionLookFrame.blend,stable:!handoff.active,weatherBlend:renderU.uWeatherMix.value,arcBlend:arcFrame.blend,reduced:reduced()}}));
     }
     renderedTime=handoff.holdOld?outgoingTime:bridge.getSnapshot().positionSec;
     if(journal&&screenshots){

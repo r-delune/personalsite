@@ -1,3 +1,4 @@
+import {validMusicCues,type MusicCue} from './modulation.ts';
 import {validParticleCues,type ParticleCue} from './particle-states.ts';
 import {validDevices,type DeviceRow} from './devices.ts';
 import {validAlbumArc,type AlbumArc} from './album-weather.ts';
@@ -27,7 +28,7 @@ export interface Marker {
   lead?: number;
 }
 export interface Storyboard {
-  particleCues?:ParticleCue[];
+  particleCues?:ParticleCue[];musicCues?:MusicCue[];modulationOff?:boolean;
   evolution?:{start:number;end:[string,string];m?:[number,number]};
   devices?:DeviceRow[];deviceClock?:[number,number,number?];deviceColours?:[string,string];
   /** Plan 40: HIT moments [at, strength 0-1, theme 0-3] and theme marks [at, theme 1-3]. */
@@ -70,6 +71,8 @@ export const validHits = (h: unknown, duration: number) => h===undefined || (Arr
 export function validStoryboard(value: unknown): value is Storyboard {
   try{if((import.meta.env?.DEV !== false || import.meta.env.PUBLIC_AV_RELEASE_ENABLED))value=unpackPrivateStory(value);}catch{return false;}
   const s=value as Storyboard;
+  if(s?.musicCues!==undefined&&!validMusicCues(s.musicCues,s.sections?.length))return false;
+  if(s?.modulationOff!==undefined&&typeof s.modulationOff!=='boolean')return false;
   if(s?.particleCues!==undefined&&!validParticleCues(s.particleCues,s.sections?.length))return false;
   if(s?.evolution!==undefined&&(!Number.isInteger(s.evolution.start)||s.evolution.start<0||!Array.isArray(s.evolution.end)||s.evolution.end.length!==2||s.evolution.end.some(c=>!/^#[a-f0-9]{6}$/i.test(c))||s.evolution.m!==undefined&&(!Array.isArray(s.evolution.m)||s.evolution.m.length!==2||s.evolution.m.some(n=>!Number.isInteger(n)||n<0||n>3))))return false;
   if(s?.deviceColours!==undefined&&(!Array.isArray(s.deviceColours)||s.deviceColours.length!==2||s.deviceColours.some(c=>!/^#[a-f0-9]{6}$/i.test(c))))return false;

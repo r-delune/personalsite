@@ -268,3 +268,9 @@ Newest first. Each entry records the decision, who made it and why. Changing a *
 | --- | --- | --- | --- | --- |
 | D-155 | 2026-11-29 | Give private sections a compact particle-state, weather and texture cue, with deterministic role/hint assignment and saved particle overrides. | Plan 43 A/B | Preserve existing catalogue selections and authoring. Use existing geometry; no CPU particle integration. Rain may coexist with quiet states as background weather. |
 | D-156 | 2026-11-29 | Put far/mid procedural rain in the existing compositor behind the soft disc; remove both contour-line channels from private Vũ playback and dissolve halo grains in rain. | Plan 43 C/E overrides plan 41 near layer | No extra fullscreen draw. Lightning stays off; reduced motion slows and thins rain. Native cues own state transitions and close-up limits. |
+
+## Music in the picture (29 November 2026)
+
+| ID | Date | Decision | Basis | Consequence |
+| --- | --- | --- | --- | --- |
+| D-157 | 2026-11-29 | Prepare a seek-pure 50 Hz modulation envelope bus from existing instrument layers, falling back to the 4 Hz score bands. | Plan 44 A/B | No new audio processing, volume dependency or sidecar. Attack 40 ms; releases 350–850 ms. Score fallback kick uses the tempo grid and is reported as inferred. |

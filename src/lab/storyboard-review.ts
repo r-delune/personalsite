@@ -109,3 +109,8 @@ async function main(){
  void refreshScan().catch(()=>{byId('update-checked').textContent='Scan unavailable; use Update from Ableton to retry.';});bindLocatorTiming();byId('review').dataset.ready='1';Object.assign(window,{__review:{controller,writer:stageWriter,player:$player,tracks,state:()=>({id:selected?.id,section:sectionIndex}),selectTrack,selectSection,flushNote}});
 }
 void main().catch(fail);
+
+// Development-only native-analysis meters; throttle DOM work to four updates/s.
+const busPanel=document.createElement('details');busPanel.innerHTML='<summary>Music modulation</summary>';const meters=new Map<string,HTMLMeterElement>();
+for(const key of ['kick','bass','hats','pads','lead','bright','energy','depth']){const label=document.createElement('label');label.textContent=key;const meter=document.createElement('meter');meter.min=0;meter.max=1;label.append(meter);busPanel.append(label);meters.set(key,meter);}document.getElementById('locator-timing')?.after(busPanel);
+let lastBus=0;document.addEventListener('stage:locator-frame',event=>{if(performance.now()-lastBus<250)return;lastBus=performance.now();const bus=(event as CustomEvent).detail.modulation;if(bus)for(const [key,meter]of meters)meter.value=bus[key]??0;});
