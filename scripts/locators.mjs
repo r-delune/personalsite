@@ -99,7 +99,8 @@ export function parseLocators(raw,duration=Infinity) {
 export function validateStructure(s,duration=Infinity) {
   if(s?.version!==1||s.source!=='locators'||!Array.isArray(s.majors)||!Array.isArray(s.minors)||s.majors.length>200||s.minors.length>200)throw Error('Invalid locator structure');
   if(s.majors.some(m=>typeof m.name!=='string'||m.intensity!==undefined&&(!Number.isInteger(m.intensity)||m.intensity<1||m.intensity>5)||MARKERS.some(k=>m[k]!==undefined&&typeof m[k]!=='boolean'))||s.minors.some(m=>typeof m.name!=='string')||[...s.majors,...s.minors,...(s.hits??[])].some(m=>m.theme!==undefined&&![1,2,3].includes(m.theme))||s.hits!==undefined&&(!Array.isArray(s.hits)||s.hits.length>200||s.hits.some(h=>!Number.isFinite(h.t)||typeof h.name!=='string')))throw Error('Invalid locator fields');
-  if([...s.majors,...s.minors,...(s.hits??[])].some(m=>!Number.isFinite(m.t)||m.t<0||m.t>=duration)||s.peak!=null&&(!Number.isFinite(s.peak)||s.peak<0||s.peak>=duration))throw Error('Locator outside render');
+  // Sections past the render end are ignored like fresh locators; a PEAK past the end is an error.
+  if([...s.majors,...s.minors,...(s.hits??[])].some(m=>!Number.isFinite(m.t)||m.t<0)||s.peak!=null&&(!Number.isFinite(s.peak)||s.peak<0||s.peak>=duration))throw Error('Locator outside render');
   const rows=[...s.majors.map(m=>({t:m.t,name:`== Section ${m.intensity??''} ${MARKERS.filter(k=>m[k]&&k!=='peak').map(k=>k.toUpperCase()).join(' ')}`})),...s.minors.map(m=>({t:m.t,name:`~ ${m.name}`}))];
   if(s.majors.filter(m=>m.peak).length>1)throw Error('More than one PEAK');
   if(s.peak!==null&&s.peak!==undefined){const row=rows.find(r=>r.t===s.peak);if(row)row.name+=' PEAK';else rows.push({t:s.peak,name:'PEAK'});}else for(const [i,m] of s.majors.entries())if(m.peak)rows[i].name+=' PEAK';
