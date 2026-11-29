@@ -1378,6 +1378,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(m==='earth+inscription'){u.uInscription.value.x=1;u.uInscription.value.w=Math.max(1,u.uInscription.value.w);}
     }
     commitControls(dt);applyDevices();applyAlbumLight();
+    if(story?.particleCues&&!mobile)built.setQuality(Math.min(governor.quality,.7));
     built.render(dt);
     if(import.meta.env.DEV&&document.getElementById('locator-timing')){
       const native=bridge.getSnapshot();
