@@ -98,6 +98,7 @@ export const prerender = false;
 </dialog>
 <script>
   import { worksheetTarget } from './dev-navigation.mjs';
+  import { isOffTracklist, groupTracklist, moveActiveTrack, worksheetRowKey } from './worksheet-order.mjs';
   import { SHOWN_STEPS, PASSES, stepsForPass, doneCount, SONG_STAGES, VISUAL_STAGES } from '../../scripts/studio-quality.mjs';
   type Project = { name: string; path: string; sha256:string; missing?: boolean; changedSinceScan?:boolean; confidence: string; review: boolean; locators: { name: string; beats: number }[] | null; aliases?: string[]; freshness?:{ newerCandidates:{path:string;modifiedAt:string;isBackup:boolean;reason:string}[] } };
   type Track = { weatherCount?:number; id: string; title: string; status: string; notes: string; nextAction: string; albums: string[]; aliases: string[]; src: string; demo: string; version: string; project?: Project; projectProposal?: {path:string;reason:string;confidence:string}; projectVerification:{verified:boolean;confirmedAt:string|null};qualityChecks:Record<string,boolean>; locatorsDone: boolean; skipped?: boolean; parkedAt?: string; visualNotes?: string; agentLog?: string; songStage:string; visualStage:string; manualVisualStage:string; skipReason:string; gigStageAsked:boolean; siteStatus:string; publicId:number|null; localIds:string[]; selectedLocalId:string; duration:number; versionTags:string[]; versionClip:boolean; versionMissing:boolean; newRenderAt:string; shortRender:{title:string;duration:number;fullTitle:string;fullDuration:number}|null; setSavedAfterRender:boolean };
@@ -129,6 +130,9 @@ export const prerender = false;
   let state:State, albumsState:Albums|null=null;
   let current=sessionStorage.getItem('worksheet-album')??'';
   let openId='', cursor=0, frozen:string[]|null=null, list:Row[]=[];
+  let openRowKey='';
+  const rowIsOpen=(r:Row)=>r.kind==='tune'&&openId===r.track.id&&(!openRowKey||openRowKey===worksheetRowKey(r));
+  function toggleRow(r:Row){openId=rowIsOpen(r)?'':r.kind==='tune'?r.track.id:'';openRowKey=openId?worksheetRowKey(r):'';}
   const reorder=()=>{frozen=null;render();};
 
   // ---------- data
@@ -195,6 +199,10 @@ export const prerender = false;
   const running=(name:string)=>albumOf(name)?.tracks.filter(s=>!s.hidden)||[];
   // Every track on the album in its site order, including ones held back from the site.
   const albumTracks=(name:string)=>albumOf(name)?.tracks||[];
+  const activeAlbumTracks=()=>albumTracks(current).filter(site=>{
+    const track=state.tracks.find(t=>isTune(t)(site));
+    return !isOffTracklist(track?{kind:'tune',track,site}:{kind:'site',site});
+  });
   const membersOf=(name:string)=>state.tracks.filter(t=>t.albums.includes(name)||siteOf(t).draft.includes(name)||siteOf(t).live.includes(name));
 
   const leaving=(t:Track)=>!!albumsState&&shows(t)&&!siteOf(t).draft.length;
@@ -252,8 +260,7 @@ export const prerender = false;
     const returnTo=`/worksheet?album=${encodeURIComponent(name)}`;
     location.assign(`/?${new URLSearchParams({'watch-album':name,start,returnTo})}`);
   }
-  function listen(from:Row, preview=false){
-    if(!preview&&albumOf(current)?.experience!=='audio')return watchExperience(current,rowId(from));
+  function listen(from:Row){
     playQueue=list.filter(r=>rowSrc(r)).map(r=>({title:rowTitle(r),src:rowSrc(r),id:rowId(r)}));
     void playAt(playQueue.findIndex(q=>q.id===rowId(from)));
   }
@@ -332,7 +339,7 @@ export const prerender = false;
       return li;
     }));
   }
-  function select(name:string){current=name;sessionStorage.setItem('worksheet-album',name);openId='';cursor=0;if(name&&name!=='__none')order.value='album';else if(order.value==='album')order.value='least';reorder();}
+  function select(name:string){current=name;sessionStorage.setItem('worksheet-album',name);openId='';openRowKey='';cursor=0;if(name&&name!=='__none')order.value='album';else if(order.value==='album')order.value='least';reorder();}
   document.querySelectorAll<HTMLElement>('.album-item[data-album]').forEach(b=>b.addEventListener('click',()=>select(b.dataset.album||'')));
 
   // ---------- album header
@@ -430,7 +437,7 @@ export const prerender = false;
     // In an album's running order every track shows (skipped ones marked) unless you filter.
     const albumView=current&&current!=='__none'&&order.value==='album'&&!find.value&&!siteFilter.value&&!completionFilter.value&&!checkFilter.value&&!songFilter.value&&!visualFilter.value;
     result=result.filter(r=>albumView&&r.kind==='site'?true:r.kind==='site'?false:albumView&&r.site?true:keep(r.track));
-    if(frozen){const pos=new Map(frozen.map((id,i)=>[id,i]));return [...result].sort((a,b)=>(pos.get(rowId(a))??1e9)-(pos.get(rowId(b))??1e9));}
+    if(frozen){const pos=new Map(frozen.map((id,i)=>[id,i]));return [...result].sort((a,b)=>(pos.get(worksheetRowKey(a))??1e9)-(pos.get(worksheetRowKey(b))??1e9));}
     if(order.value==='title')result=[...result].sort((a,b)=>rowTitle(a).localeCompare(rowTitle(b)));
     if(order.value==='least'||(order.value==='album'&&!current)){
       const rank=(r:Row)=>r.kind!=='tune'?2:({'':0,name:1,site:2,private:3} as Record<string,number>)[decided(r.track)]??2;
@@ -438,7 +445,7 @@ export const prerender = false;
       const parked=(r:Row)=>r.kind==='tune'?r.track.parkedAt||'':'~';
       result=[...result].sort((a,b)=>rank(a)-rank(b)||parked(a).localeCompare(parked(b))||done(a)-done(b));
     }
-    frozen=result.map(rowId);
+    frozen=result.map(worksheetRowKey);
     return result;
   }
 
@@ -503,14 +510,17 @@ export const prerender = false;
     renderSide();renderAlbumHead();
     const focusedNote=(document.activeElement as HTMLElement|null)?.dataset?.note;
     list=visible();
+    const albumView=!!current&&current!=='__none';
+    if(albumView)list=groupTracklist(list);
     const onAlbumCount=current&&current!=='__none'?albumTracks(current).length:0;
     const albumOrder=order.value==='album'&&onAlbumCount>0;
     $('count').textContent=`${list.length} of ${state.tracks.length}`;
     cursor=Math.min(cursor,Math.max(0,list.length-1));
     rows.replaceChildren();
     list.forEach((r,index)=>{
-      const at=albumOrder&&r.site?albumTracks(current).findIndex(x=>x.id===r.site!.id):-1;
-      if(albumOrder&&!r.site&&(index===0||list[index-1].site))rows.append(el('li','divider',`Not on ${current} on the site`));
+      const off=albumView&&isOffTracklist(r);
+      const at=albumOrder&&r.site&&!off?activeAlbumTracks().findIndex(x=>x.id===r.site!.id):-1;
+      if(off&&(index===0||!isOffTracklist(list[index-1])))rows.append(el('li','divider','Unpublished / off this album · choose Published or Name only to bring a tune back'));
       rows.append(renderRow(r,index,at));
     });
     const active=[siteFilter,checkFilter,songFilter,visualFilter].filter(x=>x.value).length+(completionFilter.value?1:0)+(find.value?1:0);
@@ -528,7 +538,7 @@ export const prerender = false;
     const t=r.kind==='tune'?r.track:null;
     if(t&&decided(t))li.classList.add(`st-${decided(t)}`);
     if(t?.skipped)li.classList.add('is-skipped');
-    if(t&&openId===t.id)li.classList.add('is-open');
+    if(rowIsOpen(r))li.classList.add('is-open');
     const line=el('div','line');
     // position / drag
     const pos=el('span','pos');
@@ -542,14 +552,14 @@ export const prerender = false;
     if(runAt>=0){
       pos.title='Drag to change the order, or select the row and press Shift+J / Shift+K';li.draggable=true;
       li.addEventListener('dragstart',e=>{dragFrom=runAt;e.dataTransfer?.setData('text/plain',String(index));li.classList.add('dragging');});
-      li.addEventListener('dragend',()=>li.classList.remove('dragging'));
+      li.addEventListener('dragend',()=>{dragFrom=-1;li.classList.remove('dragging');});
       li.addEventListener('dragover',e=>e.preventDefault());
       li.addEventListener('drop',e=>{e.preventDefault();if(dragFrom<0||dragFrom===runAt)return;
-        const ids=albumTracks(current).map(s=>s.id);const [m]=ids.splice(dragFrom,1);ids.splice(runAt,0,m);dragFrom=-1;frozen=null;
+        const ids=moveActiveTrack(albumTracks(current).map(s=>s.id),activeAlbumTracks().map(s=>s.id),dragFrom,runAt);dragFrom=-1;if(!ids)return;frozen=null;
         void albumChange({action:'order-tracks',album:current,ids}).then(render).catch(err=>{status.textContent=errorText(err);});});
     }
     const src=rowSrc(r);
-    const play=button('▶',()=>listen(r),{cls:'play',title:albumOf(current)?.experience!=='audio'?'Play with visuals':'Listen',disabled:!src});
+    const play=button('▶',()=>listen(r),{cls:'play',title:'Listen here',disabled:!src});
     const main=el('div','main');
     const title=el('span','title',rowTitle(r));
     if(t)title.title=tuneTooltip(t,r.kind==='tune'?r.site:undefined);
@@ -576,13 +586,14 @@ export const prerender = false;
       } else if(note)flag(note,'flag-site');
       if(!decided(t)&&siteOf(t).live.length)flag('not published','flag-undecided');
       if(t.newRenderAt&&t.newRenderAt>(t.parkedAt||''))flag(`new render ${day(t.newRenderAt)}`,'flag-new');
-      if(t.project?.missing)flag('set missing','flag-warn');else if(t.project?.changedSinceScan)flag('set changed','flag-warn');
-      else if(t.setSavedAfterRender){const f=flag('set newer than render','flag-warn');f.title='You saved the Ableton set after the newest render, so the music, the locators and the visuals may not match. Render again with the set’s name.';}
+      if(t.project?.missing)flag('set missing','flag-warn');else if(t.project?.changedSinceScan)flags.append(button('Set changed · open ↗',()=>void openSet(t.id),{cls:'flag flag-warn',title:`Open changed set in Ableton: ${t.project.path}`}));
+      else if(t.setSavedAfterRender)flags.append(button('Set newer than render · open ↗',()=>void openSet(t.id),{cls:'flag flag-warn',disabled:!t.project,title:'Open the linked set in Ableton. It was saved after the newest render; render again to include its changes.'}));
       if(t.versionMissing)flag('file missing','flag-warn');
       if(t.versionClip)flag('clip','flag-warn');
       if(t.shortRender){const f=flag(`newest render only ${time(t.shortRender.duration)}`,'flag-warn');
         f.title=`${t.shortRender.title} is ${time(t.shortRender.duration)}, but the version in use (${t.shortRender.fullTitle}) is ${time(t.shortRender.fullDuration)}. Probably a partial export: the loop brace or a selection was on. Re-render the full song.`;}
-      if(t.projectProposal)flag('suggested set','flag-new');
+      if(t.projectProposal)flags.append(button('Open suggested set ↗',()=>void openSet(t.id,t.projectProposal!.path),{cls:'flag flag-new',title:`Open without changing the linked set: ${t.projectProposal.path}`}));
+      if(t.projectProposal||t.project?.freshness?.newerCandidates.length)flags.append(button('Review sets…',()=>reviewProject(t),{cls:'flag flag-new',title:'Compare the linked set with suggested or newer candidates'}));
       if(t.skipped)flag('skipped','flag-undecided');
     }
     const s=r.kind==='tune'?r.site:r.site;
@@ -600,13 +611,13 @@ export const prerender = false;
         button('Set',()=>void openSet(t.id),{title:`Open in Ableton: ${t.project?.name||'no set linked'}`,disabled:!t.project||!!t.project.missing}),
         button('Done ↓',()=>void mutate('edit',{id:t.id,patch:{parkedAt:new Date().toISOString()}}).then(()=>{frozen=null;render();}),{cls:'done',title:'Finished this pass: send it to the back (d)'}),
       );
-      line.append(acts,el('span','chev',openId===t.id?'–':'+'));
-      line.addEventListener('click',()=>{openId=openId===t.id?'':t.id;cursor=index;render();});
+      line.append(acts,el('span','chev',rowIsOpen(r)?'–':'+'));
+      line.addEventListener('click',()=>{toggleRow(r);cursor=index;render();});
     } else {
       line.append(el('span','site-only','On the site, not in your studio library'));
     }
     li.append(line);
-    if(t&&openId===t.id)li.append(detail(t,r.kind==='tune'?r.site:undefined));
+    if(t&&rowIsOpen(r))li.append(detail(t,r.kind==='tune'?r.site:undefined));
     return li;
   }
   function detail(t:Track,s?:SiteTrack){
@@ -643,7 +654,7 @@ export const prerender = false;
     if(t.setSavedAfterRender)line('Set saved after the newest render.');
     if(t.skipped&&t.skipReason)line(`Skipped: ${t.skipReason}`);
     const acts=el('div','info-acts');
-    acts.append(button('Details & names…',()=>editor(t)),button(current&&current!=='__none'?'Add to another album…':'Add to album…',()=>chooseAlbum(t),{disabled:!albumsState||(!t.publicId&&!t.selectedLocalId)}),button('Preview audio',()=>listen({kind:'tune',track:t,site:s},true),{disabled:!t.src&&!s?.src}));
+    acts.append(button('Details & names…',()=>editor(t)),button(current&&current!=='__none'?'Add to another album…':'Add to album…',()=>chooseAlbum(t),{disabled:!albumsState||(!t.publicId&&!t.selectedLocalId)}),button('Preview audio',()=>listen({kind:'tune',track:t,site:s}),{disabled:!t.src&&!s?.src}));
     if(t.projectProposal||t.project?.freshness?.newerCandidates.length)acts.append(button(t.projectProposal?'Review suggested set':'Review set candidates',()=>reviewProject(t),{cls:'accent'}));
     acts.append(button('Visuals ↗',()=>{audio.pause();if(t.demo)location.assign(t.demo);},{disabled:!t.demo}));
     if(t.albums.includes('Vũ')||current==='Vũ'){const a=el('a','',`Storyboard ↗`) as HTMLAnchorElement;a.href=`/lab/storyboard?album=vu&track=${encodeURIComponent(t.id)}`;acts.append(a);}
@@ -763,14 +774,15 @@ export const prerender = false;
     const move=(to:number)=>{cursor=Math.max(0,Math.min(list.length-1,to));rows.querySelectorAll('li.tune').forEach((li,i)=>li.classList.toggle('is-cursor',i===cursor));rows.querySelectorAll('li.tune')[cursor]?.scrollIntoView({block:'nearest'});};
     if((e.key==='J'||e.key==='K')&&r?.site&&current&&current!=='__none'){
       e.preventDefault();
-      const ids=albumTracks(current).map(s=>s.id), from=ids.indexOf(r.site.id), to=from+(e.key==='J'?1:-1);
-      if(from<0||to<0||to>=ids.length)return;
-      const [m]=ids.splice(from,1);ids.splice(to,0,m);frozen=null;cursor=Math.max(0,cursor+(e.key==='J'?1:-1));
+      const active=activeAlbumTracks().map(s=>s.id), from=active.indexOf(r.site.id), to=from+(e.key==='J'?1:-1);
+      const ids=moveActiveTrack(albumTracks(current).map(s=>s.id),active,from,to);
+      if(!ids)return;
+      frozen=null;cursor=Math.max(0,cursor+(e.key==='J'?1:-1));
       void albumChange({action:'order-tracks',album:current,ids}).then(render).catch(err=>{status.textContent=errorText(err);});
     }
     else if(e.key==='j'||e.key==='ArrowDown'){e.preventDefault();move(cursor+1);}
     else if(e.key==='k'||e.key==='ArrowUp'){e.preventDefault();move(cursor-1);}
-    else if(e.key==='Enter'&&t){openId=openId===t.id?'':t.id;render();}
+    else if(e.key==='Enter'&&t){toggleRow(r);render();}
     else if(e.key===' '&&r){e.preventDefault();if(!audio.paused&&playQueue[playIndex]?.id===rowId(r))audio.pause();else listen(r);}
     else if(t&&e.key==='1')void setSite(t,'site');
     else if(t&&e.key==='2')void setSite(t,'name');

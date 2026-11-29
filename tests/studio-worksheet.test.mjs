@@ -10,6 +10,42 @@ import { updateWorksheet, worksheetStore } from '../scripts/studio-worksheet.mjs
 import { qualityFor, verificationFor, QUALITY_STEPS } from '../scripts/studio-quality.mjs';
 const run=promisify(execFile);
 
+test('active and removed recordings of the same tune have distinct stable row keys', async () => {
+ const { worksheetRowKey } = await import('../src/lab/worksheet-order.mjs');
+ const active={kind:'tune',track:{id:'cloud'},site:{id:1}};
+ const other={kind:'tune',track:{id:'eve'},site:{id:2}};
+ const removed={kind:'tune',track:{id:'cloud'},site:{id:3,removed:true}};
+ const rows=[active,other,removed];
+ const keys=rows.map(worksheetRowKey);
+ assert.equal(new Set(keys).size,3);
+ const positions=new Map(keys.map((key,index)=>[key,index]));
+ assert.deepEqual([...rows].sort((a,b)=>positions.get(worksheetRowKey(a))-positions.get(worksheetRowKey(b))),rows);
+ assert.equal(worksheetRowKey({...active,track:{id:'cloud',notes:'edited'}}),keys[0]);
+});
+
+test('worksheet separates unpublished recordings and restores them to the active order', async () => {
+ const { groupTracklist } = await import('../src/lab/worksheet-order.mjs');
+ const row=(id,status='site',extra={})=>({kind:'tune',track:{id,siteStatus:status},site:{id,...extra}});
+ const a=row('a'), held=row('held','private'), b=row('b','name'), removed=row('removed','site',{removed:true}), hidden=row('hidden','site',{hidden:true});
+ const unattached={kind:'tune',track:{id:'unattached',siteStatus:'site'}};
+ const rows=[a,held,b,removed,hidden,unattached];
+ assert.deepEqual(groupTracklist(rows),[a,b,held,removed,hidden,unattached]);
+ held.track.siteStatus='site';
+ assert.deepEqual(groupTracklist(rows),[a,held,b,removed,hidden,unattached]);
+ held.track.siteStatus='';
+ assert.deepEqual(groupTracklist(rows),[a,b,held,removed,hidden,unattached]);
+});
+
+test('worksheet reordering crosses unpublished recordings and retains all album IDs', async () => {
+ const { moveActiveTrack } = await import('../src/lab/worksheet-order.mjs');
+ const all=['a','private','b','removed','c'];
+ assert.deepEqual(moveActiveTrack(all,['a','b','c'],0,2),['b','private','c','removed','a']);
+ assert.deepEqual(moveActiveTrack(all,['a','b','c'],2,1),['a','private','c','removed','b']);
+ assert.equal(moveActiveTrack(all,['a','b','c'],-1,0),null);
+ assert.equal(moveActiveTrack(all,['a','b','c'],2,3),null);
+ assert.deepEqual(all,['a','private','b','removed','c']);
+});
+
 test('worksheet notes and names stay attached to stable tune identities through independent reorders',()=>{
  const lib={revision:3,tracks:[{id:'a',title:'Outhere',project:{name:'Outhere_DN2',path:'/x/Outhere_DN2.als'}},{id:'b',title:'Roundy'}],albums:{Vũ:{trackIds:['b','a']}},history:[]};
  updateWorksheet(lib,{revision:3,action:'edit',id:'a',patch:{notes:'Add a locator at the break',projectName:'Outhere working 3',locatorsDone:false}});
