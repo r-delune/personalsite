@@ -90,3 +90,6 @@ _tmp_*
 
 /artifacts/variety/
 /artifacts/devices/
+
+# Local Vũ rain review recordings.
+/artifacts/rain/

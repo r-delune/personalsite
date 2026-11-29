@@ -25,7 +25,7 @@ export async function openReference(browser,ref,{width=1280,height=720,dpr=1,loo
  page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error'&&/THREE|shader|GL_INVALID/.test(m.text()))errors.push(m.text());});
  page.on('console',m=>{if(m.type()==='warning'&&m.text().includes('static fallback'))errors.push(m.text());});
  await page.routeWebSocket('**',s=>s.close());
- if(privatePayload)await page.route('**/__lab/weather-workbench?**',route=>new URL(route.request().url()).searchParams.has('story')?route.fulfill({json:privatePayload}):route.continue());
+ if(privatePayload)await page.route('**/__lab/weather-workbench?**',route=>new URL(route.request().url()).searchParams.has('story')?route.fulfill({json:override??privatePayload}):route.continue());
  const mix=(await read('src/fixtures/mixes.json')).find(m=>m.id==='mix:roam-mix-2026');
  let override=null;
  await page.route('**/data/storyboards/mix-roam-mix-2026.json',r=>r.fulfill({json:override??ref.story}));

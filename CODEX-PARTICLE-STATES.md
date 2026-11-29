@@ -26,34 +26,34 @@ Native-time samples for all 109 sections: .cache/particle-states/timing.json. Pa
 
 ## GPU measurements
 
-.cache/particle-states/cost.json contains whole-stage GPU query medians (not isolated particle/rain costs). Phone means 390×844 viewport with the mobile renderer, not physical phone hardware. The first run below preceded the new desktop quality cap; final costs are rechecked by subsequent plans. Do not interpret these total times as proof of the separate 2/3 ms particle or 1/1.5 ms rain delta budgets.
+.cache/particle-states/cost.json contains whole-stage GPU query medians (not isolated particle/rain costs). Phone means 390×844 viewport with the mobile renderer, not physical phone hardware. These are corrected per-case samples with the desktop quality cap; the first invalid helper run was discarded. Do not interpret these total times as proof of the separate 2/3 ms particle or 1/1.5 ms rain delta budgets.
 
 | Profile | State | Rain | Whole stage median ms |
 | --- | --- | --- | --- |
-| Desktop | halo | 0 | 8.154 |
-| Desktop | rain | 0.2 | 6.683 |
-| Desktop | rain | 0.6 | 6.936 |
-| Desktop | rain | 1 | 6.169 |
-| Desktop | still | 0 | 6.539 |
-| Desktop | smoke | 0 | 6.718 |
-| Desktop | void | 0 | 6.427 |
-| Desktop | swarm | 0 | 6.137 |
-| Desktop | burst | 0 | 6.815 |
-| Desktop | embers | 0 | 6.612 |
-| Phone profile | halo | 0 | 2.202 |
-| Phone profile | rain | 0.2 | 2.194 |
-| Phone profile | rain | 0.6 | 2.197 |
-| Phone profile | rain | 1 | 2.192 |
-| Phone profile | still | 0 | 2.224 |
-| Phone profile | smoke | 0 | 2.224 |
-| Phone profile | void | 0 | 2.199 |
-| Phone profile | swarm | 0 | 2.219 |
-| Phone profile | burst | 0 | 2.198 |
-| Phone profile | embers | 0 | 2.189 |
+| Desktop | halo | 0 | 6.909 |
+| Desktop | rain | 0.2 | 7.953 |
+| Desktop | rain | 0.6 | 7.469 |
+| Desktop | rain | 1 | 7.760 |
+| Desktop | still | 0 | 7.715 |
+| Desktop | smoke | 0 | 7.295 |
+| Desktop | void | 0 | 7.689 |
+| Desktop | swarm | 0 | 7.966 |
+| Desktop | burst | 0 | 8.040 |
+| Desktop | embers | 0 | 7.327 |
+| Phone profile | halo | 0 | 2.294 |
+| Phone profile | rain | 0.2 | 2.278 |
+| Phone profile | rain | 0.6 | 2.285 |
+| Phone profile | rain | 1 | 2.283 |
+| Phone profile | still | 0 | 2.205 |
+| Phone profile | smoke | 0 | 2.281 |
+| Phone profile | void | 0 | 2.248 |
+| Phone profile | swarm | 0 | 2.277 |
+| Phone profile | burst | 0 | 2.305 |
+| Phone profile | embers | 0 | 2.291 |
 
 ## Every section
 
-The current catalogue order is preserved, including Sometimes Rain++ before Cloud Again. Rain targets use the requested track identities; no automatic album reorder was made. The background can keep raining while the foreground enters a quiet or smoke state. The 40% heuristic is currently based on section count; uneven locator durations can exceed 40% by elapsed time.
+The current catalogue order is preserved, including Sometimes Rain++ before Cloud Again. Rain targets use the requested track identities; no automatic album reorder was made. The background can keep raining while the foreground enters a quiet or smoke state. The 40% heuristic uses elapsed section durations; the current nine-track assignment stays within that bound.
 
 | Track | Section | Start s | Locator | State | Rain | Texture |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -61,8 +61,8 @@ The current catalogue order is preserved, including Sometimes Rain++ before Clou
 | Outhere | 2 | 8.00 | growing | halo | 0 | fog |
 | Outhere | 3 | 16.00 | whistles | halo | 0 | aurora |
 | Outhere | 4 | 39.96 | sun beauty | embers | 0 | ink |
-| Outhere | 5 | 64.00 | bass | halo | 0 | bokeh |
-| Outhere | 6 | 80.00 | voicebutsame | still | 0 | film |
+| Outhere | 5 | 64.00 | bass | still | 0 | bokeh |
+| Outhere | 6 | 80.00 | voicebutsame | swarm | 0 | film |
 | Outhere | 7 | 96.00 | volumnedown | still | 0 | warp |
 | Kohnut Charm | 1 | 0.00 | BUILD | swarm | 0 | fog |
 | Kohnut Charm | 2 | 39.34 | drop: arp arrives | burst | 0 | aurora |
@@ -76,14 +76,14 @@ The current catalogue order is preserved, including Sometimes Rain++ before Clou
 | Kohnut Charm | 10 | 208.52 | PEAK | halo | 0 | ink |
 | Kohnut Charm | 11 | 220.33 | FADEOUT | still | 0 | bokeh |
 | Sometimes Rain++ | 1 | 0.00 | Opening | rain | 0.8 | aurora |
-| Sometimes Rain++ | 2 | 82.01 | DROP | rain | 0.8 | ink |
+| Sometimes Rain++ | 2 | 82.01 | DROP | smoke | 0.8 | ink |
 | Sometimes Rain++ | 3 | 116.92 | BREAK | still | 0.2 | bokeh |
 | Sometimes Rain++ | 4 | 151.90 | BEAUTY | embers | 0.8 | film |
 | Sometimes Rain++ | 5 | 160.56 | DROP | rain | 0.8 | warp |
 | Sometimes Rain++ | 6 | 169.28 | PEAK | rain | 1 | shafts |
-| Sometimes Rain++ | 7 | 186.74 | DROP | smoke | 0.8 | fog |
-| Sometimes Rain++ | 8 | 247.83 | fadeout | swarm | 0.8 | aurora |
-| Cloud Again | 1 | 0.00 | intro ~nice synth catchy loop - i want rain failling here | rain | 0.5 | ink |
+| Sometimes Rain++ | 7 | 186.74 | DROP | swarm | 0.8 | fog |
+| Sometimes Rain++ | 8 | 247.83 | fadeout | smoke | 0.8 | aurora |
+| Cloud Again | 1 | 0.00 | intro ~nice synth catchy loop - i want rain failling here | rain | 0.18 | ink |
 | Cloud Again | 2 | 31.48 | build drums enter - i need a pulse of some sort | swarm | 0.24 | bokeh |
 | Cloud Again | 3 | 78.69 | drop cymbal comes in boots and cats | rain | 0.29 | film |
 | Cloud Again | 4 | 94.43 | break vocals enter | still | 0.16 | warp |
@@ -91,10 +91,10 @@ The current catalogue order is preserved, including Sometimes Rain++ before Clou
 | Cloud Again | 6 | 157.38 | beauty | embers | 0.46 | fog |
 | Cloud Again | 7 | 187.91 | break | smoke | 0.16 | aurora |
 | Cloud Again | 8 | 204.59 | cymbal back  in drop | rain | 0.57 | ink |
-| Cloud Again | 9 | 220.83 | drop back into it | rain | 0.63 | bokeh |
-| Cloud Again | 10 | 243.93 | peak | halo | 1 | film |
-| Cloud Again | 11 | 259.67 | 34 | smoke | 0.74 | warp |
-| Cloud Again | 12 | 275.41 | fadeout | still | 0.8 | shafts |
+| Cloud Again | 9 | 220.83 | drop back into it | smoke | 0.63 | bokeh |
+| Cloud Again | 10 | 243.93 | peak | rain | 1 | film |
+| Cloud Again | 11 | 259.67 | 34 | still | 0.74 | warp |
+| Cloud Again | 12 | 275.41 | fadeout | swarm | 0.8 | shafts |
 | Roundy DN | 1 | 0.00 | Opening | rain | 0.25 | bokeh |
 | Roundy DN | 2 | 33.88 | BUILD | swarm | 0.21 | film |
 | Roundy DN | 3 | 56.47 | continued | rain | 0.18 | warp |
@@ -110,10 +110,10 @@ The current catalogue order is preserved, including Sometimes Rain++ before Clou
 | Eve | 5 | 120.00 | break | void | 0.4 | aurora |
 | Eve | 6 | 132.00 | drop | rain | 0.4 | ink |
 | Eve | 7 | 168.00 | beauty | embers | 0.4 | bokeh |
-| Eve | 8 | 192.00 | peak | rain | 0.4 | film |
+| Eve | 8 | 192.00 | peak | swarm | 0.4 | film |
 | Eve | 9 | 240.00 | break glitch time | still | 0.4 | warp |
-| Eve | 10 | 252.00 | para | rain | 0.4 | shafts |
-| Eve | 11 | 288.00 | fadeout | swarm | 0.4 | fog |
+| Eve | 10 | 252.00 | para | smoke | 0.4 | shafts |
+| Eve | 11 | 288.00 | fadeout | rain | 0.4 | fog |
 | Atlya | 1 | 0.00 | theme2 | rain | 0.18 | warp |
 | Atlya | 2 | 29.09 | drop | rain | 0.17 | shafts |
 | Atlya | 3 | 43.64 | build | swarm | 0.16 | fog |
