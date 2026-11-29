@@ -541,7 +541,6 @@ export function albumManager() {
     hooks: {
       "astro:config:setup": ({ command, injectRoute, updateConfig }) => {
         if (command !== "dev") return;
-        injectRoute({ pattern: "/albums", entrypoint: "./src/lab/albums.astro" });
         // Saving an album change should not reload the page you are editing on.
         updateConfig({
           vite: {
