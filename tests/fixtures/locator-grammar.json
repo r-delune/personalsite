@@ -10,10 +10,10 @@
     "input": "== Drop 5 PEAK",
     "expected": {
       "kind": "major",
-      "name": "",
+      "name": "Drop",
       "intensity": 5,
       "peak": true,
-      "drop": true
+      "drop": false
     }
   },
   {
@@ -80,10 +80,9 @@
     "input": "== dRoP 3 pEaK # note",
     "expected": {
       "kind": "major",
-      "name": "",
-      "intensity": 3,
-      "peak": true,
-      "drop": true
+      "name": "dRoP 3 pEaK",
+      "peak": false,
+      "drop": false
     }
   },
   {
@@ -207,8 +206,8 @@
     "input": "sun bEaUtY",
     "expected": {
       "kind": "major",
-      "name": "sun",
-      "beauty": true
+      "name": "sun bEaUtY",
+      "beauty": false
     }
   },
   {
@@ -256,6 +255,195 @@
     "expected": {
       "kind": "minor",
       "name": "pad in"
+    }
+  },
+  {
+    "input": "BUILD",
+    "expected": {
+      "kind": "major",
+      "name": "",
+      "peak": false,
+      "break": false,
+      "beauty": false,
+      "drop": false,
+      "build": true,
+      "fadeout": false
+    }
+  },
+  {
+    "input": "~string increase",
+    "expected": {
+      "kind": "minor",
+      "name": "string increase"
+    }
+  },
+  {
+    "input": "peak: arp arrives",
+    "expected": {
+      "kind": "major",
+      "name": "peak: arp arrives",
+      "peak": false,
+      "break": false,
+      "beauty": false,
+      "drop": false,
+      "build": false,
+      "fadeout": false
+    }
+  },
+  {
+    "input": "beauty bell arrives",
+    "expected": {
+      "kind": "major",
+      "name": "beauty bell arrives",
+      "peak": false,
+      "break": false,
+      "beauty": false,
+      "drop": false,
+      "build": false,
+      "fadeout": false
+    }
+  },
+  {
+    "input": "break ~ gets easier",
+    "expected": {
+      "kind": "major",
+      "name": "break ~ gets easier",
+      "peak": false,
+      "break": false,
+      "beauty": false,
+      "drop": false,
+      "build": false,
+      "fadeout": false
+    }
+  },
+  {
+    "input": "drums leave BREAK weird interlude",
+    "expected": {
+      "kind": "major",
+      "name": "drums leave weird interlude",
+      "peak": false,
+      "break": true,
+      "beauty": false,
+      "drop": false,
+      "build": false,
+      "fadeout": false
+    }
+  },
+  {
+    "input": "DROP heavy jungle breaks",
+    "expected": {
+      "kind": "major",
+      "name": "heavy jungle breaks",
+      "peak": false,
+      "break": false,
+      "beauty": false,
+      "drop": true,
+      "build": false,
+      "fadeout": false
+    }
+  },
+  {
+    "input": "DROP electro drums come in",
+    "expected": {
+      "kind": "major",
+      "name": "electro drums come in",
+      "peak": false,
+      "break": false,
+      "beauty": false,
+      "drop": true,
+      "build": false,
+      "fadeout": false
+    }
+  },
+  {
+    "input": "return to original beauty",
+    "expected": {
+      "kind": "major",
+      "name": "return to original beauty",
+      "peak": false,
+      "break": false,
+      "beauty": false,
+      "drop": false,
+      "build": false,
+      "fadeout": false
+    }
+  },
+  {
+    "input": "BEAUTY",
+    "expected": {
+      "kind": "major",
+      "name": "",
+      "peak": false,
+      "break": false,
+      "beauty": true,
+      "drop": false,
+      "build": false,
+      "fadeout": false
+    }
+  },
+  {
+    "input": "PEAK",
+    "expected": {
+      "kind": "major",
+      "name": "",
+      "peak": true,
+      "break": false,
+      "beauty": false,
+      "drop": false,
+      "build": false,
+      "fadeout": false
+    }
+  },
+  {
+    "input": "FADEOUT",
+    "expected": {
+      "kind": "major",
+      "name": "",
+      "peak": false,
+      "break": false,
+      "beauty": false,
+      "drop": false,
+      "build": false,
+      "fadeout": true
+    }
+  },
+  {
+    "input": "SONG FINISHED",
+    "expected": {
+      "kind": "major",
+      "name": "SONG FINISHED",
+      "peak": false,
+      "break": false,
+      "beauty": false,
+      "drop": false,
+      "build": false,
+      "fadeout": false
+    }
+  },
+  {
+    "input": "PEAK:",
+    "expected": {
+      "kind": "major",
+      "name": ":",
+      "peak": true,
+      "break": false,
+      "beauty": false,
+      "drop": false,
+      "build": false,
+      "fadeout": false
+    }
+  },
+  {
+    "input": "(BREAK)",
+    "expected": {
+      "kind": "major",
+      "name": "( )",
+      "peak": false,
+      "break": true,
+      "beauty": false,
+      "drop": false,
+      "build": false,
+      "fadeout": false
     }
   }
 ]

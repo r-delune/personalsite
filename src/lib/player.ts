@@ -202,11 +202,11 @@ function installMediaEvents(item: MediaItem, token: number) {
     publish("error", "Media could not be loaded. Retry.");
   });
 }
-export async function playTrack(id: string, position?: number, albumHref?: string) {
+export async function playTrack(id: string, position?: number, albumHref?: string, options:{preloadOnly?:boolean}={}) {
   const item = resolveMedia(id, albumHref ?? activeAlbumHref);
   if (!item?.src) return;
   activeAlbumHref = item.href;
-  if (item.kind === "track" && heard[heard.length - 1] !== item.id) {
+  if (!options.preloadOnly && item.kind === "track" && heard[heard.length - 1] !== item.id) {
     if (!retracing) heard.push(item.id);
     if (heard.length > 60) heard.shift();
   }
@@ -272,6 +272,7 @@ export async function playTrack(id: string, position?: number, albumHref?: strin
     if (a.readyState >= 1) commitSeek(position);
     else pendingSeek = position;
   }
+  if(options.preloadOnly){a.preload="auto";intent=false;publish("paused");return;}
   const token = generation,
     request = ++operation;
   intent = true;

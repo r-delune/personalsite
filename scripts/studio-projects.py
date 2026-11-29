@@ -15,6 +15,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--library', type=Path, default=Path.cwd() / '.local-tracks/studio/library.json')
 parser.add_argument('--database', type=Path, default=Path.home() / '.roam-studio/samples.db')
 parser.add_argument('--projects-root', type=Path, default=Path.home() / 'Desktop/ROAM3/PROJECTS2026')
+parser.add_argument('--only')
 parser.add_argument('--locators', type=Path)
 parser.add_argument('--inspect', type=Path)
 args = parser.parse_args()
@@ -59,7 +60,13 @@ for sid, path, primary in connection.execute('select song_id,project_path,is_pri
     if path.lower().endswith('.als'):
         linked.setdefault(sid, []).append((path, primary))
 current_root = args.projects_root
-current = [p for p in current_root.rglob('*.als') if 'Backup' not in p.parts and not p.is_symlink()]
+current = [p for p in current_root.rglob('*.als') if not any(x.lower()=='backup' for x in p.parts) and not p.is_symlink()]
+# Include current siblings of rename-safe/library and Roam links on other volumes.
+for track in library['tracks']:
+    for known_path in [track.get('project', {}).get('path') if track.get('project') else None, *[p for p, _ in linked.get(track.get('roamSongId'), [])]]:
+        if known_path and Path(known_path).parent.exists():
+            current.extend(p for p in Path(known_path).parent.glob('*.als') if not any(x.lower()=='backup' for x in p.parts) and not p.is_symlink())
+current = list(dict.fromkeys(current))
 extra = []
 hashes = {}
 def fingerprint(path):
@@ -71,19 +78,22 @@ for path in current:
     extra.append((path, f'{info.st_dev}:{info.st_ino}'))
 def norm(value): return re.sub('[^a-z0-9]', '', value.lower())
 def base(value):
-    return norm(re.sub(r'[_\s-]+dn.*$', '', re.sub(r'\([^)]*\)|\[[^]]*\]', '', value), flags=re.I))
+    value = re.sub(r'\([^)]*\)|\[[^]]*\]', '', value)
+    value = re.split(r'[_\s-]+(?:dn|cm\d|safe|mycm|recovered)', value, flags=re.I)[0]
+    return norm(value)
 result = []
 for track in library['tracks']:
+    if args.only and track['id'] not in args.only.split(','): continue
     old = track.get('project') or {}
     identities = [(Path(v['relativePath']).stem, v.get('selected', False)) for v in track.get('versions', [])]
     identities += [(track['title'], False)] + [(name, False) for name in track.get('aliases', [])]
     known = {path: primary for path, primary in linked.get(track.get('roamSongId'), [])}
     candidates = {str(path): inode for path, inode in extra}
-    if old.get('path') and os.path.isfile(old['path']):
+    if old.get('path') and os.path.isfile(old['path']) and not any(x.lower()=='backup' for x in Path(old['path']).parts):
         info = os.stat(old['path'])
         candidates[old['path']] = f'{info.st_dev}:{info.st_ino}'
     for path in known:
-        if os.path.isfile(path):
+        if os.path.isfile(path) and not any(x.lower()=='backup' for x in Path(path).parts):
             info = os.stat(path); candidates[path] = f'{info.st_dev}:{info.st_ino}'
     # A chosen project may belong to the new working collection, independently of Roam's old links.
     ranked = []
@@ -95,7 +105,7 @@ for track in library['tracks']:
             if norm(stem) == norm(name) and len(norm(name)) >= 3:
                 proposed = 1000 + (40 if selected else 0)
                 if proposed > score: score, reason = proposed, 'Exact export/title stem'
-            elif base(stem) == base(name) and len(base(name)) >= 5:
+            elif base(stem) == base(name) and len(base(name)) >= 3:
                 proposed = 500 + (20 if selected else 0)
                 if proposed > score: score, reason = proposed, 'Version-family stem'
         if path in known and score < 300: score, reason = 300 + (20 if known[path] else 0), 'Roam song/project link'
@@ -107,7 +117,13 @@ for track in library['tracks']:
     ranked.sort(reverse=True)
     if not ranked:
         result.append({'id': track['id'], 'project': None, 'candidates': []}); continue
+    association = ranked[0]
+    anchor = Path(association[2])
+    # Confidence selects a family; modification time selects its revision.
+    ranked = [item for item in ranked if Path(item[2]).parent == anchor.parent or base(Path(item[2]).stem) == base(anchor.stem)]
+    ranked.sort(key=lambda item: (item[1], item[0], item[2]), reverse=True)
     score, _, path, inode, reason = ranked[0]
+    reason += '; newest saved set in project family'
     info = os.stat(path)
     unchanged = old.get('identity') == inode and old.get('bytes') == info.st_size and abs(old.get('mtimeMs', 0) - info.st_mtime_ns / 1000000) < .01
     selected_sha = old['sha256'] if unchanged and old.get('sha256') else fingerprint(path)
@@ -126,7 +142,7 @@ for track in library['tracks']:
             entry = {'path': candidate, 'modifiedAt': datetime.fromtimestamp(modified / 1e9, timezone.utc).isoformat(),
                      'isBackup': 'Backup' in Path(candidate).parts, 'reason': relationship}
             stem = Path(candidate).stem
-            is_related = candidate in {item[2] for item in ranked} or any(base(stem) == base(name) and len(base(name)) >= 5 for name, _ in identities) or norm(stem).startswith(norm(Path(path).stem))
+            is_related = candidate in {item[2] for item in ranked} or any(base(stem) == base(name) and len(base(name)) >= 3 for name, _ in identities) or norm(stem).startswith(norm(Path(path).stem))
             if not is_related:
                 nearby.append(entry)
             elif fingerprint(candidate) == selected_sha:
@@ -146,5 +162,5 @@ for track in library['tracks']:
                       'status': 'newer-candidates' if newer else 'no-newer-found', 'newerCandidates': newer, 'otherNewerFilesNearby': nearby, 'newerDatedIdenticalCopies': identical,
                       'limitation': 'Dates and filenames cannot prove the final musical revision. Unmounted drives, cloud copies, unlinked locations and unsaved Live changes are not covered.'},
         'aliases': list(dict.fromkeys(old.get('aliases', []) + ([Path(old['path']).stem] if old.get('path') else []) + [Path(path).stem])),
-    }, 'candidates': [{'path': item[2], 'reason': item[4], 'score': item[0]} for item in ranked[:5]]})
+    }, 'candidates': [{'path': item[2], 'modifiedAt': datetime.fromtimestamp(item[1]/1e9, timezone.utc).isoformat(), 'mtimeMs': item[1]/1e6, 'reason': item[4], 'score': item[0]} for item in ranked]})
 print(json.dumps(result))

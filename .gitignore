@@ -85,3 +85,5 @@ _tmp_*
 # Private album arc handover render evidence.
 /artifacts/handovers/
 /artifacts/tools-tidy/
+
+/artifacts/review-screen/

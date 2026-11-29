@@ -160,6 +160,9 @@ export function localTracks({ directory }) {
               res.setHeader('Content-Type','application/json');return res.end(req.method==='HEAD'?undefined:output);
             }catch(error){res.statusCode=409;return res.end(error.message);}
           }
+          if(url.pathname==='/__local-tracks/vu-update'&&req.method==='GET'){
+            try{const {scanVu}=await import('./vu-update.mjs');res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');return res.end(JSON.stringify(await scanVu({force:url.searchParams.get('refresh')==='1'})));}catch(error){res.statusCode=500;return res.end(JSON.stringify({error:error.message}));}
+          }
           if (url.pathname === '/__local-tracks/studio-export' && req.method === 'GET') {
             try {
               res.setHeader('Content-Type', 'application/json');
@@ -187,7 +190,7 @@ export function localTracks({ directory }) {
               const input = JSON.parse(body);
               let result;
               if(url.pathname.endsWith('/storyboard')){
-                if(input.action==='editCard'){
+                if(input.action==='updateAbleton'){const {updateVu}=await import('./vu-update.mjs');result=await updateVu({id:input.id,apply:true});index=undefined;}else if(input.action==='editCard'){
                   const {updateAlbumCard}=await import('./album-storyboard.mjs');result=await updateAlbumCard(input);
                 }else if(['draft','storyboard'].includes(input.action)){
                   const {draftAlbum}=await import('./storyboard-draft.mjs');result=await draftAlbum({slug:'vu',apply:true,regenerate:input.action==='draft'});

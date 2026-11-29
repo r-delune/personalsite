@@ -1,0 +1,64 @@
+{
+  "bpm": 122,
+  "tempoMap": [
+    {
+      "beat": -63072000,
+      "bpm": 122
+    }
+  ],
+  "locators": [
+    {
+      "name": "BUILD",
+      "beats": 0
+    },
+    {
+      "name": "beauty bell arrives",
+      "beats": 144
+    },
+    {
+      "name": "return to original beauty",
+      "beats": 344
+    },
+    {
+      "name": "break ~ gets easier",
+      "beats": 192
+    },
+    {
+      "name": "DROP heavy jungle breaks",
+      "beats": 288
+    },
+    {
+      "name": "DROP electro drums come in",
+      "beats": 320
+    },
+    {
+      "name": "PEAK",
+      "beats": 424
+    },
+    {
+      "name": "drums leave BREAK weird interlude",
+      "beats": 224
+    },
+    {
+      "name": "SONG FINISHED",
+      "beats": 480
+    },
+    {
+      "name": "peak: arp arrives",
+      "beats": 80
+    },
+    {
+      "name": "BEAUTY",
+      "beats": 384
+    },
+    {
+      "name": "FADEOUT",
+      "beats": 448
+    },
+    {
+      "name": "~string increase",
+      "beats": 16
+    }
+  ],
+  "duration": 236.06855
+}

@@ -14,7 +14,7 @@ try {
   // otherwise a bare URL creates a second, empty player store in this test.
   let playerURL='',uiURL='';
   page.on('request',request=>{const url=request.url();if(/\/src\/lib\/player\.ts(?:\?|$)/.test(url))playerURL=url;if(/\/src\/lib\/ui-mode\.ts(?:\?|$)/.test(url))uiURL=url;});
-  async function goto(path){await page.goto(`${labUrl}${path}`,{waitUntil:'networkidle'});await page.evaluate(({playerURL,uiURL})=>{window.__qaPlayerURL=playerURL;window.__qaUiURL=uiURL;},{playerURL,uiURL});}
+  async function goto(path){await page.goto(`${labUrl}${path}`,{waitUntil:path.startsWith('/lab/storyboard')?'domcontentloaded':'networkidle'});if(path.startsWith('/lab/storyboard'))await page.waitForFunction(()=>window.__review);await page.evaluate(({playerURL,uiURL})=>{window.__qaPlayerURL=playerURL;window.__qaUiURL=uiURL;},{playerURL,uiURL});}
 
   await goto('/music');
   const cover=page.locator('[data-av-cover]').first(),first=await cover.getAttribute('data-av-cover');
@@ -38,7 +38,6 @@ try {
   await goto('/lab/storyboard?album=vu&timing=1');
   const catalogue=await page.locator('#locator-timing-data').evaluate(e=>JSON.parse(e.textContent));
   await page.waitForFunction(()=>document.getElementById('locator-timing')?.dataset.bound==='1');
-  await page.locator('#review-tools').evaluate(e=>e.open=true);
   await page.locator('#review-ticks').check();
   const results=[];
   for(let index=0;index<catalogue.length;index++){

@@ -26,7 +26,7 @@ The timing harness accepts the first rendered frame crossing each locator (plus 
 
 - `npm run progressions`: dry-run tables and warnings.
 - `npm run progressions -- --write`: regenerate generated drafts with atomic last-good JSON writes.
-- `npm run vu:update`: the same write after reading locators from the currently selected sets. It never chooses a new set or recording.
+- `npm run vu:update`: now superseded by Plan 38’s newest-set/render dry run. Apply explicitly with `-- --apply` (optionally `--only=<track-id>`); see CODEX-REVIEW-SCREEN.md. `npm run progressions -- --write` retains the selected sources.
 - `/lab/storyboard?album=vu`: per-track progression, reverse and max stage; per-card role and override. Orphan/reviewed/manual/edited cards cannot receive generated overrides. Notes retain their existing controls.
 - Contact sheet buttons render one desktop frame at each section midpoint to `artifacts/progressions/<slug>.png`. `node scripts/progression-sheets.mjs` renders the whole album.
 

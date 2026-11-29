@@ -9,6 +9,7 @@ export class PathHandoff {
   private age=0;
   private elapsed=0;
   private start=1;
+  cut(){this.active=false;this.holdOld=false;this.alpha=1;this.progress=1;}
   request(){this.start=this.alpha;this.age=0;this.elapsed=0;this.progress=0;this.active=true;this.holdOld=true;}
   step(dt:number){
     if(!this.active)return;

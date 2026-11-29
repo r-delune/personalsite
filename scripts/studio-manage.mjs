@@ -6,7 +6,7 @@ import { promisify } from 'node:util';
 import { loadEnv } from 'vite';
 import { indexLocalTracks } from './local-tracks.mjs';
 import { studioStore } from './studio-versions.mjs';
-import { readLibrary, saveLibrary, matchSongs, family, renderName, draftAlbumReport, editAlbum, importList } from './studio-library.mjs';
+import { readLibrary, saveLibrary, matchSongs, family, renderName, newestMatchingRender, draftAlbumReport, editAlbum, importList } from './studio-library.mjs';
 const run = promisify(execFile);
 const root = process.cwd();
 const args = process.argv.slice(2);
@@ -100,6 +100,8 @@ if (command === 'refresh') {
     discovered.add(local.id);
     (unique.length === 1 ? report.matched : report.unmatched).push({ id: item.id, title: item.title, relativePath, reason });
   }
+  const outputLibrary=args.find(a=>a.startsWith('--output-library='))?.slice(17);
+  if(outputLibrary){await writeFile(outputLibrary,JSON.stringify(library));process.exit(0);}
   const store = studioStore();
   for (const item of library.tracks) {
     if(only&&!only.has(item.id))continue;
@@ -123,7 +125,7 @@ if (command === 'refresh') {
     const eligible = item.versions.filter(version => !version.missing && !heldRenders.has(version.relativePath) && !/^BIN\//i.test(version.relativePath) && !version.clip && !version.tags?.includes('notgreat'));
     eligible.sort((a, b) => b.mtimeMs - a.mtimeMs || a.relativePath.localeCompare(b.relativePath));
     const newer = eligible.find(version => !previous || version.mtimeMs > previous.mtimeMs);
-    const chosen = relinked ?? (previous && !current ? undefined : newer ?? current);
+    const chosen = args.includes('--match-project')&&item.project?newestMatchingRender(item.versions,item.project,previous).render:relinked ?? (previous && !current ? undefined : newer ?? current);
     const reason = relinked ? 'relinked by fingerprint' : chosen === newer ? 'Newest eligible render' : 'Existing selected version';
     for (const version of item.versions.filter(version => !version.missing)) {
       report.versions.push({ id: item.id, title: item.title, relativePath: version.relativePath, tags: version.tags,

@@ -1462,10 +1462,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
   // ---- bridge events
   const unsubscribe = [
-    bridge.subscribe("phase", () => {journal?.event(JUMP_EVENTS.phase);requestHandoff();if(reduced())renderNow();schedule();}),
+    bridge.subscribe("phase", () => {journal?.event(JUMP_EVENTS.phase);if(options.contained)handoff.cut();else requestHandoff();if(reduced())renderNow();schedule();}),
     bridge.subscribe("seek", (s) => {
       journal?.event(JUMP_EVENTS.seek);
-      requestHandoff();
+      if(options.contained)handoff.cut();else requestHandoff();
       reconstruct=true;
       seekLookSection=story?storyboardAt(story,s.positionSec).section:-1;
       cameraTransition=-1;

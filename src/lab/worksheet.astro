@@ -45,7 +45,7 @@ export const prerender = false;
         <label>Song stage <select id="song-filter"></select></label>
         <select id="visual-filter" hidden></select>
       </details>
-      <span id="count"></span>
+      <button id="refresh-sets" type="button" title="Rescan Vũ set and render families; updates freshness proposals without changing selections.">Refresh sets / renders</button><span id="count"></span>
       <button id="reload" type="button">Reload</button>
       <span id="status" role="status" aria-live="polite">Loading…</span>
     </div>
@@ -145,13 +145,16 @@ export const prerender = false;
     const next=await albumsCall('/__albums/change',{...body,revision:fresh.revision});
     albumsState={...next,publish:fresh.publish};
   }
+  let projectScan:any=null;
+  async function refreshSets(force=false){const r=await fetch('/__local-tracks/vu-update'+(force?'?refresh=1':''));if(!r.ok)throw Error(await r.text());projectScan=await r.json();if(!(document.activeElement as HTMLElement|null)?.dataset?.note)render();}
+  $('refresh-sets').onclick=()=>{status.textContent='Checking sets and renders…';void refreshSets(true).then(()=>{status.textContent='Checked sets and renders.';}).catch(e=>{status.textContent=String(e);});};
   async function load(){
     const response=await fetch('/__local-tracks/worksheet');if(!response.ok)throw new Error(await response.text());
     state=await response.json();
     await refreshAlbums();
     if(current&&current!=='__none'&&!albumOf(current))current='';
     const typing=(document.activeElement as HTMLElement|null)?.dataset?.note;if(!typing)render();
-    status.textContent='Saved.';
+    status.textContent='Saved.';void refreshSets().catch(()=>{});
   }
   let queue:Promise<unknown>=Promise.resolve();
   function mutate(action:string, input:Record<string,unknown>){const next=queue.then(()=>save(action,input));queue=next.catch(()=>{});return next;}
@@ -555,7 +558,7 @@ export const prerender = false;
     const bits:string[]=[];
     if(t){
       const s=r.kind==='tune'&&r.site?r.site:null;
-      bits.push(time(s?.duration||t.duration));
+      bits.push(time(s?.duration||t.duration));const scanned=projectScan?.tracks.find((x:any)=>x.id===t.id);if(scanned){bits.push(`checked ${new Date(projectScan.checkedAt).toLocaleTimeString()}`);if(scanned.warning)bits.push(scanned.warning);}
       if(t.versionTags.length)bits.push(t.versionTags.join(' '));
       if(!current||current==='__none'){const sd=siteOf(t);if(sd.draft.length)bits.push(sd.draft.join(', '));}
       if(t.parkedAt)bits.push(`passed ${day(t.parkedAt)}`);

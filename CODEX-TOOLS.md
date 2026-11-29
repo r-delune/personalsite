@@ -46,3 +46,7 @@ The review page shows one track, the real contained stage, a proportional locato
 - Locator timing and album rendering evidence are recorded in `CODEX-ALBUM-ARC.md`.
 
 Decisions D-144–D-148. No push or deployment.
+
+## Plan 38 follow-up
+
+The one-track layout now places the picker, Previous/Next and Tools drawer in the header, with transport below the picture. Kohnut uses the newest `cm26SAFE.1` set/render and eleven locator sections. Update actions, uppercase-only grammar, scan freshness, measured latency and current screenshots are documented in [CODEX-REVIEW-SCREEN.md](CODEX-REVIEW-SCREEN.md). Tool retention and removal decisions above are unchanged. The follow-up full suite passes 342 tests.

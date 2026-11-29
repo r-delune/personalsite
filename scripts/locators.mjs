@@ -14,7 +14,7 @@ export function parseLocator(raw) {
       if(item.intensity<1||item.intensity>5)errors.push('Intensity must be 1–5');
     }
     item.name=words.join(' ');
-  } else if(/^~(?:\s|$)/.test(name)){item.kind='minor';item.name=name.slice(1).trim();}
+  } else if(/^~/.test(name)){item.kind='minor';item.name=name.slice(1).trim();}
   else if(/^peak$/i.test(name)){item.kind='major';item.plain=true;}
   else if(/^break$/i.test(name)){item.kind='major';item.plain=true;}
   else if(/^@(arc|sig)(?:\s|$)/i.test(name)) {
@@ -23,8 +23,9 @@ export function parseLocator(raw) {
   }
   else if(name&&!/^[@~]/.test(name)){item.kind='major';item.plain=true;}
   if(item.kind==='major'){
-    for(const key of MARKERS){item[key]=new RegExp('\\b'+key+'\\b','i').test(item.name);}
-    item.name=item.name.replace(/\b(peak|break|beauty|drop|build|fadeout)\b/gi,' ').replace(/\s+/g,' ').trim();
+    for(const key of MARKERS){item[key]=new RegExp('\\b'+key.toUpperCase()+'\\b').test(item.name);}
+    item.name=item.name.replace(/\b(PEAK|BREAK|BEAUTY|DROP|BUILD|FADEOUT)\b/g,' ').replace(/\s+/g,' ').trim();
+    if(item.name!==name.replace(/^==\s*/,''))item.label=name.replace(/^==\s*/,'');
     // Explicit intensities may precede a marker; parse after stripping markers.
     if(!item.plain&&/(?:^|\s)[+-]?\d+$/.test(item.name)){const words=item.name.split(' ');item.intensity=Number(words.pop());item.name=words.join(' ');if(item.intensity<1||item.intensity>5)errors.push('Intensity must be 1–5');}
   }
@@ -32,7 +33,7 @@ export function parseLocator(raw) {
 }
 export function parseLocators(raw,duration=Infinity) {
   const items=[],errors=[],warnings=[],ignored=[];
-  for(const row of raw){const parsed=parseLocator(row);items.push(parsed.item);errors.push(...parsed.errors);if(parsed.item.kind==='ignored')ignored.push(row.name);}
+  for(const row of raw){const parsed=parseLocator(row);if(parsed.item.kind==='major'&&Number.isFinite(duration)&&parsed.item.t>=duration-2&&parsed.item.t<=duration+2){parsed.item.kind='end';parsed.item.endMarker=true;}items.push(parsed.item);errors.push(...parsed.errors);if(parsed.item.kind==='ignored')ignored.push(row.name);}
   items.sort((a,b)=>a.t-b.t);
   // Only unprefixed working labels are coalesced. Explicit grammar retains
   // its existing validation and never loses a deliberately authored boundary.
@@ -50,7 +51,7 @@ export function parseLocators(raw,duration=Infinity) {
     }
     previous=item;
   }
-  const active=items.filter(x=>x.kind!=='ignored'&&!discarded.has(x));
+  const active=items.filter(x=>!['ignored','end'].includes(x.kind)&&!discarded.has(x));
   if(active.some(x=>!Number.isFinite(x.t)||x.t<0||x.t>=duration))errors.push('Locator outside render');
   const majors=active.filter(x=>x.kind==='major'),peaks=active.filter(x=>x.kind==='peak'||x.peak);
   if(peaks.length>1)errors.push('More than one PEAK');
@@ -61,16 +62,16 @@ export function parseLocators(raw,duration=Infinity) {
   const minors=active.filter(x=>x.kind==='minor'&&!majors.some(m=>Math.abs(m.t-x.t)<2));
   if(minors.length!==active.filter(x=>x.kind==='minor').length)warnings.push('Minor within 2 s merged into major');
   if(majors.filter(m=>m.fadeout).length>1)warnings.push('More than one FADEOUT; use the first');
-  const structure=active.length?{version:1,majors:majors.map(({t,name,intensity,...flags})=>({t,name,...(intensity!==undefined?{intensity}:{}),...Object.fromEntries(MARKERS.map(k=>[k,!!flags[k]]))})),minors:minors.map(({t,name})=>({t,name})),peak:peaks[0]?.t??null,arc:active.findLast(x=>x.kind==='arc')?.name??null,sig:active.findLast(x=>x.kind==='sig')?.name??null,source:'locators'}:null;
-  return {items,errors,warnings,ignored,structure};
+  const structure=active.length?{version:1,majors:majors.map(({t,name,intensity,...flags})=>({t,name,...(flags.label?{label:flags.label}:{}),...(intensity!==undefined?{intensity}:{}),...Object.fromEntries(MARKERS.map(k=>[k,!!flags[k]]))})),minors:minors.map(({t,name})=>({t,name})),peak:peaks[0]?.t??null,arc:active.findLast(x=>x.kind==='arc')?.name??null,sig:active.findLast(x=>x.kind==='sig')?.name??null,source:'locators'}:null;
+  return {items,errors,warnings,ignored,endMarkers:items.filter(x=>x.endMarker),structure};
 }
 export function validateStructure(s,duration=Infinity) {
   if(s?.version!==1||s.source!=='locators'||!Array.isArray(s.majors)||!Array.isArray(s.minors)||s.majors.length>200||s.minors.length>200)throw Error('Invalid locator structure');
   if(s.majors.some(m=>typeof m.name!=='string'||m.intensity!==undefined&&(!Number.isInteger(m.intensity)||m.intensity<1||m.intensity>5)||MARKERS.some(k=>m[k]!==undefined&&typeof m[k]!=='boolean'))||s.minors.some(m=>typeof m.name!=='string'))throw Error('Invalid locator fields');
-  const rows=[...s.majors.map(m=>({t:m.t,name:`== Section ${m.intensity??''} ${MARKERS.filter(k=>m[k]&&k!=='peak').join(' ')}`})),...s.minors.map(m=>({t:m.t,name:`~ ${m.name}`}))];
+  const rows=[...s.majors.map(m=>({t:m.t,name:`== Section ${m.intensity??''} ${MARKERS.filter(k=>m[k]&&k!=='peak').map(k=>k.toUpperCase()).join(' ')}`})),...s.minors.map(m=>({t:m.t,name:`~ ${m.name}`}))];
   if(s.majors.filter(m=>m.peak).length>1)throw Error('More than one PEAK');
   if(s.peak!==null&&s.peak!==undefined){const row=rows.find(r=>r.t===s.peak);if(row)row.name+=' PEAK';else rows.push({t:s.peak,name:'PEAK'});}else for(const [i,m] of s.majors.entries())if(m.peak)rows[i].name+=' PEAK';
   if(s.arc!=null)rows.push({t:0,name:`@arc ${s.arc}`});
   if(s.sig!=null)rows.push({t:0,name:`@sig ${s.sig}`});
-  const report=parseLocators(rows,duration);if(report.errors.length)throw Error(report.errors.join('; '));return {...report,structure:{version:1,majors:s.majors.map(({t,name,intensity,...flags})=>({t,name,...(intensity!==undefined?{intensity}:{}),...Object.fromEntries(MARKERS.filter(k=>flags[k]!==undefined).map(k=>[k,flags[k]]))})),minors:s.minors.map(({t,name})=>({t,name})),peak:s.peak??s.majors.find(m=>m.peak)?.t??null,arc:s.arc??null,sig:s.sig??null,source:"locators"}};
+  const report=parseLocators(rows,duration);if(report.errors.length)throw Error(report.errors.join('; '));return {...report,structure:{version:1,majors:s.majors.map(({t,name,intensity,...flags})=>({t,name,...(flags.label?{label:flags.label}:{}),...(intensity!==undefined?{intensity}:{}),...Object.fromEntries(MARKERS.filter(k=>flags[k]!==undefined).map(k=>[k,flags[k]]))})),minors:s.minors.map(({t,name})=>({t,name})),peak:s.peak??s.majors.find(m=>m.peak)?.t??null,arc:s.arc??null,sig:s.sig??null,source:"locators"}};
 }

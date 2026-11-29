@@ -32,14 +32,14 @@ test('project scan follows physical renames by identity and reads actual Ableton
   const future=new Date(Date.now()+120000);
   for(const [name,data] of [['Tune_dn2.als',gzipSync('<Ableton/>')],['Tune_dn3.als',bytes],['Other Song.als',gzipSync('<Different/>')]]){const path=join(root,name);await writeFile(path,data);await utimes(path,future,future);}
   const scan=async()=>JSON.parse((await run('python3',['scripts/studio-projects.py','--library',list,'--database',db,'--projects-root',root])).stdout);
-  const first=await scan();assert.equal(first[0].project.path,file);assert.deepEqual(first[0].project.locators,[{name:'A',beats:32}]);
-  assert.equal(first[0].project.freshness.newerCandidates.length,1);
-  assert.equal(first[0].project.freshness.newerDatedIdenticalCopies.length,1);
-  assert.equal(first[0].project.freshness.otherNewerFilesNearby.length,1);
+  const first=await scan();assert.equal(first[0].project.path,join(root,'Tune_dn3.als'));assert.deepEqual(first[0].project.locators,[{name:'A',beats:32}]);
+  assert.equal(first[0].project.freshness.newerCandidates.length,0);
+  assert.equal(first[0].project.freshness.newerDatedIdenticalCopies.length,0);
+  assert.equal(first[0].project.freshness.otherNewerFilesNearby.length,0);
   await writeFile(list,JSON.stringify({tracks:[{id:'stable',title:'Tune',project:first[0].project,versions:[],notes:'Keep groove'}]}));
-  const renamed=join(root,'Completely different name.als');await rename(file,renamed);
+  const renamed=join(root,'Completely different name.als');await rename(first[0].project.path,renamed);
   const second=await scan();assert.equal(second[0].project.identity,first[0].project.identity);assert.equal(second[0].project.path,renamed);assert.equal(second[0].project.name,'Completely different name');
-  assert(second[0].project.aliases.includes('Tune_dn'));assert.deepEqual(await readFile(renamed),bytes);
+  assert(second[0].project.aliases.includes('Tune_dn3'));assert.deepEqual(await readFile(renamed),bytes);
   assert.equal(JSON.parse(await readFile(list)).tracks[0].notes,'Keep groove');
  }finally{await rm(root,{recursive:true,force:true});}
 });

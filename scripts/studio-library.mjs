@@ -18,7 +18,7 @@ export function renderName(name) {
   return { stem, tags: [...new Set(tags)] };
 }
 export function family(name) {
-  return normalize(renderName(name).stem);
+  return normalize(renderName(name).stem.split(/[_\s-]+(?:cm\d|safe|mycm|recovered|dn)/i)[0]);
 }
 export function matchSongs(filename, songs) {
   const key = family(filename);
@@ -162,4 +162,18 @@ export function draftAlbumReport(library, feed) {
         version.clip ? [{ id, reason: 'Selected recording is a clip' }] : []),
     };
   });
+}
+
+/** Shared set/render choice: exact normalized full stem, newest eligible file. */
+export function newestMatchingRender(versions,project,selected){
+ const stem=normalize((project?.path?.split(/[\\/]/).at(-1)??project?.name??'').replace(/\.als$/i,'')),hasFull=versions.some(v=>!v.missing&&v.duration>=120);
+ const considered=versions.filter(v=>!v.missing&&!v.relativePath?.split(/[\\/]/).some(p=>p.toLowerCase()==='backup'));
+ const matching=considered.filter(v=>normalize((v.title??v.relativePath).replace(/\.(mp3|wav|m4a|flac|ogg)$/i,''))===stem&&!(v.duration<90&&hasFull));
+ matching.sort((a,b)=>b.mtimeMs-a.mtimeMs||a.relativePath.localeCompare(b.relativePath));
+ return {render:matching[0]??selected,matched:!!matching[0],warning:matching.length?'':'set newer than render, re-render',considered};
+}
+
+export function olderSetSavedLater(project,sets,render){
+ const suffixed=path=>/[_ -](?:cm\d|safe|mycm|dn)/i.test(path?.split(/[\\/]/).at(-1)??'');
+ return !!project&&!suffixed(project.path)&&sets.some(s=>suffixed(s.path))&&project.mtimeMs>(render?.mtimeMs??0);
 }

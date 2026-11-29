@@ -16,7 +16,7 @@ const make=(flags,n=10)=>Array.from({length:n},(_,i)=>({t:i*20,name:`section ${i
 const resolve=(majors,settings={},extra={})=>resolveProgression({majors,duration:majors.length*20,energy:majors.map((_,i)=>i),progression:input.progressions.A,settings:{maxStage:5,reverse:false,...settings},...extra});
 test('marker words anywhere in plain labels are stripped and published additively',()=>{
  const parsed=parseLocators([{t:0,name:'sun BEAUTY'},{t:20,name:'drums BREAK beauty'},{t:40,name:'bass DROP BUILD'},{t:60,name:'PEAK strong'},{t:80,name:'tail FADEOUT'}],100);
- assert.deepEqual(parsed.errors,[]);assert.deepEqual(parsed.structure.majors.map(m=>m.name),['sun','drums','bass','strong','tail']);
+ assert.deepEqual(parsed.errors,[]);assert.deepEqual(parsed.structure.majors.map(m=>m.name),['sun','drums beauty','bass','strong','tail']);
  assert(parsed.structure.majors[0].beauty);assert(parsed.structure.majors[1].break);assert(parsed.structure.majors[2].drop);assert(parsed.structure.majors[2].build);assert(parsed.structure.majors[3].peak);assert(parsed.structure.majors[4].fadeout);
  assert.deepEqual(validateStructure(parsed.structure,100).errors,[]);assert(!parsed.warnings.includes('BREAK on first section'));
  for(const word of ['PEAK','BREAK','BEAUTY','DROP','BUILD','FADEOUT'])for(const markedFirst of [true,false]){

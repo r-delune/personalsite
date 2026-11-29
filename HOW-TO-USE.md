@@ -12,6 +12,8 @@ Choose an album with `/worksheet?album=vu`, a checklist with `?tune=<id>`, or au
 
 Use `/lab/storyboard?album=vu&track=<id>` to review one track. Press Play, click a locator block to seek and play, and leave its Note or mark Looks right / Redo. Tick at locators is off by default; enable it to hear a soft tick and see the block edge light on each locator.
 
+Use **Tools ▾ → Update this track** to rescan Ableton sets and matching renders, analyse the chosen recording and rebuild drafts while retaining notes. **Update whole album** applies the same operation to every Vũ track. `npm run vu:update` is a dry run; add `-- --apply --only=roam:1073` to apply Kohnut Charm only.
+
 The URL wins over the last reviewed track; the initial selection skips missing/short exports. Space toggles playback, left/right selects sections, up/down selects tracks, and N focuses the note. The closed **Tools** drawer holds progression A–F, start/max stage, shape and reverse, advanced card controls, rebuilds, contact sheets, album weather lanes and the timing table. Notes, statuses and orphan reattachment save privately on this Mac.
 
 ## Writing

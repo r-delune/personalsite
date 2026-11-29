@@ -490,7 +490,7 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu", options 
     try { timing=locatorTiming(inspection,authoring,selected.duration); }
     catch(error){ throw Error(`${tune.title}: ${error.message}. Last-good authoring is retained.`); }
     const locators = timing.locators;
-    const inRange=locators.filter(marker=>Number.isFinite(marker.t)&&marker.t>=0&&marker.t<selected.duration-.01);
+    const inRange=locators.filter(marker=>Number.isFinite(marker.t)&&marker.t>=0&&marker.t<=selected.duration+2);
     const locatorReport = parseLocators(inRange, selected.duration);
     for(const marker of locators.filter(marker=>!inRange.includes(marker)))locatorReport.warnings.push(`Outside selected render: ${marker.name} at ${marker.t.toFixed(2)}s`);
     locatorReport.warnings.push(...timing.warnings);
@@ -533,7 +533,7 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu", options 
       { authoring: reviewed??(authoring?.cardsOnly?{...authoring,shotCards:cards}:null), albumTrack: settings, sectionPlan },
     );
     const labels=actLabels(story.sections.map(section=>section.start),selected.duration);
-    story.sections.forEach((section,i)=>{const planned=sectionPlan?.starts.find(s=>Math.abs(s.at-section.start)<.01),major=structure?.majors.find(m=>Math.abs(m.t-section.start)<.01);section.label=major?.name||reviewed?.anchors.find(a=>Math.abs(a.seconds-section.start)<.01)?.name||planned?.label||labels[i];section.source=planned?.source||(reviewed?'reviewed':'detected');section.note=major?.name||planned?.note||'';if(major?.break)section.break=true;});
+    story.sections.forEach((section,i)=>{const planned=sectionPlan?.starts.find(s=>Math.abs(s.at-section.start)<.01),major=structure?.majors.find(m=>Math.abs(m.t-section.start)<.01);section.label=major?.label||major?.name||reviewed?.anchors.find(a=>Math.abs(a.seconds-section.start)<.01)?.name||planned?.label||labels[i];section.source=planned?.source||(reviewed?'reviewed':'detected');section.note=major?.name||planned?.note||'';if(major?.break)section.break=true;});
     const doc = authoring || {
       version: 1,
       cardsOnly: true,
