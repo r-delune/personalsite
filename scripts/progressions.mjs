@@ -6,19 +6,20 @@ import {difference} from './vu-orchestration.mjs';
 import {WEATHER_CONTROLS} from '../src/components/stage/weather.ts';
 import {normalizeAnchor} from './shot-cards.mjs';
 import {loadAlbumBoard,cardPlacements,validateCard,atomicStoryboardWrite,withStoryboardWrite,storyboardDigest} from './album-storyboard.mjs';
+export const SHAPES=['rise-fall','slow-build','two-peak','dive-hold','fade'];
 export const ROLES=['stage','break','beauty','peak','coda','ending'];
 export const validOverride=v=>Number.isInteger(v)&&v>=1&&v<=5||['break','beauty','peak'].includes(v);
 export function validateProgressions(input){
  if(input?.version!==1||!input.tracks||!input.progressions)throw Error('Invalid progressions input');
  for(const [id,p] of Object.entries(input.progressions)){
-  if(!['A','B','C','D','E'].includes(id)||typeof p.label!=='string'||p.stages?.length!==5||!['cover','cover-held'].includes(p.palette))throw Error('Invalid progression');
+  if(!['A','B','C','D','E','F'].includes(id)||typeof p.label!=='string'||p.stages?.length!==5||!['cover','cover-held'].includes(p.palette)||p.shape!==undefined&&!SHAPES.includes(p.shape))throw Error('Invalid progression');
   for(const look of [...p.stages,p.peak,p.break,p.ending])compileLook(look,['#667788','#aabbcc'],p.palette);
   compileLook({...p.stages[0],...p.beauty},['#667788','#aabbcc'],p.palette);
  }
  for(const settings of Object.values(input.tracks))validateSettings(settings,input);
  return input;
 }
-function validateSettings(s,input){if(!s||!input.progressions[s.progression]||!Number.isInteger(s.maxStage)||s.maxStage<1||s.maxStage>5||typeof s.reverse!=='boolean'||s.palette!==undefined&&!['cover','cover-held'].includes(s.palette))throw Error('Invalid track progression settings');}
+function validateSettings(s,input){if(!s||!input.progressions[s.progression]||!Number.isInteger(s.maxStage)||s.maxStage<1||s.maxStage>5||typeof s.reverse!=='boolean'||s.startStage!==undefined&&(!Number.isInteger(s.startStage)||s.startStage<1||s.startStage>s.maxStage)||s.shape!==undefined&&!SHAPES.includes(s.shape)||s.palette!==undefined&&!['cover','cover-held'].includes(s.palette))throw Error('Invalid track progression settings');}
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 /** Rotate only the cover's tones; never invent a separate fixed palette. */
 export function progressionPalette(cover,family,held=false){
@@ -44,7 +45,7 @@ export function compileLook(look,cover,policy='cover'){
 }
 /** Pure locator-relative assignment. Names and absolute times never choose a look. */
 export function resolveProgression({majors=[],minors=[],duration,energy=[],progression,settings,overrides=[],cover=['#667788','#aabbcc']}){
- const warnings=[],S=5,max=clamp(settings.maxStage,1,S),reverse=settings.reverse;
+ const warnings=[],S=5,max=clamp(settings.maxStage,1,S),reverse=settings.reverse,startStage=settings.startStage??1,shape=settings.shape??progression.shape??'rise-fall';
  const sections=majors.map(m=>({...m})).sort((a,b)=>a.t-b.t);
  if(!sections.length||sections[0].t>0)sections.unshift({t:0,name:''});
  for(const [i,s] of sections.entries())s.end=sections[i+1]?.t??duration;
@@ -63,6 +64,7 @@ export function resolveProgression({majors=[],minors=[],duration,energy=[],progr
  if(coda<=peak)warnings.push('FADEOUT starts coda before PEAK; PEAK retains its single signature');
  const isBreak=i=>overrideAt(i)==='break'||overrideAt(i)===undefined&&sections[i].break;
  const pre=sections.map((s,i)=>i<peak&&i<coda&&!isBreak(i)?i:-1).filter(i=>i>=0);
+ const eyeBreak=sections.findIndex((s,i)=>i<peak&&s.break&&s.t>=duration*.35),eye=shape==='two-peak'?(eyeBreak>=0?eyeBreak:pre.reduce((a,i)=>Math.abs(sections[i].t-duration*.5)<Math.abs(sections[a].t-duration*.5)?i:a,pre[0]??0)):-1;
  const colours=['cover','cool','warm','amber',...(progression.stages.some(s=>s.palette==='flip')?['flip']:[])];
  let last=reverse?max:0,cycle=0,family=null,previous=null,lastStage=null,repeats=0;
  const resolved=sections.map((s,i)=>{
@@ -77,11 +79,21 @@ export function resolveProgression({majors=[],minors=[],duration,energy=[],progr
   else if(i>=coda||i>peak){
    const start=Math.min(max,4),count=Math.max(1,codaCount-2);stage=Math.max(2,start-Math.floor(Math.max(0,codaIndex)*(start-2)/count));stage=Math.min(max,stage);role=i===sections.length-1?'ending':'coda';look=structuredClone(role==='ending'?progression.ending:progression.stages[stage-1]);
   }else{
-   const j=pre.indexOf(i),base=1+Math.floor(Math.max(0,j)*(S-1)/Math.max(1,pre.length-1));stage=Math.min(max,reverse?S+1-base:base);
-   if(reverse)stage=Math.min(stage,last);else stage=Math.max(last,stage);
-   if(drop)stage=Math.min(max,reverse?Math.max(1,last-1):last+1);
+   const j=pre.indexOf(i),q=Math.max(0,j)/Math.max(1,pre.length-1),top=max;
+   let target=startStage+Math.floor(q*(top-startStage));
+   if(shape==='slow-build')target=startStage+Math.floor(q**1.6*(top-startStage));
+   if(shape==='dive-hold')target=j===0?startStage:Math.min(top,Math.max(startStage,3)+Math.floor(Math.max(0,j-1)*(top-Math.max(startStage,3))/Math.max(1,pre.length-2)));
+   if(shape==='fade')target=top-Math.floor(q*Math.max(0,top-2));
+   if(shape==='two-peak'){
+    const eyeJ=pre.indexOf(eye),pivot=eyeJ>=0?eyeJ:pre.filter(n=>n<eye).length;
+    target=i<eye?startStage+Math.floor(Math.min(1,j/Math.max(1,Math.min(pivot,Math.round(pre.length*.4))))*(top-startStage)):2+Math.floor(Math.max(0,j-pivot)*(top-2)/Math.max(1,pre.length-1-pivot));
+   }
+   stage=Math.min(max,reverse?Math.max(1,max+startStage-target):target);
+   if(shape!=='fade'&&!reverse&&i!==eye)stage=Math.max(last,stage);else if(reverse)stage=Math.min(stage,last||max);
+   if(drop&&i!==eye)stage=Math.min(max,reverse?Math.max(1,last-1):last+1);
    role='stage';look=structuredClone(progression.stages[stage-1]);last=stage;
   }
+  if(i===eye&&i!==peak){stage=Math.min(max,2);last=stage;look={...look,rain:{amount:0,wind:0},lines:'off',flow:0};}
   if(Number.isInteger(override)){stage=Math.min(max,override);role='stage';look=structuredClone(progression.stages[stage-1]);last=stage;}
   if(settings.palette==='cover-held'){for(const key of ['face','nextFace'])if(look[key]==='cells')look[key]='x-ray';}
   if(family&&role!=='peak'&&role!=='ending')look.palette=family;
@@ -96,7 +108,7 @@ export function resolveProgression({majors=[],minors=[],duration,energy=[],progr
   if(previous&&difference(previous,card)<2){card.orchestration.lead=previous.orchestration.lead==='key'?'air':'key';card.weather.mist=!previous.weather.mist;card.weather.overrides.mist=card.weather.mist?.3:0;}
   if(s.build){card.weather.overrides.buildGain=.6;card.weather.overrides.highFine=.6;}
   previous=card;lastStage=stage;
-  return {section:s.name,t:s.t,end:s.end,role,stage,cycle,family:family??'cover',inferred:i===peak&&inferred,drop,hit:drop?(i>peak||i>=coda?.15:Math.min(.65,.15+.2*Math.max(0,cycle-1))):0,build:!!s.build,flip:look.palette==='flip',signature:role==='peak'?look.signature:'none',...card};
+  return {section:s.name,t:s.t,end:s.end,role,stage,cycle,family:family??'cover',inferred:i===peak&&inferred,drop,hit:i===peak&&settings.progression==='F'?.8:drop?(i>peak||i>=coda?.15:Math.min(.65,.15+.2*Math.max(0,cycle-1))):0,build:!!s.build,eye:i===eye,rising:settings.progression==='F'||!!look.rising,daylight:look.daylight??.5,flip:look.palette==='flip',signature:role==='peak'?look.signature:'none',...card};
  });
  return {sections:resolved,peak:sections[peak].t,inferred,warnings,minors:structuredClone(minors)};
 }
@@ -113,7 +125,7 @@ export function planProgression(row,input){
   const old=placed[i]?.card,index=old?row.cards.indexOf(old):-1;
   if(old&&(old.status!=='draft'||['manual','edited'].includes(old.source))){protectedSections.push(s.t);continue;}
   const {rung,pose,palette,orchestration,weather,rain,backlight}=s;
-  const next={...old,anchor:placed[i]?.anchor??{fallbackT:s.t,...(s.section?{locator:normalizeAnchor(s.section)}:{})},rung,pose,palette,orchestration,weather,rain,backlight,signature:s.role==='peak',note:old?.note??'',status:'draft',source:'progression',updatedAt:old?.updatedAt??'2026-11-29T00:00:00.000Z',progression:{id:settings.progression,stage:s.stage,role:s.role,...(old?.progression?.override!==undefined?{override:old.progression.override}:{}),flip:s.flip,build:s.build,hit:s.hit,signature:s.signature}};
+  const next={...old,anchor:placed[i]?.anchor??{fallbackT:s.t,...(s.section?{locator:normalizeAnchor(s.section)}:{})},rung,pose,palette,orchestration,weather,rain,backlight,signature:s.role==='peak',note:old?.note??'',status:'draft',source:'progression',updatedAt:old?.updatedAt??'2026-11-29T00:00:00.000Z',progression:{id:settings.progression,stage:s.stage,role:s.role,...(old?.progression?.override!==undefined?{override:old.progression.override}:{}),flip:s.flip,build:s.build,hit:s.hit,signature:s.signature,rising:s.rising,daylight:s.daylight,eye:s.eye}};
   delete next.surface;delete next.texture;
   // Orphans are never reused or deleted. Notes are copied byte-for-byte.
   validateCard(next);if(index>=0)cards[index]=next;else cards.push(next);
@@ -132,7 +144,7 @@ export async function rebuildProgressions({root=process.cwd(),write=false,id,set
  return withStoryboardWrite(root,async()=>{
   const file=join(root,'inputs/vu-progressions.json'),input=validateProgressions(JSON.parse(await readFile(file,'utf8'))),board=await loadAlbumBoard(root);
   if(id&&!board.rows.some(r=>r.id===id))throw Error('Unknown progression track');
-  if(settings){validateSettings(settings,input);input.tracks[id]={...input.tracks[id],...settings};}
+  if(settings){const merged={...input.tracks[id],...settings};if(settings.shape===null||settings.shape==='')delete merged.shape;validateSettings(merged,input);input.tracks[id]=merged;}
   let rows=board.rows.filter(r=>!id||r.id===id);
   if(revision&&rows.some(r=>storyboardDigest(r.doc)!==revision))throw Object.assign(Error('Track changed. Reload before saving.'),{status:409});
   if(override){if(rows.length!==1)throw Error('Choose a track for the override');rows=rows.map(row=>overrideProgressionCard(row,override));}
@@ -148,12 +160,12 @@ export async function rebuildProgressions({root=process.cwd(),write=false,id,set
    for(const {row,plan} of tracks){const tune=library.tracks.find(t=>t.id===row.id);if(tune&&(plan.changes.length||override)){tune.shotCards=plan.doc.shotCards;tune.storyboardStale=true;const entry=manifest.entries[row.selected.localId.slice(6)];if(entry)entry.storyboardStale=true;}}
    if(tracks.some(({plan})=>plan.changes.length)||override){library.revision++;library.updatedAt=new Date().toISOString();await atomicStoryboardWrite(join(root,'.local-tracks/studio/library.json'),library);await atomicStoryboardWrite(mf,manifest);}
   }
-  return {write,tracks:tracks.map(({row,plan})=>({id:row.id,title:row.title,slug:row.doc.track.slug,selected:row.selected.title,duration:row.duration,...plan,warnings:[...row.locatorReport.warnings,...plan.warnings,...(row.title==='Outhere'?['Selected Outhere_DN2x_SAFECM261 is a 56 s partial export; selection retained.']:[]),...(plan.protectedSections.length?[`Protected cards retained at ${plan.protectedSections.join(', ')}s`]:[])]}))};
+  return {write,tracks:tracks.map(({row,plan})=>({id:row.id,title:row.title,slug:row.doc.track.slug,selected:row.selected.title,duration:row.duration,album:row.albumArc,...plan,warnings:[...row.locatorReport.warnings,...plan.warnings,...(row.title==='Outhere'?['Selected Outhere_DN2x_SAFECM261 is a 56 s partial export; selection retained.']:[]),...(plan.protectedSections.length?[`Protected cards retained at ${plan.protectedSections.join(', ')}s`]:[])]}))};
  });
 }
 export function progressionTable(track){return track.sections.map(s=>({section:s.section||'(opening)',time:s.t.toFixed(2),role:s.role,stage:s.stage,faces:`${s.orchestration.face} → ${s.orchestration.nextFace}`,lines:`${s.weather.lines} W${s.orchestration.stage}`,rain:s.rain.amount,palette:s.palette.join(' / ')}));}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const report=await rebuildProgressions({write:process.argv.includes('--write')});
- for(const track of report.tracks){console.log(`\n${track.title} · ${track.settings.progression} · ${report.write?'written':'dry run'}`);console.table(progressionTable(track));for(const warning of track.warnings)console.log('Warning:',warning);}
+ for(const track of report.tracks){console.log(`\n${track.title} · ${track.settings.progression} · ${report.write?'written':'dry run'}`);console.table(progressionTable(track));if(track.album)console.log('Album p:',track.album.range,'Entry:',track.album.entry,'Exit:',track.album.exit);for(const warning of track.warnings)console.log('Warning:',warning);}
  if(process.argv.includes('--json'))console.log(JSON.stringify(report,null,2));
 }

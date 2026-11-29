@@ -21,7 +21,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { ARCS, SIGS, parseLocators } from "./locators.mjs";
-import { normalizeAnchor, reanchorCards, reconcileCards } from "./shot-cards.mjs";
+import { normalizeAnchor, locatorAnchorName, reanchorCards, reconcileCards } from "./shot-cards.mjs";
 
 const run = promisify(execFile);
 const readJSON = async (file) => JSON.parse(await readFile(file, "utf8"));
@@ -47,10 +47,10 @@ export function validateCard(card) {
   if(card?.weather!==undefined&&!validWeatherCard(card.weather))fail("Invalid weather look");
   if(card?.progression!==undefined){
     const p=card.progression;
-    if(!p||!['A','B','C','D','E'].includes(p.id)||!Number.isInteger(p.stage)||p.stage<1||p.stage>6||!['stage','break','beauty','peak','coda','ending'].includes(p.role)||
-      p.override!==undefined&&!(Number.isInteger(p.override)&&p.override>=1&&p.override<=5||['break','beauty','peak'].includes(p.override))||
-      ['flip','build'].some(k=>p[k]!==undefined&&typeof p[k]!=='boolean')||p.hit!==undefined&&(!Number.isFinite(p.hit)||p.hit<0||p.hit>1)||p.signature!==undefined&&!SIGS.includes(p.signature)||
-      Object.keys(p).some(k=>!['id','stage','role','override','flip','build','hit','signature'].includes(k)))fail('Invalid progression card');
+    if(!p||!['A','B','C','D','E','F'].includes(p.id)||!Number.isInteger(p.stage)||p.stage<1||p.stage>6||!['stage','break','beauty','peak','coda','ending'].includes(p.role)||
+      p.daylight!==undefined&&(!Number.isFinite(p.daylight)||p.daylight<0||p.daylight>1)||p.override!==undefined&&!(Number.isInteger(p.override)&&p.override>=1&&p.override<=5||['break','beauty','peak'].includes(p.override))||
+      ['flip','build','rising','eye'].some(k=>p[k]!==undefined&&typeof p[k]!=='boolean')||p.hit!==undefined&&(!Number.isFinite(p.hit)||p.hit<0||p.hit>1)||p.signature!==undefined&&!SIGS.includes(p.signature)||
+      Object.keys(p).some(k=>!['id','stage','role','override','flip','build','hit','signature','rising','daylight','eye'].includes(k)))fail('Invalid progression card');
   }
   if (
     !card ||
@@ -217,6 +217,7 @@ export function applyShotCards(story, cards, majors = [], settings = null) {
       section.look={...section.look,palette:card.palette??story.palette};
       section.look.stream=[0,.12,.28,.5,.7,1][card.orchestration?.stage??0];section.look.flow=card.weather?.overrides.flow??.35;section.look.glow=card.weather?.overrides.glow??.4;
       delete section.look.flip;delete section.look.build;
+      section.look.daylight=card.progression.daylight??.5;if(card.progression.eye)section.look.eye=true;
       if(card.progression.flip)section.look.flip=true;if(card.progression.build)section.look.build=true;
     }
     if (card.palette) section.look = {...section.look,palette:[...card.palette]};
@@ -397,7 +398,7 @@ export function proposeCards({
 export function stillCacheKey(versionSha, card, lookHash) {
   return storyboardDigest({ versionSha, card, lookHash });
 }
-export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
+export async function loadAlbumBoard(root = process.cwd(), slug = "vu", options = {}) {
   if (!/^[a-z0-9-]+$/.test(slug)) fail("Invalid album slug");
   const cache = join(root, ".local-tracks"),
     directory = join(cache, "authoring");
@@ -429,8 +430,12 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
   for (const id of album.runningOrder) {
     const tune = library.tracks.find((track) => track.id === id);
     if (!tune?.selectedVersion) fail(`Missing selection for ${id}`);
-    const selected = tune.selectedVersion,
-      info = await stat(selected.sourcePath);
+    const selected=tune.selectedVersion;let info;
+    try{info=await stat(selected.sourcePath);}catch(error){
+      if(!options.allowUnavailable||error.code!=='ENOENT')throw error;
+      const found=documents.find(({doc})=>doc.track?.id===selected.localId||doc.track?.stableId===id),doc=found?.doc??{shotCards:[],track:{slug:id.replace(':','-')}};
+      rows.push({id,title:tune.title,selected,project:tune.project,settings:album.tracks[id],duration:selected.duration,palette,score:null,unavailable:true,doc,cards:doc.shotCards??[],file:found?.file,majors:[],structure:null,locatorReport:{errors:[],warnings:['Selected render is missing; analysis and source authoring are retained']},story:{version:1,title:tune.title,artist:'Roam',bpm:null,palette,sections:[{start:0,end:selected.duration,energy:0,dominant:'mid'}],shots:[{at:0,pose:0}]}});continue;
+    }
     if (
       selected.bytes !== info.size ||
       Math.abs(selected.mtimeMs - info.mtimeMs) > 0.01
@@ -528,7 +533,7 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
       { authoring: reviewed??(authoring?.cardsOnly?{...authoring,shotCards:cards}:null), albumTrack: settings, sectionPlan },
     );
     const labels=actLabels(story.sections.map(section=>section.start),selected.duration);
-    story.sections.forEach((section,i)=>{const planned=sectionPlan?.starts.find(s=>Math.abs(s.at-section.start)<.01),major=structure?.majors.find(m=>Math.abs(m.t-section.start)<.01);section.label=major?.name||reviewed?.anchors.find(a=>Math.abs(a.seconds-section.start)<.01)?.name||planned?.label||labels[i];section.source=planned?.source||(reviewed?'reviewed':'detected');section.note=major?.name||planned?.note||'';});
+    story.sections.forEach((section,i)=>{const planned=sectionPlan?.starts.find(s=>Math.abs(s.at-section.start)<.01),major=structure?.majors.find(m=>Math.abs(m.t-section.start)<.01);section.label=major?.name||reviewed?.anchors.find(a=>Math.abs(a.seconds-section.start)<.01)?.name||planned?.label||labels[i];section.source=planned?.source||(reviewed?'reviewed':'detected');section.note=major?.name||planned?.note||'';if(major?.break)section.break=true;});
     const doc = authoring || {
       version: 1,
       cardsOnly: true,
@@ -575,10 +580,12 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu") {
       visualNotes: tune.visualNotes || "",
     });
   }
+  let ordered=rows;
+  try{const input=await readJSON(join(root,'inputs/vu-progressions.json')),edits=await readJSON(join(root,'inputs/catalogue-edits.json'));if(input.album){const {albumContexts}=await import('./album-arc.mjs');const arc=albumContexts(rows,library,edits,input);ordered=arc.rows;for(const row of ordered)row.albumArc=arc.contexts.get(row.id);}}catch(error){if(error.code!=='ENOENT')throw error;}
   return {
-    album,
+    album:{...album,runningOrder:ordered.map(r=>r.id)},
     library,
-    rows,
+    rows:ordered,
     cache,
     rainVerified: await verifiedRain(root),
   };
@@ -659,7 +666,7 @@ export function updateAlbumCard(input, root = process.cwd()) {
     )
       fail("Unsupported card edit");
     if(input.patch.anchor){
-      const marker=row.majors.find(m=>m.name===input.patch.anchor.locator&&m.t===input.patch.anchor.fallbackT);
+      const marker=row.majors.find(m=>(m.name===input.patch.anchor.locator||locatorAnchorName(m)===input.patch.anchor.locator)&&m.t===input.patch.anchor.fallbackT);
       if(!marker)fail('Choose a current locator to reattach this card.');
       if(cardPlacements(row.cards,row.majors,row.duration).some((p,i)=>i!==input.index&&p.active&&Math.abs(p.t-marker.t)<.01))fail('This locator already has a card.');
     }
@@ -675,7 +682,7 @@ export function updateAlbumCard(input, root = process.cwd()) {
           ? 5
           : 4
         : row.settings.cap;
-    if (next.rung > ceiling && !next.overrideReason?.trim())
+    if (Object.hasOwn(input.patch,'rung') && next.rung > ceiling && !next.overrideReason?.trim())
       fail(`Rungs above ${ceiling} require a reason`);
     const cards = row.cards.map((existing, index) =>
       index === input.index ? next : existing,

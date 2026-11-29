@@ -601,7 +601,7 @@ export const prerender = false;
     acts.append(button('Details & names…',()=>editor(t)),button('Add to album…',()=>chooseAlbum(t),{disabled:!albumsState||(!t.publicId&&!t.selectedLocalId)}),button('Preview audio',()=>listen({kind:'tune',track:t,site:s},true),{disabled:!t.src&&!s?.src}));
     if(t.projectProposal||t.project?.freshness?.newerCandidates.length)acts.append(button(t.projectProposal?'Review suggested set':'Review set candidates',()=>reviewProject(t),{cls:'accent'}));
     acts.append(button('Visuals ↗',()=>{audio.pause();if(t.demo)location.assign(t.demo);},{disabled:!t.demo}));
-    if(t.albums.includes('Vũ')||current==='Vũ'){const a=el('a','',`Storyboard ↗`) as HTMLAnchorElement;a.href=`/lab/storyboard?album=vu#${t.id}`;acts.append(a);}
+    if(t.albums.includes('Vũ')||current==='Vũ'){const a=el('a','',`Storyboard ↗`) as HTMLAnchorElement;a.href=`/lab/storyboard?album=vu&track=${encodeURIComponent(t.id)}`;acts.append(a);}
     if(s?.newer){const n=s.newer;acts.append(button(`Use newer render: ${n.title}`,()=>void albumChange({action:'replace-local',album:current,id:s.id,localId:n.localId}).then(render).catch(e=>{status.textContent=errorText(e);}),{cls:'accent'}));}
     if(s&&current&&current!=='__none')acts.append(button(`Remove from ${current}`,()=>void albumChange({action:'remove-track',album:current,id:s.id}).then(render).catch(e=>{status.textContent=errorText(e);}),{title:'Only this album. Not published takes it off every album.'}));
     acts.append(button(t.skipped?'Unskip':'Skip…',async()=>{

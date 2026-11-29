@@ -52,6 +52,8 @@ const result = spawnSync(
     "tests/section-visuals.test.mjs",
     "tests/vu-orchestration.test.mjs",
     "tests/progressions.test.mjs",
+    "tests/album-arc.test.mjs",
+    "tests/storyboard-review.test.mjs",
     "tests/inscriptions.test.ts",
     "tests/section-hits.test.ts",
   ],

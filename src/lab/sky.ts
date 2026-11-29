@@ -1,3 +1,4 @@
+import {bindAlbumTuning} from './album-tuning';
 import { mountDirectorPanel } from './director-panel';
 import { MOODS, MOOD_NAMES, isMixMood } from "../components/stage/moods";
 // /sky (dev only): the background scene full-screen with the real player,
@@ -255,6 +256,7 @@ async function main() {
     const reviewButton=el('button',{},`Audition ${getMedia(reviewId)?.title??reviewId} from ${mmss(reviewAt)}`);
     reviewButton.onclick=()=>void playTrack(reviewId,reviewAt);panel.prepend(reviewButton);
   }
+  if(controller)void bindAlbumTuning(panel,controller);
   requestAnimationFrame(tick);
   Object.assign(window, { __sky: { controller, playTrack, pause, order, state: () => $player.get(), media: getMedia } });
 }

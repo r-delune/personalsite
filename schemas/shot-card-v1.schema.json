@@ -310,7 +310,8 @@
             "B",
             "C",
             "D",
-            "E"
+            "E",
+            "F"
           ]
         },
         "stage": {
@@ -363,6 +364,17 @@
             "corona",
             "none"
           ]
+        },
+        "rising": {
+          "type": "boolean"
+        },
+        "eye": {
+          "type": "boolean"
+        },
+        "daylight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         }
       }
     }

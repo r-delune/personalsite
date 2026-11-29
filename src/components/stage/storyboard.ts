@@ -1,3 +1,4 @@
+import {validAlbumArc,type AlbumArc} from './album-weather.ts';
 import {validParticleLight,type ParticleLight} from './particle-light.ts';
 import {validPackedWeather,validWeatherCard,type WeatherCard} from './weather-cards.ts';
 import {validParticleRain,type ParticleRain} from './particle-weather.ts';
@@ -24,6 +25,7 @@ export interface Marker {
   lead?: number;
 }
 export interface Storyboard {
+  albumArc?:AlbumArc;
   progressionLooks?:boolean;
   faceScore?:number[][];
   weatherPacked?:number[][];
@@ -59,6 +61,7 @@ export const validHits = (h: unknown, duration: number) => h===undefined || (Arr
 export function validStoryboard(value: unknown): value is Storyboard {
   try{if((import.meta.env?.DEV !== false || import.meta.env.PUBLIC_AV_RELEASE_ENABLED))value=unpackPrivateStory(value);}catch{return false;}
   const s=value as Storyboard;
+  if(s?.albumArc!==undefined&&!validAlbumArc(s.albumArc))return false;
   if(s?.weatherPacked!==undefined&&!validPackedWeather(s.weatherPacked))return false;
   if(s?.faceScore!==undefined&&(!Array.isArray(s.faceScore)||s.faceScore.length>64||s.faceScore.some((r,i)=>r.length!==6||r.some(n=>!Number.isFinite(n))||r[0]<0||i>0&&r[0]<=s.faceScore![i-1][0]||r[1]<0||r[1]>9||r[2]<0||r[2]>9||r[3]<0||r[3]>1||![0,3,5,6,8,12].includes(r[4])||![0,1].includes(r[5]))))return false;
   if(Array.isArray(s?.sections)&&s.sections.some(section=>!validParticleLight(Object.fromEntries(['backlight','wind','rays'].filter(key=>section[key as keyof StorySection]!==undefined).map(key=>[key,section[key as keyof StorySection]])))))return false;

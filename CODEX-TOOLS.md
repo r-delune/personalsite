@@ -19,6 +19,30 @@ Audit completed before any removal on 29 November 2026. This run preserves all i
 
 ## Removal and implementation record
 
-Pending: Plan 35 validation/commit, then one commit per removable page. Retained tools and all shared scripts/data are listed above; historical plan documents remain historical references rather than reasons to keep an unreachable editor.
+The audit was committed before removals (`ca8c058`), after Plan 35 passed its required checks and was committed as `4a4a812`.
 
-Plan 36 is present as a prompt only; its startStage/shape settings and album lanes are not implemented in the current code. This run will not invent those behaviors. Any existing album lane stays in the closed Tools drawer.
+- `5242aeb`: remove the redirected album page and its registration; retain catalogue APIs, data and `/albums` redirect.
+- `444dbc1`: remove the redirected recording list and its registration; retain local indexing/audio APIs, data and `/unreleased` redirect.
+
+Each removal has its own regression coverage and can be reverted independently. No authoring/data directory was removed.
+
+The top bar now contains **Worksheet · Storyboard · Writing**. **Tools ▾** contains Weather, Sky, Faces, Photo review, Cues, Stage lab and Studio versions. The three audit exceptions preserve unique mix editing, deterministic rendering QA and recording selection/restore/export capabilities.
+
+The review page shows one track, the real contained stage, a proportional locator strip and the selected card. URL and remembered selection work; short/missing exports are flagged and skipped as defaults. Clicking a section seeks and plays. Notes, statuses and overrides use revision-checked saves; orphan reattachment retains original indices. Ticks default off. Timing results, rebuilds, settings and Plan 36’s album lanes live inside the closed Tools drawer. Worksheet deep links identify the track.
+
+## Screenshots
+
+![Kohnut Charm desktop](artifacts/tools-tidy/kohnut-desktop.png)
+
+![Kohnut Charm narrow](artifacts/tools-tidy/kohnut-narrow.png)
+
+## Validation
+
+- 336 tests pass; Astro check: zero errors/warnings; production build passes.
+- Real-browser checks cover navigation, retired 404s and redirects, URL/remembered/default selection, native playback and click seeking, keyboard controls, note save/reload/restore, statuses and override apply/clear, and narrow layout without horizontal overflow.
+- Orphan UI sends original index/revision/anchor; the browser check simulates occupied-locator rejection without moving private cards. Backend tests cover actual reattachment and conflict handling.
+- Privacy scan passes for 63 private descriptions against public storyboards and dist.
+- Preservation check: 123 original notes and seven protected cards retained, selected recordings and sets unchanged, changed authoring files have last-good backups.
+- Locator timing and album rendering evidence are recorded in `CODEX-ALBUM-ARC.md`.
+
+Decisions D-144–D-148. No push or deployment.

@@ -17,11 +17,12 @@
           },
           "mist": false,
           "glow": 0.2,
-          "behind": false,
+          "behind": true,
           "palette": "dark",
           "camera": "far",
           "lead": "air",
-          "signature": "none"
+          "signature": "none",
+          "daylight": 0.12
         },
         {
           "rung": 2,
@@ -29,7 +30,7 @@
           "nextFace": "off",
           "strength": 0,
           "lines": "exhale",
-          "wave": 2,
+          "wave": 1,
           "rain": {
             "amount": 0,
             "wind": 0
@@ -40,13 +41,14 @@
           "palette": "open",
           "camera": "far",
           "lead": "air",
-          "signature": "none"
+          "signature": "none",
+          "daylight": 0.12
         },
         {
           "rung": 3,
-          "face": "veins",
-          "nextFace": "contours",
-          "strength": 0.6,
+          "face": "terrain",
+          "nextFace": "terrain",
+          "strength": 0.15,
           "lines": "exhale",
           "wave": 2,
           "rain": {
@@ -55,56 +57,59 @@
           },
           "mist": false,
           "glow": 0.2,
-          "behind": false,
+          "behind": true,
           "palette": "full",
           "camera": "mid",
           "lead": "air",
-          "signature": "none"
+          "signature": "none",
+          "daylight": 0.12
         },
         {
           "rung": 4,
-          "face": "contours",
-          "nextFace": "contours",
-          "strength": 0.6,
-          "lines": "rivers",
+          "face": "off",
+          "nextFace": "off",
+          "strength": 0,
+          "lines": "exhale",
           "wave": 3,
           "rain": {
-            "amount": 0.8,
-            "wind": 0.4
+            "amount": 0,
+            "wind": 0
           },
           "mist": true,
           "glow": 0.2,
-          "behind": false,
-          "palette": "cool",
+          "behind": true,
+          "palette": "full",
           "camera": "mid",
           "lead": "air",
-          "signature": "none"
+          "signature": "none",
+          "daylight": 0.12
         },
         {
           "rung": 4,
-          "face": "x-ray",
-          "nextFace": "x-ray",
-          "strength": 0.5,
-          "lines": "rivers",
-          "wave": 3,
+          "face": "off",
+          "nextFace": "off",
+          "strength": 0,
+          "lines": "exhale",
+          "wave": 4,
           "rain": {
-            "amount": 0.8,
-            "wind": 0.4
+            "amount": 0,
+            "wind": 0
           },
           "mist": true,
           "glow": 0.2,
-          "behind": false,
-          "palette": "flip",
+          "behind": true,
+          "palette": "full",
           "camera": "mid",
           "lead": "air",
-          "signature": "none"
+          "signature": "none",
+          "daylight": 0.12
         }
       ],
       "peak": {
         "rung": 5,
-        "face": "contours",
-        "nextFace": "contours",
-        "strength": 0.6,
+        "face": "off",
+        "nextFace": "off",
+        "strength": 0,
         "lines": "exhale",
         "wave": 5,
         "rain": {
@@ -117,7 +122,8 @@
         "palette": "full",
         "camera": "mid",
         "lead": "air",
-        "signature": "corona"
+        "signature": "corona",
+        "daylight": 0.3
       },
       "break": {
         "rung": 1,
@@ -165,7 +171,8 @@
         "lead": "air",
         "signature": "none"
       },
-      "palette": "cover"
+      "palette": "cover",
+      "shape": "rise-fall"
     },
     "B": {
       "label": "Sunrise",
@@ -174,8 +181,8 @@
           "rung": 1,
           "face": "night-lights",
           "nextFace": "night-lights",
-          "strength": 0.6,
-          "lines": "exhale",
+          "strength": 0.35,
+          "lines": "off",
           "wave": 0,
           "rain": {
             "amount": 0,
@@ -183,18 +190,19 @@
           },
           "mist": false,
           "glow": 0.2,
-          "behind": true,
+          "behind": false,
           "palette": "dark",
           "camera": "far",
           "lead": "air",
-          "signature": "none"
+          "signature": "none",
+          "daylight": 0.08
         },
         {
           "rung": 2,
-          "face": "night-lights",
-          "nextFace": "night-lights",
-          "strength": 0.6,
-          "lines": "exhale",
+          "face": "terrain",
+          "nextFace": "terrain",
+          "strength": 0.35,
+          "lines": "off",
           "wave": 1,
           "rain": {
             "amount": 0,
@@ -206,14 +214,15 @@
           "palette": "open",
           "camera": "far",
           "lead": "air",
-          "signature": "none"
+          "signature": "none",
+          "daylight": 0.3
         },
         {
           "rung": 3,
           "face": "veins",
           "nextFace": "veins",
-          "strength": 0.5,
-          "lines": "exhale",
+          "strength": 0.15,
+          "lines": "off",
           "wave": 2,
           "rain": {
             "amount": 0,
@@ -225,14 +234,15 @@
           "palette": "warm",
           "camera": "far",
           "lead": "air",
-          "signature": "none"
+          "signature": "none",
+          "daylight": 0.5
         },
         {
           "rung": 4,
-          "face": "veins",
-          "nextFace": "veins",
-          "strength": 0.6,
-          "lines": "rivers",
+          "face": "terrain",
+          "nextFace": "terrain",
+          "strength": 0.35,
+          "lines": "off",
           "wave": 3,
           "rain": {
             "amount": 0,
@@ -244,14 +254,15 @@
           "palette": "full",
           "camera": "mid",
           "lead": "air",
-          "signature": "none"
+          "signature": "none",
+          "daylight": 0.75
         },
         {
           "rung": 4,
-          "face": "contours",
-          "nextFace": "contours",
-          "strength": 0.6,
-          "lines": "rivers",
+          "face": "terrain",
+          "nextFace": "terrain",
+          "strength": 0.35,
+          "lines": "off",
           "wave": 4,
           "rain": {
             "amount": 0,
@@ -263,15 +274,16 @@
           "palette": "warm",
           "camera": "close",
           "lead": "air",
-          "signature": "none"
+          "signature": "none",
+          "daylight": 0.9
         }
       ],
       "peak": {
         "rung": 5,
-        "face": "contours",
-        "nextFace": "contours",
-        "strength": 0.6,
-        "lines": "exhale",
+        "face": "terrain",
+        "nextFace": "terrain",
+        "strength": 0.5,
+        "lines": "off",
         "wave": 5,
         "rain": {
           "amount": 0,
@@ -279,11 +291,12 @@
         },
         "mist": false,
         "glow": 0.2,
-        "behind": true,
+        "behind": false,
         "palette": "full",
         "camera": "mid",
         "lead": "air",
-        "signature": "corona"
+        "signature": "none",
+        "daylight": 1
       },
       "break": {
         "rung": 1,
@@ -329,9 +342,11 @@
         "palette": "dark",
         "camera": "far",
         "lead": "air",
-        "signature": "none"
+        "signature": "none",
+        "daylight": 0.1
       },
-      "palette": "cover"
+      "palette": "cover",
+      "shape": "slow-build"
     },
     "C": {
       "label": "Gathering storm",
@@ -340,20 +355,21 @@
           "rung": 1,
           "face": "terrain",
           "nextFace": "terrain",
-          "strength": 0.6,
+          "strength": 0.35,
           "lines": "off",
           "wave": 0,
           "rain": {
             "amount": 0,
             "wind": 0
           },
-          "mist": false,
+          "mist": true,
           "glow": 0.2,
           "behind": false,
           "palette": "open",
           "camera": "far",
           "lead": "air",
-          "signature": "none"
+          "signature": "none",
+          "daylight": 0.55
         },
         {
           "rung": 2,
@@ -434,22 +450,23 @@
       ],
       "peak": {
         "rung": 5,
-        "face": "contours",
-        "nextFace": "contours",
+        "face": "vortex",
+        "nextFace": "vortex",
         "strength": 0.6,
-        "lines": "wake",
+        "lines": "off",
         "wave": 5,
         "rain": {
-          "amount": 0,
-          "wind": 0
+          "amount": 1,
+          "wind": 0.8
         },
         "mist": false,
         "glow": 0.2,
-        "behind": true,
+        "behind": false,
         "palette": "full",
         "camera": "mid",
         "lead": "air",
-        "signature": "storm"
+        "signature": "storm",
+        "daylight": 0.3
       },
       "break": {
         "rung": 1,
@@ -499,16 +516,17 @@
         "lead": "air",
         "signature": "none"
       },
-      "palette": "cover"
+      "palette": "cover",
+      "shape": "two-peak"
     },
     "D": {
       "label": "Into the surface",
       "stages": [
         {
           "rung": 1,
-          "face": "terrain",
-          "nextFace": "terrain",
-          "strength": 0.6,
+          "face": "contours",
+          "nextFace": "contours",
+          "strength": 0.18,
           "lines": "off",
           "wave": 0,
           "rain": {
@@ -528,7 +546,7 @@
           "face": "contours",
           "nextFace": "contours",
           "strength": 0.5,
-          "lines": "exhale",
+          "lines": "off",
           "wave": 1,
           "rain": {
             "amount": 0,
@@ -547,7 +565,7 @@
           "face": "veins",
           "nextFace": "bands",
           "strength": 0.6,
-          "lines": "exhale",
+          "lines": "off",
           "wave": 2,
           "rain": {
             "amount": 0,
@@ -566,7 +584,7 @@
           "face": "vortex",
           "nextFace": "vortex",
           "strength": 0.7,
-          "lines": "exhale",
+          "lines": "off",
           "wave": 3,
           "rain": {
             "amount": 0,
@@ -585,7 +603,7 @@
           "face": "cells",
           "nextFace": "x-ray",
           "strength": 0.6,
-          "lines": "exhale",
+          "lines": "off",
           "wave": 4,
           "rain": {
             "amount": 0,
@@ -602,8 +620,8 @@
       ],
       "peak": {
         "rung": 5,
-        "face": "contours",
-        "nextFace": "contours",
+        "face": "terrain",
+        "nextFace": "terrain",
         "strength": 0.6,
         "lines": "rivers",
         "wave": 5,
@@ -613,7 +631,7 @@
         },
         "mist": false,
         "glow": 0.2,
-        "behind": true,
+        "behind": false,
         "palette": "full",
         "camera": "far",
         "lead": "air",
@@ -665,7 +683,8 @@
         "lead": "air",
         "signature": "none"
       },
-      "palette": "cover"
+      "palette": "cover",
+      "shape": "dive-hold"
     },
     "E": {
       "label": "Night bloom",
@@ -674,9 +693,9 @@
           "rung": 1,
           "face": "night-lights",
           "nextFace": "night-lights",
-          "strength": 0.6,
-          "lines": "off",
-          "wave": 0,
+          "strength": 0.3,
+          "lines": "rivers",
+          "wave": 1,
           "rain": {
             "amount": 0,
             "wind": 0
@@ -687,7 +706,8 @@
           "palette": "dark",
           "camera": "far",
           "lead": "air",
-          "signature": "none"
+          "signature": "none",
+          "daylight": 0.06
         },
         {
           "rung": 2,
@@ -768,8 +788,8 @@
       ],
       "peak": {
         "rung": 5,
-        "face": "contours",
-        "nextFace": "contours",
+        "face": "night-lights",
+        "nextFace": "night-lights",
         "strength": 0.6,
         "lines": "rivers",
         "wave": 5,
@@ -779,11 +799,12 @@
         },
         "mist": false,
         "glow": 0.2,
-        "behind": true,
+        "behind": false,
         "palette": "full",
         "camera": "mid",
         "lead": "air",
-        "signature": "river"
+        "signature": "river",
+        "daylight": 0.1
       },
       "break": {
         "rung": 1,
@@ -831,55 +852,314 @@
         "lead": "air",
         "signature": "none"
       },
-      "palette": "cover"
+      "palette": "cover",
+      "shape": "fade"
+    },
+    "F": {
+      "label": "Embers",
+      "stages": [
+        {
+          "rung": 1,
+          "face": "terrain",
+          "nextFace": "terrain",
+          "strength": 0.1,
+          "lines": "off",
+          "wave": 0,
+          "rain": {
+            "amount": 0.08,
+            "wind": 0.15
+          },
+          "mist": false,
+          "glow": 0.15,
+          "behind": false,
+          "palette": "amber",
+          "camera": "far",
+          "lead": "air",
+          "signature": "none",
+          "daylight": 0.15,
+          "rising": true
+        },
+        {
+          "rung": 2,
+          "face": "terrain",
+          "nextFace": "terrain",
+          "strength": 0.1,
+          "lines": "off",
+          "wave": 1,
+          "rain": {
+            "amount": 0.2,
+            "wind": 0.25
+          },
+          "mist": false,
+          "glow": 0.22999999999999998,
+          "behind": false,
+          "palette": "amber",
+          "camera": "far",
+          "lead": "air",
+          "signature": "none",
+          "daylight": 0.15,
+          "rising": true
+        },
+        {
+          "rung": 3,
+          "face": "cells",
+          "nextFace": "cells",
+          "strength": 0.5,
+          "lines": "off",
+          "wave": 2,
+          "rain": {
+            "amount": 0.35,
+            "wind": 0.35
+          },
+          "mist": false,
+          "glow": 0.31,
+          "behind": false,
+          "palette": "warm",
+          "camera": "mid",
+          "lead": "air",
+          "signature": "none",
+          "daylight": 0.15,
+          "rising": true
+        },
+        {
+          "rung": 4,
+          "face": "cells",
+          "nextFace": "cells",
+          "strength": 0.5,
+          "lines": "off",
+          "wave": 3,
+          "rain": {
+            "amount": 0.65,
+            "wind": 0.45000000000000007
+          },
+          "mist": true,
+          "glow": 0.39,
+          "behind": false,
+          "palette": "warm",
+          "camera": "mid",
+          "lead": "air",
+          "signature": "none",
+          "daylight": 0.15,
+          "rising": true
+        },
+        {
+          "rung": 4,
+          "face": "cells",
+          "nextFace": "cells",
+          "strength": 0.5,
+          "lines": "interference",
+          "wave": 4,
+          "rain": {
+            "amount": 0.8,
+            "wind": 0.55
+          },
+          "mist": true,
+          "glow": 0.47,
+          "behind": false,
+          "palette": "warm",
+          "camera": "mid",
+          "lead": "air",
+          "signature": "none",
+          "daylight": 0.15,
+          "rising": true
+        }
+      ],
+      "peak": {
+        "rung": 5,
+        "face": "cells",
+        "nextFace": "cells",
+        "strength": 1,
+        "lines": "interference",
+        "wave": 5,
+        "rain": {
+          "amount": 1,
+          "wind": 0.6
+        },
+        "mist": false,
+        "glow": 0.2,
+        "behind": false,
+        "palette": "warm",
+        "camera": "mid",
+        "lead": "air",
+        "signature": "none",
+        "daylight": 0.4,
+        "rising": true
+      },
+      "break": {
+        "rung": 1,
+        "face": "cells",
+        "nextFace": "cells",
+        "strength": 0.12,
+        "lines": "off",
+        "wave": 0,
+        "rain": {
+          "amount": 0,
+          "wind": 0
+        },
+        "mist": false,
+        "glow": 0.2,
+        "behind": false,
+        "palette": "amber",
+        "camera": "far",
+        "lead": "air",
+        "signature": "none",
+        "rising": true
+      },
+      "beauty": {
+        "face": "cells",
+        "nextFace": "cells",
+        "strength": 0.35,
+        "palette": "warm",
+        "flow": 0.08,
+        "cameraStep": 1
+      },
+      "ending": {
+        "rung": 1,
+        "face": "terrain",
+        "nextFace": "terrain",
+        "strength": 0,
+        "lines": "off",
+        "wave": 0,
+        "rain": {
+          "amount": 0.02,
+          "wind": 0
+        },
+        "mist": false,
+        "glow": 0.2,
+        "behind": false,
+        "palette": "amber",
+        "camera": "far",
+        "lead": "air",
+        "signature": "none",
+        "rising": true
+      },
+      "palette": "cover",
+      "shape": "rise-fall"
     }
   },
   "tracks": {
     "site:188754103": {
       "progression": "A",
       "maxStage": 5,
-      "reverse": false
+      "reverse": false,
+      "startStage": 1
     },
     "roam:1073": {
       "progression": "B",
       "maxStage": 5,
-      "reverse": false
+      "reverse": false,
+      "startStage": 1
     },
     "site:188666117": {
       "progression": "C",
       "maxStage": 4,
-      "reverse": false
+      "reverse": false,
+      "startStage": 1
     },
     "site:188631895": {
       "progression": "C",
       "maxStage": 5,
-      "reverse": false
+      "reverse": false,
+      "startStage": 3
     },
     "site:188666104": {
       "progression": "D",
       "maxStage": 5,
-      "reverse": false
+      "reverse": false,
+      "startStage": 1
     },
     "roam:726": {
       "progression": "E",
       "maxStage": 5,
-      "reverse": false
+      "reverse": false,
+      "startStage": 1
     },
     "roam:982": {
       "progression": "B",
       "maxStage": 5,
-      "reverse": true
+      "reverse": true,
+      "startStage": 1
     },
     "roam:229": {
-      "progression": "D",
+      "progression": "F",
       "maxStage": 5,
       "reverse": false,
-      "palette": "cover-held"
+      "palette": "cover",
+      "startStage": 1
     },
     "draft:cf7edf2db44c": {
       "progression": "A",
       "maxStage": 5,
-      "reverse": false
+      "reverse": false,
+      "startStage": 1
     }
+  },
+  "album": {
+    "version": 1,
+    "keyframes": [
+      {
+        "p": 0,
+        "wetness": 0,
+        "haze": 0.1,
+        "warmth": -0.2,
+        "daylight": 0.1
+      },
+      {
+        "p": 0.15,
+        "wetness": 0,
+        "haze": 0.2,
+        "warmth": 0.3,
+        "daylight": 0.6
+      },
+      {
+        "p": 0.25,
+        "wetness": 0.2,
+        "haze": 0.5,
+        "warmth": 0,
+        "daylight": 0.6
+      },
+      {
+        "p": 0.38,
+        "wetness": 0.7,
+        "haze": 0.6,
+        "warmth": -0.3,
+        "daylight": 0.4
+      },
+      {
+        "p": 0.48,
+        "wetness": 1,
+        "haze": 0.7,
+        "warmth": -0.5,
+        "daylight": 0.3
+      },
+      {
+        "p": 0.62,
+        "wetness": 0.6,
+        "haze": 0.4,
+        "warmth": -0.2,
+        "daylight": 0.05
+      },
+      {
+        "p": 0.74,
+        "wetness": 0.3,
+        "haze": 0.3,
+        "warmth": 0.5,
+        "daylight": 0.4
+      },
+      {
+        "p": 0.86,
+        "wetness": 0,
+        "haze": 0.2,
+        "warmth": 0.9,
+        "daylight": 0.3
+      },
+      {
+        "p": 1,
+        "wetness": 0.2,
+        "haze": 0.3,
+        "warmth": 0,
+        "daylight": 0.1
+      }
+    ]
   }
 }

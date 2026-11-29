@@ -38,18 +38,21 @@ try {
   await goto('/lab/storyboard?album=vu&timing=1');
   const catalogue=await page.locator('#locator-timing-data').evaluate(e=>JSON.parse(e.textContent));
   await page.waitForFunction(()=>document.getElementById('locator-timing')?.dataset.bound==='1');
+  await page.locator('#review-tools').evaluate(e=>e.open=true);
+  await page.locator('#review-ticks').check();
   const results=[];
   for(let index=0;index<catalogue.length;index++){
     const track=catalogue[index];
-    await page.locator('#locator-timing select').selectOption(String(index));
-    await page.locator('[data-timing-play]').click();
+    if(process.env.TIMING_TRACK && track.id!==process.env.TIMING_TRACK)continue;
+    await page.evaluate(async id=>window.__review.selectTrack(id),track.id);
+    await page.locator('#review-play').click();
     await page.waitForFunction(async id=>{const p=await import(window.__qaPlayerURL);return p.$player.get().id===id&&p.$player.get().playing;},track.localId);
     await page.waitForFunction(id=>{const stage=document.getElementById('stage');return stage?.dataset.storyItem===id&&Number(stage.dataset.arcRung)>=1;},track.localId);
     await page.waitForTimeout(1000);
     for(const locator of track.locators){
       if(locator.t<1)continue; // At 0 there is no preceding visual to measure.
       const before=await page.locator('#locator-timing').getAttribute('data-results')||'[]';
-      await page.evaluate(async at=>{const {devAudioElement}=await import(window.__qaPlayerURL);const a=devAudioElement();a.currentTime=Math.max(0,at-2);await a.play();},locator.t);
+      await page.evaluate(async at=>{const {devAudioElement}=await import(window.__qaPlayerURL);const a=devAudioElement();a.currentTime=Math.max(at<2?.1:0,at-2);await a.play();},locator.t);
       try{
         await page.waitForFunction(({title,at,before})=>{
           const current=JSON.parse(document.getElementById('locator-timing').dataset.results||'[]');return current.length>before&&current.some(r=>r.track===title&&r.at===at);
@@ -57,7 +60,7 @@ try {
       }catch{const failure=`${track.title}: no stable 70% crossing measured at ${locator.t.toFixed(3)} s`;failures.push(failure);console.log(failure);}
     }
     console.log(`${track.title}: ${track.locators.filter(l=>l.t>=1).length} locator crossings checked.`);
-    await page.locator('[data-timing-stop]').click();
+    await page.evaluate(async()=>{const p=await import(window.__qaPlayerURL);p.pause();});
   }
   results.push(...await page.locator('#locator-timing').evaluate(e=>JSON.parse(e.dataset.results||'[]')));
   await writeFile('.local-tracks/locator-timing-vu.json',JSON.stringify(results,null,2)+'\n');

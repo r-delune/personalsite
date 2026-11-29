@@ -141,6 +141,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     // Signature envelope, column spread, direction (-1 = rain), clock age.
     uStorm: { value: new Vector4(0,0,0,0) },
     uStormTempo: { value: 120 },
+    uParticleDirection: {value:1},
     uParticleRain: { value: new Vector4(0,0,0,-1) },
     uRainClock: { value: 0 },
     uRainMusic: { value: 1 },
@@ -288,7 +289,7 @@ uniform vec4 uTexture, uGesture, uWeather;
 uniform vec4 uStorm;
 uniform float uStormTempo;
 uniform vec4 uParticleRain;
-uniform float uRainClock, uRainMusic;
+uniform float uRainClock, uRainMusic, uParticleDirection;
 uniform vec4 uBeat, uBands, uMarker, uJourney, uInstruments, uLayerTexture;
 uniform float uCullDensity,uCullDustDensity,uLifeTime,uParticleMode;
 uniform vec4 uQualityFade,uBandTint;
@@ -708,7 +709,7 @@ void main(){
       coverage*=smoothstep(.2,1.,abs(2.*membership-1.));
       if(membership>.5) {
       weatherOwned=true;
-      float clock=rainGrain?uRainClock:uStorm.w;
+      float clock=rainGrain?uRainClock*uParticleDirection:uStorm.w;
       float radius=1.06+1.1*sqrt(aSeed.x);
       float angularSpeed=rainGrain?.015:6.2831853*uStormTempo/480.*(.7+.6*aSeed.z)/radius*mix(1.,.6,rain);
       float theta=aSeed.y*6.2831853+uSeedPhase.x+clock*angularSpeed;
@@ -734,10 +735,10 @@ void main(){
         column.x+=(.5-cycle)*(.25+wind*.7)*(aSeed.y-.2);
         // A forward sample uses this exact path, including the curl and tilt,
         // so each capsule follows its projected velocity rather than a preset angle.
-        float nextTheta=theta+.03*angularSpeed,nextCycle=fract(aSeed.z+(clock+.03)*fall);
+        float nextTheta=theta+.03*uParticleDirection*angularSpeed,nextCycle=fract(aSeed.z+(clock+.03*uParticleDirection)*fall);
         vec3 future=vec3(radius*sin(nextTheta),(.5-nextCycle)*height,radius*cos(nextTheta));
         future.yz=mat2(cos(.38),sin(.38),-sin(.38),cos(.38))*future.yz;
-        vec4 nextNoise=particleNoise((vec3(radius*sin(nextTheta),radius*cos(nextTheta),(clock+.03)*.075)+uSeedPhase)*.7);
+        vec4 nextNoise=particleNoise((vec3(radius*sin(nextTheta),radius*cos(nextTheta),(clock+.03*uParticleDirection)*.075)+uSeedPhase)*.7);
         future.xy+=(vec2(nextNoise.y,-nextNoise.x)*.2+vec2(.22+exp(-(uParticleRain.z+.03)/3.)*.3,.03))*wind;
         future.x+=(.5-nextCycle)*(.25+wind*.7)*(aSeed.y-.2);
         dropVelocity=(future.xy-column.xy)/.03;

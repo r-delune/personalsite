@@ -35,7 +35,8 @@
     "visuals:surface": "node --experimental-strip-types scripts/visuals-surface.mjs",
     "arcs:report": "node scripts/arcs-report.mjs",
     "progressions": "node scripts/progressions.mjs",
-    "vu:update": "node scripts/progressions.mjs --write"
+    "vu:update": "node scripts/progressions.mjs --write",
+    "handovers": "node scripts/handovers.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.6",

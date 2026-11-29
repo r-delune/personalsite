@@ -81,3 +81,7 @@ _tmp_*
 # Private progression recipes and rendered section reviews.
 /artifacts/progressions/
 /inputs/vu-progressions.json.last-good
+
+# Private album arc handover render evidence.
+/artifacts/handovers/
+/artifacts/tools-tidy/

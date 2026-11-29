@@ -1,18 +1,12 @@
-export const devLinks = [
-  ['Worksheet', '/worksheet'], ['Storyboard', '/lab/storyboard'],
-  ['Weather', '/lab/weather'], ['Sky', '/sky'], ['Writing', '/writing'],
-];
-export const oldToolLinks = [
-  ['Cues', '/cues'], ['Stage lab', '/lab'], ['Faces', '/lab/faces'],
-  ['Photo review', '/photo-review'], ['Studio', '/studio'],
-];
+export const devLinks = [['Worksheet','/worksheet'],['Storyboard','/lab/storyboard'],['Writing','/writing']];
+export const toolLinks = [['Weather','/lab/weather'],['Sky','/sky'],['Faces','/lab/faces'],['Photo review','/photo-review'],['Cues','/cues'],['Stage lab','/lab'],['Studio versions','/studio']];
 
 export const albumSlug = (name) => name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 export function currentDevLink(pathname) {
   const path = pathname.replace(/\/$/, '');
-  return [...devLinks, ...oldToolLinks].find(([, href]) =>
+  return [...devLinks, ...toolLinks].find(([, href]) =>
     path === href || (href === '/writing' && path.startsWith('/writing/')))?.[1];
 }
 

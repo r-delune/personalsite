@@ -39,7 +39,7 @@ test('first stage, monotonic growth, repeated-stage variety, one peak and descen
 });
 test('break/drop cycles rotate colour, differ, increase hits, stay below peak, and retain soft coda hits',()=>{
  const s=resolve(make({1:{break:true},3:{break:true},5:{break:true},7:{break:true},9:{break:true},11:{peak:true},12:{break:true}},15)).sections;
- assert.deepEqual(s.filter(v=>v.role==='break').slice(0,5).map(v=>v.family),['cover','cool','warm','amber','flip']);
+ assert.deepEqual(s.filter(v=>v.role==='break').slice(0,5).map(v=>v.family),['cover','cool','warm','amber','cover']);
  const breaks=s.filter(v=>v.role==='break');for(let i=1;i<breaks.length;i++)assert(difference(breaks[i-1],breaks[i])>=2);
  const drops=s.filter(v=>v.drop);assert(drops.every(v=>v.stage<=5));assert(drops[0].hit<drops[1].hit&&drops[1].hit<drops[2].hit);assert.equal(s[13].hit,.15);
  assert.equal(s[2].stage,s[0].stage+1);

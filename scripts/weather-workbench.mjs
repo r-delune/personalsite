@@ -6,7 +6,7 @@ import {actLabels} from './section-plan.mjs';
 import {readFile,readdir,stat} from 'node:fs/promises';
 import {join} from 'node:path';
 import {loadAlbumBoard,storyboardDigest,cardPlacements,atomicStoryboardWrite,withStoryboardWrite,applyShotCards} from './album-storyboard.mjs';
-import {packMarkers,faceTimeline,packSectionVisuals} from '../src/components/stage/orchestration.ts';
+import {packPrivateTimelines,packMarkers,faceTimeline,packSectionVisuals} from '../src/components/stage/orchestration.ts';
 import {packWeather,settingsFromCard} from '../src/components/stage/weather-cards.ts';
 import {saveWeatherAuthoring,saveSectionEdit} from './weather-authoring.mjs';
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
@@ -22,7 +22,7 @@ export async function weatherCatalogue(root=process.cwd()){
 }
 export async function weatherRow(id,root=process.cwd()){
  const catalog=await weatherCatalogue(root),item=catalog.find(t=>t.id===id||t.localId===id||t.aliases.includes(id.startsWith('site:')?id:`site:${id}`));if(!item)throw Object.assign(Error('Unknown song'),{status:404});
- if(item.vu>=0)return (await loadAlbumBoard(root)).rows.find(r=>r.id===item.id);
+ if(item.vu>=0)return (await loadAlbumBoard(root,'vu',{allowUnavailable:true})).rows.find(r=>r.id===item.id);
  const library=await read(join(root,'.local-tracks/studio/library.json')),tune=library.tracks.find(t=>t.id===item.id),selected=tune?.selectedVersion;
  const cache=join(root,'.local-tracks'),directory=join(cache,'authoring');let story,media,score;
  if(selected){
@@ -82,7 +82,9 @@ export function privateWeatherStory(row){
  if(weather.length)story.weatherPacked=packWeather(weather);if(faces.length)story.faceScore=faces;
  // Diagnostic provenance and raw locator text stay in authoring/the board.
  if(story.arc)delete story.arc.minorSources;
+ if(row.albumArc){const {range,curve,entry,exit,opening,closing,rising}=row.albumArc;story.albumArc={range,curve,entry,exit,opening,closing,rising};}
  const compact=JSON.parse(JSON.stringify(story,(_key,value)=>typeof value==='number'?Math.round(value*1000)/1000:value));
+ if(row.albumArc)compact.albumArc.range=row.albumArc.range.map(n=>Math.round(n*1e8)/1e8);
  // Same optional-field budget policy as the normal generator. Never thin
  // sections, saved weather, face pins, or structural arrivals to meet the cap.
  for(let i=compact.sections.length-1;i>=0&&Buffer.byteLength(JSON.stringify(compact))>6144;i--){
@@ -96,7 +98,7 @@ export function privateWeatherStory(row){
   if(index<0)break;compact.markers.splice(index,1);
  }
  if(Buffer.byteLength(JSON.stringify(compact))>6144&&compact.markers){compact.markersPacked=packMarkers(compact.markers);delete compact.markers;}
- return Buffer.byteLength(JSON.stringify(compact))>6144?packSectionVisuals(compact):compact;
+ return Buffer.byteLength(JSON.stringify(compact))>6144?packPrivateTimelines(packSectionVisuals(compact)):compact;
 }
 export function weatherView(row){
  const media=row.media??{id:row.selected.localId,kind:'track',title:row.title,artist:row.story.artist,duration:row.duration,src:`/__local-tracks/audio/${row.selected.localId.slice(6)}`,scoreUrl:`/__local-tracks/data/${row.selected.localId.slice(6)}/score.json`,artwork:'/artwork/optimized/vu.webp',href:'/unreleased'};
@@ -106,6 +108,8 @@ export function weatherView(row){
 export async function weatherWorkbench(req,res,url,root=process.cwd()){
  res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');
  if(req.method==='GET'){
+  if(url.searchParams.has('album-arc')){const board=await loadAlbumBoard(root),input=await read(join(root,'inputs/vu-progressions.json'));return res.end(JSON.stringify({keyframes:input.album.keyframes,tracks:board.rows.map(row=>({id:row.id,range:row.albumArc.range,media:weatherView(row).media}))}));}
+
   if(url.searchParams.has('album')){
    const requested=url.searchParams.get('album');
    const edits=await read(join(root,'inputs/catalogue-edits.json'));
@@ -130,6 +134,12 @@ export async function weatherWorkbench(req,res,url,root=process.cwd()){
  if(req.headers.origin!==`http://${req.headers.host}`||!req.headers['content-type']?.startsWith('application/json')){res.statusCode=403;return res.end('{}');}
  let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>32768){res.statusCode=413;return res.end('{}');}}
  const input=JSON.parse(raw);
+ if(input.action==='album-curve'){
+  const {prepareAlbumCurve}=await import('../src/components/stage/album-weather.ts');const fields=['p','wetness','haze','warmth','daylight'];
+  if(!Array.isArray(input.keyframes)||input.keyframes.length>32)throw Error('Choose 2–32 album keyframes');prepareAlbumCurve(input.keyframes.map(k=>fields.map(f=>k[f])));
+  if(input.keyframes[0].p!==0||input.keyframes.at(-1).p!==1)throw Error('Album curve must run from 0 to 1');
+  const file=join(root,'inputs/vu-progressions.json'),recipe=await read(file);recipe.album={version:1,keyframes:input.keyframes.map(k=>Object.fromEntries(fields.map(f=>[f,k[f]])))};await atomicStoryboardWrite(file,recipe);return res.end(JSON.stringify({ok:true}));
+ }
  if(input.action==='progressions'){const {rebuildProgressions}=await import('./progressions.mjs');return res.end(JSON.stringify(await rebuildProgressions({root,write:true,id:input.id,settings:input.settings,override:input.override,revision:input.revision})));}
  if(input.action==='progression-sheet'){const {progressionSheets}=await import('./progression-sheets.mjs');return res.end(JSON.stringify(await progressionSheets({root,id:input.id})));}
  if(input.action==='album-score'){const {albumScore}=await import('./vu-orchestration.mjs');return res.end(JSON.stringify(await albumScore({root,apply:input.apply===true,revision:input.revision})));}

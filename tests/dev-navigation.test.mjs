@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { developmentSections } from '../scripts/development-sections.mjs';
-import { currentDevLink, worksheetRedirect, worksheetTarget } from '../src/lab/dev-navigation.mjs';
+import { devLinks,toolLinks,currentDevLink, worksheetRedirect, worksheetTarget } from '../src/lab/dev-navigation.mjs';
 
 const url = path => new URL(path, 'http://127.0.0.1:4357');
 test('retired routes redirect temporarily, preserve album and playback, and never accept an external target', () => {
@@ -56,3 +56,5 @@ test('development route registration remains absent from production builds', () 
   hook({command:'dev',injectRoute:route=>routes.push(route)});
   assert.deepEqual(routes.map(route=>route.pattern),['/writing','/writing/[slug]']);
 });
+
+test('top bar keeps three main tools and the audited specialist tools are in Tools',()=>{assert.deepEqual(devLinks.map(([name])=>name),['Worksheet','Storyboard','Writing']);assert.deepEqual(toolLinks.map(([,href])=>href),['/lab/weather','/sky','/lab/faces','/photo-review','/cues','/lab','/studio']);});
