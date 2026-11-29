@@ -1,3 +1,4 @@
+import {sectionStarts,snapToSection} from '../../lib/section-navigation';
 import { useEffect, useRef, useState } from "preact/hooks";
 
 /** D-086 superseded in part by Plan 24: keep the seeking contract, draw a
@@ -16,7 +17,7 @@ export default function FocusProgress(props: {
     setMarks([]);
     fetch(props.storyboardUrl || `/data/storyboards/${props.id.replace(/[^a-zA-Z0-9_-]/g, "-")}.json`)
       .then(r => r.ok ? r.json() : null)
-      .then(s => { if (live && s) setMarks((s.sections ?? []).slice(1).map((section: {start:number}) => section.start)); })
+      .then(s => { if (live && s) setMarks(sectionStarts(s).slice(1)); })
       .catch(() => {});
     return () => { live = false; };
   }, [props.id, props.storyboardUrl]);
@@ -37,7 +38,7 @@ export default function FocusProgress(props: {
       props.onWake?.(); if (!dragging.current) return;
       const t = fraction(event) * props.max; setPreview(t); props.onPreview(t);
     }}
-    onPointerUp={event => { if (!dragging.current) return; const t = fraction(event) * props.max; cancel(); props.onCommit(t); }}
+    onPointerUp={event => { if (!dragging.current) return; const t = snapToSection(fraction(event)*props.max,props.max,marks); cancel(); props.onCommit(t); }}
     onPointerCancel={cancel} onLostPointerCapture={cancel}>
       <span class="focus-progress-track"><span class="focus-progress-fill" style={{width:`${props.max > 0 ? Math.max(0, Math.min(100, (preview ?? props.value) / props.max * 100)) : 0}%`}} /></span>
       {props.max > 0 && marks.map(at => <i key={at} class="focus-progress-mark" style={{left:`${100 * at / props.max}%`}} />)}

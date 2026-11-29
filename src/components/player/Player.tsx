@@ -1,3 +1,5 @@
+import {useSections} from './use-sections';
+import {adjacentSection} from '../../lib/section-navigation';
 import { navigate } from "astro:transitions/client";
 import { chapterAt } from "../../lib/tracklist.mjs";
 import { useStore } from "@nanostores/preact";
@@ -138,6 +140,15 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
   const playMode = useStore($playMode);
   const hudAwake = useStore($hudAwake);
   const track = currentTrack();
+  const sectionData=useSections(track);
+  const [sectionAnnouncement,setSectionAnnouncement]=useState('');
+  useEffect(()=>{
+    if(!playMode||!sectionData.privateVu)return;
+    const jump=(direction:-1|1)=>{const target=adjacentSection(sectionData.starts,$player.get().time,direction);if(target){seek(target.at);setSectionAnnouncement(`Section ${target.index+1} of ${target.count}`);}};
+    const key=(event:KeyboardEvent)=>{if(event.repeat||event.altKey||event.ctrlKey||event.metaKey||(event.target as Element)?.closest('input,textarea,select,[contenteditable=true]'))return;if(event.key==='['||event.key===']'){event.preventDefault();jump(event.key==='['?-1:1);}};
+    let tap={at:0,x:0,y:0,side:0};const touch=(event:PointerEvent)=>{if(event.pointerType!=='touch'||(event.target as Element)?.closest('button,a,input,textarea,select'))return;const side=event.clientX<innerWidth/3?-1:event.clientX>innerWidth*2/3?1:0,now=performance.now();if(side&&side===tap.side&&now-tap.at<320&&Math.abs(event.clientX-tap.x)<40&&Math.abs(event.clientY-tap.y)<40){event.preventDefault();jump(side as -1|1);tap.at=0;}else tap={at:now,x:event.clientX,y:event.clientY,side};};
+    document.addEventListener('keydown',key);document.addEventListener('pointerup',touch,{passive:false});return()=>{document.removeEventListener('keydown',key);document.removeEventListener('pointerup',touch);};
+  },[playMode,sectionData.privateVu,sectionData.starts,track?.id]);
   const chapter =
     track?.kind === "mix" ? chapterAt(track.tracklist || [], state.time) : null;
 
@@ -221,7 +232,7 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
       )}
       {typeof document!=='undefined'&&document.getElementById('stage')?.dataset.publicVisuals==='shuffle'&&!track?.id.startsWith('local:')&&<button onClick={()=>document.dispatchEvent(new Event('stage:reroll-public'))}>New visuals</button>}
       <p class="focus-track-announcement sr-only" aria-live="polite">
-        {track?.title ?? idleFeatured?.title ?? "rdeluna"}
+        {track?.title ?? idleFeatured?.title ?? "rdeluna"}{sectionAnnouncement?` · ${sectionAnnouncement}`:""}
         {chapter ? ` · ${chapter.artist} — ${chapter.title}` : track ? ` · ${track.artist}` : ""}
       </p>
       <div class="mobile-focus-caption visual-track-caption" aria-hidden="true">

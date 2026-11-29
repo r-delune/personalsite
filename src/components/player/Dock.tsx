@@ -1,3 +1,5 @@
+import {useSections} from './use-sections';
+import {snapToSection} from '../../lib/section-navigation';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { MediaItem } from '../../lib/player';
 import { useStore } from '@nanostores/preact';
@@ -11,6 +13,8 @@ export default function Dock({ item, active, state, inert }: {
   item: MediaItem; active: boolean; inert: boolean;
   state: { playing: boolean; pending: boolean; error: string; time: number; duration: number; phase: string };
 }) {
+  const {starts}=useSections(item);
+  const [hoverTime,setHoverTime]=useState<number|null>(null);
   const root = useRef<HTMLDivElement>(null);
   const shuffle = useStore($shuffle);
   const [expanded, setExpanded] = useState(false);
@@ -89,10 +93,14 @@ export default function Dock({ item, active, state, inert }: {
     </div>
       {active && <div id="dock-scrub" class="dock-scrub" inert={!expanded} aria-hidden={!expanded}>
         <div class="dock-hairline" aria-hidden="true"><span style={{ transform: `scaleX(${duration ? Math.min(1, shown / duration) : 0})` }}/></div>
+        {starts.map(at=><i class="dock-section-tick" style={{left:`${duration?100*at/duration:0}%`}} title={time(at)} aria-hidden="true"/>)}
+        {hoverTime!==null&&<span class="dock-section-time" aria-hidden="true">{time(hoverTime)}</span>}
         <input type="range" aria-label="Playback position" aria-valuetext={`${time(shown)} of ${time(duration)}`} min="0" max={duration} step="1" value={shown} disabled={!duration || !expanded}
           onPointerDown={e => { controls.scrub(true); e.currentTarget.setPointerCapture(e.pointerId); }}
+          onPointerMove={e=>{const r=e.currentTarget.getBoundingClientRect();setHoverTime(snapToSection(Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*duration,duration,starts));}}
+          onPointerLeave={()=>setHoverTime(null)}
           onInput={e => setPreview(Number(e.currentTarget.value))}
-          onChange={e => { seek(Number(e.currentTarget.value)); setPreview(null); }}
+          onChange={e => { seek(snapToSection(Number(e.currentTarget.value),duration,starts)); setPreview(null); }}
           onPointerUp={() => { controls.scrub(false); }}
           onPointerCancel={() => { setPreview(null); controls.scrub(false); }}/>
       </div>}

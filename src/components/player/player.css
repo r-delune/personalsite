@@ -1854,3 +1854,5 @@ html[data-ui="storyboard"] .play-hud.is-on .play-hud-exit { cursor:pointer !impo
 .focus-progress-mark { display:none; position:absolute; bottom:0; width:1px; height:5px; background:rgba(255,255,255,.45); }
 .focus-progress:hover .focus-progress-mark { display:block; }
 .play-hud.is-on.is-awake .progress-hud { opacity:1; clip-path:none; pointer-events:auto; }
+
+.dock-section-tick{position:absolute;top:50%;width:2px;height:7px;transform:translateY(-50%);background:#c5cec680;pointer-events:none}.dock-section-time{position:absolute;right:0;top:-22px;font-size:12px;pointer-events:none}

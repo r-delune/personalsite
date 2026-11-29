@@ -90,7 +90,7 @@ export function registerDevMedia(item: MediaItem) {
   }
 }
 function clock() {
-  return audio?.currentTime || 0;
+  return pendingSeek??(audio?.currentTime||0);
 }
 function duration() {
   return audio && Number.isFinite(audio.duration)
@@ -352,7 +352,8 @@ function commitSeek(value: number) {
 export function seek(value: number) {
   if (!currentTrack() || !Number.isFinite(value)) return;
   if (!audio || audio.readyState < 1) {
-    pendingSeek = value;
+    pendingSeek = Math.max(0,Math.min(value,duration()));
+    stageWriter.seek(pendingSeek);publish();
     return;
   }
   commitSeek(value);
