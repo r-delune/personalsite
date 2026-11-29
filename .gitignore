@@ -93,3 +93,4 @@ _tmp_*
 
 # Local Vũ rain review recordings.
 /artifacts/rain/
+/inputs/surface-presets.json.tmp

@@ -86,7 +86,7 @@ export function validStoryboard(value: unknown): value is Storyboard {
   if(s?.devices!==undefined&&(!validDevices(s.devices,s.sections?.length)||s.deviceClock!==undefined&&(!Array.isArray(s.deviceClock)||s.deviceClock.length<2||s.deviceClock.length>3||s.deviceClock.some(n=>!Number.isFinite(n)))))return false;
   if(s?.albumArc!==undefined&&!validAlbumArc(s.albumArc))return false;
   if(s?.weatherPacked!==undefined&&!validPackedWeather(s.weatherPacked))return false;
-  if(s?.faceScore!==undefined&&(!Array.isArray(s.faceScore)||s.faceScore.length>64||s.faceScore.some((r,i)=>r.length!==6||r.some(n=>!Number.isFinite(n))||r[0]<0||i>0&&r[0]<=s.faceScore![i-1][0]||r[1]<0||r[1]>9||r[2]<0||r[2]>9||r[3]<0||r[3]>1||![0,3,5,6,8,12].includes(r[4])||![0,1].includes(r[5]))))return false;
+  if(s?.faceScore!==undefined&&(!Array.isArray(s.faceScore)||s.faceScore.length>64||s.faceScore.some((r,i)=>r.length!==6||r.some(n=>!Number.isFinite(n))||r[0]<0||i>0&&r[0]<=s.faceScore![i-1][0]||r[1]<0||r[1]>10||r[2]<0||r[2]>10||r[3]<0||r[3]>1||![0,3,5,6,8,12].includes(r[4])||![0,1].includes(r[5]))))return false;
   if(Array.isArray(s?.sections)&&s.sections.some(section=>!validParticleLight(Object.fromEntries(['backlight','wind','rays'].filter(key=>section[key as keyof StorySection]!==undefined).map(key=>[key,section[key as keyof StorySection]])))))return false;
   if(s?.weather!==undefined&&(!Array.isArray(s.weather)||s.weather.length>64||s.weather.some((w,i)=>!Number.isFinite(w.at)||w.at<0||(i>0&&w.at<=s.weather![i-1].at)||w.value!==null&&!validWeatherCard(w.value))))return false;
   if(Array.isArray(s?.sections)&&s.sections.some(x=>x.look!==undefined&&!validSectionLook(x.look)))return false;

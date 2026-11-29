@@ -415,7 +415,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(bridge.getSnapshot().positionSec>0)requestHandoff();
     layerEnvelopes.seek(bridge.getSnapshot().positionSec);
     story = data;
-    const desiredDpr=story?.particleCues&&!mobile?Math.min(baseDpr,.75):governor.dpr(baseDpr);if(desiredDpr!==dpr){dpr=desiredDpr;built.setSize(width,height,dpr);}
+    const desiredDpr=story?.particleCues&&!mobile?Math.min(baseDpr,.65):governor.dpr(baseDpr);if(desiredDpr!==dpr){dpr=desiredDpr;built.setSize(width,height,dpr);}
     // Saved development looks must play on the normal home URL too.
     // Keep explicit comparison overrides and production review gating intact.
     if(import.meta.env.DEV&&!query.has('look')){
@@ -618,7 +618,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     requestHandoff();
     width = weatherPhone?390:Math.max(1, options.contained?host.clientWidth:innerWidth);
     height = Math.max(1, options.contained?host.clientHeight:innerHeight);
-    if (bridge.getSnapshot().phase !== "playing") dpr = story?.particleCues&&!mobile?Math.min(baseDpr,.75):governor.dpr(baseDpr);
+    if (bridge.getSnapshot().phase !== "playing") dpr = story?.particleCues&&!mobile?Math.min(baseDpr,.65):governor.dpr(baseDpr);
     built.setSize(width, height, dpr);albumCameras();deviceCameras();
     if (!frozen()) glideTo(poseRoute, presentationClock());
     updateExclusions();
@@ -1408,7 +1408,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }
     if(surfacePreview){const r=surfacePreview;renderU.uSynth.value.set(r[0],r[1],r[5],1);renderU.uSynthParams.value.set(r[2],r[3],r[4],0);renderU.uPrivateStage.value=1;renderU.uAtmosphere.value.set(5,.3,0,performance.now()/1000);}
 
-    if(story?.particleCues&&!mobile)built.setQuality(Math.min(governor.quality,.7));
+    if(story?.particleCues&&!mobile)built.setQuality(Math.min(governor.quality,.4));
     built.render(dt);
     if(import.meta.env.DEV&&document.getElementById('locator-timing')){
       const native=bridge.getSnapshot();
@@ -1540,7 +1540,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
         built.setQuality(governor.quality);
       }
       if (bridge.getSnapshot().phase !== "playing") {
-        const next = story?.particleCues&&!mobile?Math.min(baseDpr,.75):governor.dpr(baseDpr);
+        const next = story?.particleCues&&!mobile?Math.min(baseDpr,.65):governor.dpr(baseDpr);
         if (next !== dpr) { dpr = next; built.setSize(width, height, dpr); }
       }
       msEma = msEma ? msEma + (frameMs - msEma) * 0.08 : frameMs;
