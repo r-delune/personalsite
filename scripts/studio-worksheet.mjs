@@ -24,7 +24,7 @@ export function updateWorksheet(library, input) {
       library.history.push({ at: new Date().toISOString(), action: 'session:move', id: input.id, beforeId: input.beforeId || null });
     }
   } else if (input.action === 'edit') {
-    const allowed = new Set(['notes', 'nextAction', 'title', 'status', 'locatorsDone', 'projectName', 'qualityChecks', 'projectVerified', 'skipped', 'parkedAt', 'visualNotes', 'songStage', 'visualStage', 'skipReason', 'gigStageAsked', 'siteStatus']);
+    const allowed = new Set(['notes', 'nextAction', 'title', 'status', 'locatorsDone', 'projectName', 'qualityChecks', 'projectVerified', 'skipped', 'parkedAt', 'visualNotes', 'songStage', 'visualStage', 'skipReason', 'gigStageAsked', 'siteStatus', 'agentLog']);
     if (!input.patch || Object.keys(input.patch).some(key => !allowed.has(key))) throw new StudioError('Unsupported worksheet field.');
     const previous = {};
     for (const [key, value] of Object.entries(input.patch)) {
@@ -144,7 +144,7 @@ export function worksheetStore(root = process.cwd()) {
       const lastVersionChange = library.history.findLast(entry => entry.id === track.id && entry.action === 'version:auto');
       const src = local ? `/__local-tracks/audio/${local.localId.slice(6)}` : original?.r2_url || '';
       const demo = local ? `/?weather-song=${encodeURIComponent(track.id)}&demo=1&returnTo=%2Fworksheet` : original ? `/music/${albumSlug(original.album)}?track=${original.id}&demo=1&returnTo=%2Fworksheet` : '';
-      return { weatherCount:(track.shotCards||[]).filter(card=>card.weather).length, id: track.id, title: track.title, aliases: track.aliases || [], status: track.status || '', nextAction: track.nextAction || '', notes: track.notes || '', locatorsDone: !!track.locatorsDone, skipped: !!track.skipped, parkedAt: track.parkedAt || '', visualNotes: track.visualNotes || '',
+      return { weatherCount:(track.shotCards||[]).filter(card=>card.weather).length, id: track.id, title: track.title, aliases: track.aliases || [], status: track.status || '', nextAction: track.nextAction || '', notes: track.notes || '', locatorsDone: !!track.locatorsDone, skipped: !!track.skipped, parkedAt: track.parkedAt || '', visualNotes: track.visualNotes || '', agentLog: track.agentLog || '',
         songStage: track.songStage || 'Sketch', visualStage: worksheetVisual(track), manualVisualStage: track.visualStage || 'None',
         skipReason: track.skipReason || '', skippedAt: track.skippedAt || '', gigStageAsked: !!track.gigStageAsked,
         siteStatus: track.siteStatus || '', publicId: track.id.startsWith('site:') ? Number(track.id.slice(5)) : null,

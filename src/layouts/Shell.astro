@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 const DevBar = import.meta.env.DEV ? (await import('../lab/DevBar.astro')).default : null;
 import Stage from "../components/stage/Stage.astro";
+import ImageLoading from "../components/ImageLoading.astro";
 import Player from "../components/player/Player";
 import Icon from "../components/Icon.astro";
 import { realPosts, isPreview } from "../lib/content";
@@ -146,6 +147,7 @@ if (import.meta.env.DEV) {
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {import.meta.env.DEV && <script is:inline type="module" src="/src/lib/dev-cache-reset.ts?writing-v2"></script>}
     <ClientRouter />
+    <ImageLoading />
   </head>
   <body data-section={section} data-preview={isPreview ? "true" : undefined}>
     {DevBar && <DevBar />}

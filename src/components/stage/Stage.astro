@@ -8,8 +8,8 @@ import { routeGroup } from "./coupling.ts";
 const pagePath = Astro.url.pathname.replace(/(?:\/index)?\.html$/, "");
 const group = routeGroup(routePose(pagePath));
 ---
-<div id="stage" class="stage" aria-hidden="true" transition:persist="stage" transition:name="stage">
-  <picture class="stage-poster"><source media="(max-width:767px)" srcset={`/poster/${group}-mobile.avif`}/><img src={`/poster/${group}.avif`} alt="" width="1600" height="1000" fetchpriority="high"/></picture>
+<div id="stage" class="stage" data-poster-group={group} aria-hidden="true" transition:persist="stage" transition:name="stage">
+  <picture class="stage-poster"><source media="(aspect-ratio < 3/4)" data-poster-suffix="-mobile" srcset={`/poster/${group}-mobile.avif`}/><source media="(aspect-ratio < 5/4)" data-poster-suffix="-tablet" srcset={`/poster/${group}-tablet.avif`}/><img src={`/poster/${group}.avif`} alt="" width="2400" height="1000" fetchpriority="high"/></picture>
   <canvas id="horizon-canvas"></canvas>
   <div class="stage-shade"></div>
 </div>

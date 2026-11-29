@@ -134,6 +134,16 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
     const applied = applyCatalogueEdits(feed, { ...edits, albumOrder: [], albums }, { dev: true }).albums.find((x) => x.name === name);
     return applied ? applied.tracks.map((track) => track.id) : [];
   };
+  // Every track on an album in its running order, whether or not it shows on
+  // the site: the album's own tracks plus tracks added to it.
+  const allIds = (feed, edits, name) => {
+    const album = feed.albums.find((x) => x.name === name);
+    if (!album) return [];
+    const edit = edits.albums[name] || {};
+    const ids = [...new Set([...album.tracks.map((t) => t.id), ...(edit.added || []).map((a) => a.id)])];
+    const order = new Map((edit.trackOrder || []).map((id, index) => [id, index]));
+    return ids.map((id, index) => ({ id, index })).sort((a, b) => (order.get(a.id) ?? 1e6 + a.index) - (order.get(b.id) ?? 1e6 + b.index)).map((x) => x.id);
+  };
   // Favourites are private: kept with your studio notes, never published.
   const favouritesPath = join(root, ".local-tracks/studio/favourites.json");
   const favourites = () => {
@@ -240,10 +250,14 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
         onSite: !now.archived && now.tracks.length > 0,
         liveOnSite: !before.archived && before.tracks.length > 0,
         changed: JSON.stringify(now) !== JSON.stringify(before),
-        tracks: [
-          ...now.tracks.map((id) => ({ ...describe(id), hidden: false, added: !own.has(id) })),
-          ...album.tracks.filter((track) => hidden.has(track.id)).map((track) => ({ ...describe(track.id), hidden: true, added: false })),
-        ],
+        // Every track in running order. hidden: true = not showing on the site
+        // (taken off the album, or the tune is not published).
+        tracks: (() => {
+          const showing = new Set(now.tracks);
+          return allIds(feed, edits, name)
+            .filter((id) => showing.has(id) || hidden.has(id) || own.has(id) || addedById.has(id))
+            .map((id) => ({ ...describe(id), hidden: !showing.has(id), removed: hidden.has(id), added: !own.has(id) }));
+        })(),
       };
     });
     // The pool: published tracks that are on no album right now, and local
@@ -311,11 +325,14 @@ export function catalogueEditor(root = process.cwd(), { localIndex = async () =>
       edits.albumOrder = [];
     } else if (input.action === "order-tracks") {
       album(input.album);
+      // Accept the full running order (every track, on the site or not), or
+      // just the tracks showing on the site (older pages).
+      const every = allIds(feed, edits, input.album);
       const visible = visibleIds(feed, edits, input.album);
-      if (!Array.isArray(input.ids) || input.ids.length !== visible.length || visible.some((id) => !input.ids.includes(id)))
-        fail(422, "Track order must include every track on the album once.");
-      const hidden = edits.albums[input.album]?.hidden || [];
-      entry(input.album).trackOrder = [...input.ids, ...hidden];
+      const same = (list) => Array.isArray(input.ids) && input.ids.length === list.length && list.every((id) => input.ids.includes(id));
+      if (same(every)) entry(input.album).trackOrder = [...input.ids];
+      else if (same(visible)) entry(input.album).trackOrder = [...input.ids, ...every.filter((id) => !visible.includes(id))];
+      else fail(422, "Track order must include every track on the album once.");
       action = `order-tracks:${input.album}`;
     } else if (input.action === "remove-track" || input.action === "hide-track") {
       // Removing puts the track back in the pool; nothing is deleted.

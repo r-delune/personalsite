@@ -43,7 +43,12 @@ test("the editor records changes, guards conflicts, undoes and reports what is n
   await assert.rejects(editor.change({ revision: "stale", action: "order-by-year" }), (e) => e.status === 409);
   state = await editor.change({ revision: state.revision, action: "hide-track", album: "Old", id: 2 });
   const old = state.albums.find((a) => a.name === "Old");
-  assert.deepEqual(old.tracks.map((t) => [t.id, t.hidden]), [[1, false], [3, false], [2, true]]);
+  // Every track stays in its running place; tracks off the site are marked hidden.
+  assert.deepEqual(old.tracks.map((t) => [t.id, t.hidden]), [[1, false], [2, true], [3, false]]);
+  // The running order can include tracks that are not on the site.
+  state = await editor.change({ revision: state.revision, action: "order-tracks", album: "Old", ids: [2, 3, 1] });
+  assert.deepEqual(state.albums.find((a) => a.name === "Old").tracks.map((t) => t.id), [2, 3, 1]);
+  state = await editor.change({ revision: state.revision, action: "order-tracks", album: "Old", ids: [1, 2, 3] });
   assert.deepEqual(state.pool.removed.map((t) => t.id), [2], "removed tracks go to the pool");
   assert.equal(old.changed, true);
   await assert.rejects(editor.change({ revision: state.revision, action: "hide-track", album: "New", id: 4 }), /at least one track/);

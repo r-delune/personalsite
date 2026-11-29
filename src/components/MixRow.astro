@@ -12,6 +12,7 @@ const { mix, index } = Astro.props as {
   <span class="micro mix-number">{String(index + 1).padStart(2, "0")}</span>
   <img
     class="mix-cover"
+    data-reveal-image
     src={mix.coverSmall}
     srcset={
       mix.cover === mix.coverSmall

@@ -13,9 +13,29 @@
 }
 .stage-poster img {
   display: block;
-  width: 100%;
+  position: absolute;
+  left: calc(var(--poster-anchor, .5) * 100%);
+  transform: translateX(calc(var(--poster-anchor, .5) * -100%));
+  width: auto;
+  max-width: none;
   height: 100%;
-  object-fit: cover;
+  /* Feather the sky into the stage on unusually wide displays. */
+  mask-image: linear-gradient(to right, transparent, #000 2%, #000 98%, transparent);
+}
+/* Match poseFor(): projection uses viewport height, with cx = aspect * ax + bx.
+   Anchoring at (1 + ax) / 2 preserves that projection without cover zoom. */
+[data-poster-group="listen"] { --poster-anchor: .96; }
+[data-poster-group="mixes"] { --poster-anchor: .99; }
+[data-poster-group="read"] { --poster-anchor: 1.02; }
+@media (aspect-ratio < 5/4) {
+  [data-poster-group="listen"] { --poster-anchor: .99; }
+  [data-poster-group="mixes"] { --poster-anchor: 1; }
+  [data-poster-group="read"] { --poster-anchor: 1.04; }
+}
+@media (aspect-ratio < 3/4) {
+  [data-poster-group="listen"] { --poster-anchor: 1.04; }
+  [data-poster-group="mixes"] { --poster-anchor: 1.06; }
+  [data-poster-group="read"] { --poster-anchor: 1.1; }
 }
 
 :root {

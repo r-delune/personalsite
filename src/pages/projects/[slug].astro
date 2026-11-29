@@ -25,7 +25,7 @@ const isExternal = (href: string) => /^https?:/.test(href);
     </header>
     {data.cover && (
       <a class="cover" href={data.cover.src} target="_blank" rel="noreferrer" aria-label={`Open the full ${data.title} image`}>
-        <img src={data.cover.src} width={data.cover.width} height={data.cover.height} alt={data.coverAlt ?? ""} loading="lazy" decoding="async" />
+        <img data-reveal-image src={data.cover.src} width={data.cover.width} height={data.cover.height} alt={data.coverAlt ?? ""} loading="lazy" decoding="async" />
       </a>
     )}
     <div data-stage-exclude class="prose route-body project-body">

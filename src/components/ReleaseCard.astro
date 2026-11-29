@@ -16,10 +16,12 @@ const avStart = avCoverStart(release.experience,release.tracks);
       aria-label={avStart ? `Watch ${release.title}` : `Open ${release.title}`}
     >
       <img
+        data-reveal-image
         src={release.artwork}
         width="220"
         height="220"
         loading="lazy"
+        decoding="async"
         alt={`${release.title} artwork`}
         data-cover-name={release.slug}
       />

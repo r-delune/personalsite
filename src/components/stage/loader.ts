@@ -12,12 +12,15 @@ export function launchStage() {
   let optedIn = false;
 
   const syncPoster = () => {
-    const root = location.pathname.split("/")[1];
+    const root = location.pathname.replace(/(?:\/index)?\.html$/, "").split("/")[1];
     const group = !root ? "home" : root === "music" ? "listen" : root === "mixes" ? "mixes" : "read";
     const host = document.querySelector<HTMLElement>("#stage");
     if (!host) return;
     host.dataset.renderer = "poster";
-    host.querySelector("source")?.setAttribute("srcset", `/poster/${group}-mobile.avif`);
+    host.dataset.posterGroup = group;
+    host.querySelectorAll<HTMLSourceElement>("source[data-poster-suffix]").forEach(source => {
+      source.srcset = `/poster/${group}${source.dataset.posterSuffix}.avif`;
+    });
     host.querySelector("img")?.setAttribute("src", `/poster/${group}.avif`);
     document.querySelectorAll<HTMLButtonElement>(".motion-toggle").forEach((button) => {
       button.disabled = reduced.matches;

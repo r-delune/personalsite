@@ -90,7 +90,7 @@ a svg {
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background: #0b0c0e;
+  background: #000;
   overflow: hidden;
 }
 .stage canvas,
@@ -107,6 +107,17 @@ a svg {
 }
 .stage.is-ready canvas {
   opacity: 1;
+}
+/* Only artwork opts in: stage posters must be visible at first paint. */
+.image-loading img[data-reveal-image] {
+  opacity: 0;
+  transition: opacity 280ms ease-out;
+}
+.image-loading img[data-reveal-image][data-image-state="ready"] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .image-loading img[data-reveal-image] { transition: none; }
 }
 /* Keep the poster opaque underneath the incoming canvas: fading both
    layers simultaneously would dim the scene halfway through the dissolve. */

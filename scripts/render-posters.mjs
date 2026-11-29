@@ -27,7 +27,9 @@ async function initialiseStill(page) {
   }
 }
 const groups = { home: "/", listen: "/music", mixes: "/mixes", read: "/about" };
-const sizes = { "": [1600, 1000, 1], "-mobile": [375, 812, 2] };
+// Capture enough horizontal sky for each aspect-ratio band. Display is scaled
+// by height, so extra sky can be cropped without enlarging the globe.
+const sizes = { "": [2400, 1000, 1], "-tablet": [1248, 1000, 1], "-mobile": [600, 812, 2] };
 mkdirSync("public/poster", { recursive: true });
 const browser = await launchVisualBrowser();
 const outputs=[];

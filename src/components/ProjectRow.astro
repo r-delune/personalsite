@@ -44,7 +44,7 @@ const art = image ? null : placeholder(name, kind);
 <li>
   <Tag class:list={['project-entry', { 'is-featured': featured }]} href={href} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}>
     <span class:list={['entry-media', { 'is-contain': fit === 'contain' }]}>
-      {image ? <img src={image} alt="" loading="lazy" decoding="async" /> : art && (
+      {image ? <img data-reveal-image src={image} alt="" loading="lazy" decoding="async" /> : art && (
         <svg class="entry-art" viewBox="0 0 120 90" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           {art.dots.map(d => <circle cx={d.x} cy={d.y} r={d.s} fill="#dfe8f2" fill-opacity={d.o} />)}
           {art.lines.map(l => <path d={l.d} fill="none" stroke={`hsl(${art.hue}, 38%, 68%)`} stroke-opacity={l.opacity} stroke-width={l.width} stroke-linecap="round" />)}

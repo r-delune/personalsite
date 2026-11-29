@@ -1,0 +1,31 @@
+<!-- Establish loading state before the body paints; without JavaScript images
+     retain their normal visibility. The listeners survive client navigation. -->
+<script is:inline>
+  (() => {
+    document.documentElement.classList.add('image-loading');
+    const pending = new WeakSet();
+    const reveal = async (img) => {
+      if (!img.matches('img[data-reveal-image]') || pending.has(img)) return;
+      pending.add(img);
+      try { await img.decode(); } catch {}
+      // Give even cached images a painted initial state before revealing them.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (img.isConnected) img.dataset.imageState = img.naturalWidth ? 'ready' : 'error';
+      }));
+    };
+    const scan = () => document.querySelectorAll('img[data-reveal-image]').forEach(img => {
+      if (img.complete) void reveal(img);
+    });
+    document.addEventListener('load', event => {
+      if (event.target instanceof HTMLImageElement) void reveal(event.target);
+    }, true);
+    document.addEventListener('error', event => {
+      if (event.target instanceof HTMLImageElement) void reveal(event.target);
+    }, true);
+    document.addEventListener('DOMContentLoaded', scan);
+    document.addEventListener('astro:page-load', scan);
+    document.addEventListener('astro:before-swap', event => {
+      event.newDocument.documentElement.classList.add('image-loading');
+    });
+  })();
+</script>

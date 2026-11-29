@@ -1,11 +1,41 @@
 {
   "version": 1,
-  "albumOrder": [],
+  "albumOrder": [
+    "Flu Flu Ka Chu",
+    "Role Pools",
+    "Suas Anseo",
+    "True Blue",
+    "Plants & Savages",
+    "Rona Jams Vol.1",
+    "Rona Tapes - Forever Sunday",
+    "Vũ",
+    "The Luminous Bazaar",
+    "Wirey Mesh",
+    "Disco Layter",
+    "Snow",
+    "Unda Wu Wu",
+    "Ready Up The Shape Vol.3",
+    "Datum Fellow",
+    "JezELetta",
+    "Sun Interfaces",
+    "The Other Side Of August",
+    "Anna Doni",
+    "Telodyne Celcia",
+    "Banana Bread",
+    "Ready Up The Shape Vol.1",
+    "Dream Returner",
+    "Outrageous Ones",
+    "Key Earl34",
+    "Back to Sleep",
+    "Earli",
+    "Grunglor Paripus",
+    "Raindrop Window Vol.1"
+  ],
   "albums": {
     "Vũ": {
       "trackOrder": [
         9383544102614,
-        10076979798871,
+        10037589819617,
         9580248832944,
         9500055061378,
         9624320903672,
@@ -31,12 +61,12 @@
           }
         },
         {
-          "id": 10076979798871,
+          "id": 10037589819617,
           "local": {
-            "localId": "fac0ff9357d2639c8898fbca",
-            "title": "Kohnut Charm",
+            "localId": "f1952c30e18cda48a90ced02",
+            "title": "kohnut charm (kohlanta)_cm26.",
             "duration": 306.8865,
-            "src": "https://audio.rdelune.dev/site-tracks/6836829f0ff19e59.mp3"
+            "src": null
           }
         },
         {
@@ -108,7 +138,7 @@
             "localId": "20e59a49030b2881c11e3a0e",
             "title": "reflecto2_cm26_safe",
             "duration": 171.180375,
-            "src": null
+            "src": "https://audio.rdelune.dev/site-tracks/9cf11b8f51eef943.mp3"
           }
         }
       ],
@@ -118,26 +148,13 @@
       "hidden": [
         188631895
       ],
-      "added": [
-        {
-          "id": 9500055061378,
-          "local": {
-            "localId": "746d9ab382b178055323831e",
-            "title": "Sometimes Rain++",
-            "duration": 271.777925,
-            "src": "https://audio.rdelune.dev/site-tracks/e8204ffe00b11c3d.mp3"
-          }
-        }
-      ],
       "trackOrder": [
-        9500055061378,
         188648379,
         188736476,
         351,
         5665,
         188631895
-      ],
-      "archived": true
+      ]
     },
     "Suas Anseo": {
       "hidden": [
@@ -252,7 +269,13 @@
       "archived": true
     },
     "Rona Jams Vol.1": {
-      "archived": true
+      "description": "Experiments on my tape machine during the coronavirus outbreak.",
+      "trackOrder": [
+        188718851,
+        188736458,
+        188631883,
+        383
+      ]
     },
     "Rona Tapes - Forever Sunday": {
       "archived": true
@@ -264,7 +287,68 @@
         187,
         259,
         188526121
+      ],
+      "description": "Early tunes from when I first started integrating the guitar with Ableton."
+    },
+    "Raindrop Window Vol.1": {
+      "description": "Some very early tunes from around the time I first became interested in music production.",
+      "trackOrder": [
+        188648801,
+        188664861,
+        188664860,
+        188664863,
+        188648374
       ]
+    },
+    "Earli": {
+      "description": "I was getting really into darker types of electronic music around now. That's my friend Ian in the photo!",
+      "trackOrder": [
+        363,
+        510,
+        475
+      ]
+    },
+    "Key Earl34": {
+      "added": [
+        {
+          "id": 188482496
+        }
+      ]
+    },
+    "Outrageous Ones": {
+      "trackOrder": [
+        188736449,
+        160,
+        188664865,
+        188648371,
+        188701251
+      ],
+      "description": "Really sample-heavy ones taken from a range of pop, trip-hop and electronica I really liked at the time.",
+      "added": [
+        {
+          "id": 188736449
+        }
+      ]
+    },
+    "Back to Sleep": {
+      "hidden": [
+        188736474
+      ],
+      "archived": true
+    },
+    "Flu Flu Ka Chu": {
+      "description": "For some reason, each of these track remind me of the band Tropic Of Cancer.",
+      "trackOrder": [
+        456,
+        9337,
+        290,
+        14226,
+        188754081,
+        9496
+      ]
+    },
+    "The Other Side Of August": {
+      "description": "I honestly can't recall what happened in August, or the other side of it."
     }
   },
   "siteDefault": "off",
@@ -273,14 +357,10 @@
     10076979798871,
     9580248832944,
     9500055061378,
-    9624320903672,
     9276615577115,
     9061311138812,
     9046386123130,
     9513162118908,
-    188666104,
-    9177006117278,
-    9510547748278,
     9007973985147,
     188631895,
     9404552572322,
@@ -314,7 +394,94 @@
     9057823377515,
     10053429368051,
     9834268588000,
-    9141291047171
+    9141291047171,
+    475,
+    510,
+    363,
+    188482496,
+    188664865,
+    188648371,
+    160,
+    188701251,
+    188736449,
+    188648379,
+    188736476,
+    351,
+    5665,
+    539,
+    548,
+    228,
+    188470585,
+    188666072,
+    213,
+    9609,
+    188598990,
+    188598992,
+    366,
+    188666103,
+    364,
+    188648381,
+    188598993,
+    188666105,
+    188496718,
+    9279,
+    188496408,
+    447,
+    188599000,
+    9173090319018,
+    504,
+    345,
+    542,
+    525,
+    188598998,
+    9366120712488,
+    111765937,
+    113853554,
+    112793527,
+    188754101,
+    188477884,
+    367,
+    261,
+    438,
+    188470557,
+    188648375,
+    188648376,
+    188718851,
+    188666081,
+    188666071,
+    390,
+    188666110,
+    188666091,
+    188666090,
+    188736458,
+    188631883,
+    383,
+    10314,
+    188754094,
+    188477903,
+    188754093,
+    188754099,
+    188631886,
+    290,
+    456,
+    9478656257291,
+    9496,
+    9858319761485,
+    188754081,
+    9554997452737,
+    14226,
+    9337,
+    188736468,
+    9131846360666,
+    188469208,
+    188683681,
+    188598986,
+    188598983,
+    188683691,
+    140,
+    188526390,
+    188598995,
+    10037589819617
   ],
   "nameOnly": []
 }
