@@ -1,3 +1,4 @@
+import {prepareDevices,devicesAt,createDeviceFrame} from './devices.ts';
 import {albumRainFloor,prepareAlbumCurve,sampleAlbumCurve,albumBoundaryAt} from './album-weather.ts';
 import {unpackWeather} from './weather-cards.ts';
 import {createRainFrame,particleRainAt} from './particle-weather.ts';
@@ -295,6 +296,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const { Color, SRGBColorSpace } = await import("three");
   const fixedPalette = [new Color(PALETTE.accent),new Color(PALETTE.accent2)];
   const storyPalette = fixedPalette.map(c=>c.clone());
+  let devicePlan:ReturnType<typeof prepareDevices>|null=null;
+  const deviceFrame=createDeviceFrame(),devicePoses=Array.from({length:5},()=>({cx:0,cy:0,r:.7}));
+  function deviceCameras(){const aspect=width/Math.max(1,height),radii=[.68,.95,1.4,.22,2.4];for(let i=0;i<5;i++){devicePoses[i].cx=i===2?.18:i===4?-.45:0;devicePoses[i].cy=i===4?-1.4:-.04;devicePoses[i].r=radii[i]*(mobile?Math.min(1,aspect/.8):1);}}
   let albumPlan:ReturnType<typeof prepareAlbumCurve>|null=null;
   const albumVars={wetness:0,haze:0,warmth:0,daylight:.5},albumBoundary={opening:0,closing:0};
   const albumEntryColours=fixedPalette.map(c=>c.clone()),albumExitColours=fixedPalette.map(c=>c.clone()),albumMixColours=fixedPalette.map(c=>c.clone());
@@ -410,6 +414,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
         for(const t of [story.arc.peak,...story.arc.minors]){const el=document.createElement('span');el.textContent=t===story.arc.peak?'◆':'│';el.style.cssText=`position:absolute;left:${100*t/duration}%;top:0`;arcStrip.append(el);}
       }
     }
+    devicePlan=story?.devices?prepareDevices(story.sections,story.devices,story.deviceClock):null;deviceCameras();
     applySeed(story?.albumArc?'album:vu':id);albumCameras();
     albumPlan=story?.albumArc?prepareAlbumCurve(story.albumArc.curve):null;
     if(story?.albumArc){for(let i=0;i<2;i++){albumEntryColours[i].set(story.albumArc.entry[i+5] as string);albumExitColours[i].set(story.albumArc.exit[i+5] as string);}}
@@ -582,7 +587,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     width = weatherPhone?390:Math.max(1, options.contained?host.clientWidth:innerWidth);
     height = Math.max(1, options.contained?host.clientHeight:innerHeight);
     if (bridge.getSnapshot().phase !== "playing") dpr = governor.dpr(baseDpr);
-    built.setSize(width, height, dpr);albumCameras();
+    built.setSize(width, height, dpr);albumCameras();deviceCameras();
     if (!frozen()) glideTo(poseRoute, presentationClock());
     updateExclusions();
     if (frozen()) draw(); // same uniforms, resized framebuffer
@@ -712,6 +717,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     arcAt(storyMode?story:null,snap.positionSec,arcFrame,ladderEnabled,reduced());
     const settledSection=story?storyboardAt(story,snap.positionSec).section:-1;
     if(story?.albumArc&&albumPlan){const arc=story.albumArc,duration=story.sections.at(-1)!.end;sampleAlbumCurve(albumPlan,arc.range[0]+(arc.range[1]-arc.range[0])*(reduced()?story.sections[settledSection].start:snap.positionSec)/duration,albumVars);albumBoundaryAt(arc,snap.positionSec,duration,reduced(),albumBoundary);}else albumBoundary.opening=albumBoundary.closing=0;
+    if(devicePlan)devicesAt(devicePlan,reduced()?story!.sections[settledSection].start:snap.positionSec,reduced(),deviceFrame);
     if(seekLookSection!==settledSection)seekLookSection=-1;
     const sectionLook=storyMode&&story&&storyItem===snap.itemId&&sectionLooks?sectionLookAt(sectionLooks,snap.positionSec,sectionLookFrame,reduced()):null;
     const directing=directorEnabled&&storyMode&&!!directorPlan;
@@ -1260,6 +1266,17 @@ async function start(options: StageOptions): Promise<StageController | null> {
       }else weatherDrive.frame(renderU,dt,reduced(),mobile,weatherMusic);
     }
   }
+  function currentDeviceLevel(id:number){const f=deviceFrame;return (f.from===id?f.fromGain:0)+(f.to===id?f.toGain:0);}
+  function applyDevices(){
+    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uDevice.value.set(0,0,0,0);renderU.uDeviceRain.value.set(1,1,1,0);return;}
+    const f=deviceFrame;renderU.uDevice.value.set(f.from,f.fromGain,f.to,f.toGain);
+    const rise=currentDeviceLevel(1),down=currentDeviceLevel(2),snow=currentDeviceLevel(4),rain=Math.min(1,rise+down+snow),orbit=currentDeviceLevel(5),vortex=currentDeviceLevel(6),back=currentDeviceLevel(7),flip=currentDeviceLevel(8);
+    renderU.uParticleRain.value.x=Math.max(renderU.uParticleRain.value.x,rain);if(rain>0){renderU.uParticleRain.value.y=.3;renderU.uParticleRain.value.z=100;renderU.uParticleRain.value.w=-1;renderU.uRainMusic.value=1;}
+    renderU.uRainClock.value=f.clock;renderU.uDeviceRain.value.set(f.rate,1+down*2.5-snow*.94,1+down*.5+snow*2.5,snow);
+    if(orbit+vortex>0){renderU.uStorm.value.x=Math.max(renderU.uStorm.value.x,orbit*.75+vortex);renderU.uStorm.value.y=vortex*.8;renderU.uStorm.value.z=0;renderU.uStorm.value.w=f.clock;}
+    renderU.uEclipse.value.x=Math.max(renderU.uEclipse.value.x,back);renderU.uProgressionFlip.value=Math.max(renderU.uProgressionFlip.value,flip);
+    const a=devicePoses[f.cameraFrom],b=devicePoses[f.cameraTo];renderU.uCenter.value.set(a.cx+(b.cx-a.cx)*f.blend,a.cy+(b.cy-a.cy)*f.blend);renderU.uRadius.value=a.r+(b.r-a.r)*f.blend;
+  }
   function applyAlbumLight(){
     if(!story?.albumArc)return;
     const section=story.sections[sectionLookFrame.index];let own=section?.look?.daylight??.5;own+=(story.albumArc.entry[7]-own)*albumBoundary.opening;own+=(story.albumArc.exit[7]-own)*albumBoundary.closing;const day=(albumVars.daylight-.5)*.25+(own-.5),angle=day*.25;
@@ -1295,7 +1312,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(m==='earth+hit'){u.uRimGain.value=1.65;u.uSparkle.value=params.sparkle*1.95;}
       if(m==='earth+inscription'){u.uInscription.value.x=1;u.uInscription.value.w=Math.max(1,u.uInscription.value.w);}
     }
-    commitControls(dt);applyAlbumLight();
+    commitControls(dt);applyDevices();applyAlbumLight();
     built.render(dt);
     if(import.meta.env.DEV&&document.getElementById('locator-timing')){
       const native=bridge.getSnapshot();

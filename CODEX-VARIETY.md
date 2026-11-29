@@ -57,3 +57,9 @@ Device, colour, safety and final evidence will follow in the subsequent part com
 The look treatment could be enabled before asynchronous storyboard data arrived, while all four `uLookRoles` vectors still contained zero. Its opaque body shader then drew a black disc; the independent dust/rim systems remained visible. Delaying the storyboard request reproduced this exact mechanism with every role component zero (`artifacts/devices/startup-before.png` and JSON). This is a concrete normal-startup bug; the historical frame itself was not recorded, so it cannot be identified uniquely.
 
 The fix seeds these uniforms from the existing cover-role calculation before any data arrives. The same delayed-data test now has finite, nonzero body/key colours and a visible planet (`startup-fixed.png`). It does not brighten authored dark sections after their data loads. The deliberate void below will have its own explicit body fade and ring.
+
+## Part B — device renderer
+
+Ten presets reuse the existing dust/rain/stream buffer, faces, eclipse light, flip uniform and camera. Downpour expands only the existing foreground cohort, with larger, longer, faster streaks; snowfall uses soft, slow flakes; rising reverses the integrated clock. No render pass, draw, geometry or per-particle CPU loop is added. Device state and signed motion clocks reconstruct from native time; transition state is preallocated. Void eases over two seconds on either side; flip retains a slow transition; reduced motion uses static pictures with cuts at locators.
+
+Void explicitly blacks the opaque body and surface grains while retaining a thin ring, excludes dust from the disc and adds slight inward drift. Closeup uses an analytic 2D sphere radius of 2.4 NDC units, centre (-.45, -1.4), so there is no camera near-plane to cross; tiny uses radius .22. All ten desktop stills are in artifacts/devices/. Final cost measurements follow after assignment and colour work.

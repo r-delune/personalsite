@@ -142,6 +142,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     // Signature envelope, column spread, direction (-1 = rain), clock age.
     uStorm: { value: new Vector4(0,0,0,0) },
     uStormTempo: { value: 120 },
+    uDevice: {value:new Vector4(0,0,0,0)},uDeviceRain:{value:new Vector4(1,1,1,0)},uDeviceEnabled:{value:0},
     uParticleDirection: {value:1},
     uParticleRain: { value: new Vector4(0,0,0,-1) },
     uRainClock: { value: 0 },
@@ -267,6 +268,11 @@ vec2 earthGeography(vec3 ground) {
 }
 `;
 
+const DEVICE_GLSL=/* glsl */ `
+uniform vec4 uDevice, uDeviceRain;
+uniform float uDeviceEnabled;
+float deviceLevel(float id){return uDeviceEnabled*(step(abs(uDevice.x-id),.1)*uDevice.y+step(abs(uDevice.z-id),.1)*uDevice.w);}
+`;
 const POINTS_VERTEX = /* glsl */ `
 #define FACE_OCTAVES 1.
 ${COMMON}
@@ -287,6 +293,7 @@ uniform vec4 uRipple;
 uniform vec4 uOnsets[4];
 uniform float uFlow, uPulse, uWave;
 uniform vec4 uTexture, uGesture, uWeather;
+${DEVICE_GLSL}
 uniform vec4 uStorm;
 uniform float uStormTempo;
 uniform vec4 uParticleRain;
@@ -642,7 +649,8 @@ void main(){
     float signatureSeed=fract(aSeed.x*37.17+aSeed.y*19.3);
     float cohort=kind<1.5?step(signatureSeed,.45):kind<2.5?step(signatureSeed,.18):uMobile*step(signatureSeed,.18);
     // Dedicated stable shares leave the original signature available on top.
-    bool rainGrain=signatureSeed>=.5&&signatureSeed<.76;
+    bool deviceForeground=uDeviceEnabled>.5&&kind>2.5;
+    bool rainGrain=(signatureSeed>=.5&&signatureSeed<.76)||deviceForeground;
     bool weatherOwned=false;
     bool flaring=false;
     if(cohort>.5 && !glyphOwned && uFlare.x>.5 && kind>1.5 && kind<2.5) {
@@ -701,16 +709,17 @@ void main(){
       float rain=rainGrain?1.:step(uStorm.z,-.5);
       float amount=rainGrain?uParticleRain.x:uStorm.x;
       // Foreground drops are a small desktop-only share at heavy amounts.
-      if(rainGrain&&kind>2.5)amount=signatureSeed<.52?max(0.,amount-.65)*2.*(1.-uMobile):0.;
+      if(rainGrain&&kind>2.5)amount=signatureSeed<.52+deviceLevel(2.)*.45?max(0.,amount-.65*(1.-deviceLevel(2.)))*(2.-deviceLevel(2.))*(1.-uMobile):0.;
       float blend=smoothstep(0.,.6,amount);
       // The climax ramp can change amount at 2.4/s. A .48-wide handoff
       // leaves .096/2.4 = 40 ms of exact zero, covering a 30 Hz sample.
-      float threshold=rainGrain?.24+.22*(signatureSeed-.5)/.26:.24+.22*signatureSeed/(kind<1.5?.45:.18);
+      float threshold=rainGrain?.24+.22*(deviceForeground?signatureSeed:(signatureSeed-.5)/.26):.24+.22*signatureSeed/(kind<1.5?.45:.18);
       float membership=clamp((amount-threshold)/.48+.5,0.,1.);
       coverage*=smoothstep(.2,1.,abs(2.*membership-1.));
       if(membership>.5) {
       weatherOwned=true;
-      float clock=rainGrain?uRainClock*uParticleDirection:uStorm.w;
+      float clock=rainGrain?uRainClock*mix(uParticleDirection,1.,uDeviceEnabled):uStorm.w;
+      float forward=.03*mix(uParticleDirection,uDeviceRain.x,uDeviceEnabled);
       float radius=1.06+1.1*sqrt(aSeed.x);
       float angularSpeed=rainGrain?.015:6.2831853*uStormTempo/480.*(.7+.6*aSeed.z)/radius*mix(1.,.6,rain);
       float theta=aSeed.y*6.2831853+uSeedPhase.x+clock*angularSpeed;
@@ -733,13 +742,14 @@ void main(){
         float wind=uParticleRain.y*(.35+.65*uBands.y);
         float gust=exp(-uParticleRain.z/3.)*.3;
         column.xy+=(curl+vec2(.22+gust,.03))*wind;
+        column.x+=uDeviceRain.w*.22*sin(clock*.24+aSeed.y*6.2831853);
         column.x+=(.5-cycle)*(.25+wind*.7)*(aSeed.y-.2);
         // A forward sample uses this exact path, including the curl and tilt,
         // so each capsule follows its projected velocity rather than a preset angle.
-        float nextTheta=theta+.03*uParticleDirection*angularSpeed,nextCycle=fract(aSeed.z+(clock+.03*uParticleDirection)*fall);
+        float nextTheta=theta+forward*angularSpeed,nextCycle=fract(aSeed.z+(clock+forward)*fall);
         vec3 future=vec3(radius*sin(nextTheta),(.5-nextCycle)*height,radius*cos(nextTheta));
         future.yz=mat2(cos(.38),sin(.38),-sin(.38),cos(.38))*future.yz;
-        vec4 nextNoise=particleNoise((vec3(radius*sin(nextTheta),radius*cos(nextTheta),(clock+.03*uParticleDirection)*.075)+uSeedPhase)*.7);
+        vec4 nextNoise=particleNoise((vec3(radius*sin(nextTheta),radius*cos(nextTheta),(clock+forward)*.075)+uSeedPhase)*.7);
         future.xy+=(vec2(nextNoise.y,-nextNoise.x)*.2+vec2(.22+exp(-(uParticleRain.z+.03)/3.)*.3,.03))*wind;
         future.x+=(.5-nextCycle)*(.25+wind*.7)*(aSeed.y-.2);
         dropVelocity=(future.xy-column.xy)/.03;
@@ -772,10 +782,11 @@ void main(){
         float key=.35+.65*max(0.,dot(normalize(column.xy),normalize(uLightDir.xy)));
         alpha*=rainPatch*uRainMusic*(.12+limb*1.4)*key;
         alpha*=1.+uBands.z*step(.96,aSeed.y)*.25;
-        if(kind>2.5){alpha*=.35;size*=1.6;soft=1.2;}
+        if(kind>2.5){alpha*=mix(.35,.9,deviceLevel(2.));size*=1.6;soft=1.2;}
+        alpha*=1.+deviceLevel(2.)*6.;size*=uDeviceRain.z;soft+=uDeviceRain.w*.3;
         // Screen-velocity capsule. Phone tier retains cheaper soft points.
         vec2 velocity=vec2(dropVelocity.x,-dropVelocity.y);
-        vDrop=vec3(normalize(velocity+vec2(.0001)),(1.-uMobile)*clamp(length(dropVelocity)*5.,.5,2.));
+        vDrop=vec3(normalize(velocity+vec2(.0001)),(1.-uMobile)*clamp(length(dropVelocity)*5.,.5,2.)*uDeviceRain.y);
       }
       }
     }
@@ -889,6 +900,9 @@ void main(){
     col *= mix(1., .72, excl);
     size = .9 + aSeed.z * .9;
   }
+  float empty=deviceLevel(3.);
+  if(kind<.5)alpha*=1.-empty;
+  else if(kind<3.5){pos=uCenter+(pos-uCenter)*(1.-empty*.12*fract(uRainClock*.08+aSeed.x));coverage*=mix(1.,smoothstep(.99,1.035,length((pos-uCenter)/max(.001,uRadius))),empty);}
   if(uQualityFade.w>.5 && aOrder>uQualityFade.x && aOrder<=uQualityFade.y)coverage*=uQualityFade.z;
   alpha=min(1.,alpha*uDim*mix(.8,1.,uCalm))*coverage*uPathFade;
   size*=sqrt(max(0.,coverage));
@@ -941,6 +955,7 @@ const BODY_FRAGMENT = /* glsl */ `
 #define FACE_OCTAVES 1.
 ${COMMON}
 ${SURFACE_GLSL}
+${DEVICE_GLSL}
 uniform float uColourFront,uParticleMode,uMobile;
 uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight, uSpin;
 uniform vec3 uSeedPhase;
@@ -1193,6 +1208,11 @@ void main(){
   float pulseArc = pow(.5 + .5 * cos(ang - uBeat.x * 6.2831853), 8.);
   atmo += near * (shell + inner * .35) * litSide * uAtmoIntensity * uBeat.z
     * (.09 * pulseArc + .03 * (.5 + .5 * cos(uBeat.y * 6.2831853)) + .20 * uBeat.w) * mix(1., .15, excl);
+  float empty=deviceLevel(3.),heavy=deviceLevel(2.);
+  body*=1.-empty;body*=1.-.18*heavy;
+  vec3 ringColour=max(mix(uAccent,uAccent2,.4),vec3(.09));
+  float ringLine=exp(-pow((r-1.)/max(.007,px*2.),2.));
+  atmo=mix(atmo,ringColour*ringLine*.65,empty)*(1.-.15*heavy);
   vec3 col = (body * inside + atmo) * uDim;
   float opacity=inside;
   if(uOrganic.x>.001) {
