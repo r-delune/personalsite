@@ -121,12 +121,15 @@ for track in library['tracks']:
     anchor = Path(association[2])
     # Confidence selects a family; modification time selects its revision.
     ranked = [item for item in ranked if Path(item[2]).parent == anchor.parent or base(Path(item[2]).stem) == base(anchor.stem)]
-    # Every set saved in the chosen project folder is a candidate, whatever its name.
+    ranked.sort(key=lambda item: (item[1], item[0], item[2]), reverse=True)
+    # Every other set in the chosen project folder is a candidate too (a render may name it),
+    # but it never outranks the family as the default choice.
+    siblings = []
     for sibling in anchor.parent.glob('*.als'):
         if any(item[2] == str(sibling) for item in ranked): continue
         sinfo = os.stat(sibling)
-        ranked.append((association[0] - 1, sinfo.st_mtime_ns, str(sibling), f'{sinfo.st_dev}:{sinfo.st_ino}', 'Set in the same project folder'))
-    ranked.sort(key=lambda item: (item[1], item[0], item[2]), reverse=True)
+        siblings.append((association[0] - 1, sinfo.st_mtime_ns, str(sibling), f'{sinfo.st_dev}:{sinfo.st_ino}', 'Set in the same project folder'))
+    ranked += sorted(siblings, key=lambda item: (item[1], item[2]), reverse=True)
     score, _, path, inode, reason = ranked[0]
     reason += '; newest saved set in project family'
     info = os.stat(path)
