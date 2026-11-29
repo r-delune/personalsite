@@ -77,6 +77,12 @@ export function privateWeatherStory(row){
    }
    story.hits?.sort((a,b)=>a[0]-b[0]);
  }
+ // Plan 40: HIT locators (moments) and THEME1-3 marks, by time. Private like the rest of the story.
+ {const end=row.duration??story.sections.at(-1).end,s=row.structure;
+  const moments=[...(s?.hits??[]),...(s?.majors??[]).filter(m=>m.hit)].map(m=>[m.t,1,m.theme??0]).filter(m=>m[0]>0&&m[0]<end).sort((a,b)=>a[0]-b[0]).slice(0,64);
+  if(moments.length)story.moments=moments;
+  const themes=[...(s?.majors??[]),...(s?.minors??[]),...(s?.hits??[])].filter(m=>m.theme).map(m=>[m.t,m.theme]).filter(m=>m[0]>=0&&m[0]<end).sort((a,b)=>a[0]-b[0]).slice(0,32);
+  if(themes.length)story.themes=themes;}
  const weather=weatherTimeline(row).map(entry=>({...entry,value:entry.value?{...entry.value,look:null}:null}));
  const faces=faceTimeline(cardPlacements(row.cards,row.majors,row.duration??row.media?.duration??story.sections.at(-1).end).filter(p=>p.active&&p.card.orchestration).sort((a,b)=>a.t-b.t).map(p=>({at:p.t,look:p.card.orchestration})));
  if(weather.length)story.weatherPacked=packWeather(weather);if(faces.length)story.faceScore=faces;

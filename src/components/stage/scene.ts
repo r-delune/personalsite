@@ -130,6 +130,8 @@ function makeUniforms(mobile: boolean, flow = false) {
     uSeedPhase: { value: new Vector3(0, 0, 0) },
     // x = age (s, <0 = none), y = start angle, z = strength, w = duration
     uRipple: { value: new Vector4(-1, 0, 0, 3) },
+    /** Plan 40 D: kick/HIT shockwave (age s, strength, 0, 0); age < 0 = none. */
+    uShock: { value: new Vector4(-1, 0, 0, 0) },
     uRingAlpha: { value: 0 },
     /** 0..1 share of the rim cap left for ripple brightness. */
     uRippleLight: { value: 1 },
@@ -295,6 +297,7 @@ uniform float uPathFade;
 uniform vec3 uLightDir, uSeedPhase, uAccent, uAccent2, uMoon, uMoonDark;
 uniform vec4 uRipple;
 uniform vec4 uOnsets[4];
+uniform vec4 uShock;
 uniform float uFlow, uPulse, uWave;
 uniform vec4 uTexture, uGesture, uWeather;
 ${DEVICE_GLSL}
@@ -623,6 +626,9 @@ void main(){
     local*=1.+.08*uWeather.y*windCalm;
     // pressure wave: one ring leaves the moon per pulse and travels outwards
     float rw = sin(uPulse * 6.2831853 - rad * 5.);
+    // Plan 40 D: one thin ring leaves the limb on a big kick or a HIT and nudges grains outwards.
+    float shock = uShock.x < 0. ? 0. : exp(-pow((rad - 1. - uShock.x / .8 * 2.4) / .11, 2.)) * (1. - smoothstep(.45, .8, uShock.x)) * uShock.y;
+    local *= 1. + .05 * shock;
     local *= (1. + .022 * rw * uWave * uMotion) * (1. - .045*uMarker.x + .12*uMarker.y + .10*uJourney.y + .025*uMarker.z) * (1. + .6*uJourney.x*smoothstep(1.,3.4,rad));
     // Rhythmic accents illuminate grains below; they do not rescale the field.
     // spiral density arms that rotate slower than the dust passing through them
@@ -657,7 +663,7 @@ void main(){
     alpha *= mix(.7, 1.25, arm) * (1. + .22 * rw * uWave);
     float sectionWave = uRipple.x < 0. ? 0. : exp(-pow((rad - 1. - uRipple.x / uRipple.w * 2.2) / .16, 2.))
       * sin(clamp(uRipple.x / uRipple.w, 0., 1.) * 3.14159265) * uRipple.z;
-    alpha *= 1. + sectionWave * .28;
+    alpha *= 1. + sectionWave * .28 + shock * .9;
     alpha *= kind < 1.5 ? .55 : kind < 2.5 ? .85 : 1.;
     alpha *= smoothstep(1.0, 1.08, rad) * (1. - smoothstep(2.2, 3.4, rad * spread));
     alpha += uDustAlpha * 1.1 * gl * uWave * mix(1., .15, excl);

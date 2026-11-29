@@ -1,4 +1,5 @@
 import {prepareEvolution,evolutionAt,createEvolutionFrame} from './particle-evolution.ts';
+import {prepareShocks,shockAt,type ShockPlan} from './shockwave.ts';
 import {prepareDevices,devicesAt,createDeviceFrame,deviceBlend,wetDeviceGain} from './devices.ts';
 import {albumRainFloor,prepareAlbumCurve,sampleAlbumCurve,albumBoundaryAt} from './album-weather.ts';
 import {unpackWeather} from './weather-cards.ts';
@@ -342,6 +343,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
   let markerHit: Marker | null = null, suppressUntil = -1;
   let instrumentLayers: InstrumentLayers | null = null;
   const layerEnvelopes = new LayerEnvelopes();
+  // Plan 40 D: kick and HIT shockwaves, rebuilt when the story or its layers change.
+  let shockPlan:ShockPlan|null=null,shockStory:unknown=null,shockLayers:unknown=null;const shockFrame={age:-1,strength:0};
   let visualLayers=0, visualDrop=0, anticipationEnvelope=0, shiftEnvelope=0, cameraStrength=0, bloomEnvelope=0, peakEnvelope=0;
   const layerCache = new Map<string, InstrumentLayers | null>();
   let peakFired=false, peakEventAt=-1, cameraJourney=0, cameraDrop=0;
@@ -1015,6 +1018,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uInstruments.value.set(layer.bass,layer.drums,layer.pads,layer.lead);
     u.uLayerTexture.value.set(layer.air,layer.brightness,reduced()?0:layerMix*c,0);
     layerEnvelopes.events.forEach((event,i)=>u.uOnsets.value[i].set(event.age,event.strength*(reduced()?0:layerMix*c),event.seed,0));
+    if(story?.devices&&storyMode&&storyItem===snap.itemId){
+      if(shockStory!==story||shockLayers!==instrumentLayers){shockStory=story;shockLayers=instrumentLayers;shockPlan=prepareShocks(instrumentLayers,story.sections,story.moments??[]);}
+      shockAt(shockPlan,snap.positionSec,reduced(),shockFrame);u.uShock.value.set(shockFrame.age,shockFrame.strength,0,0);
+    }else u.uShock.value.set(-1,0,0,0);
     u.uCalm.value = pose.calm;
     u.uMotion.value = pose.calm;
     u.uLifeTime.value=life;
