@@ -1,3 +1,5 @@
+import {PARTICLE_STATES} from '../src/components/stage/particle-states.ts';
+import {planParticleStates} from './particle-states.mjs';
 import {DEVICE_NAMES,COLOUR_MODES} from '../src/components/stage/devices.ts';
 import {locatorTiming} from './tempo-map.mjs';
 import {validParticleLight} from '../src/components/stage/particle-light.ts';
@@ -40,6 +42,7 @@ const fail = (message) => {
   throw Object.assign(Error(message), { status: 400 });
 };
 export function validateCard(card) {
+  if(card.particles!==undefined&&!['auto',...PARTICLE_STATES].includes(card.particles))fail('Invalid particle state');
   if(card.deviceOverride!==undefined&&!['auto',...DEVICE_NAMES].includes(card.deviceOverride)||card.colourMode!==undefined&&!['auto',...COLOUR_MODES].includes(card.colourMode))fail('Invalid device or colour mode');
   if(!validParticleLight(Object.fromEntries(['backlight','wind','rays'].filter(key=>card?.[key]!==undefined).map(key=>[key,card[key]]))))fail('Invalid particle light');
   if(card?.palette!==undefined&&!validPalette(card.palette))fail('Invalid section palette');
@@ -97,7 +100,7 @@ export function validateCard(card) {
   )
     fail("Choose an existing cover tone");
   const allowed = [
-    "deviceOverride", "colourMode",
+    "deviceOverride", "colourMode", "particles",
     "palette", "surface", "texture",
     "orchestration", "progression",
     "weather", "backlight", "wind", "rays",
@@ -587,6 +590,7 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu", options 
   try{const input=await readJSON(join(root,'inputs/vu-progressions.json')),edits=await readJSON(join(root,'inputs/catalogue-edits.json'));if(input.album){const {albumContexts}=await import('./album-arc.mjs');const arc=albumContexts(rows,library,edits,input);ordered=arc.rows;for(const row of ordered)row.albumArc=arc.contexts.get(row.id);}}catch(error){if(error.code!=='ENOENT')throw error;}
   const deviceInput=await readJSON(join(root,'inputs/vu-progressions.json'));
   if(deviceInput.album){const {planAlbumDevices}=await import('./devices.mjs');const devicePlans=planAlbumDevices(ordered,deviceInput);for(const row of ordered){const p=devicePlans.find(p=>p.id===row.id);row.deviceRows=p.rows;row.deviceClock=p.clock;row.world=p.world;row.albumIntensity=p.intensity;row.deviceColours=p.colours;row.evolution=p.evolution;row.deviceAudit=p;}}
+  const voidBudgets=[{used:0},{used:0}];for(const [i,row]of ordered.entries()){row.particlePlan=planParticleStates(row,i,voidBudgets[i<5?0:1]);}
   return {
     album:{...album,runningOrder:ordered.map(r=>r.id)},
     library,
@@ -654,7 +658,7 @@ export function updateAlbumCard(input, root = process.cwd()) {
     const card = row.cards[input.index];
     if (!card) fail("Unknown shot card");
     const allowed = [
-      "deviceOverride", "colourMode",
+      "deviceOverride", "colourMode", "particles",
       "anchor",
       "weather", "backlight", "wind", "rays",
       "rung",

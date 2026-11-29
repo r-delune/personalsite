@@ -4,6 +4,7 @@ const result = spawnSync(
   [
     "--experimental-strip-types",
     "--test",
+    "tests/particle-states.test.ts",
     "tests/coming-soon.test.mjs",
     "tests/vu-update.test.mjs",
     "tests/locator-moments.test.mjs",

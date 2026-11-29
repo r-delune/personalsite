@@ -1,0 +1,21 @@
+/** Stable private particle-state IDs. Public shuffle uses only the non-signature subset. */
+export const PARTICLE_STATES=['halo','rain','still','smoke','void','swarm','burst','embers'] as const;
+export type ParticleState=typeof PARTICLE_STATES[number];
+export const TEXTURES=['shafts','fog','aurora','ink','bokeh','film','warp'] as const;
+/** state, rain target, wind, texture technique, role (0 plain, 1 drop/hit/peak, 2 beauty/fade). */
+export type ParticleCue=[number,number,number,number,number];
+export const smooth=(x:number)=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+export const createParticleFrame=()=>({index:0,from:0,to:0,mix:1,rain:0,wind:0,texture:0,void:0,age:0});
+export function particleStateAt(sections:readonly {start:number;end:number}[],cues:readonly ParticleCue[],time:number,out=createParticleFrame(),settle=false){
+ let i=0;while(i+1<sections.length&&time>=sections[i+1].start-(settle?0:.5))i++;
+ const cue=cues[i],prev=cues[Math.max(0,i-1)],age=time-sections[i].start;
+ // Lead-ins finish most of the motion on the locator; quiet states retain a soft tail.
+ const duration=cue[4]===1?.6:cue[0]===4?3.5:cue[0]===1?5:3;
+ const blend=settle||i===0?1:age<0?.7*smooth((age+.5)/.5):.7+.3*smooth(age/duration);
+ out.index=i;out.from=prev[0];out.to=cue[0];out.mix=blend;out.age=age;out.texture=cue[3];
+ out.void=(prev[0]===4?1:0)*(1-blend)+(cue[0]===4?1:0)*blend;
+ const r=settle||i===0?1:smooth(age/(cue[4]===1?.6:3));
+ out.rain=prev[1]+(cue[1]-prev[1])*r;out.wind=prev[2]+(cue[2]-prev[2])*r;
+ return out;
+}
+export function validParticleCues(cues:unknown,count:number):cues is ParticleCue[]{return Array.isArray(cues)&&cues.length===count&&cues.every(r=>Array.isArray(r)&&r.length===5&&r.every(Number.isFinite)&&Number.isInteger(r[0])&&r[0]>=0&&r[0]<8&&r[1]>=0&&r[1]<=1&&r[2]>=0&&r[2]<=1&&Number.isInteger(r[3])&&r[3]>=0&&r[3]<7&&[0,1,2].includes(r[4]));}

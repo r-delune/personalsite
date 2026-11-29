@@ -1,3 +1,4 @@
+import {PARTICLE_STATES} from '../components/stage/particle-states';
 import {initStage,type StageController} from '../components/stage/runtime';
 import {bindPlayback,registerDevMedia,playTrack,pause,toggle,$player,type MediaItem} from '../lib/player';
 import {stageWriter} from '../lib/stage-bridge';
@@ -6,8 +7,8 @@ import {chooseReviewTrack,reviewSectionAt} from './storyboard-review-model.mjs';
 import {bindLocatorTiming} from './locator-timing';
 import {LINE_PRESETS,RAIN_PRESETS} from '../components/stage/weather';
 interface Card {anchor:{locator?:string;fallbackT:number;orphaned?:boolean};note:string;status:string;source:string;progression?:{id:string;stage:number;role:string;override?:number|string};[key:string]:any}
-interface Section {start:number;end:number;locatorAt:number;label:string;badges:string[];stage:number;role:string;cycle:number;family:string;device:string;camera:string;colourMode:string;cardIndex:number|null}
-interface ReviewTrack {id:string;title:string;duration:number;short:boolean;missing:boolean;revision:string;settings:{progression:string;startStage?:number;maxStage:number;reverse:boolean;shape?:string};sections:Section[];locators:{t:number;name:string;[key:string]:any}[];minors:{t:number;name:string}[];cards:Card[];orphans:{index:number;t:number;card:Card}[];warnings:string[];media:MediaItem}
+interface Section {particles?:number;hints?:{word:string;source:string}[];start:number;end:number;locatorAt:number;label:string;badges:string[];stage:number;role:string;cycle:number;family:string;device:string;camera:string;colourMode:string;cardIndex:number|null}
+interface ReviewTrack {bpm?:number|null;id:string;title:string;duration:number;short:boolean;missing:boolean;revision:string;settings:{progression:string;startStage?:number;maxStage:number;reverse:boolean;shape?:string};sections:Section[];locators:{t:number;name:string;[key:string]:any}[];minors:{t:number;name:string}[];cards:Card[];orphans:{index:number;t:number;card:Card}[];warnings:string[];media:MediaItem}
 const byId=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
 const tracks=JSON.parse(byId('review-data').textContent!) as ReviewTrack[],menu=byId<HTMLSelectElement>('review-track'),feedback=byId('board-feedback');
 const note=byId<HTMLTextAreaElement>('section-note'),override=byId<HTMLSelectElement>('section-override');
@@ -38,12 +39,14 @@ function renderCard(){
  for(const [id,status] of [['looks-right','looks-right'],['redo','redo']]){const b=byId<HTMLButtonElement>(id);b.disabled=!found;b.setAttribute('aria-pressed',String(found?.card.status===status));}
  byId('section-status').textContent=found?`Status: ${found.card.status==='looks-right'?'looks right':found.card.status}`:'No card for this section. Generate drafts in Tools to add one.';
  for(const [i,b] of [...byId('review-blocks').querySelectorAll<HTMLButtonElement>('button')].entries())b.setAttribute('aria-current',String(i===sectionIndex));
+ const hint=document.getElementById('particle-hints')??document.createElement('p');hint.id='particle-hints';hint.textContent=`Particles: ${PARTICLE_STATES[s.particles??0]}`+(s.hints??[]).map(h=>` · Hint: ${h.word} from '${h.source}'`).join('');byId('section-role').after(hint);
  renderAdvanced();
 }
 function renderAdvanced(){
  const host=byId('advanced-card'),found=activeCard();host.replaceChildren();if(!selected||!found)return;const track=selected,{card,index}=found;
  const control=(name:string,values:(string|number)[],value:unknown,save:(value:string)=>void)=>{const label=document.createElement('label');label.textContent=name;const select=document.createElement('select');for(const v of values)select.add(new Option(String(v),String(v)));select.value=String(value??values[0]);select.onchange=()=>save(select.value);label.append(select);host.append(label);};
  const patch=(value:Record<string,unknown>)=>void flushNote().then(()=>queuePatch(track,index,value)).catch(fail);
+ control('Particles',['auto',...PARTICLE_STATES],card.particles??'auto',v=>patch({particles:v}));
  control('Rung',[1,2,3,4,5],card.rung,v=>patch({rung:Number(v),overrideReason:card.overrideReason??''}));control('Pose',[0,1,2,3,4],card.pose,v=>patch({pose:Number(v)}));control('Character',['still','flowing','driving','bright','deep'],card.character,v=>patch({character:v}));
  control('Status',['draft','looks-right','redo'],card.status,v=>patch({status:v}));control('Signature',['off','on'],card.signature?'on':'off',v=>patch({signature:v==='on'}));control('Rain mode',['auto','off'],typeof card.rain==='string'?card.rain:'auto',v=>patch({rain:v}));
  for(const key of ['key','air'])control(`${key} tone`,[0,1],card.paletteEmphasis?.[key]??(key==='key'?0:1),v=>patch({paletteEmphasis:{...card.paletteEmphasis,[key]:Number(v)}}));

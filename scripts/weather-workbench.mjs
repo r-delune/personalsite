@@ -91,6 +91,7 @@ export function privateWeatherStory(row){
  // Diagnostic provenance and raw locator text stay in authoring/the board.
  if(story.arc)delete story.arc.minorSources;
  if(row.albumArc){const {range,curve,entry,exit,opening,closing,rising}=row.albumArc;story.albumArc={range,curve,entry,exit,opening,closing,rising};}
+ if(row.particlePlan)story.particleCues=row.particlePlan.cues;
  if(row.deviceRows){story.devices=row.deviceRows;story.deviceClock=row.deviceClock;story.deviceColours=row.deviceColours;story.evolution=row.evolution;}
  // [space, accent]; the rest of the world stays in authoring.
  if(row.world)story.world=[row.world.space,row.world.accent];if(Number.isFinite(row.albumIntensity))story.intensity=row.albumIntensity;
