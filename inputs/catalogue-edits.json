@@ -1,7 +1,8 @@
 {
   "version": 1,
-  "publicVisuals": "classic",
+  "publicVisuals": "shuffle",
   "albumOrder": [
+    "Vũ",
     "Flu Flu Ka Chu",
     "Role Pools",
     "Suas Anseo",
@@ -9,7 +10,6 @@
     "Plants & Savages",
     "Rona Jams Vol.1",
     "Rona Tapes - Forever Sunday",
-    "Vũ",
     "The Luminous Bazaar",
     "Wirey Mesh",
     "Disco Layter",
@@ -36,16 +36,17 @@
     "Vũ": {
       "trackOrder": [
         9383544102614,
-        10037589819617,
-        9500055061378,
-        9580248832944,
+        9095551062095,
+        9224822375551,
+        9596989587017,
         9624320903672,
-        9276615577115,
+        188736468,
+        10079288084669,
         9141291047171,
-        9601345223883,
-        9046386123130,
+        9057965078818,
         188666117,
         188666104,
+        9046386123130,
         9513162118908
       ],
       "hidden": [
@@ -63,30 +64,30 @@
           }
         },
         {
-          "id": 10037589819617,
+          "id": 9095551062095,
           "local": {
-            "localId": "f1952c30e18cda48a90ced02",
-            "title": "kohnut charm (kohlanta)_cm26.",
-            "duration": 306.8865,
-            "src": null
+            "localId": "163f49804f934b563b4d8df5",
+            "title": "kohnut charm (kohlanta)_cm26SAFE.1",
+            "duration": 236.06855,
+            "src": "https://audio.rdelune.dev/site-tracks/b863e633e5ce2d4e.mp3"
           }
         },
         {
-          "id": 9580248832944,
+          "id": 9596989587017,
           "local": {
-            "localId": "8719868bb066e8e425004c12",
-            "title": "Cloud Again",
-            "duration": 306.8865,
-            "src": "https://audio.rdelune.dev/site-tracks/a842c5b36cf76f3f.mp3"
+            "localId": "8aff5a2e4997e85c9bbba425",
+            "title": "CLOUDAGAIN_CM26.1",
+            "duration": 283.297925,
+            "src": "https://audio.rdelune.dev/site-tracks/55b2728af0d9263d.mp3"
           }
         },
         {
-          "id": 9500055061378,
+          "id": 9224822375551,
           "local": {
-            "localId": "746d9ab382b178055323831e",
-            "title": "Sometimes Rain++",
+            "localId": "345875347fe381136d384846",
+            "title": "sometimes rain++_dn1_SAFE.1",
             "duration": 271.777925,
-            "src": "https://audio.rdelune.dev/site-tracks/e8204ffe00b11c3d.mp3"
+            "src": "https://audio.rdelune.dev/site-tracks/6cab6339d32e612c.mp3"
           }
         },
         {
@@ -99,21 +100,21 @@
           }
         },
         {
-          "id": 9276615577115,
+          "id": 10079288084669,
           "local": {
-            "localId": "406792be1b2396f230c7824d",
-            "title": "Eve",
-            "duration": 360.01955,
-            "src": "https://audio.rdelune.dev/site-tracks/f4d3590be8f4a755.mp3"
+            "localId": "fb4a9538bd2ce06b0f525dcd",
+            "title": "eve (Seoul)_cm26_safe1.1",
+            "duration": 294.008125,
+            "src": "https://audio.rdelune.dev/site-tracks/531327ed91c006fe.mp3"
           }
         },
         {
-          "id": 9601345223883,
+          "id": 9057965078818,
           "local": {
-            "localId": "8c02f7eccb71ec45e043b989",
-            "title": "atlya2_CM26_safe",
-            "duration": 54.1518,
-            "src": null
+            "localId": "0d7efce9229fcccdffe54d03",
+            "title": "atlya2_dn_mycm_cm26_safe.1",
+            "duration": 276.375475,
+            "src": "https://audio.rdelune.dev/site-tracks/3440ac93ce9cbfa0.mp3"
           }
         },
         {
@@ -486,7 +487,12 @@
     9834268588000,
     9141291047171,
     188736468,
-    9131846360666
+    9131846360666,
+    9095551062095,
+    9596989587017,
+    9057965078818,
+    10079288084669,
+    9224822375551
   ],
   "nameOnly": []
 }
