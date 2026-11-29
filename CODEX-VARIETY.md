@@ -1,0 +1,53 @@
+# Vũ variety — Plan 39
+
+## Part A — baseline, before devices
+
+Captured from the Plan 38 Kohnut selection (236.07 s, eleven sections), with the current catalogue order. Native canvas frames exclude UI overlays. Distance combines linear-light mean luminance, mean RGB and spatial edge differences.
+
+Calibration: {"clearest":{"from":15,"to":16,"luminance":0.020187121118132312,"palette":0.05001734068627765,"structure":0.029463303023140677,"distance":0.09411892937029695,"track":"Sa Pa"},"threshold":0.01694140728665345,"rule":"linear mean luminance delta + .3 × mean RGB delta + 2 × mean edge-map delta; threshold max(.003, 18% of clearest album change)"}
+
+| Track | Minimum neighbour distance | Average | Below threshold | Repeated stage pairs |
+| --- | --- | --- | --- | --- |
+| Outhere | 0.06873 | 0.07233 | none | 0 |
+| Kohnut Charm | 0.01170 | 0.03339 | 1–2, 2–3, 3–4, 5–6 | 4 |
+| Sometimes Rain++ | 0.01894 | 0.03676 | none | 1 |
+| Cloud Again | 0.01636 | 0.02131 | 4–5 | 1 |
+| Roundy DN | 0.01259 | 0.03431 | 1–2, 2–3 | 4 |
+| Eve | single section | — | none | 0 |
+| Atlya | 0.01226 | 0.03696 | 8–9, 9–10, 13–14 | 6 |
+| AiMB | 0.01542 | 0.04628 | 2–3 | 0 |
+| Sa Pa | 0.03572 | 0.05420 | none | 10 |
+
+Kohnut channels at each boundary:
+
+| Locator | Stage | Changed channels |
+| --- | --- | --- |
+| BUILD | 1 | opening |
+| peak: arp arrives | 2 | surfaceColour, face |
+| beauty bell arrives | 2 | camera, face, mist |
+| break ~ gets easier | 2 | camera, face, mist |
+| drums leave BREAK weird interlude | 2 | surfaceColour, face |
+| DROP heavy jungle breaks | 3 | face |
+| DROP electro drums come in | 4 | camera, surfaceColour, face |
+| return to original beauty | 4 | face, mist |
+| BEAUTY | 5 | camera, face, mist |
+| PEAK | 6 | camera, surfaceColour, face |
+| FADEOUT | 1 | camera, surfaceColour, face, lines, mist |
+
+Repeated stages across the album:
+
+- Outhere: none.
+- Kohnut Charm: 2→3 (beauty bell arrives); 3→4 (break ~ gets easier); 4→5 (drums leave BREAK weird interlude); 7→8 (return to original beauty).
+- Sometimes Rain++: 1→2 (vox now, still moody, squealchy noise).
+- Cloud Again: 5→6 (5).
+- Roundy DN: 2→3 (swirls coming in); 3→4 (breathy  slow entry); 5→6 (basss); 6→7 (333).
+- Eve: none.
+- Atlya: 1→2 (DRUMS); 2→3 (BREAK); 4→5 (BREAK1); 5→6 (FLOATER); 6→7 (44); 14→15 (43434).
+- AiMB: none.
+- Sa Pa: 1→2 (bell enteres, arping, pulsing increaisng); 2→3 (bells alone now); 3→4 (break); 5→6 (tensions); 6→7 (bass comes in,); 8→9 (its a wall of noise, unsure where its gonna go); 9→10 (rain comes in, first sign of vupad); 10→11 (theme vuepad bass arrvies, mystery intensifies); 12→13 (its getting louder); 13→14 (basss arrives).
+
+Why: discrete shape targets repeat where there are more locators than available stages; slow-build and dive-hold intentionally hold stages, and long codas contract to a limited set. Plan 35 alternates secondary look channels on repeated stages, which does not guarantee a visibly new picture. The old “the sun arrives / blurry lights” pair belonged to Kohnut’s previous set/render; the current first two labels are BUILD and peak: arp arrives.
+
+Baseline performance: desktop 1280×720, DPR 1, full requested quality, eleven section midpoints, 60 native-time rendered frames each. GPU median 4.308 ms, p95 5.290 ms; CPU median 0.100 ms, p95 6.100 ms; draw calls 6/7. Raw query samples and frames remain in artifacts/variety/.
+
+Device, colour, safety and final evidence will follow in the subsequent part commits.

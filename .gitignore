@@ -87,3 +87,6 @@ _tmp_*
 /artifacts/tools-tidy/
 
 /artifacts/review-screen/
+
+/artifacts/variety/
+/artifacts/devices/
