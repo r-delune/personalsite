@@ -563,18 +563,28 @@ async function start(options: StageOptions): Promise<StageController | null> {
   // or in reduced motion.
   const fine = matchMedia("(pointer: fine)");
   const parallax = { x: 0, y: 0, tx: 0, ty: 0 };
+  let dragId=-1,dragX=0,dragY=0;
+  const focusSteering=()=>bridge.getSnapshot().ui==='storyboard'&&!options.still&&!frozen()&&!reduced();
+  const onDragStart=(event:PointerEvent)=>{if(event.pointerType==='touch'&&focusSteering()&&!(event.target instanceof Element&&event.target.closest('button,a,input,[role="slider"],.focus-progress'))){dragId=event.pointerId;dragX=event.clientX;dragY=event.clientY;}};
+  const onDragEnd=()=>{dragId=-1;};
   const onPointer = (event: PointerEvent) => {
-    if (!fine.matches || options.still || frozen() || reduced()) return;
-    parallax.tx = (event.clientX / Math.max(1, innerWidth)) * 2 - 1;
-    parallax.ty = (event.clientY / Math.max(1, innerHeight)) * 2 - 1;
+    if(options.still||frozen()||reduced())return;
+    const touch=event.pointerType==='touch';if(touch&&(dragId!==event.pointerId||Math.hypot(event.clientX-dragX,event.clientY-dragY)<8))return;
+    if(!touch&&!fine.matches)return;
+    const rect=host.getBoundingClientRect(),x=(event.clientX-rect.left)/Math.max(1,rect.width)*2-1,y=(event.clientY-rect.top)/Math.max(1,rect.height)*2-1;
+    if(focusSteering())cameraRig.steer(x,y);
+    else if(!touch){parallax.tx=x;parallax.ty=y;}
     schedule();
   };
-  addEventListener("pointermove", onPointer, { passive: true });
+  const onPointerLeave=()=>{cameraRig.leave();schedule();};
+  addEventListener("pointermove",onPointer,{passive:true});
+  addEventListener("pointerdown",onDragStart,{passive:true});addEventListener("pointerup",onDragEnd,{passive:true});addEventListener("pointercancel",onDragEnd,{passive:true});
+  document.documentElement.addEventListener("pointerleave",onPointerLeave);addEventListener("blur",onPointerLeave);
   // Plan 40 E: phones tilt the scene. Motion permission is only ever asked from a tap.
   let tiltAsked=false;
   const onTilt=(event:DeviceOrientationEvent)=>{
     if(fine.matches||options.still||frozen()||reduced()||event.gamma==null||event.beta==null)return;
-    parallax.tx=Math.max(-1,Math.min(1,event.gamma/30));parallax.ty=Math.max(-1,Math.min(1,(event.beta-45)/30));schedule();
+    const x=Math.max(-1,Math.min(1,event.gamma/30)),y=Math.max(-1,Math.min(1,(event.beta-45)/30));if(focusSteering())cameraRig.steer(x,y);else{parallax.tx=x;parallax.ty=y;}schedule();
   };
   const onFirstTap=()=>{
     if(tiltAsked||fine.matches||reduced())return;tiltAsked=true;
@@ -1409,8 +1419,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(story.albumArc){cameraTarget.x+=(albumEntryPose.cx-cameraTarget.x)*albumBoundary.opening;cameraTarget.y+=(albumEntryPose.cy-cameraTarget.y)*albumBoundary.opening;cameraTarget.r+=(albumEntryPose.r-cameraTarget.r)*albumBoundary.opening;cameraTarget.x+=(albumExitPose.cx-cameraTarget.x)*albumBoundary.closing;cameraTarget.y+=(albumExitPose.cy-cameraTarget.y)*albumBoundary.closing;cameraTarget.r+=(albumExitPose.r-cameraTarget.r)*albumBoundary.closing;}
     }
     cameraContext.item=listening?snap.itemId:null;cameraContext.section=listening&&story?index:snap.route;cameraContext.critical=!!(listening&&story&&(story.particleCues?.[index]?.[4]===1||story.sections[index]?.act==='peak'));
-    cameraContext.reduced=reduced();cameraContext.aspect=renderU.uAspect.value;
+    cameraContext.interactive=focusSteering();cameraContext.reduced=reduced();cameraContext.aspect=renderU.uAspect.value;
     const c=cameraRig.step(cameraTarget,dt,cameraContext);renderU.uCenter.value.set(c.x,c.y);renderU.uRadius.value=c.r;renderU.uFocus.value=c.focus;
+    renderU.uCameraOrbit.value.set(c.orbitX,c.orbitY);
+    if(cameraContext.interactive)renderU.uParallax.value.set(c.parallaxX,c.parallaxY);
+    renderU.uCursor.value.set(c.steerX*renderU.uAspect.value,-c.steerY,.24,cameraContext.interactive?Math.min(1,Math.hypot(c.steerX,c.steerY)*3):0);
   }
   const rerollPublic=()=>{publicReroll++;requestHandoff();schedule();};document.addEventListener('stage:reroll-public',rerollPublic);
   let cameraProbeOnly=false;
@@ -1944,7 +1957,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       document.removeEventListener("astro:page-load", controls);
       document.removeEventListener("visibilitychange", onVisibility);
       removeEventListener("resize", resize);
-      removeEventListener("pointermove", onPointer);removeEventListener("pointerdown", onFirstTap);removeEventListener("deviceorientation", onTilt);
+      removeEventListener("pointerdown",onDragStart);removeEventListener("pointerup",onDragEnd);removeEventListener("pointercancel",onDragEnd);document.documentElement.removeEventListener("pointerleave",onPointerLeave);removeEventListener("blur",onPointerLeave);removeEventListener("pointermove", onPointer);removeEventListener("pointerdown", onFirstTap);removeEventListener("deviceorientation", onTilt);
       canvas.removeEventListener("webglcontextlost", onLost);
       canvas.removeEventListener("webglcontextrestored", onRestored);
       built.dispose();

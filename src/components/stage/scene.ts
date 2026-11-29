@@ -150,7 +150,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uEvolution:{value:new Vector4(1,0,0,0)},uEvolutionPhase:{value:new Vector3()},uEvolutionModes:{value:new Vector3()},uEvolutionTime:{value:0},uEvolutionCounts:{value:new Vector2(1,1)},uEvolutionOld:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNew:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNext:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},
     uBeauty:{value:new Vector4(1,.5,.1,0)},uBeautyBody:{value:0},
     uDevice: {value:new Vector4(0,0,0,0)},uDeviceRain:{value:new Vector4(1,1,1,0)},uDeviceEnabled:{value:0},
-    uFocus:{value:0},
+    uFocus:{value:0},uCameraOrbit:{value:new Vector2()},uCursor:{value:new Vector4()},
     uRainDropSize:{value:1},
     uStarDensity:{value:1},
     uTheme:{value:new Vector4()},uColourMoment:{value:0},
@@ -288,6 +288,8 @@ vec2 earthGeography(vec3 ground) {
 const DEVICE_GLSL=/* glsl */ `
 uniform vec4 uTheme;
 uniform float uFocus,uStarDensity;
+uniform vec2 uCameraOrbit;
+uniform vec4 uCursor;
 uniform float uColourMoment;
 uniform vec4 uModulation,uMusicDetail,uMusicScene;
 uniform vec4 uParticleState,uBackdrop,uAtmosphere;
@@ -465,9 +467,9 @@ void main(){
     vec3 materialPosition = position;
     if(uFlowEnabled>.5)materialPosition=flowRotate(position,uFlow*flowBand(position.y));
     vec3 p = materialPosition;
-    float ca = cos(uSpin), sa = sin(uSpin);
+    float ca = cos(uSpin+uCameraOrbit.x), sa = sin(uSpin+uCameraOrbit.x);
     p = vec3(ca * p.x + sa * p.z, p.y, -sa * p.x + ca * p.z);
-    float ct = cos(.38), st = sin(.38);
+    float ct = cos(.38+uCameraOrbit.y), st = sin(.38+uCameraOrbit.y);
     p.yz = vec2(ct * p.y - st * p.z, st * p.y + ct * p.z);
     // x-ray is face 9 only; the digital surface (10) keeps the far side hidden.
     float xray=uFaceEnabled*uFace.w*mix(step(8.5,uFace.x)*step(uFace.x,9.5),step(8.5,uFace.y)*step(uFace.y,9.5),uFace.z)*(1.-uMobile);
@@ -1005,6 +1007,7 @@ void main(){
     alpha*=mix(gainA,gainB,uParticleState.z);
     coverage*=smoothstep(.97,1.04,length((pos-uCenter)/max(.001,uRadius)));
   }
+  if(!textOwned&&kind>.5&&kind<3.5&&uCursor.w>.001){vec2 delta=pos-uCursor.xy;float distanceToCursor=length(delta),influence=1.-smoothstep(0.,uCursor.z,distanceToCursor);float attraction=(uPrivateStage>.5&&(uParticleState.y>6.5||(uMusicScene.w>.5&&uMusicScene.w<1.5)))?-1.:1.;pos+=delta/max(.03,distanceToCursor)*influence*influence*.025*uCursor.w*attraction;}
   float empty=max(deviceLevel(3.),uAtmosphere.z),points=deviceLevel(12.);
   if(kind<.5){alpha*=1.-empty;col=beautyTint(col,uBeautyBody);}else col=beautyTint(col,uBeauty.w);
   if(!textOwned&&uTheme.y>.001){col=mix(col,mix(uAccent,uAccent2,aSeed.x),uTheme.y*.7);if(kind>.5&&kind<3.5){if(uTheme.x<1.5)pos.y+=fract(aSeed.x+uTheme.z*.02)*uTheme.y*.18;else if(uTheme.x<2.5)size*=1.+.1*uTheme.y*sin(pos.x*3.+uTheme.z*.1);}}
@@ -1106,8 +1109,8 @@ void main(){
 
   if(r<1.) {
     vec3 ground=n;
-    ground.yz=mat2(cos(.38),-sin(.38),sin(.38),cos(.38))*ground.yz;
-    ground.xz=mat2(cos(uSpin),sin(uSpin),-sin(uSpin),cos(uSpin))*ground.xz;
+    ground.yz=mat2(cos(.38+uCameraOrbit.y),-sin(.38+uCameraOrbit.y),sin(.38+uCameraOrbit.y),cos(.38+uCameraOrbit.y))*ground.yz;
+    ground.xz=mat2(cos(uSpin+uCameraOrbit.x),sin(uSpin+uCameraOrbit.x),-sin(uSpin+uCameraOrbit.x),cos(uSpin+uCameraOrbit.x))*ground.xz;
     float h=uFaceNoise>.5 ? .5+.5*simplex3D(ground*5.+uSeedPhase).w : terrainFbm(ground*5.+uSeedPhase+vec3(uModulation.z*.07,uModulation.y*.025,0.));
     vec3 sx=dFdx(n), sy=dFdy(n);
     vec3 rx=cross(sy,n), ry=cross(n,sx);
