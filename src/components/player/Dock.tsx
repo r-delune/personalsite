@@ -73,6 +73,10 @@ export default function Dock({ item, active, state, inert }: {
       <span class="dock-context" aria-live="polite" aria-atomic="true">{active && state.error ? <button class="dock-secondary dock-retry" onClick={toggle}>couldn't load · retry</button> :
         <span class="dock-secondary"><span aria-hidden="true">· </span><span class={previous ? 'dock-incoming' : ''}>{secondary}</span></span>}</span>
       {active && <span class="dock-elapsed">{time(shown)}</span>}
+      {active && <button class="dock-shuffle dock-visuals" onClick={() => void import('../../lib/ui-mode').then(m => m.enterPlayMode())}
+        aria-label="Show the visuals full screen" title="Visuals · F">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>}
       {item.kind === 'track' && <button class="dock-shuffle" aria-pressed={shuffle.on} onClick={shuffleAll}
         aria-label="Shuffle: play another song" title="Play another song · S">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 3.5-2 5-5m2-2c1.5-3 3-5 5-5h3m-4-4 4 4-4 4" /></svg>
