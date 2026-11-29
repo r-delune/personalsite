@@ -26,7 +26,7 @@ export interface Marker {
   lead?: number;
 }
 export interface Storyboard {
-  evolution?:{start:number;end:[string,string]};
+  evolution?:{start:number;end:[string,string];m?:[number,number]};
   devices?:DeviceRow[];deviceClock?:[number,number,number?];deviceColours?:[string,string];
   albumArc?:AlbumArc;
   progressionLooks?:boolean;
@@ -64,7 +64,7 @@ export const validHits = (h: unknown, duration: number) => h===undefined || (Arr
 export function validStoryboard(value: unknown): value is Storyboard {
   try{if((import.meta.env?.DEV !== false || import.meta.env.PUBLIC_AV_RELEASE_ENABLED))value=unpackPrivateStory(value);}catch{return false;}
   const s=value as Storyboard;
-  if(s?.evolution!==undefined&&(!Number.isInteger(s.evolution.start)||s.evolution.start<0||!Array.isArray(s.evolution.end)||s.evolution.end.length!==2||s.evolution.end.some(c=>!/^#[a-f0-9]{6}$/i.test(c))))return false;
+  if(s?.evolution!==undefined&&(!Number.isInteger(s.evolution.start)||s.evolution.start<0||!Array.isArray(s.evolution.end)||s.evolution.end.length!==2||s.evolution.end.some(c=>!/^#[a-f0-9]{6}$/i.test(c))||s.evolution.m!==undefined&&(!Array.isArray(s.evolution.m)||s.evolution.m.length!==2||s.evolution.m.some(n=>!Number.isInteger(n)||n<0||n>3))))return false;
   if(s?.deviceColours!==undefined&&(!Array.isArray(s.deviceColours)||s.deviceColours.length!==2||s.deviceColours.some(c=>!/^#[a-f0-9]{6}$/i.test(c))))return false;
   if(s?.devices!==undefined&&(!validDevices(s.devices,s.sections?.length)||s.deviceClock!==undefined&&(!Array.isArray(s.deviceClock)||s.deviceClock.length<2||s.deviceClock.length>3||s.deviceClock.some(n=>!Number.isFinite(n)))))return false;
   if(s?.albumArc!==undefined&&!validAlbumArc(s.albumArc))return false;

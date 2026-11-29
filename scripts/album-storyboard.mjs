@@ -640,6 +640,7 @@ export function withStoryboardWrite(root, work) {
   return operation;
 }
 
+export function cardEditSource(card,patch){return Object.keys(patch).some(k=>!['note','status','overrideReason','anchor','deviceOverride','colourMode'].includes(k))?'edited':card.source;}
 export function updateAlbumCard(input, root = process.cwd()) {
   return withStoryboardWrite(root, async () => {
     const board = await loadAlbumBoard(root, input.album || "vu");
@@ -679,7 +680,7 @@ export function updateAlbumCard(input, root = process.cwd()) {
     const weatherEdit=Object.hasOwn(input.patch,'weather');
     if(weatherEdit&&card.status==='looks-right'&&!input.confirmReviewed)throw Object.assign(Error('This section is marked looks right. Replace?'),{status:409});
     const candidate={...card,...input.patch,updatedAt:new Date().toISOString()};
-    if(Object.keys(input.patch).some(k=>!['note','status','overrideReason','anchor'].includes(k)))candidate.source='edited';
+    candidate.source=cardEditSource(card,input.patch);
     if(weatherEdit){candidate.status='draft';if(input.patch.weather===null)delete candidate.weather;}
     const next=validateCard(candidate);
     const ceiling =

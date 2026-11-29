@@ -32,7 +32,7 @@ function renderCard(){
  note.disabled=!found;override.disabled=!found||found.card.status!=='draft'||found.card.source!=='progression';
  if(note!==document.activeElement||!pending)note.value=found?.card.note??'';
  override.value=String(found?.card.progression?.override??'');
- byId<HTMLSelectElement>('section-device').value=found?.card.deviceOverride??'auto';byId<HTMLSelectElement>('section-colour-mode').value=found?.card.colourMode??'auto';for(const id of ['section-device','section-colour-mode'])byId<HTMLSelectElement>(id).disabled=override.disabled;byId('section-role').textContent+=` · ${s.device==='none'?'No device':s.device} · ${s.camera}`;
+ byId<HTMLSelectElement>('section-device').value=found?.card.deviceOverride??'auto';byId<HTMLSelectElement>('section-colour-mode').value=found?.card.colourMode??'auto';for(const id of ['section-device','section-colour-mode'])byId<HTMLSelectElement>(id).disabled=!found||found.card.status!=='draft';byId('section-role').textContent+=` · ${s.device==='none'?'No device':s.device} · ${s.camera}`;
  for(const [id,status] of [['looks-right','looks-right'],['redo','redo']]){const b=byId<HTMLButtonElement>(id);b.disabled=!found;b.setAttribute('aria-pressed',String(found?.card.status===status));}
  byId('section-status').textContent=found?`Status: ${found.card.status==='looks-right'?'looks right':found.card.status}`:'No card for this section. Generate drafts in Tools to add one.';
  for(const [i,b] of [...byId('review-blocks').querySelectorAll<HTMLButtonElement>('button')].entries())b.setAttribute('aria-current',String(i===sectionIndex));

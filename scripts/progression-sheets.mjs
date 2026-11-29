@@ -1,4 +1,5 @@
-import {mkdir,writeFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {loadAlbumBoard,atomicStoryboardWrite} from './album-storyboard.mjs';
@@ -9,7 +10,7 @@ import {measureVariety} from './variety-metrics.mjs';
 import {launchVisualBrowser} from './visual-browser.mjs';
 export async function progressionSheets({root=process.cwd(),id,labBaseUrl,outDir='artifacts/progressions'}={}){
  const board=await loadAlbumBoard(root),out=join(root,outDir);await mkdir(join(out,'frames'),{recursive:true});
- const browser=await launchVisualBrowser(),report={tracks:[],errors:[]};
+ const recipe=createHash('sha256'),sources=await Promise.allSettled(['scene.ts','runtime.ts','devices.ts','particle-evolution.ts'].map(n=>readFile(join(root,'src/components/stage',n))));for(const source of sources){if(source.status==='rejected')throw source.reason;recipe.update(source.value);}const browser=await launchVisualBrowser(),report={rendererHash:recipe.digest('hex'),tracks:[],errors:[]};
  try{for(const row of board.rows.filter(r=>!id||r.id===id)){
   const story=privateWeatherStory(row),slug=row.doc.track.slug||row.id.replace(':','-'),ref={id:row.selected.localId,title:row.title,slug,duration:row.duration,story,score:row.score};
   const h=await openReference(browser,ref,{width:1280,height:800,dpr:1,look:1,rings:'',weather:false,baseUrl:labBaseUrl,privatePayload:story});
