@@ -142,6 +142,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     // Signature envelope, column spread, direction (-1 = rain), clock age.
     uStorm: { value: new Vector4(0,0,0,0) },
     uStormTempo: { value: 120 },
+    uEvolution:{value:new Vector4(1,0,0,0)},uEvolutionPhase:{value:new Vector3()},uEvolutionModes:{value:new Vector3()},uEvolutionTime:{value:0},uEvolutionOld:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNew:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNext:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},
     uBeauty:{value:new Vector4(1,.5,.1,0)},uBeautyBody:{value:0},
     uDevice: {value:new Vector4(0,0,0,0)},uDeviceRain:{value:new Vector4(1,1,1,0)},uDeviceEnabled:{value:0},
     uParticleDirection: {value:1},
@@ -316,6 +317,39 @@ vec3 layerTemperature(vec3 tone) {
   vec3 cool=uAccent.b-uAccent.r>uAccent2.b-uAccent2.r?uAccent:uAccent2;
   vec3 warm=uAccent.b-uAccent.r>uAccent2.b-uAccent2.r?uAccent2:uAccent;
   return mix(tone,mix(warm,cool,uLayerTexture.y),abs(uLayerTexture.y-.5)*.24*uLayerTexture.z);
+}
+uniform vec4 uEvolution;
+uniform vec3 uEvolutionPhase,uEvolutionModes,uEvolutionOld[2],uEvolutionNew[2],uEvolutionNext[2];
+uniform float uEvolutionTime;
+float stableColourSeed(){return fract(sin(aOrder*1234.567+17.13)*43758.5453);}
+float evolutionRank(float source){
+ float kind=aSeed.w;
+ if(source>2.5)return stableColourSeed();
+ if(source>.5&&source<1.5)return kind<.5?(position.x+1.)*.5:.5+asin(sin(position.y))/3.14159265;
+ if(source>1.5)return kind<.5?(1.-position.y)*.5:.5-asin(cos(position.y))/3.14159265;
+ if(kind<.5)return 1.-abs(position.z);
+ if(kind<1.5)return clamp((position.x-1.05)/2.2,0.,1.);
+ if(kind<2.5)return pow(clamp((position.x-1.04)/1.3,0.,1.),1./2.4);
+ if(kind<3.5)return pow(clamp((position.x-1.04)/1.6,0.,1.),1./1.6);
+ return position.x<1.55?.7*clamp((position.x-1.38)/.14,0.,1.):.7+.3*clamp((position.x-1.58)/.07,0.,1.);
+}
+float evolutionMix(float mode,float phase,vec2 local){
+ float seeded=fract(aSeed.z+phase);
+ if(mode<.5)return seeded;
+ if(mode<1.5)return clamp((aSeed.w-1.)*.35+seeded*.3,0.,1.);
+ if(mode<2.5)return clamp((local.y+2.4)/4.8,0.,1.);
+ return fract(uEvolutionTime*.08+aSeed.z+phase);
+}
+vec3 evolveParticle(vec3 col,vec2 local){
+ float rank=evolutionRank(uEvolution.z),turned=step(rank,uEvolution.x),nextRank=evolutionRank(mod(uEvolution.z+1.,4.));
+ vec3 old=mix(uEvolutionOld[0],uEvolutionOld[1],evolutionMix(uEvolutionModes.x,uEvolutionPhase.x,local));
+ vec3 now=mix(uEvolutionNew[0],uEvolutionNew[1],evolutionMix(uEvolutionModes.y,uEvolutionPhase.y,local));
+ vec3 future=mix(uEvolutionNext[0],uEvolutionNext[1],evolutionMix(uEvolutionModes.z,uEvolutionPhase.z,local));
+ vec3 tone=mix(old,now,turned);float anticipate=smoothstep(0.,.025,uEvolution.y-nextRank);tone=mix(tone,future,anticipate);
+ float accent=0.;for(int i=0;i<4;i++){float age=max(0.,uOnsets[i].x);accent=max(accent,(1.-smoothstep(.03,.5,age))*step(0.,uOnsets[i].x)*min(1.,uOnsets[i].y));}
+ tone=mix(tone,uEvolutionNew[1],(1.-step(.03,stableColourSeed()))*accent);
+ float y=dot(col,vec3(.2126,.7152,.0722));tone*=y/max(.001,dot(tone,vec3(.2126,.7152,.0722)));
+ return mix(col,tone,.85)*(.82+.36*stableColourSeed());
 }
 vec3 particleTone(float seed) {
   int tone=int(floor(seed*5.));
@@ -903,6 +937,7 @@ void main(){
     col *= mix(1., .72, excl);
     size = .9 + aSeed.z * .9;
   }
+  if(uDeviceEnabled>.5){if(kind<.5)col*=.9+.2*stableColourSeed();else col=evolveParticle(col,(pos-uCenter)/max(.001,uRadius));}
   float empty=deviceLevel(3.);
   if(kind<.5){alpha*=1.-empty;col=beautyTint(col,uBeautyBody);}else col=beautyTint(col,uBeauty.w);
   if(kind>.5&&kind<3.5){pos=uCenter+(pos-uCenter)*(1.-empty*.12*fract(uRainClock*.08+aSeed.x));coverage*=mix(1.,smoothstep(.99,1.035,length((pos-uCenter)/max(.001,uRadius))),empty);}

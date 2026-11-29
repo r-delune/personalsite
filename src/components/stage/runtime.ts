@@ -1,3 +1,4 @@
+import {prepareEvolution,evolutionAt,createEvolutionFrame} from './particle-evolution.ts';
 import {prepareDevices,devicesAt,createDeviceFrame} from './devices.ts';
 import {albumRainFloor,prepareAlbumCurve,sampleAlbumCurve,albumBoundaryAt} from './album-weather.ts';
 import {unpackWeather} from './weather-cards.ts';
@@ -296,6 +297,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const { Color, SRGBColorSpace } = await import("three");
   const fixedPalette = [new Color(PALETTE.accent),new Color(PALETTE.accent2)];
   const storyPalette = fixedPalette.map(c=>c.clone());
+  let evolutionPlan:ReturnType<typeof prepareEvolution>|null=null;const evolutionFrame=createEvolutionFrame(),evolutionExit=fixedPalette.map(c=>c.clone());
   let devicePlan:ReturnType<typeof prepareDevices>|null=null;
   const beautyColours=fixedPalette.map(c=>c.clone()),beautyMix=fixedPalette[0].clone(),beautyTemp=fixedPalette[0].clone();
   const deviceFrame=createDeviceFrame(),devicePoses=Array.from({length:5},()=>({cx:0,cy:0,r:.7}));
@@ -415,6 +417,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
         for(const t of [story.arc.peak,...story.arc.minors]){const el=document.createElement('span');el.textContent=t===story.arc.peak?'◆':'│';el.style.cssText=`position:absolute;left:${100*t/duration}%;top:0`;arcStrip.append(el);}
       }
     }
+    evolutionPlan=story?.devices?prepareEvolution(story.sections,story.evolution?.start):null;if(story?.evolution)for(let i=0;i<2;i++)evolutionExit[i].set(story.evolution.end[i]);
     devicePlan=story?.devices?prepareDevices(story.sections,story.devices,story.deviceClock):null;if(story?.deviceColours)for(let i=0;i<2;i++)beautyColours[i].set(story.deviceColours[i]);deviceCameras();
     applySeed(story?.albumArc?'album:vu':id);albumCameras();
     albumPlan=story?.albumArc?prepareAlbumCurve(story.albumArc.curve):null;
@@ -718,6 +721,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     arcAt(storyMode?story:null,snap.positionSec,arcFrame,ladderEnabled,reduced());
     const settledSection=story?storyboardAt(story,snap.positionSec).section:-1;
     if(story?.albumArc&&albumPlan){const arc=story.albumArc,duration=story.sections.at(-1)!.end;sampleAlbumCurve(albumPlan,arc.range[0]+(arc.range[1]-arc.range[0])*(reduced()?story.sections[settledSection].start:snap.positionSec)/duration,albumVars);albumBoundaryAt(arc,snap.positionSec,duration,reduced(),albumBoundary);}else albumBoundary.opening=albumBoundary.closing=0;
+    if(evolutionPlan)evolutionAt(evolutionPlan,snap.positionSec,reduced(),evolutionFrame);
     if(devicePlan)devicesAt(devicePlan,reduced()?story!.sections[settledSection].start:snap.positionSec,reduced(),deviceFrame);
     if(seekLookSection!==settledSection)seekLookSection=-1;
     const sectionLook=storyMode&&story&&storyItem===snap.itemId&&sectionLooks?sectionLookAt(sectionLooks,snap.positionSec,sectionLookFrame,reduced()):null;
@@ -1269,8 +1273,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
   }
   function currentDeviceLevel(id:number){const f=deviceFrame;return (f.from===id?f.fromGain:0)+(f.to===id?f.toGain:0);}
   function applyDevices(){
-    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uDevice.value.set(0,0,0,0);renderU.uBeauty.value.w=0;renderU.uBeautyBody.value=0;renderU.uDeviceRain.value.set(1,1,1,0);return;}
+    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uDevice.value.set(0,0,0,0);renderU.uBeauty.value.w=0;renderU.uBeautyBody.value=0;renderU.uEvolution.value.set(1,0,0,0);renderU.uDeviceRain.value.set(1,1,1,0);return;}
     const f=deviceFrame;renderU.uDevice.value.set(f.from,f.fromGain,f.to,f.toGain);
+    if(evolutionPlan){const e=evolutionFrame,cols=sectionLookColours[e.index],next=sectionLookColours[Math.min(sectionLookColours.length-1,e.index+1)],last=e.index===evolutionPlan.length-1;for(let i=0;i<2;i++){renderU.uEvolutionOld.value[i].copy(e.index===0&&story?.albumArc?albumEntryColours[i]:cols.previous[i]);renderU.uEvolutionNew.value[i].copy(cols.current[i]);if(last&&story?.albumArc)renderU.uEvolutionNew.value[i].lerp(albumExitColours[i],albumBoundary.closing);renderU.uEvolutionNext.value[i].copy(last&&story?.evolution?evolutionExit[i]:next.current[i]);}renderU.uEvolution.value.set(e.progress,e.drift,e.source,0);renderU.uEvolutionPhase.value.set(e.oldPhase,e.phase,e.nextPhase);renderU.uEvolutionTime.value=e.time;const rows=story!.devices!;renderU.uEvolutionModes.value.set(rows[Math.max(0,e.index-1)][4],rows[e.index][4],rows[Math.min(rows.length-1,e.index+1)][4]);}
+
     const beauty=f.beauty+f.beautyPrevious;beautyMix.copy(beautyColours[Math.max(0,f.beautyPreviousTone)]).multiplyScalar(f.beautyPrevious);beautyMix.add(beautyTemp.copy(beautyColours[Math.max(0,f.beautyTone)]).multiplyScalar(f.beauty));if(beauty>0)beautyMix.multiplyScalar(1/beauty);renderU.uBeauty.value.set(beautyMix.r,beautyMix.g,beautyMix.b,beauty);renderU.uBeautyBody.value=beauty*(1-Math.min(1,currentDeviceLevel(3)+currentDeviceLevel(10)));
 
     const rise=currentDeviceLevel(1),down=currentDeviceLevel(2),snow=currentDeviceLevel(4),rain=Math.min(1,rise+down+snow),orbit=currentDeviceLevel(5),vortex=currentDeviceLevel(6),back=currentDeviceLevel(7),flip=currentDeviceLevel(8);
