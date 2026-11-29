@@ -75,6 +75,7 @@ vec3 wetLinesLayer(vec2 d,float lit,float depth){
  vec3 light=colour*mask*(.025+.13*pulse+.1*arrival)*(.35+.65*lit)*(1.+uOutflow[3].x*4.);
  // Broad moving contours have a strict radiance ceiling. Bloom-strength
  // light is confined to a screen-space thin limb band, never a wide field.
+ light=flipEffect(light);
  float peak=max(light.r,max(light.g,light.b));
 #ifdef WEATHER_VISIBLE
  light*=min(1.,.12/max(.0001,peak));
@@ -82,7 +83,7 @@ vec3 wetLinesLayer(vec2 d,float lit,float depth){
  light*=min(1.,.025/max(.0001,peak));
 #endif
  float limbBand=exp(-pow((r-1.)*uRadius/.008,2.));
- return (light+colour*mask*uOutflow[3].x*.9*limbBand)*mix(1.,.28,depth);
+ return (light+flipEffect(colour*mask*uOutflow[3].x*.9*limbBand))*mix(1.,.28,depth);
 }
 vec3 wetLines(vec2 d,float lit){
  if(uOutflow[3].y<.5)return wetLinesLayer(d,lit,0.);
@@ -142,7 +143,7 @@ vec3 wetRain(vec2 p,vec2 d,float nearLayer,float mobile,float lit,vec2 parallax)
 #endif
  float flash=0.;
  if(mode>4.5&&mode<5.5){float wave=.5+.5*cos(t*6.2831853*uRainLab[3].x);flash=pow(wave,12.)*.10;}
- return uLookRoles[3]*sum*mask*(.16+flash)*lighting;
+ return flipEffect(uLookRoles[3]*sum*mask*(.16+flash)*lighting);
 }
 vec3 wetMist(vec2 d,float lit){
  float r=length(d);if(uMistLab.x<.001||r<1.)return vec3(0.);

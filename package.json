@@ -33,7 +33,9 @@
     "mix:publish": "node scripts/publish-mix.mjs",
     "mix:evaluate-cues": "node scripts/evaluate-mix-cues.mjs",
     "visuals:surface": "node --experimental-strip-types scripts/visuals-surface.mjs",
-    "arcs:report": "node scripts/arcs-report.mjs"
+    "arcs:report": "node scripts/arcs-report.mjs",
+    "progressions": "node scripts/progressions.mjs",
+    "vu:update": "node scripts/progressions.mjs --write"
   },
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.6",

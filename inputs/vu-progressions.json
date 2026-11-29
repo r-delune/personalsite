@@ -1,0 +1,885 @@
+{
+  "version": 1,
+  "progressions": {
+    "A": {
+      "label": "Eclipse",
+      "stages": [
+        {
+          "rung": 1,
+          "face": "off",
+          "nextFace": "off",
+          "strength": 0,
+          "lines": "exhale",
+          "wave": 0,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "dark",
+          "camera": "far",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 2,
+          "face": "off",
+          "nextFace": "off",
+          "strength": 0,
+          "lines": "exhale",
+          "wave": 2,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": true,
+          "palette": "open",
+          "camera": "far",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 3,
+          "face": "veins",
+          "nextFace": "contours",
+          "strength": 0.6,
+          "lines": "exhale",
+          "wave": 2,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "full",
+          "camera": "mid",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 4,
+          "face": "contours",
+          "nextFace": "contours",
+          "strength": 0.6,
+          "lines": "rivers",
+          "wave": 3,
+          "rain": {
+            "amount": 0.8,
+            "wind": 0.4
+          },
+          "mist": true,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "cool",
+          "camera": "mid",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 4,
+          "face": "x-ray",
+          "nextFace": "x-ray",
+          "strength": 0.5,
+          "lines": "rivers",
+          "wave": 3,
+          "rain": {
+            "amount": 0.8,
+            "wind": 0.4
+          },
+          "mist": true,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "flip",
+          "camera": "mid",
+          "lead": "air",
+          "signature": "none"
+        }
+      ],
+      "peak": {
+        "rung": 5,
+        "face": "contours",
+        "nextFace": "contours",
+        "strength": 0.6,
+        "lines": "exhale",
+        "wave": 5,
+        "rain": {
+          "amount": 0,
+          "wind": 0
+        },
+        "mist": false,
+        "glow": 0.2,
+        "behind": true,
+        "palette": "full",
+        "camera": "mid",
+        "lead": "air",
+        "signature": "corona"
+      },
+      "break": {
+        "rung": 1,
+        "face": "off",
+        "nextFace": "off",
+        "strength": 0,
+        "lines": "exhale",
+        "wave": 0,
+        "rain": {
+          "amount": 0,
+          "wind": 0
+        },
+        "mist": true,
+        "glow": 0.2,
+        "behind": false,
+        "palette": "amber",
+        "camera": "far",
+        "lead": "air",
+        "signature": "none"
+      },
+      "beauty": {
+        "face": "iridescence",
+        "nextFace": "iridescence",
+        "strength": 0.4,
+        "palette": "warm",
+        "flow": 0.1,
+        "cameraStep": 1
+      },
+      "ending": {
+        "rung": 1,
+        "face": "off",
+        "nextFace": "off",
+        "strength": 0,
+        "lines": "off",
+        "wave": 0,
+        "rain": {
+          "amount": 0,
+          "wind": 0
+        },
+        "mist": true,
+        "glow": 0.2,
+        "behind": false,
+        "palette": "dark",
+        "camera": "far",
+        "lead": "air",
+        "signature": "none"
+      },
+      "palette": "cover"
+    },
+    "B": {
+      "label": "Sunrise",
+      "stages": [
+        {
+          "rung": 1,
+          "face": "night-lights",
+          "nextFace": "night-lights",
+          "strength": 0.6,
+          "lines": "exhale",
+          "wave": 0,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": true,
+          "palette": "dark",
+          "camera": "far",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 2,
+          "face": "night-lights",
+          "nextFace": "night-lights",
+          "strength": 0.6,
+          "lines": "exhale",
+          "wave": 1,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "open",
+          "camera": "far",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 3,
+          "face": "veins",
+          "nextFace": "veins",
+          "strength": 0.5,
+          "lines": "exhale",
+          "wave": 2,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "warm",
+          "camera": "far",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 4,
+          "face": "veins",
+          "nextFace": "veins",
+          "strength": 0.6,
+          "lines": "rivers",
+          "wave": 3,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "full",
+          "camera": "mid",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 4,
+          "face": "contours",
+          "nextFace": "contours",
+          "strength": 0.6,
+          "lines": "rivers",
+          "wave": 4,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "warm",
+          "camera": "close",
+          "lead": "air",
+          "signature": "none"
+        }
+      ],
+      "peak": {
+        "rung": 5,
+        "face": "contours",
+        "nextFace": "contours",
+        "strength": 0.6,
+        "lines": "exhale",
+        "wave": 5,
+        "rain": {
+          "amount": 0,
+          "wind": 0
+        },
+        "mist": false,
+        "glow": 0.2,
+        "behind": true,
+        "palette": "full",
+        "camera": "mid",
+        "lead": "air",
+        "signature": "corona"
+      },
+      "break": {
+        "rung": 1,
+        "face": "night-lights",
+        "nextFace": "night-lights",
+        "strength": 0.6,
+        "lines": "off",
+        "wave": 0,
+        "rain": {
+          "amount": 0,
+          "wind": 0
+        },
+        "mist": false,
+        "glow": 0.2,
+        "behind": false,
+        "palette": "cool",
+        "camera": "far",
+        "lead": "air",
+        "signature": "none"
+      },
+      "beauty": {
+        "face": "iridescence",
+        "nextFace": "iridescence",
+        "strength": 0.3,
+        "palette": "warm",
+        "flow": 0.1,
+        "cameraStep": 1
+      },
+      "ending": {
+        "rung": 1,
+        "face": "off",
+        "nextFace": "off",
+        "strength": 0,
+        "lines": "exhale",
+        "wave": 0,
+        "rain": {
+          "amount": 0,
+          "wind": 0
+        },
+        "mist": true,
+        "glow": 0.2,
+        "behind": false,
+        "palette": "dark",
+        "camera": "far",
+        "lead": "air",
+        "signature": "none"
+      },
+      "palette": "cover"
+    },
+    "C": {
+      "label": "Gathering storm",
+      "stages": [
+        {
+          "rung": 1,
+          "face": "terrain",
+          "nextFace": "terrain",
+          "strength": 0.6,
+          "lines": "off",
+          "wave": 0,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "open",
+          "camera": "far",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 2,
+          "face": "terrain",
+          "nextFace": "terrain",
+          "strength": 0.6,
+          "lines": "off",
+          "wave": 0,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": true,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "open",
+          "camera": "far",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 3,
+          "face": "terrain",
+          "nextFace": "terrain",
+          "strength": 0.6,
+          "lines": "wake",
+          "wave": 2,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": true,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "cool",
+          "camera": "far",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 3,
+          "face": "terrain",
+          "nextFace": "terrain",
+          "strength": 0.6,
+          "lines": "wake",
+          "wave": 2,
+          "rain": {
+            "amount": 0.4,
+            "wind": 0.3
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "cool",
+          "camera": "mid",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 4,
+          "face": "vortex",
+          "nextFace": "vortex",
+          "strength": 0.6,
+          "lines": "wake",
+          "wave": 4,
+          "rain": {
+            "amount": 0.9,
+            "wind": 0.8
+          },
+          "mist": true,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "cool",
+          "camera": "mid",
+          "lead": "air",
+          "signature": "none"
+        }
+      ],
+      "peak": {
+        "rung": 5,
+        "face": "contours",
+        "nextFace": "contours",
+        "strength": 0.6,
+        "lines": "wake",
+        "wave": 5,
+        "rain": {
+          "amount": 0,
+          "wind": 0
+        },
+        "mist": false,
+        "glow": 0.2,
+        "behind": true,
+        "palette": "full",
+        "camera": "mid",
+        "lead": "air",
+        "signature": "storm"
+      },
+      "break": {
+        "rung": 1,
+        "face": "off",
+        "nextFace": "off",
+        "strength": 0,
+        "lines": "exhale",
+        "wave": 0,
+        "rain": {
+          "amount": 0,
+          "wind": 0
+        },
+        "mist": false,
+        "glow": 0.2,
+        "behind": false,
+        "palette": "amber",
+        "camera": "far",
+        "lead": "air",
+        "signature": "none"
+      },
+      "beauty": {
+        "face": "iridescence",
+        "nextFace": "iridescence",
+        "strength": 0.4,
+        "palette": "warm",
+        "flow": 0.1,
+        "cameraStep": 1,
+        "lines": "prism",
+        "rainSpeed": 0.15
+      },
+      "ending": {
+        "rung": 1,
+        "face": "off",
+        "nextFace": "off",
+        "strength": 0,
+        "lines": "off",
+        "wave": 0,
+        "rain": {
+          "amount": 0.2,
+          "wind": 0.1
+        },
+        "mist": true,
+        "glow": 0.2,
+        "behind": false,
+        "palette": "dark",
+        "camera": "far",
+        "lead": "air",
+        "signature": "none"
+      },
+      "palette": "cover"
+    },
+    "D": {
+      "label": "Into the surface",
+      "stages": [
+        {
+          "rung": 1,
+          "face": "terrain",
+          "nextFace": "terrain",
+          "strength": 0.6,
+          "lines": "off",
+          "wave": 0,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "open",
+          "camera": "close",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 2,
+          "face": "contours",
+          "nextFace": "contours",
+          "strength": 0.5,
+          "lines": "exhale",
+          "wave": 1,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "open",
+          "camera": "close",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 3,
+          "face": "veins",
+          "nextFace": "bands",
+          "strength": 0.6,
+          "lines": "exhale",
+          "wave": 2,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "open",
+          "camera": "close",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 4,
+          "face": "vortex",
+          "nextFace": "vortex",
+          "strength": 0.7,
+          "lines": "exhale",
+          "wave": 3,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "open",
+          "camera": "close",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 4,
+          "face": "cells",
+          "nextFace": "x-ray",
+          "strength": 0.6,
+          "lines": "exhale",
+          "wave": 4,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "flip",
+          "camera": "close",
+          "lead": "air",
+          "signature": "none"
+        }
+      ],
+      "peak": {
+        "rung": 5,
+        "face": "contours",
+        "nextFace": "contours",
+        "strength": 0.6,
+        "lines": "rivers",
+        "wave": 5,
+        "rain": {
+          "amount": 0,
+          "wind": 0
+        },
+        "mist": false,
+        "glow": 0.2,
+        "behind": true,
+        "palette": "full",
+        "camera": "far",
+        "lead": "air",
+        "signature": "river"
+      },
+      "break": {
+        "rung": 1,
+        "face": "ripples",
+        "nextFace": "ripples",
+        "strength": 0.6,
+        "lines": "off",
+        "wave": 0,
+        "rain": {
+          "amount": 0,
+          "wind": 0
+        },
+        "mist": false,
+        "glow": 0.2,
+        "behind": false,
+        "palette": "amber",
+        "camera": "far",
+        "lead": "air",
+        "signature": "none"
+      },
+      "beauty": {
+        "face": "iridescence",
+        "nextFace": "iridescence",
+        "strength": 0.4,
+        "palette": "warm",
+        "flow": 0.1,
+        "cameraStep": 1
+      },
+      "ending": {
+        "rung": 1,
+        "face": "terrain",
+        "nextFace": "terrain",
+        "strength": 0.6,
+        "lines": "off",
+        "wave": 0,
+        "rain": {
+          "amount": 0,
+          "wind": 0
+        },
+        "mist": true,
+        "glow": 0.2,
+        "behind": false,
+        "palette": "dark",
+        "camera": "mid",
+        "lead": "air",
+        "signature": "none"
+      },
+      "palette": "cover"
+    },
+    "E": {
+      "label": "Night bloom",
+      "stages": [
+        {
+          "rung": 1,
+          "face": "night-lights",
+          "nextFace": "night-lights",
+          "strength": 0.6,
+          "lines": "off",
+          "wave": 0,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "dark",
+          "camera": "far",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 2,
+          "face": "night-lights",
+          "nextFace": "night-lights",
+          "strength": 0.6,
+          "lines": "rivers",
+          "wave": 1,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "open",
+          "camera": "far",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 3,
+          "face": "night-lights",
+          "nextFace": "night-lights",
+          "strength": 0.6,
+          "lines": "prism",
+          "wave": 2,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "open",
+          "camera": "far",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 3,
+          "face": "iridescence",
+          "nextFace": "iridescence",
+          "strength": 0.5,
+          "lines": "prism",
+          "wave": 2,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": true,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "cool",
+          "camera": "mid",
+          "lead": "air",
+          "signature": "none"
+        },
+        {
+          "rung": 4,
+          "face": "iridescence",
+          "nextFace": "iridescence",
+          "strength": 0.6,
+          "lines": "rivers",
+          "wave": 4,
+          "rain": {
+            "amount": 0,
+            "wind": 0
+          },
+          "mist": false,
+          "glow": 0.2,
+          "behind": false,
+          "palette": "full",
+          "camera": "mid",
+          "lead": "air",
+          "signature": "none"
+        }
+      ],
+      "peak": {
+        "rung": 5,
+        "face": "contours",
+        "nextFace": "contours",
+        "strength": 0.6,
+        "lines": "rivers",
+        "wave": 5,
+        "rain": {
+          "amount": 0,
+          "wind": 0
+        },
+        "mist": false,
+        "glow": 0.2,
+        "behind": true,
+        "palette": "full",
+        "camera": "mid",
+        "lead": "air",
+        "signature": "river"
+      },
+      "break": {
+        "rung": 1,
+        "face": "off",
+        "nextFace": "off",
+        "strength": 0,
+        "lines": "exhale",
+        "wave": 0,
+        "rain": {
+          "amount": 0,
+          "wind": 0
+        },
+        "mist": false,
+        "glow": 0.2,
+        "behind": false,
+        "palette": "amber",
+        "camera": "far",
+        "lead": "air",
+        "signature": "none"
+      },
+      "beauty": {
+        "face": "iridescence",
+        "nextFace": "iridescence",
+        "strength": 0.4,
+        "palette": "warm",
+        "flow": 0.1,
+        "cameraStep": 1
+      },
+      "ending": {
+        "rung": 1,
+        "face": "night-lights",
+        "nextFace": "night-lights",
+        "strength": 0.6,
+        "lines": "rivers",
+        "wave": 0,
+        "rain": {
+          "amount": 0,
+          "wind": 0
+        },
+        "mist": true,
+        "glow": 0.2,
+        "behind": false,
+        "palette": "dark",
+        "camera": "far",
+        "lead": "air",
+        "signature": "none"
+      },
+      "palette": "cover"
+    }
+  },
+  "tracks": {
+    "site:188754103": {
+      "progression": "A",
+      "maxStage": 5,
+      "reverse": false
+    },
+    "roam:1073": {
+      "progression": "B",
+      "maxStage": 5,
+      "reverse": false
+    },
+    "site:188666117": {
+      "progression": "C",
+      "maxStage": 4,
+      "reverse": false
+    },
+    "site:188631895": {
+      "progression": "C",
+      "maxStage": 5,
+      "reverse": false
+    },
+    "site:188666104": {
+      "progression": "D",
+      "maxStage": 5,
+      "reverse": false
+    },
+    "roam:726": {
+      "progression": "E",
+      "maxStage": 5,
+      "reverse": false
+    },
+    "roam:982": {
+      "progression": "B",
+      "maxStage": 5,
+      "reverse": true
+    },
+    "roam:229": {
+      "progression": "D",
+      "maxStage": 5,
+      "reverse": false,
+      "palette": "cover-held"
+    },
+    "draft:cf7edf2db44c": {
+      "progression": "A",
+      "maxStage": 5,
+      "reverse": false
+    }
+  }
+}

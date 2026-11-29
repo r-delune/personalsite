@@ -68,6 +68,13 @@ likely associated versions. Local music pages reflect the private drafts; static
 builds retain the published catalogue. `/studio` remains an optional picker.
 See [STUDIO-VERSIONS.md](STUDIO-VERSIONS.md) for editing and later Roam reconciliation.
 
+For “update Vũ”, run `npm run vu:update` after any explicitly requested recording/set
+selection. This re-reads the selected sets' locators and resolves private progression
+draft cards; it does not change a track's render or set. `npm run progressions` previews
+the tables without writing, and `npm run progressions -- --write` applies them.
+Review progression, reverse, max stage and card overrides on `/lab/storyboard?album=vu`.
+Contact sheets are saved locally in `artifacts/progressions/`.
+
 For phone access on **trusted Wi-Fi**, run `pnpm dev:phone`. It starts a separate
 loopback-only development server and prints a private link to open on your phone.
 Wait for Astro to be ready, keep your Mac awake, and use the same Wi-Fi on both

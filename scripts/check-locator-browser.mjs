@@ -7,6 +7,8 @@ const browser=await launchVisualBrowser(), errors=[],failures=[];
 try {
   const page=await browser.newPage({viewport:{width:960,height:640}});
   page.setDefaultTimeout(20000);
+  // Freeze HMR during clock measurements; a reload loses the native player and results.
+  await page.routeWebSocket('**',socket=>socket.close());
   page.on('pageerror',error=>errors.push(error.message));
   // Vite adds HMR timestamps. Import the modules actually used by the page,
   // otherwise a bare URL creates a second, empty player store in this test.

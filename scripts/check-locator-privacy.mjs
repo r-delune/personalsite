@@ -14,10 +14,12 @@ export async function checkLocatorPrivacy(root=process.cwd()) {
     for(const entry of await readdir(dir,{withFileTypes:true})){
       const file=join(dir,entry.name);if(entry.isDirectory()){await scan(file);continue;}
       if(!/\.(?:html|js|json)$/.test(file))continue;
+      assert(!entry.name.includes('vu-progressions'),`Private progression input in ${file}`);
       const text=await readFile(file,'utf8');
       for(const note of notes)assert(!text.includes(note)&&!text.includes(JSON.stringify(note).slice(1,-1)),`Private card note in ${file}`);
       if(file.endsWith('.json')){
         const value=JSON.parse(text);
+        assert(!(value.progressions&&value.tracks),`Private progression recipe in ${file}`);
         if(Array.isArray(value.sections))for(const section of value.sections)assert(!Object.hasOwn(section,'note'),`Private section note field in ${file}`);
       }
     }

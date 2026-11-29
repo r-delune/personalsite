@@ -36,7 +36,7 @@ export function editWeatherCards(doc,sections,input,majors=doc.structure?.majors
   const next=card?{...card}:{anchor:{fallbackT:section.start,...(locator?{locator}: {})},signature:false,rain:'auto',note:'',source:locator?'locators':'inferred',status:'draft',updatedAt:new Date().toISOString()};
   if(input.scope==='clear')delete next.weather;else next.weather=structuredClone(input.weather);
   if(input.particles){for(const key of ['backlight','wind','rays'])delete next[key];Object.assign(next,structuredClone(input.particles));}
-  next.status='draft';next.updatedAt=new Date().toISOString();validateCard(next);
+  next.source='edited';next.status='draft';next.updatedAt=new Date().toISOString();validateCard(next);
   if(cardIndex<0)cards.push(next);else cards[cardIndex]=next;
   changes.push(index);
  }

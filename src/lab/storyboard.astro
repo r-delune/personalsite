@@ -17,6 +17,7 @@ const timingMode=Astro.url.searchParams.get("timing")==="1";
 const slug = Astro.url.searchParams.get("album") || "vu";
 if (slug !== "vu") return new Response("Unknown album", { status: 404 });
 Astro.response.headers.set("Cache-Control", "no-store");
+const progressions=JSON.parse(await readFile('inputs/vu-progressions.json','utf8'));
 const board = await loadAlbumBoard(process.cwd(), slug);
 const warnings = enforceAlbumRules(
   board.album,
@@ -104,7 +105,7 @@ const media = tracks.map((row) => ({
       <div class="actions">
         <button id="watch-album">Watch the album</button>
         <button id="watch-handovers">Watch the 8 handovers</button>
-        <button id="score-preview">Apply album score…</button>
+        <button id="progression-refresh">Rebuild progressions</button>
         <button id="stop-album" hidden>
           Stop album
         </button>
@@ -154,7 +155,7 @@ const media = tracks.map((row) => ({
         <span id="album-playhead" hidden></span>
       </div>
     </nav>
-    <p class="settings">Late lines: at most five Vũ tracks, never three in a row. Reveal and Return only, after a full-strength arrival past 40%. Cloud Again stays line-free. Protected-card exceptions are reported for review.</p>
+    <p class="settings" hidden>Late lines: at most five Vũ tracks, never three in a row. Reveal and Return only, after a full-strength arrival past 40%. Cloud Again stays line-free. Protected-card exceptions are reported for review.</p>
     {tracks.map((track) => {
       const sheet = sheets.tracks.find(
         (row: any) =>
@@ -186,6 +187,12 @@ const media = tracks.map((row) => ({
               <button data-rebuild="stills">Rebuild stills</button>
             </div>
           </header>
+          <div class="actions" data-progression-controls>
+            <label>Progression <select data-progression="progression">{Object.entries(progressions.progressions).map(([id,p]:[string,any])=><option value={id} selected={progressions.tracks[track.id].progression===id}>{id} · {p.label}</option>)}</select></label>
+            <label><input type="checkbox" data-progression="reverse" checked={progressions.tracks[track.id].reverse}/> Reverse</label>
+            <label>Max stage <select data-progression="maxStage">{[1,2,3,4,5].map(n=><option value={n} selected={progressions.tracks[track.id].maxStage===n}>{n}</option>)}</select></label>
+            <button data-progression-sheet>Contact sheet</button>
+          </div>
           <p class="settings">
             {track.settings.arc} · peak {track.settings.peak} ·{" "}
             {glyphs[track.settings.sig]} {track.settings.sig} · cap{" "}
@@ -284,6 +291,10 @@ const media = tracks.map((row) => ({
                         </span>
                       ))}
                     </div>
+                    <span class="progression-label">{card.progression?`${card.progression.id} · ${card.progression.role==='stage'?`stage ${card.progression.stage}`:card.progression.role.toUpperCase()}`:'Progression pending'}</span>
+                    <label>Override <select data-progression-override disabled={!active||card.status!=='draft'||card.source!=='progression'}>
+                      <option value="">Automatic</option>{[1,2,3,4,5,'break','beauty','peak'].map(v=><option value={v} selected={card.progression?.override===v}>{typeof v==='number'?`Stage ${v}`:v.toUpperCase()}</option>)}
+                    </select></label>
                     <label>
                       Rung{" "}
                       <select data-field="rung">
@@ -547,8 +558,26 @@ const media = tracks.map((row) => ({
       }
     });
     document.getElementById('watch-handovers')!.addEventListener('click',async()=>{try{await watchHandovers(catalogue);stop.hidden=false;enterPlayMode();}catch(error){feedback.textContent=(error as Error).message;}});
+    async function progressionCall(input:Record<string,unknown>){
+      await writes;
+      const response=await fetch('/__lab/weather-workbench',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
+      const result=await response.json();if(!response.ok)throw Error(result.error||'Progression rebuild failed');return result;
+    }
+    document.getElementById('progression-refresh')!.addEventListener('click',async()=>{try{feedback.textContent='Resolving progressions…';await progressionCall({action:'progressions'});location.reload();}catch(error){feedback.textContent=(error as Error).message;}});
+    document.querySelectorAll<HTMLElement>('[data-track]').forEach(strip=>{
+      strip.querySelectorAll<HTMLInputElement|HTMLSelectElement>('[data-progression]').forEach(control=>control.addEventListener('change',async()=>{
+        try{const settings={progression:strip.querySelector<HTMLSelectElement>('[data-progression="progression"]')!.value,reverse:strip.querySelector<HTMLInputElement>('[data-progression="reverse"]')!.checked,maxStage:Number(strip.querySelector<HTMLSelectElement>('[data-progression="maxStage"]')!.value)};feedback.textContent='Resolving draft cards…';await progressionCall({action:'progressions',id:strip.dataset.track,revision:strip.dataset.revision,settings});location.reload();}catch(error){feedback.textContent=(error as Error).message;}
+      }));
+      strip.querySelectorAll<HTMLSelectElement>('[data-progression-override]').forEach(control=>control.addEventListener('change',async()=>{
+        try{const value=control.value;await progressionCall({action:'progressions',id:strip.dataset.track,revision:strip.dataset.revision,override:{index:Number(control.closest<HTMLElement>('[data-index]')!.dataset.index),value:value===''?null:/^[1-5]$/.test(value)?Number(value):value}});location.reload();}catch(error){feedback.textContent=(error as Error).message;}
+      }));
+      strip.querySelector<HTMLButtonElement>('[data-progression-sheet]')!.addEventListener('click',async event=>{
+        const button=event.currentTarget as HTMLButtonElement;button.disabled=true;
+        try{feedback.textContent='Rendering section contact sheet…';const result=await progressionCall({action:'progression-sheet',id:strip.dataset.track});feedback.textContent=`Saved ${result.tracks[0].sheet}`;}catch(error){feedback.textContent=(error as Error).message;}finally{button.disabled=false;}
+      });
+    });
     let scoreRevision='';
-    document.getElementById('score-preview')!.addEventListener('click',async()=>{
+    document.getElementById('score-preview')?.addEventListener('click',async()=>{
       try{const response=await fetch('/__lab/weather-workbench',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'album-score'})});const report=await response.json();if(!response.ok)throw Error(report.error);scoreRevision=report.revision;document.getElementById('score-report')!.textContent=report.tracks.map((t:{title:string;changes:unknown[]})=>`${t.title}: ${t.changes.length} draft sections`).join('\n')+'\n\n'+report.warnings.map((w:{rule:number;message:string})=>`Rule ${w.rule}: ${w.message}`).join('\n');(document.getElementById('score-dialog') as HTMLDialogElement).showModal();}catch(error){feedback.textContent=(error as Error).message;}
     });
     document.getElementById('score-close')!.addEventListener('click',()=>(document.getElementById('score-dialog') as HTMLDialogElement).close());

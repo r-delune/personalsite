@@ -146,6 +146,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uRainMusic: { value: 1 },
     uSolar: { value: new Vector4(0,0,0,0) },
     uSolarLight: { value: 0 },
+    uProgressionFlip: { value: 0 },
     uMarker: { value: new Vector4(0,0,0,0) },
     uInstruments: { value: new Vector4(0,0,0,0) },
     // air, brightness, layer presence × playback coupling, reserved
@@ -194,7 +195,13 @@ uniform vec4 uEmber; // Plan H ember: amount, level, breath, warmth
 uniform vec3 uEmberColour; // warm role colour, prepared on the CPU
 uniform vec2 uEclipse; // Plan H eclipse: amount, bead
 uniform vec4 uSolar;
-uniform float uSolarLight;
+uniform float uSolarLight, uProgressionFlip;
+// Invert effect radiance in its existing mask, preserving hue and zero light.
+vec3 flipEffect(vec3 colour){
+ float peak=max(colour.r,max(colour.g,colour.b));
+ float inverted=clamp(1.-peak,.15,.85);
+ return colour*mix(1.,inverted/max(.15,peak),uProgressionFlip);
+}
 uniform vec4 uFlare; // Plan H flares: grains on, trip, strength, hot spots on
 uniform vec4 uFlareA[12]; // per burst slot: age (-99 idle), life, limb angle, energy
 uniform vec4 uFlareB[12]; // per burst slot: eject, branch depth, heavy, seed
@@ -837,6 +844,7 @@ void main(){
       }
     }
     col=mix(col,mix(uAccent,uAccent2,aSeed.x),uSectionLook.w*.85);
+    if(weatherOwned)col=flipEffect(col);
     // One static dust cohort samples glyphs only while a word is active.
     // Existing geometry and point pass; dormant grains make no texture fetch.
     if(writing) {

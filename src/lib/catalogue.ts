@@ -16,7 +16,7 @@ export const slugify = (s: string) =>
 // Album order, running orders, removed tracks and archived albums chosen on
 // /albums (inputs/catalogue-edits.json) apply on top of Roam Studio's feed.
 type Edits = NonNullable<Parameters<typeof applyCatalogueEdits>[1]> & { albums: Record<string, { description?: string; experience?: "audio" | "audiovisual" | "coming-soon" }> };
-const releaseList = (source: typeof import("../content/showcase.json"), current: Edits = edits as Edits) => {
+const releaseList = (source: typeof import("../content/showcase.json"), current: Edits = edits as unknown as Edits) => {
   const edited = applyCatalogueEdits(source, current, { dev: import.meta.env.DEV });
   const position = new Map<string, number>(edited.albumOrder.map((name: string, index: number) => [name, index] as [string, number]));
   return (edited.albums as typeof source.albums)

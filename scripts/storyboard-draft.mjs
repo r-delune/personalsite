@@ -17,7 +17,8 @@ import { writeAnalysisBundle, prepareAnalysisStory } from "./track-authoring.mjs
 import { validStoryboard } from "../src/components/stage/storyboard.ts";
 import { saveLibrary } from "./studio-library.mjs";
 
-export function draftAlbum(options = {}) {
+export async function draftAlbum(options = {}) {
+  if((options.slug??'vu')==='vu'&&options.regenerate!==false){const {rebuildProgressions}=await import('./progressions.mjs');return rebuildProgressions({root:options.root,write:options.apply===true});}
   const root = options.root || process.cwd();
   return options.apply
     ? withStoryboardWrite(root, () => generateAlbum(options))

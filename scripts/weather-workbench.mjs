@@ -49,7 +49,7 @@ export function privateWeatherStory(row){
  const story=applyShotCards(base,row.cards,row.majors,row.settings);
  for(const section of story.sections){delete section.label;delete section.note;delete section.source;}
  const events=[];let previousEvent=-Infinity;
- for(const entry of row.orchestration?.rows||[]){
+ for(const entry of row.cards.some(c=>c.source==='progression')?[]:row.orchestration?.rows||[]){
   if(!entry.gesture||events.length>=8)continue;
   const listed=entry.gesture.match(/(\d+):(\d+)/),expected=listed?Number(listed[1])*60+Number(listed[2]):entry.at;
   const at=row.doc.sourceTiming?expected*(row.duration/row.doc.sourceTiming.duration):expected;
@@ -58,6 +58,25 @@ export function privateWeatherStory(row){
   events.push({time:at,at,source:'edited',minor:false,kind:build?'turn':'arrival',strength:row.settings?.peak==='full'?.65:.4,band:'low',from:'low',...(build?{lead:7}:{})});previousEvent=at;
  }
  if(events.length){story.markers=[...(story.markers||[]),...events.filter(e=>!story.markers?.some(m=>Math.abs(m.at-e.at)<2))].sort((a,b)=>a.at-b.at);}
+ const generated=cardPlacements(row.cards,row.majors,row.duration??base.sections.at(-1).end).filter(p=>p.active&&p.card.source==='progression');
+ if(generated.length){
+   story.progressionLooks=true;
+   const peakCard=generated.find(p=>p.card.signature);
+   if(peakCard){story.peakAt=peakCard.t;if(story.arc)story.arc.peak=peakCard.t;story.signature=peakCard.card.progression.signature??'none';story.signatureStrength=1;}
+   else story.signature='none';
+   for(const [index,p] of generated.entries()){
+     const next=generated[index+1];
+     if(p.card.progression.build&&next){
+       const marker=story.markers?.find(m=>!m.minor&&Math.abs(m.at-next.t)<.01);
+       const build={time:next.t,at:next.t,source:'edited',minor:false,kind:'arrival',strength:next.card.progression.hit||.15,band:'mid',from:'mid',lead:Math.min(40,next.t-p.t)};
+       if(marker)Object.assign(marker,build);else{story.markers??=[];story.markers.push(build);story.markers.sort((a,b)=>a.at-b.at);}
+     }
+     if(!p.card.progression.hit||p.t===0)continue;
+     story.hits=(story.hits||[]).filter(h=>Math.abs(h[0]-p.t)>.01);
+     story.hits.push([p.t,p.card.progression.hit,1,1,.8,1]);
+   }
+   story.hits?.sort((a,b)=>a[0]-b[0]);
+ }
  const weather=weatherTimeline(row).map(entry=>({...entry,value:entry.value?{...entry.value,look:null}:null}));
  const faces=faceTimeline(cardPlacements(row.cards,row.majors,row.duration??row.media?.duration??story.sections.at(-1).end).filter(p=>p.active&&p.card.orchestration).sort((a,b)=>a.t-b.t).map(p=>({at:p.t,look:p.card.orchestration})));
  if(weather.length)story.weatherPacked=packWeather(weather);if(faces.length)story.faceScore=faces;
@@ -111,6 +130,8 @@ export async function weatherWorkbench(req,res,url,root=process.cwd()){
  if(req.headers.origin!==`http://${req.headers.host}`||!req.headers['content-type']?.startsWith('application/json')){res.statusCode=403;return res.end('{}');}
  let raw='';for await(const chunk of req){raw+=chunk;if(Buffer.byteLength(raw)>32768){res.statusCode=413;return res.end('{}');}}
  const input=JSON.parse(raw);
+ if(input.action==='progressions'){const {rebuildProgressions}=await import('./progressions.mjs');return res.end(JSON.stringify(await rebuildProgressions({root,write:true,id:input.id,settings:input.settings,override:input.override,revision:input.revision})));}
+ if(input.action==='progression-sheet'){const {progressionSheets}=await import('./progression-sheets.mjs');return res.end(JSON.stringify(await progressionSheets({root,id:input.id})));}
  if(input.action==='album-score'){const {albumScore}=await import('./vu-orchestration.mjs');return res.end(JSON.stringify(await albumScore({root,apply:input.apply===true,revision:input.revision})));}
  const row=await weatherRow(input.id,root);
  if(input.action==='section-edit')return res.end(JSON.stringify(await saveSectionEdit(row,input,root)));

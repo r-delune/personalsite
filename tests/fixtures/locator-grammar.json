@@ -10,9 +10,10 @@
     "input": "== Drop 5 PEAK",
     "expected": {
       "kind": "major",
-      "name": "Drop",
+      "name": "",
       "intensity": 5,
-      "peak": true
+      "peak": true,
+      "drop": true
     }
   },
   {
@@ -42,8 +43,9 @@
   {
     "input": "PEAK",
     "expected": {
-      "kind": "peak",
-      "name": "PEAK"
+      "kind": "major",
+      "name": "",
+      "peak": true
     }
   },
   {
@@ -78,9 +80,10 @@
     "input": "== dRoP 3 pEaK # note",
     "expected": {
       "kind": "major",
-      "name": "dRoP",
+      "name": "",
       "intensity": 3,
-      "peak": true
+      "peak": true,
+      "drop": true
     }
   },
   {
@@ -180,8 +183,79 @@
     "input": "BREAK",
     "expected": {
       "kind": "major",
-      "name": "BREAK",
+      "name": "",
       "break": true
+    }
+  },
+  {
+    "input": "bass PEAK",
+    "expected": {
+      "kind": "major",
+      "name": "bass",
+      "peak": true
+    }
+  },
+  {
+    "input": "drums leave BREAK",
+    "expected": {
+      "kind": "major",
+      "name": "drums leave",
+      "break": true
+    }
+  },
+  {
+    "input": "sun bEaUtY",
+    "expected": {
+      "kind": "major",
+      "name": "sun",
+      "beauty": true
+    }
+  },
+  {
+    "input": "soft BREAK BEAUTY",
+    "expected": {
+      "kind": "major",
+      "name": "soft",
+      "break": true,
+      "beauty": true
+    }
+  },
+  {
+    "input": "DROP bass",
+    "expected": {
+      "kind": "major",
+      "name": "bass",
+      "drop": true
+    }
+  },
+  {
+    "input": "pad BUILD slowly",
+    "expected": {
+      "kind": "major",
+      "name": "pad slowly",
+      "build": true
+    }
+  },
+  {
+    "input": "tail FADEOUT now",
+    "expected": {
+      "kind": "major",
+      "name": "tail now",
+      "fadeout": true
+    }
+  },
+  {
+    "input": "breakwater peakish beautiful drops building fadeouts",
+    "expected": {
+      "kind": "major",
+      "name": "breakwater peakish beautiful drops building fadeouts"
+    }
+  },
+  {
+    "input": "~ pad in",
+    "expected": {
+      "kind": "minor",
+      "name": "pad in"
     }
   }
 ]

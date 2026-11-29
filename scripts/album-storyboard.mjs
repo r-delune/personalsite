@@ -45,6 +45,13 @@ export function validateCard(card) {
   if(card?.texture!==undefined&&(!Array.isArray(card.texture)||card.texture.length!==5||card.texture.some(v=>!Number.isFinite(v)||v<0||v>1)))fail('Invalid section texture');
   if(card?.orchestration!==undefined&&!validScoreLook(card.orchestration))fail("Invalid orchestration look");
   if(card?.weather!==undefined&&!validWeatherCard(card.weather))fail("Invalid weather look");
+  if(card?.progression!==undefined){
+    const p=card.progression;
+    if(!p||!['A','B','C','D','E'].includes(p.id)||!Number.isInteger(p.stage)||p.stage<1||p.stage>6||!['stage','break','beauty','peak','coda','ending'].includes(p.role)||
+      p.override!==undefined&&!(Number.isInteger(p.override)&&p.override>=1&&p.override<=5||['break','beauty','peak'].includes(p.override))||
+      ['flip','build'].some(k=>p[k]!==undefined&&typeof p[k]!=='boolean')||p.hit!==undefined&&(!Number.isFinite(p.hit)||p.hit<0||p.hit>1)||p.signature!==undefined&&!SIGS.includes(p.signature)||
+      Object.keys(p).some(k=>!['id','stage','role','override','flip','build','hit','signature'].includes(k)))fail('Invalid progression card');
+  }
   if (
     !card ||
     !card.anchor ||
@@ -54,7 +61,7 @@ export function validateCard(card) {
       (typeof card.anchor.locator !== "string" ||
         !card.anchor.locator.trim())) ||
     !CARD_STATUSES.includes(card.status) ||
-    !["locators", "inferred", "inferred-split", "manual", "score"].includes(card.source) ||
+    !["locators", "inferred", "inferred-split", "manual", "edited", "score", "progression"].includes(card.source) ||
     (card.source === "locators" && !card.anchor.locator) ||
     typeof card.signature !== "boolean" ||
     (!["auto", "off"].includes(card.rain) && !validParticleRain(card.rain)) ||
@@ -89,7 +96,7 @@ export function validateCard(card) {
     fail("Choose an existing cover tone");
   const allowed = [
     "palette", "surface", "texture",
-    "orchestration",
+    "orchestration", "progression",
     "weather", "backlight", "wind", "rays",
     "anchor",
     "rung",
@@ -204,13 +211,21 @@ export function applyShotCards(story, cards, majors = [], settings = null) {
     section.rain = card.rain;
     for(const key of ['backlight','wind','rays'])if(card[key]!==undefined)section[key]=card[key];
     if (card.paletteEmphasis) section.paletteEmphasis = card.paletteEmphasis;
+    if(card.source==='progression'&&card.progression){
+      delete section.surface;delete section.texture;
+      section.break=card.progression.role==='break';
+      section.look={...section.look,palette:card.palette??story.palette};
+      section.look.stream=[0,.12,.28,.5,.7,1][card.orchestration?.stage??0];section.look.flow=card.weather?.overrides.flow??.35;section.look.glow=card.weather?.overrides.glow??.4;
+      delete section.look.flip;delete section.look.build;
+      if(card.progression.flip)section.look.flip=true;if(card.progression.build)section.look.build=true;
+    }
     if (card.palette) section.look = {...section.look,palette:[...card.palette]};
     if (card.texture) section.texture = [...card.texture];
   }
   const worlds={};
   for(const {card,t,active} of placements){if(!active||!card.surface)continue;const index=story.sections.findIndex(s=>Math.abs(s.start-t)<.01);if(index>=0)worlds[index]=card.surface;}
   if(Object.keys(worlds).length)selectWorlds(story,null,story.title,worlds);
-  if (settings) {
+  if (settings && !cards.some(c=>c.source==='progression')) {
     const peak = story.sections.find(
       (section) =>
         story.arc.peak >= section.start && story.arc.peak < section.end,
@@ -651,6 +666,7 @@ export function updateAlbumCard(input, root = process.cwd()) {
     const weatherEdit=Object.hasOwn(input.patch,'weather');
     if(weatherEdit&&card.status==='looks-right'&&!input.confirmReviewed)throw Object.assign(Error('This section is marked looks right. Replace?'),{status:409});
     const candidate={...card,...input.patch,updatedAt:new Date().toISOString()};
+    if(Object.keys(input.patch).some(k=>!['note','status','overrideReason','anchor'].includes(k)))candidate.source='edited';
     if(weatherEdit){candidate.status='draft';if(input.patch.weather===null)delete candidate.weather;}
     const next=validateCard(candidate);
     const ceiling =

@@ -363,6 +363,21 @@
               },
               "break": {
                 "type": "boolean"
+              },
+              "peak": {
+                "type": "boolean"
+              },
+              "beauty": {
+                "type": "boolean"
+              },
+              "drop": {
+                "type": "boolean"
+              },
+              "build": {
+                "type": "boolean"
+              },
+              "fadeout": {
+                "type": "boolean"
               }
             }
           }

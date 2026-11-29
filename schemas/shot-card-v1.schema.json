@@ -121,7 +121,9 @@
         "inferred",
         "inferred-split",
         "manual",
-        "score"
+        "score",
+        "edited",
+        "progression"
       ]
     },
     "updatedAt": {
@@ -292,6 +294,77 @@
           "maximum": 10
         }
       ]
+    },
+    "progression": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "stage",
+        "role"
+      ],
+      "properties": {
+        "id": {
+          "enum": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ]
+        },
+        "stage": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
+        },
+        "role": {
+          "enum": [
+            "stage",
+            "break",
+            "beauty",
+            "peak",
+            "coda",
+            "ending"
+          ]
+        },
+        "override": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            {
+              "enum": [
+                "break",
+                "beauty",
+                "peak"
+              ]
+            }
+          ]
+        },
+        "flip": {
+          "type": "boolean"
+        },
+        "build": {
+          "type": "boolean"
+        },
+        "hit": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "signature": {
+          "enum": [
+            "storm",
+            "rain",
+            "river",
+            "corona",
+            "none"
+          ]
+        }
+      }
     }
   },
   "if": {

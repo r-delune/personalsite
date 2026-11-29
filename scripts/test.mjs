@@ -49,6 +49,7 @@ const result = spawnSync(
     "tests/locator-authority.test.ts",
     "tests/section-visuals.test.mjs",
     "tests/vu-orchestration.test.mjs",
+    "tests/progressions.test.mjs",
     "tests/inscriptions.test.ts",
     "tests/section-hits.test.ts",
   ],

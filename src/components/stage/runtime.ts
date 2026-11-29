@@ -293,7 +293,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const fixedPalette = [new Color(PALETTE.accent),new Color(PALETTE.accent2)];
   const storyPalette = fixedPalette.map(c=>c.clone());
   let sectionLooks:ReturnType<typeof prepareSectionLooks>=null;
-  const sectionLookFrame={index:0,blend:0,phase:0,stream:0,glow:0,background:0,density:1,build:-1};
+  const sectionLookFrame={index:0,blend:0,phase:0,stream:0,glow:0,background:0,density:1,build:-1,flip:0,paletteBlend:0};
   let sectionLookColours:{previous:InstanceType<typeof Color>[];current:InstanceType<typeof Color>[]}[]=[];
   const particlePalette = u.uParticlePalette.value.map(c=>c.clone());
   let moodOverride: MixMood | null = import.meta.env.DEV&&isMixMood(query.get("mood"))?query.get("mood") as MixMood:null;
@@ -712,7 +712,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }else signatureAt(directing&&signatureSolo!=='none'?signaturePlan:null,snap.positionSec,signatureFrame,reduced(),directorSuppressedAt,signatureBuild);
     if(arcFrame.active&&!signatureSoloActive&&peakFired&&peakEventAt<0)signatureFrame.amount=0;
     if(!signatureSoloActive&&directing)rainTextureAt(story,snap.positionSec,signatureFrame,reduced(),governor.quality,query.get('rain')!=='0');
-    particleRainAt(storyMode?(particlePreview??story):null,snap.positionSec,particleRainFrame,reduced(),import.meta.env.DEV&&query.get('rain')!=='0'&&(!!particlePreview||story?.title.toLowerCase()!=='cloud again'||query.get('rain')==='particles'));
+    particleRainAt(storyMode?(particlePreview??story):null,snap.positionSec,particleRainFrame,reduced(),import.meta.env.DEV&&query.get('rain')!=='0'&&(!!particlePreview||story?.progressionLooks||story?.title.toLowerCase()!=='cloud again'||query.get('rain')==='particles'));
     particleLightAt(storyMode?(particlePreview??story):null,snap.positionSec,solarFrame,reduced(),Number(query.get('intensity')??.5),features.energy,import.meta.env.DEV&&query.get('solar')!=='0');
     if(soloActive)previewDirector(soloKind,(now-soloAt)/1000,directorFrame);
     if(import.meta.env.DEV&&soloCharacter)for(let i=0;i<5;i++)directorFrame.texture[i]=TEXTURES[soloCharacter][i];
@@ -847,7 +847,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const committing=hitFrame.age>=0&&hitFrame.age<.6&&!!hitPlan?.section[hitFrame.index];
     colourMix = storyMode ? (approach(colourMix,targetTint,dt,committing?.15:2)) : 0;
     const tint = (journey && storyMode ? 1 : colourMix)*(mood?.palette ?? 1);
-    if(sectionLook){const colours=sectionLookColours[sectionLook.index];for(let i=0;i<2;i++)storyPalette[i].copy(colours.previous[i]).lerp(colours.current[i],sectionLook.blend);}
+    if(sectionLook){const colours=sectionLookColours[sectionLook.index];for(let i=0;i<2;i++)storyPalette[i].copy(colours.previous[i]).lerp(colours.current[i],sectionLook.paletteBlend);}
     u.uAccent.value.copy(fixedPalette[0]).lerp(storyPalette[0], tint);
     u.uAccent2.value.copy(fixedPalette[1]).lerp(storyPalette[1], tint);
     if(sectionLook){u.uAccent.value.copy(storyPalette[0]);u.uAccent2.value.copy(storyPalette[1]);for(let i=0;i<4;i++)particlePalette[i].copy(storyPalette[Math.floor(i/2)]);}
@@ -942,7 +942,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uCenter.value.set(framing.cx + (!fixedCamera && !reduced() && structure ? Math.sin(markerAngle*.7)*.07*(1-(journey?.ending ?? 0)) : 0), framing.cy);
     u.uRadius.value = framing.r * (fixedCamera || reduced() || journey ? 1 : markerScale);
     u.uJourney.value.set(amount ?? 0,peakBloom,amount===null?0:(1/3+2/3*amount)*c,journey?1:0);
+    u.uProgressionFlip.value=sectionLook?.flip??0;
     u.uSectionLook.value.set(sectionLook&&!reduced()?sectionLook.phase:0,!reduced()?(arcFrame.active?arcFrame.stream:sectionLook?.stream??0):0,sectionLook?.glow??0,sectionLook?1:0);
+    if(sectionLook&&sectionLook.build>=0&&!reduced()){u.uSparkle.value*=1+.1*sectionLook.build;built.composite.uniforms.uExposure.value*=1-.1*sectionLook.build;}
     u.uOrganic.value.set(sectionLook?.background??0,reduced()?0:snap.positionSec);
     let lookRung=5;
     if(arcFrame.active&&story){const i=sectionLook?.index??0,section=story.sections[i],previous=story.sections[Math.max(0,i-1)],q=i?(sectionLook?.blend??arcFrame.blend):1;lookRung=(previous.rung??1)*(1-q)+(section.rung??1)*q;}
@@ -966,7 +968,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }
     if(lookEnabled&&rolePlan){
       const i=sectionLook?.index??0,blend=sectionLook?.blend??1;
-      sampleLookRoles(rolePlan,i,blend,u.uLookRoles.value,arcFrame.minor);
+      sampleLookRoles(rolePlan,i,sectionLook?.paletteBlend??blend,u.uLookRoles.value,arcFrame.minor);
     }
     lookFraming(lookEnabled&&query.get('framing')!=='centre'?story:null,snap.positionSec,releaseSide,mobile,reduced(),lookCamera);
     const authoredPose=!!story?.sections[sectionLookFrame.index]?.look||story?.arc?.source==='reviewed'||story?.arc?.source==='locators';
@@ -1223,11 +1225,13 @@ async function start(options: StageOptions): Promise<StageController | null> {
         weatherDrive.configure(reduced()?sample.to:sample.from);weatherDrive.frame(renderU,dt,reduced(),mobile,weatherMusic);
         weatherLightA.copy(renderU.uLightDir.value);weatherEclipseA.copy(renderU.uEclipse.value);
         weatherDrive.configure(sample.to);weatherDrive.frame(weatherSecond,0,reduced(),mobile,weatherMusic);
+        if(!story?.progressionLooks){
         const growth=lateLineFrame((story?.sections??[]).map(s=>{const w=savedWeather.findLast(w=>w.at<=s.start);return {at:s.start,on:!!w?.value&&w.value.lines!=='off'};}),snap.positionSec,story?.sections.at(-1)?.end??snap.durationSec??0);
         for(const layer of [renderU.uOutflow.value,renderU.uOutflowB.value]){
           layer[0].y=growth.density;layer[1].y*=growth.speed;layer[1].z*=growth.speed;
           layer[2].y=growth.reach;
           layer[3].set(layer[3].x,1,growth.gain,0);
+        }
         }
         const blend=reduced()?1:sample.mix;renderU.uWeatherMix.value=blend;
         renderU.uLightDir.value.copy(weatherLightA).lerp(weatherSecond.uLightDir.value,blend).normalize();renderU.uEclipse.value.copy(weatherEclipseA).lerp(weatherSecond.uEclipse.value,blend);

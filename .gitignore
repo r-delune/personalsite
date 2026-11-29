@@ -77,3 +77,7 @@ wip-page/
 # Empty tool mount folders.
 _tmp_*/
 _tmp_*
+
+# Private progression recipes and rendered section reviews.
+/artifacts/progressions/
+/inputs/vu-progressions.json.last-good

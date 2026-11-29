@@ -24,6 +24,7 @@ export interface Marker {
   lead?: number;
 }
 export interface Storyboard {
+  progressionLooks?:boolean;
   faceScore?:number[][];
   weatherPacked?:number[][];
   weather?: {at:number;value:WeatherCard|null}[];
