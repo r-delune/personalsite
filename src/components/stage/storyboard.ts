@@ -29,6 +29,7 @@ export interface Marker {
   lead?: number;
 }
 export interface Storyboard {
+  colourMoments?:number[];worldView?:[number,number];
   surfaceCues?:SurfaceRecipe[];
   particleCues?:ParticleCue[];musicCues?:MusicCue[];modulationOff?:boolean;
   evolution?:{start:number;end:[string,string];m?:[number,number]};
@@ -82,7 +83,9 @@ export function validStoryboard(value: unknown): value is Storyboard {
   if(s?.world!==undefined&&(!Array.isArray(s.world)||s.world.length!==2||s.world.some(c=>!/^#[a-f0-9]{6}$/i.test(String(c)))))return false;
   if(s?.intensity!==undefined&&(!Number.isFinite(s.intensity)||s.intensity<0||s.intensity>1))return false;
   if(s?.moments!==undefined&&(!Array.isArray(s.moments)||s.moments.length>64||s.moments.some((m:any)=>!Array.isArray(m)||m.length!==3||!m.every(Number.isFinite)||m[0]<0||m[1]<0||m[1]>1||![0,1,2,3].includes(m[2]))))return false;
-  if(s?.themes!==undefined&&(!Array.isArray(s.themes)||s.themes.length>32||s.themes.some((m:any)=>!Array.isArray(m)||m.length!==2||!Number.isFinite(m[0])||m[0]<0||![1,2,3].includes(m[1]))))return false;
+  if(s?.colourMoments!==undefined&&(!Array.isArray(s.colourMoments)||s.colourMoments.length!==s.sections?.length||s.colourMoments.some(n=>![0,1,2].includes(n))))return false;
+  if(s?.worldView!==undefined&&(!Array.isArray(s.worldView)||s.worldView.length!==2||s.worldView.some(n=>!Number.isFinite(n)||n<0||n>2)))return false;
+  if(s?.themes!==undefined&&(!Array.isArray(s.themes)||s.themes.length>32||s.themes.some((m:any)=>!Array.isArray(m)||![2,3].includes(m.length)||m[2]!==undefined&&m[2]!==8||!Number.isFinite(m[0])||m[0]<0||![1,2,3].includes(m[1]))))return false;
   if(s?.devices!==undefined&&(!validDevices(s.devices,s.sections?.length)||s.deviceClock!==undefined&&(!Array.isArray(s.deviceClock)||s.deviceClock.length<2||s.deviceClock.length>3||s.deviceClock.some(n=>!Number.isFinite(n)))))return false;
   if(s?.albumArc!==undefined&&!validAlbumArc(s.albumArc))return false;
   if(s?.weatherPacked!==undefined&&!validPackedWeather(s.weatherPacked))return false;

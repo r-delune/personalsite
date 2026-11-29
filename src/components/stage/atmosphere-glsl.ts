@@ -1,6 +1,7 @@
 /** Full-frame rain and soft atmospheric techniques share the existing compositor.
  * Two fixed depth layers; every drop is behind the disc, including mobile. */
 export const ATMOSPHERE_GLSL=/*glsl*/`
+uniform vec4 uTheme;
 uniform vec4 uModulation,uMusicDetail,uMusicScene;
 uniform vec4 uParticleState,uBackdrop,uAtmosphere;
 uniform float uPrivateStage;
@@ -33,7 +34,7 @@ vec3 atmospheric(vec2 uv,vec2 centre,float radius,float aspect,vec3 accent,vec3 
  vec3 c=mix(light,accent,.25)*rain*behind*(.4+.6*smoothstep(-1.,1.,d.x));
  c+=mix(light,accent,.45)*fog*.018*amount*behind;
  if(uPrivateStage>.5){
-  float technique=uAtmosphere.x,energy=uAtmosphere.y;
+  float technique=uTheme.x>1.5&&uTheme.x<2.5&&uTheme.y>.001?2.:uAtmosphere.x,energy=uAtmosphere.y;
   float cloud=fieldNoise(p*2.+vec2(clock*.016,0.));cloud=fieldNoise(p*3.+cloud*2.+vec2(0.,clock*.012));
   if(uSynth.w>.5){float shared=synthField(vec3(p*.65,.3),time,uModulation.y);c+=mix(accent,light,shared)*shared*.025*behind*uSynth.z;}
   float nebula=fieldNoise(p*1.5+vec2(cloud*1.5,clock*.01));
@@ -48,6 +49,7 @@ vec3 atmospheric(vec2 uv,vec2 centre,float radius,float aspect,vec3 accent,vec3 
   else c+=accent*pow(cloud,5.)*behind*.08;
   float hole=uAtmosphere.z;if(hole>.001){float angle=atan(d.y,d.x);float spiral=.5+.5*sin(angle*3.+r*17.-clock*.2+cloud*4.);c+=mix(accent,light,.25)*hole*(spiral*.022*exp(-r*2.)+.035*exp(-r*r*80.)*(.8+.2*energy));}
  }
+ if(uTheme.x>2.5&&uTheme.y>.001&&amount<.01){vec2 q=p*vec2(35.,4.);q.y+=time*.18;vec2 id=floor(q);float glow=exp(-length(fract(q)-.5)*14.);c+=vec3(.5,.3,.08)*glow*step(.9,fieldHash(id))*uTheme.y*.3;}
  return c;
 }
 `;

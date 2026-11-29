@@ -149,6 +149,8 @@ function makeUniforms(mobile: boolean, flow = false) {
     uEvolution:{value:new Vector4(1,0,0,0)},uEvolutionPhase:{value:new Vector3()},uEvolutionModes:{value:new Vector3()},uEvolutionTime:{value:0},uEvolutionCounts:{value:new Vector2(1,1)},uEvolutionOld:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNew:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNext:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},
     uBeauty:{value:new Vector4(1,.5,.1,0)},uBeautyBody:{value:0},
     uDevice: {value:new Vector4(0,0,0,0)},uDeviceRain:{value:new Vector4(1,1,1,0)},uDeviceEnabled:{value:0},
+    uStarDensity:{value:1},
+    uTheme:{value:new Vector4()},uColourMoment:{value:0},
     uSynth:{value:new Vector4()},uSynthParams:{value:new Vector4(2,.5,.04,0)},
     uModulation:{value:new Vector4()},uMusicDetail:{value:new Vector4()},uMusicScene:{value:new Vector4()},
     uPrivateStage:{value:0},uParticleState:{value:new Vector4()},uBackdrop:{value:new Vector4()},uAtmosphere:{value:new Vector4()},
@@ -281,6 +283,9 @@ vec2 earthGeography(vec3 ground) {
 `;
 
 const DEVICE_GLSL=/* glsl */ `
+uniform vec4 uTheme;
+uniform float uStarDensity;
+uniform float uColourMoment;
 uniform vec4 uModulation,uMusicDetail,uMusicScene;
 uniform vec4 uParticleState,uBackdrop,uAtmosphere;
 uniform float uPrivateStage;
@@ -603,6 +608,7 @@ void main(){
       alpha*=1.+paint.a*.35*(1.-excl);
     }
   } else if (kind < 3.5) {
+    if(kind<1.5)coverage*=1.-smoothstep(uStarDensity-.03,uStarDensity+.03,aSeed.z);
     // ---- dust in three parallax depths, orbiting the moon
     bool writing=uInscription.x>=0. && aInscription>=0. && aInscription<uInscription.w;
     vec4 glyph=vec4(0.);float form=0.;
@@ -996,6 +1002,7 @@ void main(){
   }
   float empty=max(deviceLevel(3.),uAtmosphere.z),points=deviceLevel(12.);
   if(kind<.5){alpha*=1.-empty;col=beautyTint(col,uBeautyBody);}else col=beautyTint(col,uBeauty.w);
+  if(uTheme.y>.001){col=mix(col,mix(uAccent,uAccent2,aSeed.x),uTheme.y*.7);if(kind>.5&&kind<3.5){if(uTheme.x<1.5)pos.y+=fract(aSeed.x+uTheme.z*.02)*uTheme.y*.18;else if(uTheme.x<2.5)size*=1.+.1*uTheme.y*sin(pos.x*3.+uTheme.z*.1);}}
   // Plan 40 C: the planet's own grains become the planet, breathing with the bass.
   // Plan 40 G3: soft focus during BEAUTY. Far dust grows larger and softer, like an out-of-focus lens.
   if(kind>.5&&kind<1.5){size*=1.+1.4*uBeauty.w;alpha*=1.-.45*uBeauty.w;}
@@ -1315,6 +1322,8 @@ void main(){
   float ringLine=exp(-pow((r-1.)/max(.007,px*2.),2.));
   atmo=mix(atmo,ringColour*ringLine*.65,empty)*(1.-.15*heavy);
   if(uSynth.w>.5){float pattern=synthField(vec3(d,n.z),uAtmosphere.w,uModulation.y);vec3 tone=mix(uAccent,uAccent2,pattern);tone.r+=uSynthParams.z*(pattern-.5)*.04;body=mix(body,body*.55+tone*(.035+.19*pattern)*(.35+.65*lam),uSynth.z);}
+  if(uColourMoment>.5)body=mix(body,body*.65+mix(uAccent,uAccent2,.4)*(.025+.15*lam),.4);
+  if(uTheme.y>.001)atmo+=uAccent*exp(-pow((r-1.03)/.1,2.))*.1*uTheme.y;
   body*=sceneVisibility(p);atmo*=sceneVisibility(p);
   body*=1.+.025*uModulation.w;
   vec3 col = (body * inside + atmo) * uDim;

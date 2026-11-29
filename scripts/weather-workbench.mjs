@@ -83,7 +83,7 @@ export function privateWeatherStory(row){
  {const end=row.duration??story.sections.at(-1).end,s=row.structure;
   const moments=[...(s?.hits??[]),...(s?.majors??[]).filter(m=>m.hit)].map(m=>[m.t,1,m.theme??0]).filter(m=>m[0]>0&&m[0]<end).sort((a,b)=>a[0]-b[0]).slice(0,64);
   if(moments.length)story.moments=moments;
-  const themes=[...(s?.majors??[]),...(s?.minors??[]),...(s?.hits??[])].filter(m=>m.theme).map(m=>[m.t,m.theme]).filter(m=>m[0]>=0&&m[0]<end).sort((a,b)=>a[0]-b[0]).slice(0,32);
+  const themes=[...(s?.majors??[]),...(s?.minors??[]),...(s?.hits??[])].filter(m=>m.theme).map(m=>s?.majors?.includes(m)&&!m.hit?[m.t,m.theme]:[m.t,m.theme,8]).filter(m=>m[0]>=0&&m[0]<end).sort((a,b)=>a[0]-b[0]).slice(0,32);
   if(themes.length)story.themes=themes;}
  const weather=weatherTimeline(row).map(entry=>({...entry,value:entry.value?{...entry.value,look:null}:null}));
  const faces=faceTimeline(cardPlacements(row.cards,row.majors,row.duration??row.media?.duration??story.sections.at(-1).end).filter(p=>p.active&&p.card.orchestration).sort((a,b)=>a.t-b.t).map(p=>({at:p.t,look:p.card.orchestration})));
@@ -92,10 +92,12 @@ export function privateWeatherStory(row){
  if(story.arc)delete story.arc.minorSources;
  if(row.albumArc){const {range,curve,entry,exit,opening,closing,rising}=row.albumArc;story.albumArc={range,curve,entry,exit,opening,closing,rising};}
  if(row.particlePlan)story.particleCues=row.particlePlan.cues;
+ if(row.deviceAudit)story.colourMoments=row.deviceAudit.flags.map(f=>f.beauty?1:f.peak?2:0);
  if(row.surfaceCues)story.surfaceCues=row.surfaceCues;
  if(row.musicCues)story.musicCues=row.musicCues;
  if(row.deviceRows){story.devices=row.deviceRows;story.deviceClock=row.deviceClock;story.deviceColours=row.deviceColours;story.evolution=row.evolution;}
  // [space, accent]; the rest of the world stays in authoring.
+ if(row.world)story.worldView=[row.world.camera,row.world.stars];
  if(row.world)story.world=[row.world.space,row.world.accent];if(Number.isFinite(row.albumIntensity))story.intensity=row.albumIntensity;
  const compact=JSON.parse(JSON.stringify(story,(_key,value)=>typeof value==='number'?Math.round(value*1000)/1000:value));
  if(row.deviceClock)compact.deviceClock=row.deviceClock.map(n=>Math.round(n*1e8)/1e8);

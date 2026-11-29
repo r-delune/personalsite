@@ -283,3 +283,10 @@ Newest first. Each entry records the decision, who made it and why. Changing a *
 | D-159 | 2026-11-29 | Preserve legacy face IDs while softening their patterns and replacing the digital grid with blurred compression noise; seed eight reusable surface layers per section. | Plan 45 A/B | Main layers avoid adjacent repeats and elapsed-time overuse; presets and seeds stay private authoring data. Planet and background share the field. |
 | D-160 | 2026-11-29 | Use one quarter-resolution ping-pong history pair for feedback/trails, reset across seeks, seed changes and resize. Cap Vũ desktop render density to 0.65 DPR with a 0.4 point-draw ceiling. | Plans 44 cost gate and 45 B/C | Feedback adds one small draw only when selected. Classic public playback keeps its existing resolution; final GPU probes determine acceptance. |
 | D-161 | 2026-11-29 | Leave publicVisuals at classic; expose an opt-in seeded public subset with session-only reroll. | Plan 45 D | Public subset excludes Vũ themes, void, embers, rising, wall of noise and off-planet scenes. Surface lab and preset writes are local/dev only and same-origin JSON protected. |
+
+## Theme signatures and navigation (29 November 2026)
+
+| ID | Date | Decision | Basis | Consequence |
+| --- | --- | --- | --- | --- |
+| D-162 | 2026-11-29 | Cap album handover blend at 15%, world accent at 10% and warmth at 3% during BEAUTY/PEAK; apply a 40% final surface colour contribution. | Plan 42 A | Colour moments survive independent surface/world channels. Theme colours are applied after these caps. |
+| D-163 | 2026-11-29 | Keep all three private themes in THEME_SIGNATURES; section marks hold to section end, HIT/minor marks last eight seconds and the latest theme wins. | Plan 42 B | Ember red/orange, shared aurora curtains and gold rain/motes are reusable across tracks. No public theme data. |

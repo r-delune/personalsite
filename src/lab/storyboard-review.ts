@@ -1,3 +1,4 @@
+import {THEME_SIGNATURES} from '../components/stage/themes';
 import {PARTICLE_STATES} from '../components/stage/particle-states';
 import {initStage,type StageController} from '../components/stage/runtime';
 import {bindPlayback,registerDevMedia,playTrack,pause,toggle,$player,type MediaItem} from '../lib/player';
@@ -116,3 +117,5 @@ void main().catch(fail);
 const busPanel=document.createElement('details');busPanel.innerHTML='<summary>Music modulation</summary>';const meters=new Map<string,HTMLMeterElement>();
 for(const key of ['kick','bass','hats','pads','lead','bright','energy','depth']){const label=document.createElement('label');label.textContent=key;const meter=document.createElement('meter');meter.min=0;meter.max=1;label.append(meter);busPanel.append(label);meters.set(key,meter);}document.getElementById('locator-timing')?.after(busPanel);
 let lastBus=0;document.addEventListener('stage:locator-frame',event=>{if(performance.now()-lastBus<250)return;lastBus=performance.now();const bus=(event as CustomEvent).detail.modulation;if(bus)for(const [key,meter]of meters)meter.value=bus[key]??0;});
+
+const themeLegend=document.createElement('p');themeLegend.textContent=THEME_SIGNATURES.map(t=>`THEME${t.id}: ${t.name}`).join(' · ');document.getElementById('review-warnings')?.after(themeLegend);

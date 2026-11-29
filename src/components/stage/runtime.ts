@@ -1,3 +1,4 @@
+import {THEME_SIGNATURES,themeAt} from './themes.ts';
 import {surfaceRecipe,publicVisualCue,validSurfaceRecipe,type SurfaceRecipe} from './surface-synth.ts';
 import {prepareModulation,modulationAt,createModulationBus,type ModulationPlan} from './modulation.ts';
 import {particleStateAt,createParticleFrame} from './particle-states.ts';
@@ -214,6 +215,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const composition:CompositionInput={arc:arcFrame,persistent:{authoredPalette:null,fixedCamera:false,cx:0,cy:0,radius:1},phases:{spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0},transients:{textCalm:0,hit:createHitFrame(),hitPresence:0,reduced:false,rippleStrength:0,rippleAngle:0,sparkleBase:params.sparkle,surfaceLight:0},director:createDirectorContribution()};
   const nativePhases={spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0};
   let surfacePreview:SurfaceRecipe|null=null,publicReroll=0,publicCueItem='',publicCueIndex=-1,publicCueRoll=-1,publicCueCache=publicVisualCue('',0);
+  const themeFrame={id:0,amount:0};
   const modulationBus=createModulationBus();let modulationPlan:ModulationPlan|null=null;
   let motionTimeline:MotionTimeline|null=null;
   let outgoingPlanVersion=0, outgoingTime=0, renderedTime=0;
@@ -303,6 +305,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
   const smooth = new VisualSmoother();
   const { Color, SRGBColorSpace } = await import("three");
+  const themeColours=THEME_SIGNATURES.map(t=>t.palette.map(c=>new Color(c)));
   const fixedPalette = [new Color(PALETTE.accent),new Color(PALETTE.accent2)];
   // Plan 40 H: each track's colour world sets the space behind the planet and the particle accent.
   const defaultSpace=new Color(PALETTE.bg),spaceTarget=new Color(PALETTE.bg),worldAccent=new Color(PALETTE.accent);let worldStory:unknown=null;
@@ -412,7 +415,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const layers=await pendingLayers;
     if (destroyed || request !== storyRequest) return;
     instrumentLayers=layers;
-    if(bridge.getSnapshot().positionSec>0)requestHandoff();
+    if(bridge.getSnapshot().positionSec>0){if(data?.albumArc)handoff.cut();else requestHandoff();}
     layerEnvelopes.seek(bridge.getSnapshot().positionSec);
     story = data;
     const desiredDpr=story?.particleCues&&!mobile?Math.min(baseDpr,.65):governor.dpr(baseDpr);if(desiredDpr!==dpr){dpr=desiredDpr;built.setSize(width,height,dpr);}
@@ -909,13 +912,14 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(sectionLook){const colours=sectionLookColours[sectionLook.index];for(let i=0;i<2;i++)storyPalette[i].copy(colours.previous[i]).lerp(colours.current[i],sectionLook.paletteBlend);}
     u.uAccent.value.copy(fixedPalette[0]).lerp(storyPalette[0], tint);
     u.uAccent2.value.copy(fixedPalette[1]).lerp(storyPalette[1], tint);
-    if(story?.albumArc&&sectionLook){for(let i=0;i<2;i++){storyPalette[i].lerp(albumEntryColours[i],albumBoundary.opening).lerp(albumExitColours[i],albumBoundary.closing);albumMixColours[i].copy(storyPalette[i]);}storyPalette[0].lerp(albumMixColours[1],Math.max(0,-albumVars.warmth)*.2);storyPalette[1].lerp(albumMixColours[0],Math.max(0,albumVars.warmth)*.2);}
+    const colourMoment=story?.colourMoments?.[sectionLook?.index??0]??0;
+    if(story?.albumArc&&sectionLook){const cap=colourMoment?.15:1;for(let i=0;i<2;i++){storyPalette[i].lerp(albumEntryColours[i],albumBoundary.opening*cap).lerp(albumExitColours[i],albumBoundary.closing*cap);albumMixColours[i].copy(storyPalette[i]);}storyPalette[0].lerp(albumMixColours[1],Math.max(0,-albumVars.warmth)*(colourMoment?.03:.2));storyPalette[1].lerp(albumMixColours[0],Math.max(0,albumVars.warmth)*(colourMoment?.03:.2));}
     if(sectionLook){u.uAccent.value.copy(storyPalette[0]);u.uAccent2.value.copy(storyPalette[1]);for(let i=0;i<4;i++)particlePalette[i].copy(storyPalette[Math.floor(i/2)]);}
     {const world=storyMode&&story?.world&&storyItem===snap.itemId?story.world:null;
      if(world&&worldStory!==story){worldStory=story;spaceTarget.set(world[0]);worldAccent.set(world[1]);}else if(!world){worldStory=null;spaceTarget.copy(defaultSpace);}
-     if(world&&sectionLook)particlePalette[3].lerp(worldAccent,.6);
+     if(world&&sectionLook)particlePalette[3].lerp(worldAccent,colourMoment?.1:.6);
      const k=reconstruct||reduced()?1:Math.min(1,dt/1.2);u.uSpace.value.lerp(spaceTarget,k);}
-    if(mood) {
+    if(mood&&!colourMoment) {
       const nudge=story?.sections[directorFrame.section]?.surface?.[0]?0:chapterPaletteStep(story?.chapterStarts,snap.positionSec);
       const firstWarm=storyPalette[0].r-storyPalette[0].b>storyPalette[1].r-storyPalette[1].b;
       const warm=storyPalette[firstWarm?0:1];
@@ -1319,7 +1323,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   }
   function currentDeviceLevel(id:number){const f=renderU.uDevice.value;return (f.x===id?f.y:0)+(f.z===id?f.w:0);}
   function applyDevices(){
-    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uSynth.value.w=0;renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);renderU.uDevice.value.set(0,0,0,0);renderU.uBeauty.value.w=0;renderU.uBeautyBody.value=0;renderU.uEvolution.value.set(1,0,0,0);renderU.uDeviceRain.value.set(1,1,1,0);return;}
+    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uStarDensity.value=1;renderU.uSynth.value.w=0;renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);renderU.uDevice.value.set(0,0,0,0);renderU.uBeauty.value.w=0;renderU.uBeautyBody.value=0;renderU.uEvolution.value.set(1,0,0,0);renderU.uDeviceRain.value.set(1,1,1,0);return;}
     const f=deviceFrame,config=devicePlan![f.index],fromFlags=config.previous[5]??0,toFlags=config.row[5]??0;renderU.uDevice.value.set(f.from,f.fromGain*(f.from===2?wetDeviceGain(albumVars.wetness,!!(fromFlags&1),!!(fromFlags&2)):1),f.to,f.toGain*(f.to===2?wetDeviceGain(albumVars.wetness,!!(toFlags&1),!!(toFlags&2)):1));
     // The plan can outlive its story for a frame while tracks change; skip rather than throw.
     if(evolutionPlan&&story?.devices){const e=evolutionFrame,cols=sectionLookColours[e.index],next=sectionLookColours[Math.min(sectionLookColours.length-1,e.index+1)],last=e.index===evolutionPlan.length-1;for(let i=0;i<2;i++){renderU.uEvolutionOld.value[i].copy(e.index===0&&story?.albumArc?albumEntryColours[i]:cols.previous[i]);renderU.uEvolutionNew.value[i].copy(cols.current[i]);if(last&&story?.albumArc)renderU.uEvolutionNew.value[i].lerp(albumExitColours[i],albumBoundary.closing);renderU.uEvolutionNext.value[i].copy(last&&story?.evolution?evolutionExit[i]:next.current[i]);}renderU.uEvolution.value.set(e.progress,e.drift,e.source,0);renderU.uEvolutionPhase.value.set(e.oldPhase,e.phase,e.nextPhase);renderU.uEvolutionTime.value=e.time;const rows=story!.devices!;renderU.uEvolutionModes.value.set(e.index===0?(story!.evolution?.m?.[0]??rows[0][4]):rows[e.index-1][4],rows[e.index][4],last?(story!.evolution?.m?.[1]??rows[e.index][4]):rows[e.index+1][4]);}
@@ -1359,6 +1363,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       renderU.uDevice.value.set(f.from===3||f.from===12?0:f.from,f.fromGain,f.to===3||f.to===12?0:f.to,f.toGain);
     }else{renderU.uSynth.value.w=0;renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);}
     if(story?.particleCues){renderU.uOutflow.value[0].x=0;renderU.uOutflowB.value[0].x=0;}
+    if(story?.worldView){renderU.uRadius.value*=story.worldView[0];renderU.uStarDensity.value=story.worldView[1];}else renderU.uStarDensity.value=1;
     const oldSign=(f.index-1)%2===0?-1:1,newSign=f.index%2===0?-1:1,variation=oldSign+(newSign-oldSign)*f.blend;renderU.uRimGain.value*=1+variation*.06;renderU.uAtmoThick.value*=1+variation*.08;
   }
   function applyAlbumLight(){
@@ -1399,6 +1404,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }
     commitControls(dt);applyDevices();applyAlbumLight();
     const snap=bridge.getSnapshot();
+    const moment=story?.colourMoments?.[sectionLookFrame.index]??0;renderU.uColourMoment.value=moment?1:0;
+    themeAt(story?.albumArc?story.themes:undefined,story?.sections??[],snap.positionSec,themeFrame);
+    renderU.uTheme.value.set(themeFrame.id,reduced()?0:themeFrame.amount,reduced()?0:snap.positionSec,story?.intensity??1);
+    if(themeFrame.id&&themeFrame.amount){const signature=THEME_SIGNATURES[themeFrame.id-1],colours=themeColours[themeFrame.id-1],amount=signature.mix*themeFrame.amount;renderU.uAccent.value.lerp(colours[0],amount);renderU.uAccent2.value.lerp(colours[1],amount);for(let i=0;i<4;i++)renderU.uParticlePalette.value[i].lerp(colours[Math.floor(i/2)],amount);renderU.uColourMoment.value=1;}
     if(host?.dataset.publicVisuals==='shuffle'&&!story?.albumArc&&isListeningSurface(snap.ui,snap.route)&&snap.itemId){
       const index=story?storyboardAt(story,snap.positionSec).section:Math.floor(snap.positionSec/45);if(snap.itemId!==publicCueItem||index!==publicCueIndex||publicReroll!==publicCueRoll){publicCueItem=snap.itemId;publicCueIndex=index;publicCueRoll=publicReroll;publicCueCache=publicVisualCue(snap.itemId,index,publicReroll);}const cue=publicCueCache,r=cue.surface;
       renderU.uSynth.value.set(r[0],r[1],r[5],1);renderU.uSynthParams.value.set(r[2],r[3],r[4],0);renderU.uParticleState.value.set(cue.state,cue.state,1,6);renderU.uBackdrop.value.set(cue.rain,.1,0,reduced()?1:0);
@@ -1579,7 +1588,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     bridge.subscribe("phase", () => {journal?.event(JUMP_EVENTS.phase);if(options.contained)handoff.cut();else requestHandoff();if(reduced())renderNow();schedule();}),
     bridge.subscribe("seek", (s) => {
       journal?.event(JUMP_EVENTS.seek);
-      if(options.contained)handoff.cut();else requestHandoff();
+      if(options.contained||story?.albumArc)handoff.cut();else requestHandoff();
       reconstruct=true;
       seekLookSection=story?storyboardAt(story,s.positionSec).section:-1;
       cameraTransition=-1;
