@@ -505,7 +505,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const requestedQuality=Number(query.get("quality"));
   const fixedQuality=import.meta.env.DEV&&query.has("quality")&&[1,.75,.5,.25,.125].includes(requestedQuality)?requestedQuality:null;
   if(fixedQuality!==null)governor.quality=fixedQuality;
-  const inscriptions=createInscriptionPlayer(bridge,u,mobile);
+  const inscriptions=createInscriptionPlayer(bridge,u,mobile,host);
   const inscriptionsEnabled=!(import.meta.env.DEV&&query.get("inscriptions")==="0");
   const env = new PhaseEnvelopes(params.idleColour);
   const presence = new PlayingPresence();

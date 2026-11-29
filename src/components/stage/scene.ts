@@ -53,6 +53,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uInscription: { value: new Vector4(-1,2.2,3,0) },
     uInscriptionRect: { value: new Vector4(0,0,0,0) },
     uInscriptionFade: { value: 1 },
+    uInscriptionTravel: { value: new Vector2(0,1) },
     uAspect: { value: 1 },
     uViewport: { value: new Vector2(1, 1) },
     uDpr: { value: 1 },
@@ -312,6 +313,7 @@ attribute float aInscription;
 uniform sampler2D uInscriptionTargets;
 uniform vec4 uInscription, uInscriptionRect;
 uniform float uInscriptionFade;
+uniform vec2 uInscriptionTravel;
 attribute vec4 aSeed; // x,y,z random; w kind: 0 surface, 1/2/3 dust depth, 4 ring
 uniform vec2 uParallax;
 uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,
@@ -941,11 +943,11 @@ void main(){
       vec2 target=vec2((css.x/uViewport.x*2.-1.)*uAspect,1.-css.y/uViewport.y*2.);
       target+=vec2(sin(uInscription.x*1.3+aSeed.x*17.),cos(uInscription.x*1.1+aSeed.y*17.))*.6*2./uViewport.y;
       pos=target;
-      float safe=1.-smoothstep(0.,.3,exclusion(toCss(pos)));
+      float safe=mix(1.-smoothstep(0.,.3,exclusion(toCss(pos))),1.,smoothstep(.1,.5,uInscriptionTravel.x));
       // No blur/halo while formed: preserve sharp counters and letter edges.
-      alpha=.28*glyph.w*safe;
+      alpha=.7*glyph.w*safe*uInscriptionTravel.y;
       col=mix(uAccent,uMoon,.4)*.9;
-      size=mix(1.1,1.,uMobile);soft=0.;glow=0.;
+      size=mix(1.1,1.,uMobile)*mix(1.,.8,uInscriptionTravel.x);soft=.1*uInscriptionTravel.x;glow=0.;
       }
     }
   } else {
@@ -974,9 +976,10 @@ void main(){
     col *= mix(1., .72, excl);
     size = .9 + aSeed.z * .9;
   }
-  if(uDeviceEnabled>.5){if(kind<.5)col*=.9+.2*stableColourSeed();else col=evolveParticle(col,(pos-uCenter)/max(.001,uRadius));}
+  bool textOwned=kind>.5&&kind<3.5&&uInscription.x>=0.&&aInscription>=0.&&aInscription<uInscription.w;
+  if(!textOwned&&uDeviceEnabled>.5){if(kind<.5)col*=.9+.2*stableColourSeed();else col=evolveParticle(col,(pos-uCenter)/max(.001,uRadius));}
   if(uPrivateStage>.5&&kind<.5){pos=uCenter+(pos-uCenter)*(1.+uModulation.y*.004);alpha*=sceneVisibility(pos);col*=1.+uModulation.w*.04;}
-  if(uPrivateStage>.5&&kind>.5&&kind<3.5){
+  if(!textOwned&&uPrivateStage>.5&&kind>.5&&kind<3.5){
     vec2 targetA=pos,targetB=pos;float gainA=1.,gainB=1.;
     for(int j=0;j<2;j++){
       float state=j==0?uParticleState.x:uParticleState.y;
@@ -1004,12 +1007,12 @@ void main(){
   }
   float empty=max(deviceLevel(3.),uAtmosphere.z),points=deviceLevel(12.);
   if(kind<.5){alpha*=1.-empty;col=beautyTint(col,uBeautyBody);}else col=beautyTint(col,uBeauty.w);
-  if(uTheme.y>.001){col=mix(col,mix(uAccent,uAccent2,aSeed.x),uTheme.y*.7);if(kind>.5&&kind<3.5){if(uTheme.x<1.5)pos.y+=fract(aSeed.x+uTheme.z*.02)*uTheme.y*.18;else if(uTheme.x<2.5)size*=1.+.1*uTheme.y*sin(pos.x*3.+uTheme.z*.1);}}
+  if(!textOwned&&uTheme.y>.001){col=mix(col,mix(uAccent,uAccent2,aSeed.x),uTheme.y*.7);if(kind>.5&&kind<3.5){if(uTheme.x<1.5)pos.y+=fract(aSeed.x+uTheme.z*.02)*uTheme.y*.18;else if(uTheme.x<2.5)size*=1.+.1*uTheme.y*sin(pos.x*3.+uTheme.z*.1);}}
   // Plan 40 C: the planet's own grains become the planet, breathing with the bass.
   // Plan 40 G3: soft focus during BEAUTY. Far dust grows larger and softer, like an out-of-focus lens.
-  if(kind>.5&&kind<1.5){size*=1.+1.4*uFocus;alpha*=1.-.45*uFocus;}
+  if(!textOwned&&kind>.5&&kind<1.5){size*=1.+1.4*uFocus;alpha*=1.-.45*uFocus;}
   if(kind<.5&&points>.001){alpha=max(alpha*(1.+1.8*points),.5*points);col=mix(col,max(col,uAccent2*1.1),.6*points);size*=1.+.45*points;pos=uCenter+(pos-uCenter)*(1.+points*(.015+.03*uBands.x)*sin(uLifeTime*1.7+aSeed.x*6.2831853));}
-  if(kind>.5&&kind<3.5){pos=uCenter+(pos-uCenter)*(1.-empty*.12*fract(uRainClock*.08+aSeed.x));coverage*=mix(1.,smoothstep(.99,1.035,length((pos-uCenter)/max(.001,uRadius))),empty);}
+  if(!textOwned&&kind>.5&&kind<3.5){pos=uCenter+(pos-uCenter)*(1.-empty*.12*fract(uRainClock*.08+aSeed.x));coverage*=mix(1.,smoothstep(.99,1.035,length((pos-uCenter)/max(.001,uRadius))),empty);}
   if(uQualityFade.w>.5 && aOrder>uQualityFade.x && aOrder<=uQualityFade.y)coverage*=uQualityFade.z;
   alpha=min(1.,alpha*uDim*mix(.8,1.,uCalm))*coverage*uPathFade;
   size*=sqrt(max(0.,coverage));
