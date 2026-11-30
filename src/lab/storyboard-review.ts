@@ -6,6 +6,7 @@ import {stageWriter} from '../lib/stage-bridge';
 import {watchAlbum,watchHandovers,stopAlbumWatch} from '../lib/album-watch';
 import {chooseReviewTrack,reviewSectionAt} from './storyboard-review-model.mjs';
 import {bindLocatorTiming} from './locator-timing';
+import {bindListeningNotes} from './listening-notes';
 import {LINE_PRESETS,RAIN_PRESETS} from '../components/stage/weather';
 interface Card {anchor:{locator?:string;fallbackT:number;orphaned?:boolean};note:string;status:string;source:string;progression?:{id:string;stage:number;role:string;override?:number|string};[key:string]:any}
 interface Section {particles?:number;hints?:{word:string;source:string}[];start:number;end:number;locatorAt:number;label:string;badges:string[];stage:number;role:string;cycle:number;family:string;device:string;camera:string;colourMode:string;cardIndex:number|null}
@@ -19,6 +20,7 @@ const time=(t:number)=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(
 // Exact locator time for matching against Ableton: seconds, plus bar.beat at the set's tempo (4/4 from the start).
 const exact=(t:number,bpm?:number|null)=>{const beats=bpm?t*bpm/60:null;return `${t.toFixed(2)} s`+(beats==null?'':` · bar ${Math.floor(beats/4)+1}.${Math.floor(beats%4)+1}`);};
 const fail=(error:unknown)=>{feedback.textContent=error instanceof Error?error.message:String(error);};
+let listening:{render:()=>void;start:()=>void}|null=null;
 const token=fetch('/__local-tracks/worksheet').then(async r=>{if(!r.ok)throw Error('Local authoring is unavailable');return(await r.json()).token as string;});
 async function request(input:Record<string,unknown>,weather=false){
  const response=await fetch(weather?'/__lab/weather-workbench':'/__local-tracks/storyboard',{method:'POST',headers:{'Content-Type':'application/json',...(!weather?{'X-Studio-Token':await token}:{})},body:JSON.stringify({album:'vu',...input})});
@@ -30,7 +32,7 @@ function queuePatch(track:ReviewTrack,index:number,patch:Record<string,unknown>)
 function flushNote(){clearTimeout(noteTimer);if(!pending)return writes.catch(error=>{if(pending)throw error;});const p=pending;pending=null;return queuePatch(p.track,p.index,{note:p.value}).catch(error=>{if(!pending)pending=p;throw error;});}
 function activeCard(){if(!selected)return null;const i=selected.sections[sectionIndex]?.cardIndex;return i==null?null:{index:i,card:selected.cards[i]};}
 function renderCard(){
- const t=selected,s=t?.sections[sectionIndex],found=activeCard();if(!t||!s)return;
+ const t=selected,s=t?.sections[sectionIndex],found=activeCard();listening?.render();if(!t||!s)return;
  byId('section-title').textContent=s.label;byId('section-time').textContent=`${time(s.start)} — ${time(s.end)} · locator at ${exact(s.locatorAt,t.bpm)}`;
  byId('section-role').textContent=s.badges.includes('drop')?`Drop ${Math.max(1,s.cycle)} · ${s.label.replace(/\bDROP\b/g,'').trim()} · ${s.family}`:s.role==='break'?`Break ${Math.max(1,s.cycle)} · ${s.family}`:`${t.settings.progression} · ${s.role==='stage'?`Stage ${s.stage}`:s.role.charAt(0).toUpperCase()+s.role.slice(1)}${s.badges.length?' · '+s.badges.map(x=>x.toUpperCase()).join(' / '):''}`;
  note.disabled=!found;override.disabled=!found||found.card.status!=='draft'||found.card.source!=='progression';
@@ -101,7 +103,7 @@ for(const [id,watch] of [['watch-album',watchAlbum],['watch-handovers',watchHand
 byId('dismiss-hint').onclick=()=>{byId('review-hint').hidden=true;try{localStorage.setItem('vu-review-hint','dismissed');}catch{}};
 document.addEventListener('keydown',event=>{if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||(event.target as Element).closest('input,textarea,select,[contenteditable=true],dialog[open]'))return;if(!selected)return;
  if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.code)||event.key.toLowerCase()==='n')event.stopImmediatePropagation();
- if(event.code==='Space'){event.preventDefault();event.stopImmediatePropagation();byId('review-play').click();}else if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();void selectSection(sectionIndex+(event.key==='ArrowRight'?1:-1),true).catch(fail);}else if(['ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();const eligible=tracks.filter(t=>!t.missing&&!t.short),i=eligible.indexOf(selected),next=eligible[Math.max(0,Math.min(eligible.length-1,i+(event.key==='ArrowDown'?1:-1)))];if(next)void selectTrack(next.id).catch(fail);}else if(event.key.toLowerCase()==='n'){event.preventDefault();note.focus();}} ,true);
+ if(event.code==='Space'){event.preventDefault();event.stopImmediatePropagation();byId('review-play').click();}else if(['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();void selectSection(sectionIndex+(event.key==='ArrowRight'?1:-1),true).catch(fail);}else if(['ArrowUp','ArrowDown'].includes(event.key)){event.preventDefault();const eligible=tracks.filter(t=>!t.missing&&!t.short),i=eligible.indexOf(selected),next=eligible[Math.max(0,Math.min(eligible.length-1,i+(event.key==='ArrowDown'?1:-1)))];if(next)void selectTrack(next.id).catch(fail);}else if(event.key.toLowerCase()==='n'){event.preventDefault();listening?.start();}} ,true);
 const unsubscribe=$player.subscribe(state=>{byId('review-play').textContent=selected&&state.id===selected.media.id&&state.playing?'Pause':'Play';const playingTrack=tracks.find(t=>t.media.id===state.id);if(state.playing&&playingTrack&&playingTrack!==selected){selected=playingTrack;sectionIndex=0;renderTrack();const url=new URL(location.href);url.searchParams.set('track',selected.id);history.replaceState({},'',url);}
  if(!selected||state.id!==selected.media.id)return;byId('review-clock').textContent=`${time(state.time)} / ${time(selected.duration)}`;byId('review-playhead').style.left=`${Math.max(0,Math.min(100,state.time/selected.duration*100))}%`;const i=reviewSectionAt(selected.sections,state.time);// While a note is being written, the card stays put so the words land on the section they are about.
  if(state.playing&&i!==sectionIndex&&document.activeElement!==note&&!pending)void selectSection(i).catch(fail);});
@@ -110,7 +112,7 @@ async function main(){
  bindPlayback();tracks.forEach(t=>registerDevMedia(t.media));stageWriter.ui('storyboard');stageWriter.route('storyboard-0');controller=await initStage({host:byId('stage'),contained:true});controller?.reviewLook(true);controller?.playWeatherLooks(true);byId('picture-loading').hidden=!!controller;
  let remembered='';try{remembered=localStorage.getItem('vu-review-track')??'';byId('review-hint').hidden=localStorage.getItem('vu-review-hint')==='dismissed';}catch{}
  const initial=chooseReviewTrack(tracks,new URLSearchParams(location.search).get('track'),remembered);if(initial)await selectTrack(initial);else{byId<HTMLButtonElement>('review-play').disabled=true;feedback.textContent='No complete render is available. Choose a flagged recording explicitly to inspect it.';}
- void refreshScan().catch(()=>{byId('update-checked').textContent='Scan unavailable; use Update from Ableton to retry.';});bindLocatorTiming();byId('review').dataset.ready='1';Object.assign(window,{__review:{controller,writer:stageWriter,player:$player,tracks,state:()=>({id:selected?.id,section:sectionIndex}),selectTrack,selectSection,flushNote}});
+ void refreshScan().catch(()=>{byId('update-checked').textContent='Scan unavailable; use Update from Ableton to retry.';});listening=bindListeningNotes({selected:()=>selected as any,sectionIndex:()=>sectionIndex,token,fail});listening.render();bindLocatorTiming();byId('review').dataset.ready='1';Object.assign(window,{__review:{controller,writer:stageWriter,player:$player,tracks,state:()=>({id:selected?.id,section:sectionIndex}),selectTrack,selectSection,flushNote}});
 }
 void main().catch(fail);
 
