@@ -1,6 +1,6 @@
 # Codex plan 50: v1 cleanup (no new features)
 
-_Written by Claude, 2026-11-30. Runs after v1 is deployed and tagged. Report: `CODEX-CLEANUP.md`._
+_Written by Claude, 2026-11-30. Runs after v1 is deployed and tagged, and after plan 51 (which deletes the public shuffle). Report: `CODEX-CLEANUP.md`._
 
 ## Why
 
@@ -58,7 +58,7 @@ On a clean Linux checkout, 15 test files fail: sharp, scipy, fixture paths, loca
 2. **One transition path.** `requestHandoff()` / `PathHandoff` is the only cross-track and cross-state path. Remove any remaining blend, snapshot or soft-choice leftovers (`soft-choice.ts` and its test, if unused), and their probes and scripts.
 3. **One title path.** Particle title (name only, focus mode) plus the DOM captions. Remove unused caption variants, phases and CSS (e.g. `data-inscription-phase` rules that no longer apply).
 4. **Dev-only code out of the public bundle.** Move director previews, surface/atmosphere/backdrop previews, particle previews, `inspect`, probes and readbacks into a `stage/dev/` module loaded with a dynamic `import()` only when `import.meta.env.DEV`. Target: public runtime chunk under 500 KB raw. Report before and after (raw and gzip).
-5. **Split `runtime.ts`** by responsibility, without changing behaviour: `camera-drive.ts`, `handoff.ts`, `public-shuffle.ts`, `vu-director.ts`, `inscriptions` (already separate), `exclusions.ts`, `dev/`. `runtime.ts` stays as the wiring: no file over 40 KB.
+5. **Split `runtime.ts`** by responsibility, without changing behaviour: `camera-drive.ts`, `handoff.ts`, `vu-director.ts`, `inscriptions` (already separate), `exclusions.ts`, `dev/`. `runtime.ts` stays as the wiring: no file over 40 KB.
 
 ## Part E. Labs and scripts
 

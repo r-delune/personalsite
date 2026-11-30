@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Worlds demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE quiet, nocturnal, a listening room
+   IDEA a planetarium projector: one globe in the middle, the sky around it changes world
+   PICTURE the full-screen live canvas, the globe centred, particles moving with noise
+   COLOUR black sky, each world brings its own two tones
+   TYPE Geist light, small, lower-left column like the site */
+:root{color-scheme:dark;--ink:#e9ebee;--dim:#8b9099;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:15px/1.5 Geist,system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.panel{position:fixed;left:max(24px,env(safe-area-inset-left));bottom:max(24px,env(safe-area-inset-bottom));width:min(360px,calc(100vw - 48px));display:grid;gap:12px}
+h1{margin:0;font-weight:400;font-size:clamp(26px,3vw,34px);line-height:1.05;letter-spacing:.01em}
+.desc{margin:0;color:var(--dim);font-size:14px;max-width:34ch;min-height:3em}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+button,.file{font:inherit;font-size:14px;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 15px;cursor:pointer;transition:background .2s,border-color .2s}
+button:hover,.file:hover{background:rgba(255,255,255,.09)}
+button:focus-visible,.file:focus-within{outline:1px solid var(--ink);outline-offset:2px}
+.tabs button[aria-pressed=true]{background:var(--ink);color:#000;border-color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sig{border-color:var(--accent,#fff)}
+.file{display:inline-flex;align-items:center}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.meter{height:2px;background:var(--line);position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--ink);width:0}
+.small{font-size:13px;color:var(--dim);margin:0}
+.tune{display:grid;gap:6px}.tune label{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:13px;color:var(--dim)}
+.tune output{color:var(--ink);font-variant-numeric:tabular-nums}.tune input{grid-column:1/-1;width:100%;accent-color:var(--accent,#fff);height:22px;margin:0}
+.hint{position:fixed;top:20px;right:24px;font-size:13px;color:var(--dim);text-align:right}
+@media(max-width:600px){.panel{bottom:16px}.desc{min-height:0}.hint{display:none}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Animated world around a centred globe"></canvas>
+<p class="hint">Keys 1 to 5 switch world. Space plays the signature moment.</p>
+<div class="panel">
+  <h1 id="name">Drift</h1>
+  <p class="desc" id="desc"></p>
+  <div class="tabs" id="tabs" role="group" aria-label="Worlds"></div>
+  <div class="row">
+    <button class="sig" id="sig">Play the signature moment</button>
+    <label class="file">Use a track<input id="file" type="file" accept="audio/*"></label>
+  </div>
+  <div class="tune">
+    <label>Density <output id="o-dens">1.0</output><input id="dens" type="range" min="0.2" max="2.5" step="0.05" value="1"></label>
+    <label>Size <output id="o-size">1.0</output><input id="size" type="range" min="0.4" max="3" step="0.05" value="1"></label>
+    <label>Colour spread <output id="o-spread">0.6</output><input id="spread" type="range" min="0" max="1" step="0.05" value="0.6"></label>
+  </div>
+  <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+  <p class="small" id="src">Driven by a simulated song at 104 bpm. Signature moments also fire on their own at the loudest point.</p>
+</div>
+<script>
+{
+const WORLDS=[
+ {id:'drift',name:'Drift',desc:'The calm default. Stars, a slow curl current and soft clouds turning on the face. Its moment: grains lift off the limb and rise.',
+  bg:[0,0,0],a:[150,170,255],b:[255,170,120],c:[90,70,170],face:[[14,16,30],[90,100,150],[180,150,140]],stars:1,bokeh:.6,diff:.25,scale:2.2,warp:.9,crack:0,gloss:0},
+ {id:'rain',name:'Rain',desc:'Two layers of rain behind and in front of the planet, with wind gusts. A dark wet face with glints. Its moment: a downpour sweeps across, then clears.',
+  bg:[2,5,6],a:[150,230,200],b:[120,170,255],c:[60,110,140],face:[[6,14,14],[40,80,80],[120,170,160]],stars:.35,bokeh:.3,diff:.15,scale:2.8,warp:.6,crack:0,gloss:.8},
+ {id:'storm',name:'Storm',desc:'Turbulent debris streams past and parts around the globe. Lightning far behind it. Bands churn on the face. Its moment: lightning builds and the stream speeds up.',
+  bg:[2,2,6],a:[190,200,255],b:[255,240,210],c:[110,90,170],face:[[10,10,20],[70,70,110],[190,180,200]],stars:.5,bokeh:.2,diff:1.1,scale:1.6,warp:1.6,crack:0,gloss:0},
+ {id:'ocean',name:'Ocean',desc:'No stars. A field of grains below the globe moves like a slow swell. The face is deep and glassy. Its moment: the swell rises around the planet, then falls.',
+  bg:[0,1,4],a:[90,170,255],b:[160,240,255],c:[30,70,160],face:[[2,8,20],[20,60,110],[110,170,210]],stars:0,bokeh:.15,diff:.1,scale:1.3,warp:.5,crack:0,gloss:1},
+ {id:'ember',name:'Ember',desc:'Sparks rise from below and fade to ash. The face glows through warm cracks. Its moment: sparks burst outward on the drop, then ash drifts down.',
+  bg:[4,1,0],a:[255,150,60],b:[255,220,140],c:[200,60,40],face:[[12,6,4],[60,24,12],[140,70,40]],stars:.25,bokeh:.35,diff:.3,scale:2.6,warp:1.1,crack:1,gloss:0}
+];
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let W=0,H=0,DPR=1,R=100,CX=0,CY=0;
+const small=()=>Math.min(innerWidth,innerHeight)<700;
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);R=Math.min(W,H)*.27;CX=W/2;CY=H*.46;}
+addEventListener('resize',resize);resize();
+
+// ---- noise
+const P=new Uint8Array(512);{const p=[...Array(256).keys()];let s=7;for(let i=255;i>0;i--){s=(s*16807)%2147483647;const j=s%(i+1);[p[i],p[j]]=[p[j],p[i]];}for(let i=0;i<512;i++)P[i]=p[i&255];}
+const fade=t=>t*t*(3-2*t),lerp=(a,b,t)=>a+(b-a)*t;
+function n3(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z),fx=fade(x-X),fy=fade(y-Y),fz=fade(z-Z),xi=X&255,yi=Y&255,zi=Z&255;
+ const h=(a,b,c)=>P[P[P[(xi+a)&255]+((yi+b)&255)]+((zi+c)&255)]/255;
+ return lerp(lerp(lerp(h(0,0,0),h(1,0,0),fx),lerp(h(0,1,0),h(1,1,0),fx),fy),lerp(lerp(h(0,0,1),h(1,0,1),fx),lerp(h(0,1,1),h(1,1,1),fx),fy),fz);}
+const fbm=(x,y,z)=>n3(x,y,z)*.55+n3(x*2.1,y*2.1,z*2.1)*.3+n3(x*4.3,y*4.3,z*4.3)*.15;
+function curl(x,y,t){const e=.08,a=n3(x,y+e,t)-n3(x,y-e,t),b=n3(x+e,y,t)-n3(x-e,y,t);return [a/(2*e),-b/(2*e)];}
+
+// ---- state
+let wi=0,world=WORLDS[0],T=0,sigT=-99,energy=.4,kick=0,low=0,high=0,peakAt=0,lastAuto=-99;
+const BASE=small()?1600:3600,N=Math.round(BASE*2.5);let dens=1,sizeK=1,spread=.6;
+const px=new Float32Array(N),py=new Float32Array(N),vx=new Float32Array(N),vy=new Float32Array(N),life=new Float32Array(N),dep=new Float32Array(N),seed=new Float32Array(N);
+const stars=[...Array(260)].map(()=>({x:Math.random(),y:Math.random(),s:Math.random(),p:Math.random()*6.28}));
+const bokeh=[...Array(14)].map(()=>({x:Math.random(),y:Math.random(),r:20+Math.random()*60,p:Math.random()*6.28}));
+let flash=0,flashA=0,burstFor=-99;
+
+function spawn(i,mode){
+ const w=world.id;seed[i]=Math.random();dep[i]=w==='rain'?Math.pow(Math.random(),1.9):Math.random();vx[i]=vy[i]=0;life[i]=1; // rain: most drops fall behind the planet
+ if(w==='rain'){px[i]=Math.random()*(W+300)-150;py[i]=mode==='init'?Math.random()*H:-20-Math.random()*H*.3;return;}
+ if(w==='ocean'){const act=Math.round(BASE*dens);px[i]=((i%90)+Math.random())/90;py[i]=(Math.floor(i/90)+Math.random())/(act/90);return;} // grid coordinates, projected at draw time
+ if(w==='ember'){px[i]=Math.random()*W;py[i]=mode==='init'?Math.random()*H:H+10;life[i]=mode==='init'?Math.random():1;return;}
+ if(w==='storm'&&mode!=='init'){px[i]=-20;py[i]=Math.random()*H;return;}
+ px[i]=Math.random()*W;py[i]=Math.random()*H;
+}
+function setWorld(i){wi=i;world=WORLDS[i];for(let k=0;k<N;k++)spawn(k,'init');
+ document.getElementById('name').textContent=world.name;document.getElementById('desc').textContent=world.desc;
+ document.documentElement.style.setProperty('--accent',`rgb(${world.a})`);
+ tabs.querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+ try{if(location.hash!=='#'+world.id)history.replaceState(null,'','#'+world.id);}catch{}sigT=-99;}
+for(const [id,set] of [['dens',v=>dens=v],['size',v=>sizeK=v],['spread',v=>spread=v]]){const el=document.getElementById(id),o=document.getElementById('o-'+id);el.addEventListener('input',()=>{set(+el.value);o.textContent=(+el.value).toFixed(1);if(id==='dens'&&world.id==='ocean')setWorld(wi);});}
+const tabs=document.getElementById('tabs');
+tabs.innerHTML=WORLDS.map((w,k)=>`<button type="button" aria-pressed="false" data-k="${k}">${w.name}</button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setWorld(+b.dataset.k);});
+const signature=()=>{sigT=T;};
+document.getElementById('sig').addEventListener('click',signature);
+addEventListener('keydown',e=>{if(e.target.closest('input'))return;if(e.key>='1'&&e.key<='5')setWorld(+e.key-1);if(e.key===' '){e.preventDefault();signature();}});
+addEventListener('hashchange',()=>{const k=WORLDS.findIndex(w=>'#'+w.id===location.hash);if(k>=0&&k!==wi)setWorld(k);});
+setWorld(Math.max(0,WORLDS.findIndex(w=>'#'+w.id===location.hash)));
+
+// ---- music: simulated song, or a dropped file through an analyser
+let analyser=null,bins=null,audioEl=null;
+document.getElementById('file').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{if(!audioEl){audioEl=new Audio();audioEl.loop=true;const ac=new AudioContext(),src=ac.createMediaElementSource(audioEl);analyser=ac.createAnalyser();analyser.fftSize=1024;analyser.smoothingTimeConstant=.75;src.connect(analyser);analyser.connect(ac.destination);bins=new Uint8Array(analyser.frequencyBinCount);await ac.resume();}
+  audioEl.src=URL.createObjectURL(f);await audioEl.play();document.getElementById('src').textContent='Driven by '+f.name+'. The signature moment fires at its loudest swells.';}
+ catch(err){document.getElementById('src').textContent='That file could not be played here. The simulated song is still running.';}
+});
+let slowE=.4,prevLow=0;
+function music(dt){
+ if(analyser&&audioEl&&!audioEl.paused){analyser.getByteFrequencyData(bins);let l=0,m=0,h=0;for(let i=1;i<8;i++)l+=bins[i];for(let i=8;i<80;i++)m+=bins[i];for(let i=80;i<300;i++)h+=bins[i];l/=7*255;m/=72*255;h/=220*255;
+  const nk=l-prevLow>.06?1:0;prevLow=l;kick=Math.max(kick*Math.exp(-dt*7),nk);low=l;high=h;energy=Math.min(1,l*.5+m*.9+h*.6);}
+ else{const beat=60/104,ph=(T%beat)/beat,arc=.5-.5*Math.cos(T*2*Math.PI/48);kick=Math.exp(-ph*9)*(arc>.35?1:.4);energy=.25+.6*arc+.08*Math.sin(T*1.7);low=kick*.8;high=.3+.4*arc*(.5+.5*Math.sin(T*9));}
+ slowE+=(energy-slowE)*Math.min(1,dt*.6);
+ if(energy>.8&&T-lastAuto>40){lastAuto=T;sigT=T;} // the loudest point triggers the moment by itself
+ document.getElementById('meter').style.width=(energy*100).toFixed(0)+'%';
+}
+const sigEnv=()=>{const a=T-sigT;if(a<0||a>9)return 0;return Math.min(1,a/1.2)*(1-Math.max(0,(a-5)/4));};
+
+// ---- the face: a low-res sphere-mapped noise field, upscaled softly
+const FN=small()?72:104,face=document.createElement('canvas');face.width=face.height=FN;const fctx=face.getContext('2d'),img=fctx.createImageData(FN,FN);
+let spin=0,faceTick=0;
+function drawFace(){
+ const w=world,d=img.data,L=[-.75+.25*Math.sin(T*.02),.35,.45],ll=Math.hypot(...L),s=sigEnv();
+ for(let j=0;j<FN;j++)for(let i=0;i<FN;i++){
+  const u=(i+.5)/FN*2-1,v=(j+.5)/FN*2-1,r2=u*u+v*v,o=(j*FN+i)*4;
+  if(r2>1){d[o+3]=0;continue;}
+  const z=Math.sqrt(1-r2),ny=-v;let lat=Math.asin(ny);
+  const a=spin*(1+w.diff*Math.sin(lat*3))+(w.id==='storm'?Math.sin(lat*6)*.4:0);
+  const ca=Math.cos(a),sa=Math.sin(a),x=u*ca+z*sa,zz=-u*sa+z*ca;
+  const sc=w.scale,wx=fbm(x*1.3+T*.02,ny*1.3,zz*1.3)*w.warp;
+  let n=fbm(x*sc+wx,ny*sc*(w.id==='storm'?.35:1)+wx,zz*sc+T*.015);
+  let lit=(u*L[0]+ny*L[1]+z*L[2])/ll;lit=Math.max(0,Math.min(1,(lit+.05)/.7));lit=lit*lit*(3-2*lit);
+  const c0=w.face[0],c1=w.face[1],c2=w.face[2],t=Math.min(1,Math.max(0,(n-.25)/.55));
+  let R0=t<.5?lerp(c0[0],c1[0],t*2):lerp(c1[0],c2[0],t*2-1),G0=t<.5?lerp(c0[1],c1[1],t*2):lerp(c1[1],c2[1],t*2-1),B0=t<.5?lerp(c0[2],c1[2],t*2):lerp(c1[2],c2[2],t*2-1);
+  const shade=(.06+.8*lit)*(w.id==='ember'?.8:1);R0*=shade;G0*=shade;B0*=shade;
+  if(w.crack){const k=1-Math.abs(n3(x*5+wx,ny*5,zz*5+T*.03)*2-1),glow=Math.pow(k,12)*(.35+.4*slowE+1.4*s)*(1.1-lit*.6);R0+=255*glow;G0+=110*glow;B0+=30*glow;}
+  if(w.gloss){const sp=Math.pow(Math.max(0,lit*z),40)*w.gloss*.6*(.6+.4*n);R0+=w.a[0]*sp;G0+=w.a[1]*sp;B0+=w.a[2]*sp;}
+  const rim=Math.pow(1-z,3)*(.6+.6*slowE);R0+=w.a[0]*rim*.5;G0+=w.a[1]*rim*.5;B0+=w.a[2]*rim*.5;
+  d[o]=R0;d[o+1]=G0;d[o+2]=B0;d[o+3]=255;
+ }
+ fctx.putImageData(img,0,0);
+}
+
+// ---- frame
+let last=performance.now();
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;T+=reduced?dt*.3:dt;
+ music(dt);const w=world,s=sigEnv(),e=slowE;spin+=dt*(.035+.03*e)*(w.id==='storm'?2:1);
+ const br=1+kick*.012;const RR=R*br;
+ ctx.globalCompositeOperation='source-over';ctx.fillStyle=`rgb(${w.bg})`;ctx.fillRect(0,0,W,H);
+ ctx.globalCompositeOperation='lighter';
+ // far: stars
+ if(w.stars){for(const st of stars){const tw=.5+.5*Math.sin(T*(1+st.s*2)+st.p+high*3);ctx.fillStyle=`rgba(255,255,255,${(.15+.55*tw*st.s)*w.stars})`;ctx.fillRect(st.x*W,st.y*H,1+st.s,1+st.s);}}
+ // mid: bokeh dust, distinct soft shapes rather than a veil
+ for(const b of bokeh){const x=((b.x*W+T*6*(.5+b.r/80))%(W+200))-100,y=b.y*H+Math.sin(T*.2+b.p)*20,g=ctx.createRadialGradient(x,y,0,x,y,b.r);g.addColorStop(0,`rgba(${w.a},${.035*w.bokeh})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(x-b.r,y-b.r,b.r*2,b.r*2);}
+ // storm lightning behind the globe
+ if(w.id==='storm'){if(Math.random()<dt*(.15+1.2*e+6*s))flash=1,flashA=Math.random()*6.28;flash*=Math.exp(-dt*9);
+  if(flash>.02){const fx=CX+Math.cos(flashA)*RR*1.2,fy=CY+Math.sin(flashA)*RR*.8,g=ctx.createRadialGradient(fx,fy,0,fx,fy,RR*2);g.addColorStop(0,`rgba(${w.b},${.35*flash})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}}
+ // halo
+ {const g=ctx.createRadialGradient(CX,CY,RR*.9,CX,CY,RR*1.45);g.addColorStop(0,`rgba(${w.a},${.16+.12*e+.15*kick})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(CX-RR*1.5,CY-RR*1.5,RR*3,RR*3);}
+ // particles behind
+ step(dt,RR,s,e,0);
+ // globe body
+ ctx.globalCompositeOperation='source-over';
+ if(++faceTick%(small()?3:2)===0||faceTick<3)drawFace();
+ ctx.save();ctx.beginPath();ctx.arc(CX,CY,RR,0,6.2832);ctx.fillStyle='#000';ctx.fill();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(face,CX-RR,CY-RR,RR*2,RR*2);ctx.restore();
+ ctx.globalCompositeOperation='lighter';
+ {const g=ctx.createRadialGradient(CX,CY,RR*.94,CX,CY,RR*1.04);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(.7,`rgba(${w.a},${.35+.2*e})`);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(CX-RR*1.1,CY-RR*1.1,RR*2.2,RR*2.2);}
+ // particles in front
+ step(0,RR,s,e,1);
+ requestAnimationFrame(frame);
+}
+// a particle's colour: a point on the world's three-tone ramp, set by its seed, its height on screen and its depth.
+// Neighbours get similar values, so the field reads as soft gradients rather than single-colour dust.
+function tone(i,y,extra){const w=world;let t=.42+(seed[i]-.5)*spread+(y/H-.5)*.7*spread+(dep[i]-.5)*.35*spread+(extra||0);t=Math.max(0,Math.min(1,t));
+ const q=Math.round(t*8)/8,A=w.c,B=w.a,C=w.b;return q<.5?[lerp(A[0],B[0],q*2),lerp(A[1],B[1],q*2),lerp(A[2],B[2],q*2)]:[lerp(B[0],C[0],q*2-1),lerp(B[1],C[1],q*2-1),lerp(B[2],C[2],q*2-1)];}
+// one pass integrates (dt>0) and draws the back layer, the second pass draws the front layer
+function step(dt,RR,s,e,front){
+ const w=world.id,A=world.a,B=world.b;
+ if(w==='ocean'){ // swell field below the globe, perspective rows
+  if(front)return;const rows=N/90,hz=CY+RR*.55-s*RR*.5;
+  for(let i=0,act=Math.min(N,Math.round(BASE*dens));i<act;i++){const gx=px[i],gz=py[i],depth=gz,yb=hz+Math.pow(depth,1.6)*(H-hz+40),spread=.35+depth*1.4,x=CX+(gx-.5)*W*spread;
+   const wave=(fbm(gx*3+T*.08,depth*4-T*.12,T*.05)-.5)*(18+60*depth)*(1+1.6*s+.6*e)+Math.sin(gx*9+T*.9+depth*5)*4*depth*(1+low);
+   const y=yb-wave-s*Math.exp(-Math.pow((x-CX)/(RR*1.4),2))*RR*.6*(1-depth*.5),a=(.22+.6*depth)*(.6+.4*e),sz=.8+1.8*depth;
+   if(Math.hypot(x-CX,y-CY)<RR&&depth<.25)continue;ctx.fillStyle=`rgba(${tone(i,y)},${a})`;ctx.fillRect(x,y,sz*sizeK,sz*sizeK);}
+  return;}
+ const fresh=dt>0&&sigT!==burstFor&&T-sigT<.2;if(fresh)burstFor=sigT;
+ const active=Math.min(N,Math.round(BASE*dens)),rainActive=active*Math.min(1,.3+e*.4+s*.9);
+ for(let i=0;i<active;i++){
+  if(w==='rain'&&i>rainActive)continue;
+  if(dt>0){
+   const x=px[i],y=py[i],dx=x-CX,dy=y-CY,dist=Math.hypot(dx,dy)||1;
+   if(w==='rain'){const sp=(380+520*dep[i])*(1+.8*s),wind=60+80*Math.sin(T*.27)+160*s;vy[i]=sp;vx[i]=wind*(.6+dep[i]*.4);px[i]+=vx[i]*dt;py[i]+=vy[i]*dt;
+     if(py[i]>H+20||(dep[i]<.5&&dist<RR&&dy<0&&Math.random()<.3))spawn(i);}
+   else if(w==='ember'){const c=curl(x*.004,y*.004,T*.1);vx[i]+=(c[0]*40-vx[i]*.8)*dt;vy[i]+=(-55-40*e+c[1]*30-vy[i]*.6)*dt;
+     if(fresh&&seed[i]<.35){const a=Math.random()*6.28;px[i]=CX+Math.cos(a)*RR;py[i]=CY+Math.sin(a)*RR;vx[i]=Math.cos(a)*(160+200*Math.random());vy[i]=Math.sin(a)*(160+200*Math.random());}
+     px[i]+=vx[i]*dt;py[i]+=vy[i]*dt;life[i]-=dt*(.12+.1*seed[i]);if(life[i]<=0||py[i]<-20)spawn(i);}
+   else{ // drift and storm: curl-noise flow, the globe parts the stream
+     const sc=w==='storm'?.0045:.0028,c=curl(x*sc,y*sc,T*(w==='storm'?.25:.06)),flow=w==='storm'?(90+160*e)*(1+1.2*s):(14+24*e);
+     let tx=c[0]*flow+(w==='storm'?(120+120*e)*(1+s):0),ty=c[1]*flow;
+     // No push away from the planet (that piles grains into a ring). Far grains pass behind it, near ones in front,
+     // and a gentle swirl near the limb bends the current around it.
+     {const k=Math.exp(-Math.pow((dist-RR)/(RR*.35),2));tx+=-dy/dist*k*22;ty+=dx/dist*k*22;}
+     tx+=dx/dist*kick*30;ty+=dy/dist*kick*30;
+     if(w==='drift'&&life[i]<.6)ty-=25+35*s; // lifted grains keep rising while they glow
+     if(!(w==='storm'&&life[i]<.5)){vx[i]+=(tx-vx[i])*Math.min(1,dt*2.5);vy[i]+=(ty-vy[i])*Math.min(1,dt*2.5);}
+     if(w==='drift'&&s>0&&seed[i]<.25&&life[i]>.9&&Math.random()<dt*1.2*s){const a=-Math.PI*(.12+.76*Math.random());px[i]=CX+Math.cos(a)*RR;py[i]=CY+Math.sin(a)*RR;life[i]=.05;vx[i]=Math.cos(a)*45;vy[i]=-30;}
+     px[i]+=vx[i]*dt;py[i]+=vy[i]*dt;if(life[i]<1)life[i]=Math.min(1,life[i]+dt*.08);
+     if(px[i]<-40||px[i]>W+40||py[i]<-40||py[i]>H+40)spawn(i);}
+  }
+  // draw: back layer = far grains, front layer = near grains, hidden inside the disc when behind
+  const isFront=dep[i]>.62;if(isFront!==!!front)continue;
+  const x=px[i],y=py[i];if(!front&&Math.hypot(x-CX,y-CY)<RR*.99)continue;
+  if(w==='rain'){const len=(8+18*dep[i])*(1+.5*s),a=(.11+.2*dep[i])*(.7+.3*e);ctx.strokeStyle=`rgba(${tone(i,y)},${a})`;ctx.lineWidth=(.6+dep[i]*.7)*sizeK;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-vx[i]/vy[i]*len,y-len);ctx.stroke();continue;}
+  if(w==='ember'){const l=life[i],col=l>.3?tone(i,y,(l-.6)*.8):[110,100,95],a=(l>.3?.7:.25)*l*(.6+.6*e)+(1-seed[i])*.05,sz=(.8+dep[i]*1.8)*sizeK;ctx.fillStyle=`rgba(${col},${a})`;ctx.fillRect(x,y,sz,sz);continue;}
+  const bright=w==='drift'&&life[i]<.6?.8:0,a=(w==='storm'?.3+.5*dep[i]:.22+.5*dep[i])*(.55+.5*e)+bright,sz=(w==='storm'?.7:.6)+dep[i]*1.5+bright;
+  ctx.fillStyle=`rgba(${bright?B:tone(i,y)},${Math.min(1,a)})`;const S=sz*sizeK;
+  if(w==='storm'){ctx.fillRect(x,y,S+Math.min(6,Math.abs(vx[i])*.012),S);}else ctx.fillRect(x,y,S,S);
+ }
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
