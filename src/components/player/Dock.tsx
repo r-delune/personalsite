@@ -62,9 +62,7 @@ export default function Dock({ item, active, state, inert }: {
   return <div ref={root} class={`player player-dock ${state.pending && active ? 'is-pending' : ''}`}
     style={{ '--dock-progress': `${duration ? Math.min(100, shown / duration * 100) : 0}%` }}
     role="region" aria-label="Audio player" data-stage-exclude data-expanded={expanded} data-phase={active ? state.phase : 'idle'} inert={inert}
-    onPointerEnter={e => { if (active && e.pointerType === 'mouse') { controls.hover(true); } }}
-    onPointerLeave={() => { controls.hover(false); }}
-    onFocusIn={e => { if(active) controls.focus(true, !(e.target as HTMLElement).closest(".dock-toggle") && (e.target as HTMLElement).matches(':focus-visible')); }} onFocusOut={e => { if (!root.current?.contains(e.relatedTarget as Node)) controls.focus(false); }}
+    onFocusIn={() => controls.focus(true, false)} onFocusOut={e => { if (!root.current?.contains(e.relatedTarget as Node)) controls.focus(false); }}
     onKeyDown={e => { if (e.key === 'Escape') { root.current?.querySelector<HTMLButtonElement>('.dock-play')?.focus(); controls.close(); } }}>
     <div class="dock-line">
       <button class="dock-play" onClick={transport} aria-label={`${active && state.pending ? 'Cancel playback of' : active && state.playing ? 'Pause' : 'Play'} ${item.title} by ${item.artist}`}>
