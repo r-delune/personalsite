@@ -15,6 +15,9 @@ _Last updated by Claude, 2026-11-30 16:20. Read this first whenever you are aske
 
 ## 2. Run these plans, in order, one report each
 
+**Priority as of 30 Nov 19:40 (Brian):** run **plan 57 (improv storyboards) first**. Plan 51 removed full-screen visuals from ordinary tracks, and Vũ is still "coming soon" live, so the site can't go live again until other tracks have visuals. Build 57 with the worlds from plan 53 and skip reveals until 56 exists. Then: 54 B to D, 56, 55, 53 D. When 57 is done and checked, tell Brian it is ready to review before he pushes (`bash scripts/deploy-live.sh`).
+
+
 1. `claude-prompt-codex-51-vu-only-visuals.md` (small). Report: `CODEX-VU-ONLY.md`.
 2. `claude-prompt-codex-50-v1-cleanup.md` (no behaviour change). Report: `CODEX-CLEANUP.md`.
 3. `claude-prompt-codex-52-particle-core.md`. Report: `CODEX-PARTICLE-CORE.md`. **Done 30 Nov 19:30** (Claude finished it): the GPU core drives the Vũ stage, the storyboard has per-section tuning, saves keep only non-default values, and an 8 KiB guard is in place. Codex's temporary worktrees `../personalsite-particle-core` and `../personalsite-album-story` and their branches are already merged, so leave them for Brian to delete.
