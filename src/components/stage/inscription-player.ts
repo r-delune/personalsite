@@ -1,3 +1,4 @@
+import {inscriptionPlacement} from './inscriptions.ts';
 import {titleTravel} from './title-travel.ts';
 import type { StageBridge, StageSnapshot } from '../../lib/stage-bridge';
 import type { Storyboard } from './storyboard.ts';
@@ -15,6 +16,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
   let fallbackText='',fallbackUntil=-1,seekedId:string|null=null;
   let queuedTitle=false,titleDelay=0;
   let titleHud:HTMLElement|null=null;
+  let wasFocused=false,returnDocked=false,focusAlpha=0;
   let titleDocked=false,titlePersistent=false,titleProgress=0;
   const titleCorner={x:24,y:24,width:200,height:40};
   function measureCorner(){
@@ -25,6 +27,8 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     const planetX=(u.uCenter.value.x/u.uAspect.value+1)*w/2;
     titleCorner.x=!mobile&&planetX<w*.45?w-Math.max(240,titleCorner.width)-24:24;
     titleCorner.y=h-(mobile?208:96)-titleCorner.height;
+    const clear=inscriptionPlacement({x:16,y:40,width:w-32,height:h-120},obstacles(),titleCorner.width,titleCorner.height);
+    if(clear&&(titleCorner.x<clear.x||titleCorner.x+titleCorner.width>clear.x+clear.width||titleCorner.y<clear.y||titleCorner.y+titleCorner.height>clear.y+clear.height)){titleCorner.x=clear.x;titleCorner.y=clear.y+clear.height-titleCorner.height;}
     const root=document.documentElement.style;root.setProperty('--title-left',`${titleCorner.x}px`);root.setProperty('--title-top',`${titleCorner.y}px`);root.setProperty('--title-height',`${titleCorner.height}px`);root.setProperty('--title-width',`${Math.max(160,Math.min(240,titleCorner.width))}px`);
   }
   addEventListener('resize',measureCorner);
@@ -41,7 +45,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     const origin=host?.getBoundingClientRect();
     const list:SkyRect[]=[];
     // Include live menus/HUD even in storyboard mode, where bridge exclusions are empty.
-    for(const element of document.querySelectorAll<HTMLElement>('[data-stage-exclude], .play-hud-caption, .play-hud-controls, .play-hud-exit, .play-hud-sky-title, .play-hud-time, .progress-hud, .sky-panel, dialog[open], header')) {
+    for(const element of document.querySelectorAll<HTMLElement>('[data-stage-exclude], .play-hud-caption, .play-hud-controls, .play-hud-exit, .play-hud-sky-title, .play-hud-time, .progress-hud, .sky-panel, dialog[open]')) {
       const style=getComputedStyle(element);if(style.display==='none'||style.visibility==='hidden'||(Number(style.opacity)<.1&&!(element instanceof HTMLDialogElement&&element.open)&&!element.closest('.play-hud.is-on'))||element.closest('[inert]'))continue;
       const r=element.getBoundingClientRect();if(r.width>0&&r.height>0)list.push({x:r.x-(origin?.left??0)-12,y:r.y-(origin?.top??0)-12,width:r.width+24,height:r.height+24});
     }
@@ -52,12 +56,12 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
   // Menus and fullscreen HUDs can appear after targets were rasterized.
   // Recheck on UI mutations, never query or allocate DOM geometry per frame.
   const menuObserver=new MutationObserver(records=>{
-    if(!activeCue||!activeResult||titlePersistent)return;
+    if(!activeCue||!activeResult)return;
     if(!records.some(record=>record.target===document.documentElement||record.target instanceof HTMLElement&&(record.target.matches('dialog,header,.play-hud,[data-stage-exclude]')||record.target.closest('dialog,header,.play-hud,[data-stage-exclude]'))))return;
     const r=activeResult.rect;
     for(const block of obstacles())if(r.x<block.x+block.width&&r.x+r.width>block.x&&r.y<block.y+block.height&&r.y+r.height>block.y) {
       // Open menus take precedence immediately, including their fade-in.
-      fade=0;cancelling=true;fallback(activeCue);break;
+      if(!titlePersistent){fade=0;cancelling=true;}fallback(activeCue);break;
     }
   });
   menuObserver.observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:['class','inert','aria-hidden','open','hidden','data-ui','data-expanded']});
@@ -102,7 +106,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     if(activeCue){queued={cue,result};cancelling=true;return;}
     if(activeResult&&activeResult!==result)activeResult.texture.dispose();
     if(prepared!==result) {if(prepared!==activeResult)prepared?.texture.dispose();prepared=result;}
-    activeResult=result;titleDocked=false;titleProgress=0;titlePersistent=cue.kind==='title'&&bridge.getSnapshot().itemKind==='track';if(titlePersistent)measureCorner();
+    activeResult=result;returnDocked=false;titleDocked=false;titleProgress=0;titlePersistent=cue.kind==='title'&&bridge.getSnapshot().itemKind==='track';if(titlePersistent)measureCorner();
     // Release only the initial one-texel placeholder; prepared textures own subsequent disposal.
     if(u.uInscriptionTargets.value.image.width===1)u.uInscriptionTargets.value.dispose();
     u.uInscriptionTargets.value=result.texture;
@@ -113,15 +117,24 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
   }
   function frame(snap:StageSnapshot,dt:number,tier:number,listening:boolean,reduced:boolean) {
     quality=tier;
+    const focused=snap.ui==='storyboard';
+    if(wasFocused&&!focused){queuedTitle=false;returnDocked=true;}
+    if(!wasFocused&&focused&&returnDocked&&titlePersistent&&activeCue){titleDocked=true;titleProgress=1;age=assembly+activeCue.hold;startedAt=snap.positionSec-age;measureCorner();}
+    wasFocused=focused;
+    // Read the actual CSS page fade, including the 3 s idle entry and .6 s return.
+    const page=document.querySelector<HTMLElement>('body > main#main');
+    focusAlpha=page?1-Number(getComputedStyle(page).opacity):Math.max(0,Math.min(1,focusAlpha+(focused?dt/1.1:-dt/.6)));
+    if(focused&&page&&getComputedStyle(page).transitionDuration==='0s')focusAlpha=1;
+
     if(queuedTitle&&snap.phase==='playing'&&listening&&snap.ui==='storyboard') {
       titleDelay+=dt;
       if(titleDelay>=1.8) {queuedTitle=false;void showTitle();}
     }
     if(!listening||reduced||tier<=.25) {
-      if(activeCue) {fallback(activeCue);cancel();}
+      if(activeCue&&(!titlePersistent||reduced||tier<=.25)) {fallback(activeCue);cancel();}
       if(reduced) {age=-1;activeCue=null;u.uInscription.value.x=-1;}
     }
-    const cue=session?.next(snap.positionSec,snap.phase==='playing'&&listening);
+    const cue=session?.next(snap.positionSec,snap.phase==='playing'&&listening&&focused);
     if(cue&&titlePersistent&&activeCue&&!cancelling){fallback(cue);}
     else if(cue) {
       const result=prepared?.text===cue.text?prepared:nextPrepared?.text===cue.text?nextPrepared:null;
@@ -132,7 +145,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     }
     if(activeCue) {
       if(cancelling)fade=Math.max(0,fade-dt/.6);
-      else age=Math.max(0,snap.positionSec-startedAt);
+      else if(focused)age=Math.max(0,snap.positionSec-startedAt);
       // Recheck obstacles as the camera/menu moves. No new rectangles or arrays per frame.
       const r=activeResult?.rect;
       if(r&&!titlePersistent) {
@@ -142,9 +155,15 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
         if((mx-nx)*(mx-nx)+(my-ny)*(my-ny)<mr*mr) {cancelling=true;fallback(activeCue);}
       }
       if(r&&!titlePersistent)for(const rect of bridge.getExclusionRects())if(r.x<rect.right+12&&r.x+r.width>rect.left-12&&r.y<rect.bottom+12&&r.y+r.height>rect.top-12)cancelling=true;
-      if(titlePersistent&&r){if(!cancelling){titleProgress=titleDocked?1:titleTravel(age,assembly,activeCue.hold,reduced);if(titleProgress>=1)titleDocked=true;}const q=titleProgress;u.uInscriptionRect.value.set(r.x+(titleCorner.x-r.x)*q,r.y+(titleCorner.y-r.y)*q,r.width+(titleCorner.width-r.width)*q,r.height+(titleCorner.height-r.height)*q);u.uInscriptionTravel.value.set(q,titleHud&&!titleHud.classList.contains('is-awake')?.62:1);}
+      if(titlePersistent&&r){if(!cancelling&&focused){titleProgress=titleDocked?1:titleTravel(age,assembly,activeCue.hold,reduced);if(titleProgress>=1)titleDocked=true;}const q=titleProgress;u.uInscriptionRect.value.set(r.x+(titleCorner.x-r.x)*q,r.y+(titleCorner.y-r.y)*q,r.width+(titleCorner.width-r.width)*q,r.height+(titleCorner.height-r.height)*q);u.uInscriptionTravel.value.set(q,titleHud&&!titleHud.classList.contains('is-awake')?.62:1);}
       else u.uInscriptionTravel.value.set(0,1);
-      u.uInscription.value.x=titlePersistent?Math.min(age,assembly+activeCue.hold-.001):age;u.uInscriptionFade.value=fade;
+      u.uInscription.value.x=titlePersistent?Math.min(age,assembly+activeCue.hold-.001):age;u.uInscriptionFade.value=fade*focusAlpha;
+      // Hide the whole inscription if its live/travelling rectangle is obstructed.
+      // Never punch a per-glyph hole that could cut a letter in half.
+      const live=u.uInscriptionRect.value;
+      if(obstacles().some(b=>live.x<b.x+b.width&&live.x+live.z>b.x&&live.y<b.y+b.height&&live.y+live.w>b.y)){
+        u.uInscriptionFade.value=0;fallback(activeCue);
+      }
       if(!titlePersistent&&age>assembly+activeCue.hold+2.5||fade===0&&zeroDrawn) {activeCue=null;age=-1;u.uInscription.value.x=-1;if(activeResult!==prepared&&activeResult!==queued?.result)activeResult?.texture.dispose();activeResult=null;
         if(queued){const next=queued;queued=null;start(next.cue,next.result);}
       }
