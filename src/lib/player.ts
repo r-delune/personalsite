@@ -126,6 +126,9 @@ function ensureAudio() {
   if (audio) return audio;
   audio = new Audio();
   audio.preload = "metadata";
+  audio.playbackRate=audio.defaultPlaybackRate=1;
+  audio.preservesPitch=true;
+  audio.addEventListener('ratechange',()=>{if(audio&&(audio.playbackRate!==1||audio.defaultPlaybackRate!==1)){console.warn('Playback rate changed; restoring 1×',audio.playbackRate,audio.defaultPlaybackRate);audio.playbackRate=audio.defaultPlaybackRate=1;}});
   stageWriter.position(clock);
   return audio;
 }
