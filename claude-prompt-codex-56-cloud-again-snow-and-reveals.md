@@ -39,7 +39,7 @@ _Written by Claude, 2026-11-30, from Brian's notes. Needs plan 52 (particle core
 | 4:04 to 4:20 | peak | The signature moment: a **blizzard swirl** (curl strength ×3, density ×1.8 for 8 s), then calm. Optionally the **fractal reveal** (D4) inside the globe under the blizzard. |
 | 4:20 to 4:43 | fadeout | Snow thins to single flakes, the last one falls alone, and the globe is alone again. |
 
-**Album link:** Cloud Again hands over to Sometimes Rain++. In the last 15 s of Cloud Again, let the flakes turn a little faster and longer (snow becoming sleet), so plan 54's handover into rain feels like a temperature change.
+**Album link:** in the current order Sometimes Rain++ comes **before** Cloud Again. Its rain clears over its last 15 s, so Cloud Again opens on the globe alone, and then the first flakes fall. If Brian later moves Cloud Again before Sometimes Rain++, the snow turns to sleet in its last 15 s instead. Pick the handover from the actual neighbour, not a fixed rule.
 
 ## C. The pulse (the 4/4 drum)
 
@@ -54,14 +54,16 @@ _Written by Claude, 2026-11-30, from Brian's notes. Needs plan 52 (particle core
 
 ## D. Late-section reveals (reusable on any Vũ track)
 
-A **reveal** is a technique that grows into one section and then leaves. It takes **either the inside of the globe (its face) or the whole outside (the sky)**, never both at once, and appears at most once or twice per song, in later sections. Add a per-section `reveal` field (`none | frost | veins | fractal-inside | fractal-sky`) with a dropdown in the storyboard lab. Each reveal grows in over 8 to 12 s and leaves over 6 s.
+A **reveal** is a technique that grows into one section and then leaves. It takes **either the inside of the globe (its face) or the whole outside (the sky)**, never both at once, and appears at most once or twice per song, in later sections. Add a per-section `reveal` field (`none | veins-inside | veins-sky | frost-inside | branches-sky | fractal-inside | fractal-sky`) with a dropdown in the storyboard lab. Each reveal grows in over 8 to 12 s and leaves over 6 s.
 
-1. **Veins (slime mould, Physarum).** A GPU agent simulation: agents in a float texture sense the trail ahead-left, ahead and ahead-right, turn toward the strongest, move and deposit. The trail map diffuses and decays each frame. Inside: on the face texture in sphere space, veins spread over the surface. Outside: a network spreading through the sky behind the globe. Kick (with the pulse) briefly raises the deposit. Colour from the world ramp, soft glow, no hard lines (blur the trail map). Kohnut Charm already has a "Veins grow" card, so try it there first.
-2. **Frost (recursive tree).** Branching growth from a few seed points, drawn as grains along each branch so it reads as crystals, not vector lines. Branch angle from the music (mid band), depth 6 to 8. It grows outward from the limb across the face, like frost on glass. Cloud Again's beauty section.
+1. **Veins (slime mould, Physarum).** A GPU agent simulation: agents in a float texture sense the trail ahead-left, ahead and ahead-right, turn toward the strongest, move and deposit. The trail map diffuses and decays each frame. Inside: on the face texture in sphere space, veins spread over the surface. Outside: a network spreading through the sky behind the globe. Kick (with the pulse) briefly raises the deposit. Colour from the world ramp, soft glow, no hard lines (blur the trail map). Kohnut Charm already has a "Veins grow" card, so try it there first (`veins-inside`). Roundy DN uses `veins-sky`.
+2. **Frost and branches (recursive tree).** `branches-sky` is the same growth outward from the limb into the sky, like a tree of light (Eve's default). `frost-inside` is described here: Branching growth from a few seed points, drawn as grains along each branch so it reads as crystals, not vector lines. Branch angle from the music (mid band), depth 6 to 8. It grows outward from the limb across the face, like frost on glass. Cloud Again's beauty section.
 3. **Fractal inside (Mandelbrot or Julia).** In the body shader, the face becomes a slow zoom into a Mandelbrot or Julia set, mapped onto the sphere. The colour comes from smooth iteration count through the world ramp, kept dark and low-contrast, with fine detail softened. The Julia constant drifts slowly with pads, and bass breathes the zoom. Iterations capped (desktop 96, phone 48). Peak sections only.
 4. **Fractal sky.** The same, as the whole background behind the globe at very low brightness, as if the globe floats in front of an infinite structure. Use once in the album at most.
 
 **Budget:** each reveal costs at most 2 ms on the M1, and the Physarum sim runs at half resolution. Report every cost.
+
+The default spread across the album is in plan 53 F.
 
 ## E. Lab and checks
 

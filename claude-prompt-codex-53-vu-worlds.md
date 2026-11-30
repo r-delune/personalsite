@@ -46,7 +46,33 @@ Brian approved the look of five worlds in the demo, with notes: rain heavier beh
 
 Remove the per-section random surface recipes, sky techniques 1 to 6, theme washes, the `uOrganic` background field and the history feedback for Vũ, once each track has a world. Check each one with a clip before deleting it.
 
+## F. Default spread across the album (Brian, 30 Nov)
+
+Brian wants the techniques spread evenly across the album, so every track brings something and nothing repeats next to itself. Seed these as the **default** `world`, `reveal` and signature per track. They are ordinary storyboard data, so Brian can change any of them later in the storyboard lab. Album order as published today:
+
+| # | Track | World | Reveal (late section) | What's new for the viewer |
+|---|---|---|---|---|
+| 1 | Outhere | Drift | none | The globe assembles from dust, and the name forms |
+| 2 | Kohnut Charm | Ember | veins, inside, at the peak (3:29) | Warmth, and the first reveal: veins grow over the face |
+| 3 | Sometimes Rain++ | Rain | none (the downpour is its moment) | Rain, heavier behind the globe |
+| 4 | Cloud Again | Snow | frost, inside, in the beauty section | Rain clears, the globe is alone, first snow, the 4/4 pulse (plan 56) |
+| 5 | Roundy DN | Ocean | veins, sky, at the peak (2:42) | No stars, the swell, veins spreading through the sky |
+| 6 | Eve | Drift (warm variant) | branches, sky: a recursive tree of light growing from the limb into the sky | The calm world returns, changed |
+| 7 | Atlya | Storm | fractal, inside, at the peak (3:53) | The album's climax: lightning, turbulence, a fractal inside the globe |
+| 8 | AiMB | Ember (ash variant) | none (breathing room after the climax) | Embers and ash settling |
+| 9 | Sa Pa | Rain, then Drift for the close | fractal sky, once in the album, after the peak (6:40) | The rain returns, then the infinite structure behind the globe, then the globe alone |
+
+Rules the defaults keep, which the lab's **variety check** (below) also enforces as warnings, never blocks:
+- No world on two neighbouring tracks.
+- Each reveal at most twice in the album, never on neighbouring tracks. The fractal sky is used once.
+- At least one thing a viewer hasn't seen yet in each of tracks 1 to 7.
+- Intensity follows the album arc: quiet opening, rising through the middle, climax at Atlya, calm close.
+
+If the album order changes, keep each track's defaults and let the variety check flag any new neighbour clashes.
+
 ## E. Lab and checks
+
+- **Variety check:** an album row in the storyboard showing each track's world and reveal as small chips, with warnings for the rules in F.
 
 - `/lab/storyboard`: world picker, "play signature" button, a section scrubber, and a contact sheet per track (6 frames: opening, each locator, signature, ending).
 - An album contact sheet with one row per track.
