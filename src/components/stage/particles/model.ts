@@ -1,6 +1,6 @@
 /** Pure contracts and native-time transitions. No runtime, audio or renderer ownership. */
 export type ParticleState =
-  "halo" | "rain" | "still" | "smoke" | "void" | "swarm" | "burst" | "embers";
+  "halo" | "rain" | "still" | "smoke" | "void" | "swarm" | "burst" | "embers" | "snow" | "ocean";
 export type Quality = "desktop" | "phone";
 export type RGB = readonly [number, number, number];
 /** Linear RGB, each channel 0..1. */
@@ -25,6 +25,10 @@ export interface Forces {
   density: number;
   ash: number;
   streak: number;
+  /** Per-grain sideways sine (snowflakes). */
+  sway: number;
+  /** Vertical swell and pull toward a band below the globe (ocean). */
+  swell: number;
 }
 export interface Music {
   kick: number;
@@ -75,6 +79,8 @@ const drift: Forces = {
   density: 1,
   ash: 0,
   streak: 0,
+  sway: 0,
+  swell: 0,
 };
 export const PRESETS: Readonly<Record<ParticleState, Readonly<Forces>>> =
   Object.freeze({
@@ -111,6 +117,32 @@ export const PRESETS: Readonly<Record<ParticleState, Readonly<Forces>>> =
       life: 9,
       spawn: 2,
       size: 0.8,
+    }),
+    // Flakes fall slowly from the top, each swaying on its own sine; most fall behind the planet.
+    snow: Object.freeze({
+      ...drift,
+      flow: 0.018,
+      scale: 1.4,
+      swirl: 0.01,
+      gravity: -0.085,
+      wind: 0.01,
+      life: 26,
+      spawn: 1,
+      behind: 0.6,
+      size: 1.15,
+      sway: 0.035,
+    }),
+    // A slow swell field in a band below the globe.
+    ocean: Object.freeze({
+      ...drift,
+      flow: 0.012,
+      scale: 1.2,
+      swirl: 0.004,
+      life: 40,
+      spawn: 4,
+      behind: 0.55,
+      size: 1.05,
+      swell: 0.05,
     }),
   });
 export const clamp = (v: number, lo: number, hi: number) =>

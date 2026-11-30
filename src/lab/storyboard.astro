@@ -62,8 +62,11 @@ const lanes=ALBUM_FIELDS.map(field=>({field,path:Array.from({length:101},(_,i)=>
   </div>
       <div id="section-strip" class="section-strip" aria-label="Locator sections"><div id="review-blocks"></div><div id="review-minors" aria-hidden="true"></div><b id="review-playhead" aria-hidden="true"></b></div>
       <p class="keyboard-hint">Space play/pause · ← → sections · ↑ ↓ tracks · N note</p>
+      <div class="album-worlds-row"><span class="muted">Album</span><div id="album-worlds" class="album-worlds" aria-label="World of each track in album order"></div></div>
+      <p id="album-world-warnings" class="world-warnings" role="status" hidden></p>
     </section>
     <aside class="review-card" aria-label="Selected section">
+      <div class="track-world"><label>World<select id="track-world"></select></label><label>Late reveal<select id="track-reveal"></select></label><p id="track-world-note" class="muted"></p></div>
       <details id="review-orphans" hidden><summary>Needs a home · <span id="orphan-count"></span></summary><div id="orphan-list"></div></details>
       <p class="eyebrow" id="section-time"></p><h2 id="section-title">Select a section</h2><p id="section-role" class="role-copy"></p>
       <label>Look override<select id="section-override"><option value="">Automatic</option>{[1,2,3,4,5,'break','beauty','peak'].map(v=><option value={v}>{typeof v==='number'?`Stage ${v}`:v}</option>)}</select></label>

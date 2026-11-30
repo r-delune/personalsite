@@ -11,6 +11,8 @@ const result = spawnSync(
     "tests/handoff.test.ts", "tests/camera.test.ts", "tests/framing.test.ts", "tests/visuals-idle.test.ts", "tests/title-travel.test.ts", "tests/transition-pixels.test.mjs", "tests/exclusion-rects.test.ts",
     "tests/particle-core.test.ts", "tests/album-story-ui.test.ts", "tests/album-story-cache.test.ts",
     "tests/particle-tuning.test.ts",
+    "tests/worlds.test.ts",
+    "tests/listening-notes.test.mjs",
     "tests/themes-navigation.test.ts",
     "tests/surface-synth.test.ts",
     "tests/modulation.test.ts",

@@ -171,6 +171,20 @@ export function localTracks({ directory }) {
               return res.end(JSON.stringify({ ...await studio.read(), library: await readLibrary() }, null, 2));
             } catch { res.statusCode = 503; return res.end('Studio history unavailable.'); }
           }
+          // Plan 53: each track's world and reveal, in their own file.
+          if (url.pathname === '/__local-tracks/worlds') {
+            res.setHeader('Content-Type', 'application/json');
+            try {
+              const { readWorlds, chooseWorld } = await import('./worlds-store.mjs');
+              if (req.method === 'GET') return res.end(JSON.stringify({ tracks: await readWorlds(process.cwd(), url.searchParams.get('album') || 'vu') }));
+              if (req.method !== 'POST') { res.statusCode = 405; return res.end('{}'); }
+              const origin = req.headers.origin;
+              if (!origin || new URL(origin).host !== req.headers.host || req.headers['x-studio-token'] !== studioToken || !req.headers['content-type']?.startsWith('application/json')) { res.statusCode = 403; return res.end(JSON.stringify({ error: 'Reload the storyboard once, then choose again.' })); }
+              let body = '';
+              for await (const chunk of req) { body += chunk; if (Buffer.byteLength(body) > 4096) { res.statusCode = 413; return res.end('{}'); } }
+              return res.end(JSON.stringify(await chooseWorld(JSON.parse(body))));
+            } catch (error) { res.statusCode = error.status || 500; return res.end(JSON.stringify({ error: error.message })); }
+          }
           // Brian's listening notes: their own file, no storyboard revision, never a reload.
           if (url.pathname === '/__local-tracks/notes') {
             res.setHeader('Content-Type', 'application/json');

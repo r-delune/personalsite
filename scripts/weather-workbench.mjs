@@ -95,6 +95,7 @@ export function privateWeatherStory(row){
  if(story.arc)delete story.arc.minorSources;
  if(row.albumArc){const {range,curve,entry,exit,opening,closing,rising}=row.albumArc;story.albumArc={range,curve,entry,exit,opening,closing,rising};}
  if(row.particlePlan)story.particleCues=row.particlePlan.cues;
+ if(row.worldKind){story.worldKind=row.worldKind.world;story.reveal=row.worldKind.reveal;}
  const tuningPlacements=cardPlacements(row.cards,row.majors,row.duration??story.sections.at(-1).end);
  const particleTuning=story.sections.map(section=>tuningPlacements.find(p=>p.active&&Math.abs(p.t-section.start)<.05)?.card.particleTuning??null);
  if(particleTuning.some(Boolean))story.particleTuning=particleTuning;

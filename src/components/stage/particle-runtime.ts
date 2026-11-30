@@ -5,6 +5,7 @@ import {createModulationBus,modulationAt} from './modulation.ts';
 import {isListeningSurface,storyboardAt,type Storyboard} from './storyboard.ts';
 import type {RuntimeContext} from './runtime-context.ts';
 import {PARTICLE_TUNING_DEFAULTS,type ParticleTuning} from './particle-tuning.ts';
+import {worldSection,worldRamp,signatureTuning,SIGNATURE_SECONDS,type SectionRole} from './worlds.ts';
 
 /** Owns only the optional Vũ simulation. Unsupported devices retain the stateless scene. */
 export function createParticleRuntime(input:RuntimeContext){
@@ -46,13 +47,7 @@ export function createParticleRuntime(input:RuntimeContext){
       dispose();story=input.story;item=snap.itemId;tier=nextTier;failed=false;
       try{
         core=createParticleCore(input.renderer,{quality:nextTier,width:input.width,height:input.height,pixelRatio:input.dpr,seed:19});
-        if(core&&story)for(let i=0;i<story.sections.length;i++){
-          const section=story.sections[i],cue=story.particleCues?.[i];
-          core.setPreset(PARTICLE_STATES[cue?.[0]??0],section.start,3);
-          const tuning=story.particleTuning?.[i];
-          core.setTuning({...PARTICLE_TUNING_DEFAULTS,...tuning},section.start);
-          core.setRamp(tuning?.ramp?hexRamp(tuning.ramp):ramp(section.look?.palette[0]??story.palette[0],section.look?.palette[1]??story.palette[1]),section.start,3);
-        }
+        if(core&&story)scheduleSections(core,story);
       }catch(error){core?.dispose();core=null;failed=true;console.warn('Vũ particles retained the stateless fallback.',error);}
     }
     if(!core){input.host.dataset.particleCore=failed?'fallback-error':'fallback-unsupported';return;}
@@ -66,6 +61,31 @@ export function createParticleRuntime(input:RuntimeContext){
     input.host.dataset.simulatedParticles=String(core.outputs().capacity);
   }
   input.canvas.addEventListener('webglcontextlost',dispose);
+  /** Plan 53: the track's world sets presets and ramp; each section's role sets intensity inside it.
+   * Per-section tuning saved in the storyboard always wins. Events are applied in time order. */
+  function scheduleSections(target:ParticleCore,s:Storyboard){
+    const world=s.worldKind,events:{t:number;order:number;apply:()=>void}[]=[];
+    let signatureAt=-1;
+    for(let i=0;i<s.sections.length;i++){
+      const section=s.sections[i],cue=s.particleCues?.[i],own=s.particleTuning?.[i]??null;
+      const peak=cue?.[4]===1||section.act==='peak',role:SectionRole=section.break?'break':section.act==='outro'?'fadeout':peak?'peak':section.act==='rise'?'build':'normal';
+      const palette=section.look?.palette??s.palette;
+      const shape=world?worldSection(world,role):null;
+      const preset=shape?shape.preset:PARTICLE_STATES[cue?.[0]??0];
+      const tuning={...PARTICLE_TUNING_DEFAULTS,...shape?.tuning,...own};
+      const colour=own?.ramp?hexRamp(own.ramp):world?worldRamp(world,palette?[palette[0],palette[1]]:null):ramp(palette[0],palette[1]);
+      events.push({t:section.start,order:0,apply:()=>{target.setPreset(preset,section.start,3);target.setTuning(tuning,section.start);target.setRamp(colour,section.start,3);}});
+      // The signature moment: once per track, at the first peak, unless Brian tuned that section himself.
+      if(world&&peak&&signatureAt<0&&!own){
+        signatureAt=section.start;const end=Math.min(section.end,section.start+SIGNATURE_SECONDS),back={...tuning};
+        events.push({t:section.start+.01,order:1,apply:()=>target.setTuning(signatureTuning(world),section.start+.01)});
+        events.push({t:end,order:1,apply:()=>target.setTuning(back,end)});
+      }
+    }
+    events.sort((a,b)=>a.t-b.t||a.order-b.order);
+    for(const e of events)e.apply();
+    input.host.dataset.world=world??'none';
+  }
   function hexRamp(hex:readonly [string,string,string]):Ramp{
     const rgb=(c:string)=>{const colour=new Color(c);return [colour.r,colour.g,colour.b] as const;};
     return [rgb(hex[0]),rgb(hex[1]),rgb(hex[2])];

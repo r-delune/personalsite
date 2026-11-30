@@ -599,6 +599,11 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu", options 
   if(deviceInput.album){const {planAlbumDevices}=await import('./devices.mjs');const devicePlans=planAlbumDevices(ordered,deviceInput);for(const row of ordered){const p=devicePlans.find(p=>p.id===row.id);row.deviceRows=p.rows;row.deviceClock=p.clock;row.world=p.world;row.albumIntensity=p.intensity;row.deviceColours=p.colours;row.evolution=p.evolution;row.deviceAudit=p;}}
   const voidBudgets=[{used:0},{used:0}];for(const [i,row]of ordered.entries()){row.particlePlan=planParticleStates(row,i,voidBudgets[i<5?0:1]);row.musicCues=planMusicCues(row,i);}
   let surfacePresets={};try{surfacePresets=await readJSON(join(root,'inputs/surface-presets.json'));}catch(error){if(error.code!=='ENOENT')throw error;}for(const row of ordered)row.surfaceCues=planSurfaces(row,surfacePresets);
+  // Plan 53: each track's world and late reveal. Brian's choices live in their own file;
+  // anything unset falls back to the default spread across the album.
+  {const {defaultWorld,validWorld,validReveal}=await import('../src/components/stage/worlds.ts');let chosen={};
+   try{chosen=(await readJSON(join(cache,'authoring',`worlds-${slug}.json`))).tracks??{};}catch(error){if(error.code!=='ENOENT')throw error;}
+   for(const row of ordered){const d=defaultWorld(row.title),c=chosen[row.id]??{};row.worldKind={world:validWorld(c.world)?c.world:d.world,reveal:validReveal(c.reveal)?c.reveal:d.reveal,chosen:validWorld(c.world)||validReveal(c.reveal)};}}
   return {
     album:{...album,runningOrder:ordered.map(r=>r.id)},
     library,

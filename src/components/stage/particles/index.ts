@@ -301,6 +301,8 @@ export function createParticleCore(
     uLife: { value: 1 },
     uSpawn: { value: 0 },
     uBehind: { value: 0.62 },
+    uSway: { value: 0 },
+    uSwell: { value: 0 },
     uDensity: { value: 1 },
     uPlanet: { value: new Vector3(0, 0, 0.4) },
     uMusic: { value: new Vector4() },
@@ -436,6 +438,8 @@ export function createParticleCore(
     u.uLife.value = f.life;
     u.uSpawn.value = f.spawn;
     u.uBehind.value = f.behind;
+    u.uSway.value = f.sway;
+    u.uSwell.value = f.swell;
     u.uDensity.value =
       (previewTuning?.density??(tuning.findLast((e) => e.start <= frame.time) ?? tuning[0]!).to.density) *
       f.density;

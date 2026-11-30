@@ -5,7 +5,7 @@ export const simulationFragment = `
 precision highp float;
 uniform sampler2D uPosition, uVelocity, uStatic;
 uniform vec2 uResolution;
-uniform float uDt,uTime,uInit,uAspect,uFlow,uScale,uSwirl,uGravity,uWind,uLife,uSpawn,uBehind,uDensity;
+uniform float uDt,uTime,uInit,uAspect,uFlow,uScale,uSwirl,uGravity,uWind,uLife,uSpawn,uBehind,uDensity,uSway,uSwell;
 uniform vec3 uPlanet;
 uniform vec4 uMusic;
 layout(location=0) out vec4 nextPosition;
@@ -30,7 +30,8 @@ void main() {
    float depth=rd<uBehind ? rd/max(.001,uBehind)*.62 : .62+(rd-uBehind)/max(.001,1.-uBehind)*.38;
    p=vec4((rx*2.-1.)*uAspect,ry*2.-1.,depth,init?s.z:0.);
    if(!init) { if(uSpawn>.5 && uSpawn<1.5) p.y=1.15; else if(uSpawn>=1.5 && uSpawn<2.5) p.y=-1.15;
-     else if(uSpawn>=2.5) p.xy=uPlanet.xy+vec2(cos(rx*6.283),sin(rx*6.283))*uPlanet.z; }
+     else if(uSpawn>=2.5&&uSpawn<3.5) p.xy=uPlanet.xy+vec2(cos(rx*6.283),sin(rx*6.283))*uPlanet.z;
+     else if(uSpawn>=3.5) p.y=-1.+ry*.75; }
    v=vec4(0.,0.,init?step(s.w,uDensity/2.5):v.z,generation);
  }
  vec2 delta=p.xy-uPlanet.xy;
@@ -41,6 +42,11 @@ void main() {
  vec2 field=curl(vec3(p.xy*uScale,uTime*.13)) * uFlow*(1.+uMusic.y*.6+uMusic.z*.4);
  field+=tangent*limb*uSwirl+vec2(uWind,uGravity);
  field+=curl(vec3(p.xy*28.,uTime*.7))*uMusic.w*.008;
+ // Snow: each grain sways on its own period. Ocean: a swell, and a pull into a band below the globe.
+ field.x+=sin(uTime*(.45+s.y*.6)+s.x*6.283)*uSway*(.5+p.z);
+ // Most grains sit low; fewer reach the top, and the horizon waves slowly, so it never reads as a line.
+ float band=-.3-pow(s.y,.7)*.66+.07*sin(p.x*1.3+uTime*.07+s.x*1.5);
+ field.y+=(cos(p.x*2.6+uTime*.55+p.z*5.)*.6+cos(p.x*5.3-uTime*.8)*.25)*uSwell+(band-p.y)*.35*step(.001,uSwell);
  v.xy+=(field-v.xy)*min(1.,uDt*2.5);
  // A short kick envelope is supplied by the native-time modulation bus.
  v.xy+=delta/max(.05,r)*uMusic.x*.06*uDt;
