@@ -22,6 +22,22 @@
   /* Feather the sky into the stage on unusually wide displays. */
   mask-image: linear-gradient(to right, transparent, #000 2%, #000 98%, transparent);
 }
+/* Home posters use the same shorter-side radius cap as boundedFraming().
+   Keep their globe centred when a narrow viewport reaches that cap. */
+@media (3/4 <= aspect-ratio < 1) {
+  [data-poster-group="home"] .stage-poster img {
+    height: min(100%, 101.30719vw); /* .62 / (.68 * .9) */
+    top: 47%;
+    transform: translate(-50%, -47%);
+  }
+}
+@media (aspect-ratio < 3/4) {
+  [data-poster-group="home"] .stage-poster img {
+    height: min(100%, 172.22222vw); /* .62 / (.4 * .9) */
+    top: 48%;
+    transform: translate(-50%, -48%);
+  }
+}
 /* Match poseFor(): projection uses viewport height, with cx = aspect * ax + bx.
    Anchoring at (1 + ax) / 2 preserves that projection without cover zoom. */
 [data-poster-group="listen"] { --poster-anchor: .96; }

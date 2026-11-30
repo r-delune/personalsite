@@ -52,7 +52,8 @@ html[data-ui="storyboard"].hud-asleep * {
 }
 
 /* Home leaves the sky open; navigation stays available during listening. */
-.home-sky { min-height: 100svh; }
+.home-sky { height: 100dvh; }
+body[data-section="home"] main { padding: 0; }
 body[data-section="home"] .stage-shade { opacity: 0; }
 html.home-asleep:not([data-ui="storyboard"]) .home-overlay { opacity: .35; }
 html.home-asleep:not([data-ui="storyboard"]) .rail,

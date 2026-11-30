@@ -62,9 +62,9 @@ export default function Dock({ item, active, state, inert }: {
   return <div ref={root} class={`player player-dock ${state.pending && active ? 'is-pending' : ''}`}
     style={{ '--dock-progress': `${duration ? Math.min(100, shown / duration * 100) : 0}%` }}
     role="region" aria-label="Audio player" data-stage-exclude data-expanded={expanded} data-phase={active ? state.phase : 'idle'} inert={inert}
-    onPointerEnter={e => { if (e.pointerType === 'mouse') { controls.hover(true); } }}
+    onPointerEnter={e => { if (active && e.pointerType === 'mouse') { controls.hover(true); } }}
     onPointerLeave={() => { controls.hover(false); }}
-    onFocusIn={e => controls.focus(true, !(e.target as HTMLElement).closest(".dock-toggle") && (e.target as HTMLElement).matches(':focus-visible'))} onFocusOut={e => { if (!root.current?.contains(e.relatedTarget as Node)) controls.focus(false); }}
+    onFocusIn={e => { if(active) controls.focus(true, !(e.target as HTMLElement).closest(".dock-toggle") && (e.target as HTMLElement).matches(':focus-visible')); }} onFocusOut={e => { if (!root.current?.contains(e.relatedTarget as Node)) controls.focus(false); }}
     onKeyDown={e => { if (e.key === 'Escape') { root.current?.querySelector<HTMLButtonElement>('.dock-play')?.focus(); controls.close(); } }}>
     <div class="dock-line">
       <button class="dock-play" onClick={transport} aria-label={`${active && state.pending ? 'Cancel playback of' : active && state.playing ? 'Pause' : 'Play'} ${item.title} by ${item.artist}`}>
@@ -86,8 +86,8 @@ export default function Dock({ item, active, state, inert }: {
         aria-label="Shuffle: play another song" title="Play another song · S">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h3c5 0 7 12 12 12h3m-4-4 4 4-4 4M3 18h3c2 0 3.5-2 5-5m2-2c1.5-3 3-5 5-5h3m-4-4 4 4-4 4" /></svg>
       </button>}
-      <button class="dock-toggle" aria-label={expanded ? 'Collapse player' : 'Expand player'} aria-expanded={expanded} aria-controls={active ? 'dock-details dock-scrub' : 'dock-details'}
-        onClick={() => { controls.toggle(); }}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d={expanded ? 'm6 9 6 6 6-6' : 'm6 15 6-6 6 6'}/></svg></button>
+      {active && <button class="dock-toggle" aria-label={expanded ? 'Hide playback controls' : 'Show playback controls'} aria-expanded={expanded} aria-controls="dock-details dock-scrub"
+        onClick={() => { controls.toggle(); }}>{expanded ? 'Hide' : 'Controls'}</button>}
     </div>
     <div id="dock-details" class="dock-details" inert={!expanded} aria-hidden={!expanded}>
       <div class="dock-actions">

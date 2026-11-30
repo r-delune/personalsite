@@ -1898,7 +1898,7 @@ html[data-ui="storyboard"] .story-caption { display:none !important; }
 .focus-progress:focus-within { outline:1px solid #a4c0ca55;outline-offset:5px;border-radius:3px; }
 .play-hud .progress-hud,.play-hud .play-hud-time { display:none; }
 @media(min-width:1000px){html:not([data-ui="storyboard"]) .player-dock { max-width:520px; }}
-body main { padding-bottom:calc(var(--player-h,64px) + 64px); }
+body:not([data-section="home"]) main { padding-bottom:calc(var(--player-h,64px) + 64px); }
 @media(max-width:767px){.play-hud .focus-progress { top:auto;bottom:calc(150px + env(safe-area-inset-bottom)); }}
 
 .dock-visuals-label { overflow:hidden;max-width:0;opacity:0;transition:opacity 1s ease,max-width 1s ease;margin-left:0;font:400 11px "Geist Variable",sans-serif; }
