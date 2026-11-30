@@ -119,7 +119,7 @@ export interface StageController {
   previewLife(enabled:boolean):void;
   previewFaces(settings:Record<string,string>):void;
   reviewLook(enabled:boolean):void;
-  probePass(kind:'points'|'body'|'post',rain?:number,living?:boolean):Promise<number|null>;
+  probePass(kind:'points'|'body'|'post'|'title',rain?:number,living?:boolean):Promise<number|null>;
   continuityReference(view:{width:number;height:number;cx:number;cy:number;radius:number}):number[];
   continuityVertex(source:string|null):void;
   continuityFrame(options:{cameraOnly?:boolean;dt:number;uniforms?:Record<string,number|number[]>;quality?:number;render?:boolean;readback?:boolean}):any;
@@ -150,6 +150,7 @@ export interface StageController {
   soloSurface(kind:number,mask?:number,literal?:boolean):void;
   destroy(): void;
   /** Development-only diagnostics read from the actual uniforms and renderer. */
+  arrivalProbe?:()=>ReturnType<BuiltScene["arrivalProbe"]>;
   inspect?: () => { palette: string[]; light: number[]; rim: number; atmosphere: number; geometries: number; textures: number; tempo: ReturnType<typeof tempoProfile>; breath: number; high: number; twinkleRate: number; sparkle: number; rippleSeconds: number; inscription:{age:number;count:number;rect:number[];active:boolean} };
 }
 
@@ -468,7 +469,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     rimPlan=[];for(const [i,row]of sectionLookColours.entries()){const a=row.current[0].clone().lerp(row.current[1],.25),b=row.current[1].clone();a.getHSL(rimHSL);if(i&&!story?.colourMoments?.[i]){rimPlan[i-1][0].getHSL(previousRimHSL);const delta=((rimHSL.h-previousRimHSL.h+1.5)%1)-.5;if(Math.abs(delta)<25/360)a.setHSL((previousRimHSL.h+(i%2?1:-1)*30/360+1)%1,Math.max(.28,Math.min(.55,rimHSL.s)),rimHSL.l);}rimPlan.push([a,b]);}
     signaturePlan=story?prepareSignature(story,ladderEnabled):null;
     signatureBuild=!!story&&!!signaturePlan&&(journeyAt(story,signaturePlan.at-signaturePlan.lead)?.amount??1)>=.5;
-    inscriptions.load(story,bridge.getSnapshot().positionSec,presentTitle&&inscriptionsEnabled);
+    if(!sameItem||refresh)inscriptions.load(story,bridge.getSnapshot().positionSec,presentTitle&&inscriptionsEnabled);
+    else if(presentTitle&&inscriptionsEnabled)void inscriptions.showTitle();
     const directedStory=story?.arc&&ladderEnabled?{...story,markers:story.markers?.filter(m=>!m.moment&&!m.minor),hits:story.hits?.filter(h=>h[5]===1)}:story;
     directorPlan=directedStory?prepareDirector(hitsEnabled?directedStory:{...directedStory,hits:undefined}):null;
     const lateWorld=directorPlan?.worlds.find(w=>bridge.getSnapshot().positionSec>w.start&&bridge.getSnapshot().positionSec<w.end);
@@ -1879,6 +1881,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       const readback=built.motionReadback(settings.render===false?settings.dt:undefined);
       return {ids:readback.ids,pixels:Array.from(readback.pixels),camera:[renderU.uCenter.value.x,renderU.uCenter.value.y,renderU.uRadius.value],time:bridge.getSnapshot().positionSec,quality:built.drawQuality(),hit:hitFrame.age>=0&&hitFrame.age<1.6&&hitFrame.amp>0};
     },
+    arrivalProbe:()=>built.arrivalProbe(),
     inscribe: (text,options)=>inscriptionsEnabled?inscriptions.test(text,options):Promise.resolve(),
     setDirector(enabled) {if(import.meta.env.DEV){requestHandoff();const exit=startSurfaceExit();surfaceFadeAt=surfaceClock+exit;directorEnabled=enabled;}},
     directorInfo:()=>({plan:directorPlan,frame:directorFrame,preview:import.meta.env.DEV?(soloCharacter??(soloAt>=0&&performance.now()-soloAt<(previewSeconds(soloKind)+.7)*1000?GESTURES[soloKind]??null:null)):null}),

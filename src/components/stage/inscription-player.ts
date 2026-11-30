@@ -27,8 +27,11 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     const planetX=(u.uCenter.value.x/u.uAspect.value+1)*w/2;
     titleCorner.x=!mobile&&planetX<w*.45?w-Math.max(240,titleCorner.width)-24:24;
     titleCorner.y=h-(mobile?208:96)-titleCorner.height;
-    const clear=inscriptionPlacement({x:16,y:40,width:w-32,height:h-120},obstacles(),titleCorner.width,titleCorner.height);
-    if(clear&&(titleCorner.x<clear.x||titleCorner.x+titleCorner.width>clear.x+clear.width||titleCorner.y<clear.y||titleCorner.y+titleCorner.height>clear.y+clear.height)){titleCorner.x=clear.x;titleCorner.y=clear.y+clear.height-titleCorner.height;}
+    const blocks=obstacles();
+    if(blocks.some(b=>titleCorner.x<b.x+b.width&&titleCorner.x+titleCorner.width>b.x&&titleCorner.y<b.y+b.height&&titleCorner.y+titleCorner.height>b.y)){
+      const clear=inscriptionPlacement({x:16,y:40,width:w-32,height:h-40-(mobile?208:96)},blocks,titleCorner.width,titleCorner.height);
+      if(clear){titleCorner.x=clear.x;titleCorner.y=clear.y+clear.height-titleCorner.height;}
+    }
     const root=document.documentElement.style;root.setProperty('--title-left',`${titleCorner.x}px`);root.setProperty('--title-top',`${titleCorner.y}px`);root.setProperty('--title-height',`${titleCorner.height}px`);root.setProperty('--title-width',`${Math.max(160,Math.min(240,titleCorner.width))}px`);
   }
   addEventListener('resize',measureCorner);
@@ -117,6 +120,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
   }
   function frame(snap:StageSnapshot,dt:number,tier:number,listening:boolean,reduced:boolean) {
     quality=tier;
+    let blocked=false;
     const focused=snap.ui==='storyboard';
     if(wasFocused&&!focused){queuedTitle=false;returnDocked=true;}
     if(!wasFocused&&focused&&returnDocked&&titlePersistent&&activeCue){titleDocked=true;titleProgress=1;age=assembly+activeCue.hold;startedAt=snap.positionSec-age;measureCorner();}
@@ -162,7 +166,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
       // Never punch a per-glyph hole that could cut a letter in half.
       const live=u.uInscriptionRect.value;
       if(obstacles().some(b=>live.x<b.x+b.width&&live.x+live.z>b.x&&live.y<b.y+b.height&&live.y+live.w>b.y)){
-        u.uInscriptionFade.value=0;fallback(activeCue);
+        blocked=true;u.uInscriptionFade.value=0;fallback(activeCue);
       }
       if(!titlePersistent&&age>assembly+activeCue.hold+2.5||fade===0&&zeroDrawn) {activeCue=null;age=-1;u.uInscription.value.x=-1;if(activeResult!==prepared&&activeResult!==queued?.result)activeResult?.texture.dispose();activeResult=null;
         if(queued){const next=queued;queued=null;start(next.cue,next.result);}
@@ -173,10 +177,11 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
       if(!debugBox) {debugBox=document.createElement('div');debugBox.setAttribute('aria-hidden','true');debugBox.style.cssText='position:fixed;pointer-events:none;border:1px solid #88eecc;z-index:10000';document.body.append(debugBox);}
       const r=activeResult.rect;debugBox.style.left=`${r.x}px`;debugBox.style.top=`${r.y}px`;debugBox.style.width=`${r.width}px`;debugBox.style.height=`${r.height}px`;
     }else {debugBox?.remove();debugBox=null;}
-    if(classActive!==!!activeCue) {
-      classActive=!!activeCue;document.documentElement.classList.toggle('sky-inscription-active',classActive);
+    const visible=!!activeCue&&u.uInscriptionFade.value>.0001;
+    if(classActive!==visible) {
+      classActive=visible;document.documentElement.classList.toggle('sky-inscription-active',classActive);
     }
-    reportPhase(activeCue ? cancelling ? 'dissolving' : titlePersistent&&titleDocked ? 'corner' : titlePersistent&&titleProgress>0 ? 'travelling' : age<assembly ? 'forming' : age<assembly+activeCue.hold ? 'holding' : 'dissolving' : queuedTitle ? 'queued' : snap.positionSec<fallbackUntil ? 'caption' : 'idle');
+    reportPhase(blocked ? 'caption' : activeCue ? cancelling ? 'dissolving' : titlePersistent&&titleDocked ? 'corner' : titlePersistent&&titleProgress>0 ? 'travelling' : age<assembly ? 'forming' : age<assembly+activeCue.hold ? 'holding' : 'dissolving' : queuedTitle ? 'queued' : snap.positionSec<fallbackUntil ? 'caption' : 'idle');
     return !!activeCue&&(!titlePersistent||!titleDocked);
   }
   return {load,frame,cancel,showTitle,seek(t:number){seekedId=bridge.getSnapshot().itemId;session?.seek(t);if(titlePersistent&&activeCue&&!cancelling){titleDocked=true;titleProgress=1;startedAt=t-assembly-(activeCue?.hold??3)-2.7;}else cancel();},

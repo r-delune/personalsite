@@ -453,7 +453,7 @@ vec3 curlField(vec3 p){
 }
 void main(){
   bool owned=uInscription.x>=0. && aInscription>=0. && aInscription<uInscription.w;
-  if((uTextPass>.5)!=owned){hide();return;}
+  if(uTextPass>.5&&!owned){hide();return;}
   vDrop=vec3(0.);
   float kind = aSeed.w;
   // Mix independent seed components: density culling must not select a
@@ -632,6 +632,7 @@ void main(){
       form=assemble*(1.-dissolve);
     }
     bool glyphOwned=form>.5;
+    if((uTextPass>.5)!=glyphOwned){hide();return;}
     coverage *= writing ? 1. : softCull(aSeed.z,uCullDustDensity);
     if(coverage<.0005) {hide();return;}
     float k = kind < 1.5 ? .55 : kind < 2.5 ? 1. : 1.28;
@@ -1456,7 +1457,8 @@ void main(){
 
 export interface BuiltScene {
   captureArrival():void;
-  probePass(kind:'points'|'body'|'post'):Promise<number|null>;
+  arrivalProbe():{on:string;off:string;snapshot:string;snapshotInvariant:boolean;size:number[]};
+  probePass(kind:'points'|'body'|'post'|'title'):Promise<number|null>;
   probeVertex(source:string|null):void;
   update(dt:number):void;
   motionReadback(dt?:number,reference?:boolean): {ids:ReturnType<typeof createMotionReadback>['ids'];pixels:Float32Array};
@@ -1705,9 +1707,30 @@ export function buildScene(
     snapFront=false;uniforms.uColourFront.value=front.value;
     uniforms.uColourHistory.value.set(front.history);
   }
+  function drawTitle(){
+    if(uniforms.uInscription.value.x<0||uniforms.uInscriptionFade.value<=.0001)return;
+    const autoClear=renderer.autoClear;renderer.autoClear=false;
+    try{renderer.render(titleScene,camera);}finally{renderer.autoClear=autoClear;}
+  }
   let motionProbe:ReturnType<typeof createMotionReadback>|null=null;
   let referenceProbe:ReturnType<typeof createMotionReadback>|null=null;
   return {
+    arrivalProbe(){
+      if(!import.meta.env.DEV)throw Error('Development-only arrival readback');
+      renderer.setRenderTarget(null);renderer.render(post,camera);
+      const off=renderer.domElement.toDataURL();drawTitle();const on=renderer.domElement.toDataURL();
+      const bytes=new Uint8Array(arrivalRead.width*arrivalRead.height*4);
+      renderer.readRenderTargetPixels(arrivalRead,0,0,arrivalRead.width,arrivalRead.height,bytes);
+      const canvas=document.createElement('canvas');canvas.width=arrivalRead.width;canvas.height=arrivalRead.height;
+      const ctx=canvas.getContext('2d')!,pixels=ctx.createImageData(canvas.width,canvas.height);
+      for(let y=0;y<canvas.height;y++)pixels.data.set(bytes.subarray(y*canvas.width*4,(y+1)*canvas.width*4),(canvas.height-y-1)*canvas.width*4);
+      ctx.putImageData(pixels,0,0);
+      // Paired capture of exactly the same scene with the inscription switch off.
+      const read=()=>{renderer.setRenderTarget(arrivalWrite);renderer.render(post,camera);const b=new Uint8Array(bytes.length);renderer.readRenderTargetPixels(arrivalWrite,0,0,arrivalWrite.width,arrivalWrite.height,b);return b;};
+      const a=read(),age=uniforms.uInscription.value.x;uniforms.uInscription.value.x=-1;
+      let b:Uint8Array;try{b=read();}finally{uniforms.uInscription.value.x=age;renderer.setRenderTarget(null);}
+      return {on,off,snapshot:canvas.toDataURL(),snapshotInvariant:a.every((v,i)=>v===b[i]),size:[arrivalRead.width,arrivalRead.height]};
+    },
     captureArrival(){
       if(uniforms.uMotion.value<.001)return;
       const previous=renderer.getRenderTarget();renderer.setRenderTarget(arrivalWrite);renderer.render(post,camera);renderer.setRenderTarget(previous);
@@ -1752,7 +1775,7 @@ export function buildScene(
       const query=gl.createQuery();if(!query)return null;
       const bodyWas=body.visible,farWas=far.visible,mainWas=main.visible;
       gl.beginQuery(timer.TIME_ELAPSED_EXT,query);
-      try{if(kind==='post'){renderer.setRenderTarget(null);renderer.render(post,camera);}else{body.visible=kind==='body';far.visible=main.visible=kind==='points';renderer.setRenderTarget(target);renderer.render(scene,camera);}}
+      try{if(kind==='title'){renderer.setRenderTarget(null);drawTitle();}else if(kind==='post'){renderer.setRenderTarget(null);renderer.render(post,camera);}else{body.visible=kind==='body';far.visible=main.visible=kind==='points';renderer.setRenderTarget(target);renderer.render(scene,camera);}}
       finally{gl.endQuery(timer.TIME_ELAPSED_EXT);body.visible=bodyWas;far.visible=farWas;main.visible=mainWas;renderer.setRenderTarget(null);}
       gl.flush();const started=performance.now();while(!gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE)&&performance.now()-started<2000)await new Promise(r=>setTimeout(r,16));
       const result=gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE)&&!gl.getParameter(timer.GPU_DISJOINT_EXT)?gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6:null;gl.deleteQuery(query);return result;
@@ -1813,10 +1836,7 @@ export function buildScene(
       composite.uniforms.tHistory.value=historyRead.texture;composite.uniforms.uHistoryMix.value=historyEnabled&&historyReady?.28:0;
       if(historyEnabled){renderer.setRenderTarget(historyWrite);renderer.render(post,camera);}
       renderer.setRenderTarget(null);renderer.render(post,camera);
-      if(uniforms.uInscription.value.x>=0&&uniforms.uInscriptionFade.value>.0001){
-        const autoClear=renderer.autoClear;renderer.autoClear=false;
-        try{renderer.render(titleScene,camera);}finally{renderer.autoClear=autoClear;}
-      }
+      drawTitle();
       if(historyEnabled){const swap=historyRead;historyRead=historyWrite;historyWrite=swap;historyReady=true;}else historyReady=false;
       lastHistoryTime=nativeTime;
       if(measuring)gl.endQuery(timer.TIME_ELAPSED_EXT);

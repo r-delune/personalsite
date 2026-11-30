@@ -1,6 +1,6 @@
 # Codex: what to do next (kept current by Claude)
 
-_Last updated by Claude, 2026-11-29 21:10. Read this first whenever you are asked to continue the Vũ work. Claude keeps this file current, so trust it over older instructions._
+_Last updated by Claude, 2026-11-30 08:30. Read this first whenever you are asked to continue the Vũ work. Claude keeps this file current, so trust it over older instructions._
 
 ## 1. Get your bearings (don't redo finished work)
 
@@ -13,8 +13,9 @@ _Last updated by Claude, 2026-11-29 21:10. Read this first whenever you are aske
 
 Plans 43, 44, 45 and 42 are done (reports `CODEX-PARTICLE-STATES.md`, `CODEX-MUSIC-IN-THE-PICTURE.md`, `CODEX-SOFT-SURFACES.md`, `CODEX-THEMES.md`). Since then Claude fixed storyboard notes, added a dev-only Vũ preview on `/music/vu`, made Cloud Again's rain steady and only growing, kept progress bars visible, added a Visuals button to the dock and switched `publicVisuals` to `shuffle` for review. Don't undo those.
 
-1. `claude-prompt-codex-46-smooth-camera-titles-and-touch.md`. Report: `CODEX-SMOOTH.md`.
-2. `claude-prompt-codex-47-framing-colour-titles.md`. Report: `CODEX-FRAMING-COLOUR-TITLES.md`. It builds on plan 46 and overrides it where they differ.
+Plans 46 and 47 are done (reports `CODEX-SMOOTH.md`, `CODEX-FRAMING-COLOUR-TITLES.md`). Plan 47 left regressions in title arrivals that Brian can see.
+
+1. `claude-prompt-codex-48-clean-title-arrivals.md`. Report: `CODEX-CLEAN-ARRIVALS.md`. Do this first.
 
 If a plan file changed since you last read it, re-read it before starting that plan. Before each plan, re-read this file in case Claude has changed the order.
 
