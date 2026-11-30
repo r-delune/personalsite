@@ -151,7 +151,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uEvolution:{value:new Vector4(1,0,0,0)},uEvolutionPhase:{value:new Vector3()},uEvolutionModes:{value:new Vector3()},uEvolutionTime:{value:0},uEvolutionCounts:{value:new Vector2(1,1)},uEvolutionOld:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNew:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNext:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},
     uBeauty:{value:new Vector4(1,.5,.1,0)},uBeautyBody:{value:0},
     uDevice: {value:new Vector4(0,0,0,0)},uDeviceRain:{value:new Vector4(1,1,1,0)},uDeviceEnabled:{value:0},
-    uLiving:{value:new Vector4()},uLivingPulse:{value:new Vector4()},uLivingDetail:{value:new Vector4()},uAtmosphereGain:{value:1},uRimColour:{value:new Color("#9cbec5")},uRimColour2:{value:new Color("#b9a4bd")},uFocus:{value:0},uCameraOrbit:{value:new Vector2()},uCursor:{value:new Vector4()},
+    uLiving:{value:new Vector4()},uLivingPulse:{value:new Vector4()},uLivingDetail:{value:new Vector4()},uRimColour:{value:new Color("#9cbec5")},uRimColour2:{value:new Color("#b9a4bd")},uFocus:{value:0},uCameraOrbit:{value:new Vector2()},uCursor:{value:new Vector4()},
     uRainDropSize:{value:1},
     uStarDensity:{value:1},
     uTheme:{value:new Vector4()},uColourMoment:{value:0},

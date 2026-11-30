@@ -1,2 +1,0 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {SoftChoice} from '../src/components/stage/soft-choice.ts';
-test('discrete shader retargets only at zero light, including interruptions',()=>{const c=new SoftChoice();c.step('a',0);for(let i=0;i<90;i++)c.step('b',1/60);assert.equal(c.key,'a');assert(Math.abs(c.gain-.5)<.001);let last=c.key;for(let i=0;i<600;i++){c.step('c',1/60);if(c.key!==last)assert.equal(c.gain,0);last=c.key;}assert.equal(c.key,'c');assert.equal(c.gain,1);});

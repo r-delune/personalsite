@@ -1,4 +1,3 @@
-import {SoftChoice} from './soft-choice.ts';
 import {boundedFraming} from './framing.ts';
 import {CameraRig,type CameraTarget,type CameraContext} from './camera.ts';
 import {THEME_SIGNATURES,themeAt} from './themes.ts';
@@ -201,8 +200,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const renderU=built.uniforms;
   const cameraRig=new CameraRig(renderU.uCenter.value.x,renderU.uCenter.value.y,Math.min(renderU.uRadius.value,.62*Math.min(1,innerWidth/innerHeight)));
   const cameraTarget:CameraTarget={x:0,y:0,r:1,focus:0},cameraContext:CameraContext={item:null,section:'',critical:false,reduced:false,interactive:false,aspect:1};
-  const faceChoice=new SoftChoice(),heldFace=renderU.uFace.value.clone();let heldFaceEnabled=renderU.uFaceEnabled.value,faceStrength=0,faceBlend=0;
-  const surfaceChoice=new SoftChoice(),atmosphereChoice=new SoftChoice(),heldSynth=renderU.uSynth.value.clone(),heldSynthParams=renderU.uSynthParams.value.clone();let heldAtmosphere=0,backdropRain=0,rainAt=-1,rainItem:string|null=null;
+  let backdropRain=0,rainAt=-1,rainItem:string|null=null;
   let livingClock=0;
   let sectionRoles:number[]=[];let rimPlan:import("three").Color[][]=[];const rimHSL={h:0,s:0,l:0},previousRimHSL={h:0,s:0,l:0};
   const springPose:Pose={cx:0,cy:0,r:1,calm:1};
@@ -1474,13 +1472,6 @@ async function start(options: StageOptions): Promise<StageController | null> {
     renderU.uRainDropSize.value=1;
     if(import.meta.env.DEV&&backdropPreview){renderU.uBackdrop.value.set(backdropPreview.amount,backdropPreview.wind,backdropPreview.snow?1:0,reduced()?1:0);renderU.uRainDropSize.value=backdropPreview.size;renderU.uRainLab.value[0].x=0;renderU.uRainLabB.value[0].x=0;}
     {const s=bridge.getSnapshot(),target=renderU.uBackdrop.value.x,next=approach(backdropRain,target,dt,3),continuous=s.itemId===rainItem&&s.positionSec>=rainAt&&s.positionSec-rainAt<.5;backdropRain=story?.albumArc?.rising&&continuous?Math.max(backdropRain,next):next;renderU.uBackdrop.value.x=backdropRain;rainAt=s.positionSec;rainItem=s.itemId;}
-    if(!reduced()){
-      const face=renderU.uFace.value,faceEnabled=renderU.uFaceEnabled.value,faceKey=`${face.x}:${face.y}:${faceEnabled}`;faceChoice.step(faceKey,dt);
-      if(faceChoice.key===faceKey){heldFace.copy(face);heldFaceEnabled=faceEnabled;}else{face.copy(heldFace);renderU.uFaceEnabled.value=heldFaceEnabled;}faceStrength=approach(faceStrength,face.w,dt,3);faceBlend=approach(faceBlend,face.z,dt,3);face.w=faceStrength*faceChoice.gain;face.z=faceBlend;
-      const synth=renderU.uSynth.value,params=renderU.uSynthParams.value,key=`${synth.x}:${synth.y}`;surfaceChoice.step(key,dt);
-      if(surfaceChoice.key===key){heldSynth.copy(synth);heldSynthParams.copy(params);}else{synth.copy(heldSynth);params.copy(heldSynthParams);}synth.z*=surfaceChoice.gain;
-      const technique=renderU.uAtmosphere.value.x;atmosphereChoice.step(String(technique),dt);if(atmosphereChoice.key===String(technique))heldAtmosphere=technique;renderU.uAtmosphere.value.x=heldAtmosphere;renderU.uAtmosphereGain.value=atmosphereChoice.gain;
-    }
     {const snap=bridge.getSnapshot(),i=story?storyboardAt(story,snap.positionSec).section:0,section=story?.sections[i],role=sectionRoles[i]??0,quiet=!!section?.break;
       modulationAt(modulationPlan,snap.positionSec,role,0,modulationBus,reduced()||quiet);
       const depth=reduced()?0:quiet?.12:role===1?.8:.4,speed=quiet?.12:role===1?1.4:.45;

@@ -4,7 +4,7 @@ export const ATMOSPHERE_GLSL=/*glsl*/`
 uniform vec4 uTheme;
 uniform vec4 uModulation,uMusicDetail,uMusicScene;
 uniform vec4 uParticleState,uBackdrop,uAtmosphere;
-uniform float uPrivateStage,uRainDropSize,uAtmosphereGain;
+uniform float uPrivateStage,uRainDropSize;
 float fieldHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float fieldNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(fieldHash(i),fieldHash(i+vec2(1.,0.)),f.x),mix(fieldHash(i+vec2(0.,1.)),fieldHash(i+1.),f.x),f.y);}
 vec2 lensUV(vec2 uv,vec2 centre,float radius,float aspect,float time){
@@ -40,7 +40,6 @@ vec3 atmospheric(vec2 uv,vec2 centre,float radius,float aspect,vec3 accent,vec3 
   float nebula=fieldNoise(p*1.5+vec2(cloud*1.5,clock*.01));
   c+=mix(accent,light,nebula)*pow(nebula,3.)*.035*behind*(.7+.3*uModulation.z);
   if(uMusicScene.w>2.5&&uMusicScene.w<3.5)c+=mix(accent,light,cloud)*cloud*nebula*.12*uMusicDetail.z;
-  vec3 beforeTechnique=c;
   if(technique<.5){float a=atan(d.y,d.x);float shafts=pow(.5+.5*sin(a*7.+cloud*4.+clock*.035),8.);c+=light*shafts*exp(-r*.7)*behind*.035*(.7+.3*energy+.1*uModulation.x);}
   else if(technique<1.5)c+=mix(accent,light,cloud)*pow(cloud,2.)*behind*.055;
   else if(technique<2.5){float curtain=exp(-pow((p.y-.35-.25*sin(p.x*2.+cloud+clock*.05))/.17,2.));c+=mix(vec3(.13,.42,.25),vec3(.3,.12,.45),cloud)*curtain*behind*.12*(uTheme.x>1.5&&uTheme.x<2.5?uTheme.y:1.);}
@@ -48,7 +47,6 @@ vec3 atmospheric(vec2 uv,vec2 centre,float radius,float aspect,vec3 accent,vec3 
   else if(technique<4.5){vec2 b=p*8.;vec2 id=floor(b);float glow=exp(-length(fract(b)-.5)*10.);c+=light*glow*step(.92,fieldHash(id))*behind*.08;}
   else if(technique<5.5)c+=accent*pow(max(0.,sin(p.x*.5+clock*.025)),12.)*.012*behind;
   else c+=accent*pow(cloud,5.)*behind*.08;
-  c=mix(beforeTechnique,c,uAtmosphereGain);
   float hole=uAtmosphere.z;if(hole>.001){float angle=atan(d.y,d.x);float spiral=.5+.5*sin(angle*3.+r*17.-clock*.2+cloud*4.);c+=mix(accent,light,.25)*hole*(spiral*.022*exp(-r*2.)+.035*exp(-r*r*80.)*(.8+.2*energy));}
  }
  if(uTheme.x>2.5&&uTheme.y>.001&&amount<.01){vec2 q=p*vec2(35.,4.);q.y+=time*.18;vec2 id=floor(q);float glow=exp(-length(fract(q)-.5)*14.);c+=vec3(.5,.3,.08)*glow*step(.9,fieldHash(id))*uTheme.y*.3;}
