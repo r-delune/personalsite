@@ -53,6 +53,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uInscription: { value: new Vector4(-1,2.2,3,0) },
     uInscriptionRect: { value: new Vector4(0,0,0,0) },
     uInscriptionFade: { value: 1 },
+    uTextPass: { value: 0 },
     uInscriptionTravel: { value: new Vector2(0,1) },
     uAspect: { value: 1 },
     uViewport: { value: new Vector2(1, 1) },
@@ -316,7 +317,7 @@ attribute float aOrder;
 attribute float aInscription;
 uniform sampler2D uInscriptionTargets;
 uniform vec4 uInscription, uInscriptionRect;
-uniform float uInscriptionFade;
+uniform float uInscriptionFade, uTextPass;
 uniform vec2 uInscriptionTravel;
 attribute vec4 aSeed; // x,y,z random; w kind: 0 surface, 1/2/3 dust depth, 4 ring
 uniform vec2 uParallax;
@@ -451,6 +452,8 @@ vec3 curlField(vec3 p){
     + cross(vec3(-3.6,1.7,2.4),vec3(.6,.2,.3))*cos(dot(p,vec3(-3.6,1.7,2.4))+2.7)*.1;
 }
 void main(){
+  bool owned=uInscription.x>=0. && aInscription>=0. && aInscription<uInscription.w;
+  if((uTextPass>.5)!=owned){hide();return;}
   vDrop=vec3(0.);
   float kind = aSeed.w;
   // Mix independent seed components: density culling must not select a
@@ -1397,7 +1400,6 @@ uniform vec3 uAccent,uAccent2;
 uniform sampler2D tScene, tBloom;
 uniform sampler2D tArrival;
 uniform vec2 uArrival;
-uniform vec4 uArrivalRect;
 uniform sampler2D tHistory;
 uniform float uHistoryMix;
 uniform float uBloom;
@@ -1420,7 +1422,7 @@ void main(){
   float g = (uPrivateStage>.5?mix(hash(floor(gl_FragCoord.xy*.65)+floor(grainTime)*.017),hash(floor(gl_FragCoord.xy*.65)+(floor(grainTime)+1.)*.017),grainMix):hash(gl_FragCoord.xy+fract(uTime*7.31)*113.))-.5;
   float grainGain=uPrivateStage>.5?(1.+.5*uAtmosphere.z+.35*step(1.5,uParticleState.y)*step(uParticleState.y,2.5))*(.85+.15*uAtmosphere.y):1.;
   c += g * uGrain * grainGain * (.015 + dot(c, vec3(.3, .5, .2)));
-  if(uArrival.x<.9999){vec2 css=vec2(vUv.x*uViewport.x,(1.-vUv.y)*uViewport.y);vec2 edge=min(css-uArrivalRect.xy,uArrivalRect.xy+uArrivalRect.zw-css);float titleMask=smoothstep(-18.,0.,min(edge.x,edge.y))*step(.1,uArrivalRect.z);float maskFade=smoothstep(0.,.65,uArrival.y);float incoming=mix(uArrival.x,1.,titleMask*maskFade);c=mix(texture2D(tArrival,vUv).rgb,c,incoming);}
+  if(uArrival.x<.9999)c=mix(texture2D(tArrival,vUv).rgb,c,uArrival.x);
   gl_FragColor = vec4(max(c, 0.), 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -1601,6 +1603,14 @@ export function buildScene(
   main.renderOrder = 2;
   scene.add(far, body, main);
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  // Share immutable attributes; submit only the reserved glyph cohort after post.
+  const titleGeometry=new BufferGeometry();
+  for(const [name,attribute] of Object.entries(mainGeometry.attributes))titleGeometry.setAttribute(name,attribute);
+  titleGeometry.setIndex(kinds.flatMap((_,i)=>inscriptionIndex[i]>=0?[i]:[]));
+  const titleMaterial=new ShaderMaterial({uniforms:{...uniforms,uTextPass:{value:1}},vertexShader:POINTS_VERTEX,fragmentShader:POINTS_FRAGMENT,transparent:true,depthTest:false,depthWrite:false,blending:AdditiveBlending,toneMapped:false});
+  const titleScene=new Scene(),titlePoints=new Points(titleGeometry,titleMaterial);
+  titlePoints.frustumCulled=false;titleScene.add(titlePoints);
+
 
   const packedHDR = renderer.extensions.has("EXT_color_buffer_float");
   const target = new WebGLRenderTarget(1, 1, {
@@ -1633,7 +1643,7 @@ export function buildScene(
   const composite = new ShaderMaterial({
     uniforms: {
       ...uniforms,
-      tArrival:{value:arrivalRead.texture},uArrivalRunning:{value:1},uArrival:{value:new Vector2(1,8)},uArrivalRect:{value:new Vector4()},
+      tArrival:{value:arrivalRead.texture},uArrivalRunning:{value:1},uArrival:{value:new Vector2(1,8)},
       tHistory:{value:historyRead.texture},uHistoryMix:{value:0},
       tScene: { value: target.texture },
       tBloom: { value: bloomB?.texture || target.texture },
@@ -1702,7 +1712,6 @@ export function buildScene(
       if(uniforms.uMotion.value<.001)return;
       const previous=renderer.getRenderTarget();renderer.setRenderTarget(arrivalWrite);renderer.render(post,camera);renderer.setRenderTarget(previous);
       const swap=arrivalRead;arrivalRead=arrivalWrite;arrivalWrite=swap;composite.uniforms.tArrival.value=arrivalRead.texture;
-      composite.uniforms.uArrivalRect.value.copy(uniforms.uInscriptionRect.value);if(uniforms.uInscription.value.x<0)composite.uniforms.uArrivalRect.value.z=0;
       arrivalAge=0;composite.uniforms.uArrival.value.set(0,0);
     },
     probeVertex(source){if(!import.meta.env.DEV)throw Error('Development-only shader comparison');pointsMaterial.vertexShader=source??POINTS_VERTEX;pointsMaterial.needsUpdate=true;},
@@ -1732,7 +1741,7 @@ export function buildScene(
       uniforms.uViewport.value.set(width, height);
       uniforms.uDpr.value = dpr;
       composite.uniforms.uResolution.value.set(width, height);
-      arrivalA.setSize(Math.max(1,Math.round(width*dpr/2)),Math.max(1,Math.round(height*dpr/2)));arrivalB.setSize(arrivalA.width,arrivalA.height);arrivalAge=8;
+      arrivalA.setSize(Math.max(1,Math.round(width*dpr/(mobile?2:1))),Math.max(1,Math.round(height*dpr/(mobile?2:1))));arrivalB.setSize(arrivalA.width,arrivalA.height);arrivalAge=8;
       historyA.setSize(Math.max(1,Math.round(width*dpr/4)),Math.max(1,Math.round(height*dpr/4)));historyB.setSize(historyA.width,historyA.height);historyReady=false;
     },
     setBloom(enabled) { bloomEnabled=enabled&&!mobile; uniforms.uBloom.value=bloomEnabled?1:0; },
@@ -1804,6 +1813,10 @@ export function buildScene(
       composite.uniforms.tHistory.value=historyRead.texture;composite.uniforms.uHistoryMix.value=historyEnabled&&historyReady?.28:0;
       if(historyEnabled){renderer.setRenderTarget(historyWrite);renderer.render(post,camera);}
       renderer.setRenderTarget(null);renderer.render(post,camera);
+      if(uniforms.uInscription.value.x>=0&&uniforms.uInscriptionFade.value>.0001){
+        const autoClear=renderer.autoClear;renderer.autoClear=false;
+        try{renderer.render(titleScene,camera);}finally{renderer.autoClear=autoClear;}
+      }
       if(historyEnabled){const swap=historyRead;historyRead=historyWrite;historyWrite=swap;historyReady=true;}else historyReady=false;
       lastHistoryTime=nativeTime;
       if(measuring)gl.endQuery(timer.TIME_ELAPSED_EXT);
@@ -1812,6 +1825,7 @@ export function buildScene(
     async compile() {
       await renderer.compileAsync(scene, camera);
       await renderer.compileAsync(post, camera);
+      await renderer.compileAsync(titleScene,camera);
       if(waveMaterial)await renderer.compileAsync(waveScene,camera);
       if(!mobile)await renderer.compileAsync(bloomScene,camera);
     },
@@ -1825,7 +1839,7 @@ export function buildScene(
       farGeometry.dispose();
       historyA.dispose();historyB.dispose();
       quad.dispose();
-      pointsMaterial.dispose();
+      pointsMaterial.dispose();titleMaterial.dispose();titleGeometry.dispose();
       bodyMaterial.dispose();
       composite.dispose();
       target.dispose();waveTarget?.dispose();waveMaterial?.dispose();
