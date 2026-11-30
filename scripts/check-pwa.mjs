@@ -60,6 +60,8 @@ if (!enabled) {
     "Precache manifest was not injected",
   );
   assert((await stat("dist/sw.js")).size > 1000);
+  assert.match(worker,/SKIP_WAITING/,"Built worker must accept prompt activation messages");
+  assert.match(worker,/\.skipWaiting\(/,"Built worker must call skipWaiting");
   assert(
     (await readFile("dist/_headers", "utf8")).includes(
       "/sw.js\n  Cache-Control: no-cache",

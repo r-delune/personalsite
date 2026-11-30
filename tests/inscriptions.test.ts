@@ -48,3 +48,8 @@ test('presenting a title explicitly consumes its automatic cue without suppressi
  const replacement=new InscriptionSession('explicit-title',cues,titles);
  replacement.next(1,true);assert.equal(replacement.next(2,true),null);
 });
+
+test('track title inscription contains only the title, including AV release metadata',()=>{
+ const cues=inscriptionCues(story,{id:'track',kind:'track',title:'Outhere',artist:'santaram',album:'Vũ',year:'2025'});
+ assert.equal(cues.find(c=>c.kind==='title')?.text,'Outhere');
+});

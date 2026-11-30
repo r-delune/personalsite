@@ -1,10 +1,12 @@
 import { spawnSync } from "node:child_process";
+const local=process.argv.includes("--local");
+if(local)console.log("Local suite requires private Vũ studio data, FFmpeg/ffprobe and MIX_PYTHON with NumPy/SciPy. Missing prerequisites fail explicitly.");
 const result = spawnSync(
   process.execPath,
   [
     "--experimental-strip-types",
     "--test",
-    "tests/vu-native-channels.test.mjs",
+    ...(local ? ["tests/local/mix-audio.test.ts", "tests/local/vu-native-channels.test.mjs"] : [
     "tests/camera.test.ts", "tests/framing.test.ts", "tests/visuals-idle.test.ts", "tests/title-travel.test.ts", "tests/transition-pixels.test.mjs", "tests/exclusion-rects.test.ts",
     "tests/themes-navigation.test.ts",
     "tests/surface-synth.test.ts",
@@ -69,6 +71,7 @@ const result = spawnSync(
     "tests/storyboard-review.test.mjs",
     "tests/inscriptions.test.ts",
     "tests/section-hits.test.ts",
+    ]),
   ],
   { stdio: "inherit" },
 );

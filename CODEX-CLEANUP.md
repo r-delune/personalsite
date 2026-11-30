@@ -18,9 +18,9 @@ The existing landing-page and catalogue changes made concurrently are preserved.
 
 ## Remaining
 
-- Part A: archive the untracked deploy helper (local merged branches `codex/phase2` and `codex/visual` removed safely).
-- Part B: archive large review/cache directories with a size manifest, untrack historical captures, collect Git history size and run local GC.
-- Part C: separate explicit local prerequisites, add built-worker and visual regression guards, rerun clean-checkout tests. Scratch TypeScript exclusions landed with plan 51.
+- Part A completed: documentation archived, merged local branches removed; deploy helper and sibling temporary folder archived.
+- Part B completed with documented active-cache exceptions: paths archived, captures untracked, history measured, personal-site GC completed.
+- Part C completed: explicit local suite, built-worker/visual guards and clean-checkout tests. Scratch TypeScript exclusions landed with plan 51.
 - Part D: uniform/state audit, unused path removal, runtime responsibility split and development-only bundle extraction. Target remains below 500 KB raw.
 - Part E: audit linked labs and script dependencies before archiving; no new review surfaces.
 - Parts F/G: read-only business/neighbor inventory and permitted local archive work; remote changes remain excluded by no-push instruction.
@@ -74,3 +74,21 @@ The existing landing-page and catalogue changes made concurrently are preserved.
 Moved 82 paths, 24,434,012,160 allocated bytes (22.76 GiB), to the dated sibling archive. The exact path/size manifest is [archive-2026-11-30.json](docs/history/archive-2026-11-30.json). Every destination preserves the repo-relative path under `personalsite/`. Nothing was discarded. Deployment records, new plan 50/51 evidence, publishing state and files modified during the concurrent landing work are retained; the manifest names every exception.
 
 Historical artifacts occupy 1,251,497,559 uncompressed bytes across 1,561 unique Git blob objects. Untracking them does not remove that history. No history rewrite is planned.
+
+## Part C — portable tests
+
+`npm test` now runs 401 portable tests without Python, FFmpeg or private media. Two native audio integration tests moved to `tests/local/mix-audio.test.ts`; the selected-Vũ reconstruction test moved to `tests/local/vu-native-channels.test.mjs` and fails explicitly when its private prerequisites are missing. Shared synthetic mix setup lives in `tests/helpers/mix-fixture.ts`. `npm run test:local` reports its requirements; all three local tests passed on this Mac. The isolated checkout runs 401 tests, all passing, zero skips. A Linux workflow run was not triggered (no push/deployment).
+
+Added regressions for one live PathHandoff, absence of old frame snapshot targets and title-only track inscriptions. Plan 51 already tests that ordinary audio resets atmosphere/backdrop/particle channels to zero on every frame, which is stricter than the old 15-second public-sky limit. The PWA build check now requires SKIP_WAITING and skipWaiting in the built worker.
+
+## Business and neighboring folders
+
+Archived 222,695,424 bytes of regenerable business build output and the zero-byte sibling temporary tree (its one nested placeholder made it nonempty). The manifest lists all destinations. All 11 local branches were verified merged into main and removed. `perf/lighthouse-fixes` needed local forced-ref removal because its upstream ref lagged main; merge-base verified its commits remained in main. No remote refs were changed.
+
+Left the business files `2026-12-02-article-50.png`, `favicon-v3.svg` and `original.svg` untouched. Automatic approval review rejected business `git gc --prune=now` as outside the personal-site authorization and potentially destructive to unreachable objects. That operation remains pending explicit approval.
+
+Report only: sibling `rdelune` is 1,617,292 KiB (latest commit 80dbc71, 18 April 2024); `rdelune-productions` is 1,109,080 KiB (0b49125, 26 October 2026); `personalsite-upload.zip` is 6,316 KiB. None was moved.
+
+### C verification checkpoint
+
+Working and clean-checkout portable suites: 401 passed, zero skipped. Local suite: three passed. Astro check: zero errors/warnings (55 hints). Production build, built PWA activation checks and private-note scan all passed. Personal-site GC completed without history rewriting; `.git` is now 1,248,848 KiB (baseline 1,798,484 KiB).

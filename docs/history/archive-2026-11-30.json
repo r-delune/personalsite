@@ -435,5 +435,27 @@
     ".cache/landing-navigation.mjs",
     ".cache/landing-release-dist.tgz"
   ],
-  "totalAllocatedBytes": 24434012160
+  "totalAllocatedBytes": 24434012160,
+  "businessAndTemporaryMoves": [
+    {
+      "from": "/Users/briandillon/Desktop/Code/rdelune/rdelune-website/.next-dev",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/rdelune-website/.next-dev",
+      "allocatedBytes": 97574912
+    },
+    {
+      "from": "/Users/briandillon/Desktop/Code/rdelune/rdelune-website/.next",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/rdelune-website/.next",
+      "allocatedBytes": 117338112
+    },
+    {
+      "from": "/Users/briandillon/Desktop/Code/rdelune/rdelune-website/out",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/rdelune-website/out",
+      "allocatedBytes": 7782400
+    },
+    {
+      "from": "/Users/briandillon/Desktop/Code/rdelune/_tmp_78_3b3926de",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/_tmp_78_3b3926de",
+      "allocatedBytes": 0
+    }
+  ]
 }

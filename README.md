@@ -12,8 +12,9 @@ and are not covered by the MIT licence.
 
 Prerequisites: Node **22.23.4 or newer** (verified here with 24.22.1), pnpm
 **10.5.2**, Python 3 with **NumPy and SciPy**, and FFmpeg/ffprobe on `PATH`.
-The Python/audio tools are required by `pnpm test`, which generates synthetic
-audio in temporary folders. Set `MIX_PYTHON` if the intended Python is not
+The Python/audio tools are required by opt-in `pnpm test:local`, which generates synthetic
+audio in temporary folders and also requires the private Vũ studio library/manifest.
+`pnpm test` needs no private media, Python or FFmpeg. Set `MIX_PYTHON` if the intended Python is not
 `python3`. Install these prerequisites before entering an offline sandbox.
 
 From the unpacked `personalsite/` folder, with no `.env.local` and no `LOCAL_*`,
