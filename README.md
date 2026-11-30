@@ -1,6 +1,6 @@
 # Brían Diolún — music, mixes and software
 
-Static Astro site with a persistent native audio player, ambient visuals, selected work and installable PWA browsing. The authoritative product brief is `SPEC.md`; release operations are documented in `LAUNCH.md`. Audio streams separately from the site and is never included in the offline cache.
+Static Astro site with a persistent native audio player, ambient visuals, selected work and installable PWA browsing. The current system is documented in `docs/ARCHITECTURE.md`; release operations are documented in `LAUNCH.md`. Audio streams separately from the site and is never included in the offline cache.
 
 ## Licence
 
@@ -66,7 +66,7 @@ For private versions, session order and album drafts, use the master list at
 `node scripts/studio-manage.mjs refresh --apply` discovers recordings and selects
 likely associated versions. Local music pages reflect the private drafts; static
 builds retain the published catalogue. `/studio` remains an optional picker.
-See [STUDIO-VERSIONS.md](STUDIO-VERSIONS.md) for editing and later Roam reconciliation.
+See [studio workflow history](docs/history/STUDIO-VERSIONS.md) for editing and later Roam reconciliation.
 
 For “update Vũ”, run `npm run vu:update` after any explicitly requested recording/set
 selection. This re-reads the selected sets' locators and resolves private progression
@@ -110,7 +110,7 @@ not confirmed musical annotations; no instrument stems or beat grid are invented
 
 See [LAUNCH.md](LAUNCH.md) for the production domain, security headers, preview indexing policy, CI, and deployment checks.
 
-See [VISUAL-SYSTEM-SPEC.md](VISUAL-SYSTEM-SPEC.md) for the visual-system architecture, authored trial tracks, extension contract, default-playthrough requirements and Claude review handoff. It documents the unresolved particle-continuity defect; the current trials are not a finished catalogue-wide authoring pipeline.
+See [the current architecture](docs/ARCHITECTURE.md) for rendering, authored Vũ playback and the retired visual paths. Historical visual specifications remain in `docs/history/`.
 
 ## Writing desk
 
@@ -230,7 +230,7 @@ any change the file watcher missed. `pnpm dev:once` runs the plain server.
 The persistent player includes queue/shuffle, time links, mix resume and Media
 Session integration. Real-device interruption/recovery, host CORS/range behavior
 and listening acceptance remain separate from offline unit and build checks.
-Current implementation and acceptance gaps are recorded in `ROADMAP.md` and
+Current implementation and acceptance gaps are recorded in `docs/ARCHITECTURE.md` and the historical `docs/history/ROADMAP.md` and
 `docs/archive/EXPERIENCE-REVIEW.md`.
 
 Build an upload from the current working tree with:
