@@ -68,10 +68,18 @@ export function withRendererState<T>(renderer: WebGLRenderer, run: () => T): T {
   const scissorTest = renderer.getScissorTest(),
     autoClear = renderer.autoClear,
     xr = renderer.xr.enabled;
+  const onShaderError=renderer.debug?.onShaderError;
+  let shaderError:Error|null=null;
   try {
+    if(renderer.debug)renderer.debug.onShaderError=(gl,program,vertex,fragment)=>{
+      onShaderError?.(gl,program,vertex,fragment);
+      shaderError=new Error('Particle shader failed to compile: '+gl.getProgramInfoLog(program));
+    };
     renderer.xr.enabled = false;
     renderer.autoClear = false;
-    return run();
+    const result=run();
+    if(shaderError)throw shaderError;
+    return result;
   } finally {
     renderer.setRenderTarget(target, face, mip);
     renderer.setViewport(viewport);
@@ -82,6 +90,7 @@ export function withRendererState<T>(renderer: WebGLRenderer, run: () => T): T {
     renderer.state.setScissorTest(actualScissorTest);
     renderer.autoClear = autoClear;
     renderer.xr.enabled = xr;
+    if(renderer.debug)renderer.debug.onShaderError=onShaderError;
   }
 }
 export interface Support {
@@ -215,6 +224,7 @@ export interface ParticleCore {
   setPreset(state: ParticleState, time: number, blendSeconds?: number): void;
   setTuning(tuning: Partial<Tuning>, time: number): void;
   setRamp(ramp: Ramp, time: number, blendSeconds?: number): void;
+  preview(tuning:Partial<Tuning>|null,ramp?:Ramp):void;
   setSize(width: number, height: number, pixelRatio?: number): void;
   /** Reconstructs immediately with caller-provided history; replaces/disposes tier resources. */
   setQuality(
@@ -273,6 +283,7 @@ export function createParticleCore(
   const rampA = rampTexture(initialRamp),
     rampB = rampTexture(initialRamp);
   let uploadedRamp: Transition<Ramp> | undefined;
+  let previewTuning:Tuning|null=null,previewRamp:Transition<Ramp>|null=null;
   const u = {
     uPosition: { value: null as WebGLRenderTarget["texture"] | null },
     uVelocity: { value: null as WebGLRenderTarget["texture"] | null },
@@ -301,6 +312,9 @@ export function createParticleCore(
     uRampB: { value: rampB },
     uRampMix: { value: 0 },
     uPixelRatio: { value: 1 },
+    uCssSize:{value:new Vector2(options.width,options.height)},
+    uExclusionCount:{value:0},
+    uExclusions:{value:Array.from({length:16},()=>new Vector4())},
   };
   const camera = new Camera(),
     simulation = new Scene(),
@@ -397,6 +411,9 @@ export function createParticleCore(
     u.uVelocity.value = targets[current]!.textures[1]!;
   }
   function uniforms(frame: Frame) {
+    const exclusions=frame.exclusions??[];
+    u.uExclusionCount.value=Math.min(16,exclusions.length);
+    for(let i=0;i<u.uExclusionCount.value;i++)u.uExclusions.value[i]!.fromArray(exclusions[i]!);
     nativeTime(frame.time);
     if (
       ![frame.planet.x, frame.planet.y, frame.planet.radius].every(
@@ -406,7 +423,7 @@ export function createParticleCore(
     )
       throw new RangeError("Invalid projected planet");
     const f = at(forces, frame.time, mixRecord),
-      t = at(tuning, frame.time, mixRecord),
+      t = previewTuning??at(tuning, frame.time, mixRecord),
       m = musicInputs(frame);
     u.uTime.value = frame.time;
     u.uPlanet.value.set(frame.planet.x, frame.planet.y, frame.planet.radius);
@@ -420,7 +437,7 @@ export function createParticleCore(
     u.uSpawn.value = f.spawn;
     u.uBehind.value = f.behind;
     u.uDensity.value =
-      (tuning.findLast((e) => e.start <= frame.time) ?? tuning[0]!).to.density *
+      (previewTuning?.density??(tuning.findLast((e) => e.start <= frame.time) ?? tuning[0]!).to.density) *
       f.density;
     // Keep retiring grains drawable through interrupted cues until alpha fades out.
     const fading = [...tuning, ...forces].some(
@@ -439,7 +456,7 @@ export function createParticleCore(
     u.uStreak.value = f.streak;
     u.uSize.value = t.size * f.size;
     u.uSpread.value = t.spread;
-    const ramp = ramps.findLast((e) => e.start <= frame.time) ?? ramps[0]!;
+    const ramp = previewRamp??ramps.findLast((e) => e.start <= frame.time) ?? ramps[0]!;
     if (uploadedRamp !== ramp) {
       writeRamp(rampA, ramp.from);
       writeRamp(rampB, ramp.to);
@@ -447,18 +464,19 @@ export function createParticleCore(
     }
     u.uRampMix.value = blendAt(frame.time, ramp.start, ramp.duration);
   }
-  function pass(frame: Frame, dt: number, init = false) {
+  function pass(frame: Frame, dt: number, init = false,preserveState=true) {
     uniforms(frame);
     u.uDt.value = dt;
     u.uInit.value = init ? 1 : 0;
     bind();
     const next = 1 - current;
-    withRendererState(renderer, () => {
+    const draw=() => {
       renderer.setRenderTarget(targets[next]!);
       renderer.setViewport(0, 0, side, side);
       renderer.setScissorTest(false);
       renderer.render(simulation, camera);
-    });
+    };
+    if(preserveState)withRendererState(renderer,draw);else draw();
     current = next;
     bind();
   }
@@ -475,8 +493,9 @@ export function createParticleCore(
     };
     pass(historical(window.start), 0, true);
     const dt = window.steps ? (window.end - window.start) / window.steps : 0;
-    for (let i = 1; i <= window.steps; i++)
-      pass(historical(window.start + i * dt), dt);
+    withRendererState(renderer,()=>{
+      for (let i = 1; i <= window.steps; i++)pass(historical(window.start + i * dt), dt,false,false);
+    });
     uniforms(frame);
     time = frame.time;
     initialized = true;
@@ -485,6 +504,7 @@ export function createParticleCore(
     alive();
     if (![width, height, ratio].every((v) => Number.isFinite(v) && v > 0))
       throw new RangeError("Positive viewport and pixel ratio required");
+    u.uCssSize.value.set(width,height);
     aspect = width / height;
     pixelRatio = clamp(ratio, 0.5, 3);
     u.uAspect.value = aspect;
@@ -547,6 +567,11 @@ export function createParticleCore(
       add(ramps, validateRamp(next), t, clamp(duration, 2, 4), mixRamp);
     },
     setSize,
+    preview(value,ramp){
+      alive();previewTuning=value===null?null:validateTuning(value);
+      const colour=ramp?validateRamp(ramp):null;
+      previewRamp=colour?{start:0,duration:1,from:colour,to:colour}:null;
+    },
     setQuality(next, frame, sample) {
       alive();
       if (next === quality) return;

@@ -46,8 +46,8 @@ void main() {
  v.xy+=delta/max(.05,r)*uMusic.x*.06*uDt;
  p.xy+=v.xy*uDt;
  p.w+=uDt/max(.1,uLife);
- float active=step(s.w,uDensity/2.5);
- v.z+=clamp(active-v.z,-uDt,uDt);
+ float visibilityTarget=step(s.w,uDensity/2.5);
+ v.z+=clamp(visibilityTarget-v.z,-uDt,uDt);
  nextPosition=p; nextVelocity=v;
 }
 `;
@@ -73,7 +73,9 @@ void main() {
 }
 `;
 export const pointsFragment = `
-uniform float uFront,uStreak;
+uniform float uFront,uStreak,uAspect,uExclusionCount;
+uniform vec2 uCssSize;
+uniform vec4 uExclusions[16];
 uniform vec3 uPlanet;
 varying vec4 vColour;
 varying vec3 vSky;
@@ -81,11 +83,16 @@ varying vec2 vMotion;
 void main() {
  if((vSky.z>=.62 ? 1.:0.)!=uFront) discard;
  if(uFront<.5 && distance(vSky.xy,uPlanet.xy)<uPlanet.z) discard;
+ vec2 css=vec2((vSky.x/uAspect+1.)*.5*uCssSize.x,(1.-vSky.y)*.5*uCssSize.y);
+ float mask=1.;
+ for(int i=0;i<16;i++){if(float(i)>=uExclusionCount)break;vec4 r=uExclusions[i];
+   float outside=max(max(r.x-css.x,css.x-r.z),max(r.y-css.y,css.y-r.w));
+   mask*=smoothstep(-2.,10.,outside);}
  vec2 q=(gl_PointCoord-.5)*2.;
  vec2 axis=vec2(vMotion.x,-vMotion.y);
  vec2 grain=vec2(dot(q,vec2(-axis.y,axis.x)),dot(q,axis));
  float r=length(vec2(grain.x*mix(1.,4.,uStreak),grain.y));
  float soft=exp(-r*r*4.)*(1.-smoothstep(.65,1.,r));
- gl_FragColor=vec4(vColour.rgb,vColour.a*soft);
+ gl_FragColor=vec4(vColour.rgb,vColour.a*soft*mask);
 }
 `;

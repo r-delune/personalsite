@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Vector4, WebGLRenderTarget, type WebGLRenderer } from "three";
+import type {Points,BufferGeometry,ShaderMaterial} from 'three';
 import {
   createParticleCore,
   detectParticleSupport,
@@ -93,6 +94,15 @@ const frame = (time: number): Frame => ({
   audiovisual: true,
   music: { kick: time / 10, bass: 0.2 },
   planet: { x: 0, y: 0, radius: 0.4 },
+});
+test('paused tuning preview updates draw uniforms without advancing simulation and restores authored values',()=>{
+  const {renderer,passes}=fakeRenderer();
+  const core=createParticleCore(renderer,{width:800,height:600})!;
+  core.seek(frame(12),frame);const count=passes.length;
+  const uniforms=(core.front.children[0] as Points<BufferGeometry,ShaderMaterial>).material.uniforms;
+  core.preview({density:2.5,size:2,spread:.8});core.update(frame(12));
+  assert.equal(passes.length,count);assert.equal(uniforms.uDensity.value,2.5);assert.equal(uniforms.uSize.value,2);
+  core.preview(null);core.update(frame(12));assert.equal(uniforms.uDensity.value,1);assert.equal(uniforms.uSize.value,1);core.dispose();
 });
 test("tuning ranges, ramp validation and burst alias", () => {
   assert.deepEqual(

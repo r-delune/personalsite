@@ -107,6 +107,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   context.query=query;
   context.mobile=mobile;
   context.built=built;
+  context.renderer=renderer;
   context.weatherPhone=weatherPhone;
   context.options=options;
   context.timeScale=timeScale;

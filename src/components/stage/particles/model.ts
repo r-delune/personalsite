@@ -33,6 +33,8 @@ export interface Music {
   hats: number;
 }
 export interface Frame {
+  /** Existing stage exclusion rectangles in canvas CSS pixels. */
+  exclusions?:readonly (readonly [number,number,number,number])[];
   /** Native media currentTime in seconds, never performance.now(). */
   time: number;
   /** Already projected sky-space disc: x/y in [-aspect,aspect] × [-1,1]. */

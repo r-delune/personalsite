@@ -10,7 +10,7 @@ attribute float aOrder;
 attribute float aInscription;
 uniform sampler2D uInscriptionTargets;
 uniform vec4 uInscription, uInscriptionRect;
-uniform float uInscriptionFade, uTextPass;
+uniform float uInscriptionFade, uTextPass, uSimulatedParticles;
 uniform vec2 uInscriptionTravel;
 attribute vec4 aSeed; // x,y,z random; w kind: 0 surface, 1/2/3 dust depth, 4 ring
 uniform vec2 uParallax;

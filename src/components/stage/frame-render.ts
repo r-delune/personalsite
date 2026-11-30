@@ -14,9 +14,13 @@ import { THEME_SIGNATURES,themeAt } from './themes.ts';
 import { sampleWeatherTimeline } from './weather-timeline.ts';
 
 import type { RuntimeContext } from './runtime-context.ts';
+import {createParticleRuntime} from './particle-runtime.ts';
 
 /** frame render for one persistent stage session. */
 export function createFrameRender(input:RuntimeContext) {
+  const particles=createParticleRuntime(input);
+  input.disposeParticles=particles.dispose;
+  input.previewParticleTuning=particles.preview;
   function commitControls(dt:number){
     const scoreFace=import.meta.env.DEV&&(input.watchWeather||input.weatherLab)?sampleFaces(input.savedFaces,input.bridge.getSnapshot().positionSec,input.reduced()):null;
     const enabled=import.meta.env.DEV && input.query.has('face') && input.query.get('face')!=='off';
@@ -112,6 +116,7 @@ export function createFrameRender(input:RuntimeContext) {
       input.renderU.uModulation.value.set(input.modulationBus.kick*.2,input.modulationBus.bass*.2,input.modulationBus.pads*.2,input.modulationBus.hats*.2);
     }
     input.applyCamera(dt);
+    particles.update();
     if(input.story?.particleCues&&!input.mobile)input.built.setQuality(Math.min(input.governor.quality,.24));
     if(input.cameraProbeOnly)input.built.update(dt);else input.built.render(dt);
     if(import.meta.env.DEV&&document.getElementById('locator-timing')){

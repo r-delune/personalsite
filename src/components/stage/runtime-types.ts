@@ -41,6 +41,7 @@ export interface StageStats {
   frames: number;
 }
 export interface StageController {
+  previewParticleTuning(value:import('./particle-tuning.ts').ParticleTuning|null):void;
   previewParticles(value:Pick<import('./storyboard.ts').StorySection,'rain'|'backlight'|'wind'|'rays'>):void;
   previewWeather(settings:unknown):void;
   weatherBeat():void;

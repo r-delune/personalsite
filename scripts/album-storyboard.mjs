@@ -11,6 +11,7 @@ import {validPalette} from './section-visuals.mjs';
 import {selectWorlds,validSurface} from './surface-worlds.mjs';
 import {planSections,actLabels} from './section-plan.mjs';
 import {validWeatherCard} from '../src/components/stage/weather-cards.ts';
+import {validParticleTuning} from '../src/components/stage/particle-tuning.ts';
 import {validParticleRain} from '../src/components/stage/particle-weather.ts';
 import {quietSkyCards} from './quiet-skies.mjs';
 import {
@@ -45,6 +46,7 @@ const fail = (message) => {
   throw Object.assign(Error(message), { status: 400 });
 };
 export function validateCard(card) {
+  if(card.particleTuning!==undefined&&!validParticleTuning(card.particleTuning))fail('Invalid particle tuning');
   if(card.surfaceSeed!==undefined&&(!Number.isInteger(card.surfaceSeed)||card.surfaceSeed<0||card.surfaceSeed>4294967295))fail('Invalid surface seed');
   if(card.surfacePreset!==undefined&&(typeof card.surfacePreset!=='string'||!/^[-a-z0-9]{1,64}$/.test(card.surfacePreset)))fail('Invalid surface preset');
   if(card.particles!==undefined&&!['auto',...PARTICLE_STATES].includes(card.particles))fail('Invalid particle state');
@@ -105,7 +107,7 @@ export function validateCard(card) {
   )
     fail("Choose an existing cover tone");
   const allowed = [
-    "deviceOverride", "colourMode", "particles", "surfaceSeed", "surfacePreset",
+    "deviceOverride", "colourMode", "particles", "particleTuning", "surfaceSeed", "surfacePreset",
     "palette", "surface", "texture",
     "orchestration", "progression",
     "weather", "backlight", "wind", "rays",
@@ -664,7 +666,7 @@ export function updateAlbumCard(input, root = process.cwd()) {
     const card = row.cards[input.index];
     if (!card) fail("Unknown shot card");
     const allowed = [
-      "deviceOverride", "colourMode", "particles", "surfaceSeed", "surfacePreset",
+      "deviceOverride", "colourMode", "particles", "particleTuning", "surfaceSeed", "surfacePreset",
       "anchor",
       "weather", "backlight", "wind", "rays",
       "rung",
@@ -701,6 +703,20 @@ export function updateAlbumCard(input, root = process.cwd()) {
         : row.settings.cap;
     if (Object.hasOwn(input.patch,'rung') && next.rung > ceiling && !next.overrideReason?.trim())
       fail(`Rungs above ${ceiling} require a reason`);
+    if (Object.hasOwn(input.patch, "particleTuning")) {
+      // Keep only values that differ from the defaults (an all-default tuning removes the
+      // field), and never let a tuning save push the private story past its size limit.
+      const { PARTICLE_TUNING_DEFAULTS } = await import("../src/components/stage/particle-tuning.ts");
+      const compact = Object.fromEntries(Object.entries(next.particleTuning ?? {})
+        .filter(([key, value]) => key === "ramp" || Math.abs(value - (PARTICLE_TUNING_DEFAULTS[key] ?? NaN)) > 1e-6)
+        .map(([key, value]) => [key, key === "ramp" ? value : Math.round(value * 100) / 100]));
+      if (Object.keys(compact).length) next.particleTuning = compact; else delete next.particleTuning;
+      const { privateWeatherStory, PRIVATE_STORY_BYTES } = await import("./weather-workbench.mjs");
+      const size = (cards) => Buffer.byteLength(JSON.stringify(privateWeatherStory({ ...row, cards })));
+      const before = size(row.cards), after = size(row.cards.map((c, i) => (i === input.index ? next : c)));
+      if (after > PRIVATE_STORY_BYTES && after > before)
+        throw Object.assign(Error(`Not saved: this track's visual story would be ${after} bytes, over the ${PRIVATE_STORY_BYTES}-byte limit. Tune fewer sections, or reset one to the defaults.`), { status: 422 });
+    }
     const cards = row.cards.map((existing, index) =>
       index === input.index ? next : existing,
     );

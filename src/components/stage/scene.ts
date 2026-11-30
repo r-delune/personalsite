@@ -54,6 +54,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uInscriptionRect: { value: new Vector4(0,0,0,0) },
     uInscriptionFade: { value: 1 },
     uTextPass: { value: 0 },
+    uSimulatedParticles:{value:0},
     uInscriptionTravel: { value: new Vector2(0,1) },
     uAspect: { value: 1 },
     uViewport: { value: new Vector2(1, 1) },
@@ -200,6 +201,7 @@ function makeUniforms(mobile: boolean, flow = false) {
 export type StageUniforms = ReturnType<typeof makeUniforms>;
 
 export interface BuiltScene {
+  setParticleLayer(layer:{prepare:()=>void;draw:(pass:'behind'|'front')=>void}|null):void;
   probePass(kind:'points'|'body'|'post'|'title'):Promise<number|null>;
   probeVertex(source:string|null):void;
   update(dt:number):void;
@@ -233,6 +235,7 @@ export function buildScene(
     return s / 4294967296;
   };
   const uniforms = makeUniforms(mobile,opts.flow);
+  let particleLayer:Parameters<BuiltScene['setParticleLayer']>[0]=null;
   const canFloat =
     renderer.extensions.has("EXT_color_buffer_float") ||
     renderer.extensions.has("EXT_color_buffer_half_float");
@@ -451,6 +454,7 @@ export function buildScene(
   let motionProbe:ReturnType<typeof createMotionReadback>|null=null;
   let referenceProbe:ReturnType<typeof createMotionReadback>|null=null;
   return {
+    setParticleLayer(layer){particleLayer=layer;uniforms.uSimulatedParticles.value=layer?1:0;},
     probeVertex(source){if(!import.meta.env.DEV)throw Error('Development-only shader comparison');pointsMaterial.vertexShader=source??POINTS_VERTEX;pointsMaterial.needsUpdate=true;},
     update:organicStep,
     motionReadback(dt,reference=false){
@@ -508,6 +512,7 @@ export function buildScene(
       }
       let measuring=false;
       if(timer&&!pending&&++timerFrame%8===0) {pending=gl.createQuery();if(pending){gl.beginQuery(timer.TIME_ELAPSED_EXT,pending);measuring=true;}}
+      particleLayer?.prepare();
       const mix=uniforms.uWeatherMix.value;
       const waveOn=!!waveTarget&&((mix<.999&&uniforms.uOutflow.value[0].x>.5)||(mix>.001&&uniforms.uOutflowB.value[0].x>.5));
       uniforms.uWaveCached.value=waveOn?1:0;
@@ -531,7 +536,11 @@ export function buildScene(
       renderer.setRenderTarget(target);
       renderer.setClearColor(uniforms.uSpace.value, 1);
       renderer.clear();
-      renderer.render(scene, camera);
+      if(particleLayer){
+        const autoClear=renderer.autoClear;renderer.autoClear=false;
+        try{particleLayer.draw('behind');renderer.render(scene,camera);particleLayer.draw('front');}
+        finally{renderer.autoClear=autoClear;}
+      }else renderer.render(scene, camera);
       if(bloomEnabled && bloomA && bloomB) {
         bloomMaterial.uniforms.tInput.value=target.texture;
         bloomMaterial.uniforms.uThreshold.value=.42;

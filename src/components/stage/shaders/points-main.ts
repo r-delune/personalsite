@@ -5,6 +5,7 @@ export const POINTS_MAIN=`void main(){
   if(uTextPass>.5&&!owned){hide();return;}
   vDrop=vec3(0.);
   float kind = aSeed.w;
+  if(kind>.5&&uTextPass<.5&&uSimulatedParticles>.5){hide();return;}
   // Mix independent seed components: density culling must not select a
   // shared lifecycle phase or bias the visible field toward short periods.
   float lifePeriod=4.+8.*fract(aSeed.z*${LIFE_PERIOD[0]}+aSeed.y*${LIFE_PERIOD[1]});

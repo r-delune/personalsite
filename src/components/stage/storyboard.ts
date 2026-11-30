@@ -1,6 +1,7 @@
 import {validSurfaceRecipe,type SurfaceRecipe} from './surface-synth.ts';
 import {validMusicCues,type MusicCue} from './modulation.ts';
 import {validParticleCues,type ParticleCue} from './particle-states.ts';
+import {validParticleTuning,type ParticleTuning} from './particle-tuning.ts';
 import {validDevices,type DeviceRow} from './devices.ts';
 import {validAlbumArc,type AlbumArc} from './album-weather.ts';
 import {validParticleLight,type ParticleLight} from './particle-light.ts';
@@ -29,6 +30,7 @@ export interface Marker {
   lead?: number;
 }
 export interface Storyboard {
+  particleTuning?:(ParticleTuning|null)[];
   colourMoments?:number[];worldView?:[number,number];
   surfaceCues?:SurfaceRecipe[];
   particleCues?:ParticleCue[];musicCues?:MusicCue[];modulationOff?:boolean;
@@ -74,6 +76,7 @@ export const validHits = (h: unknown, duration: number) => h===undefined || (Arr
 export function validStoryboard(value: unknown): value is Storyboard {
   try{if((import.meta.env?.DEV !== false || import.meta.env.PUBLIC_AV_RELEASE_ENABLED))value=unpackPrivateStory(value);}catch{return false;}
   const s=value as Storyboard;
+  if(s?.particleTuning!==undefined&&(!Array.isArray(s.particleTuning)||s.particleTuning.length!==s.sections?.length||s.particleTuning.some(t=>t!==null&&!validParticleTuning(t))))return false;
   if(s?.surfaceCues!==undefined&&(!Array.isArray(s.surfaceCues)||s.surfaceCues.length!==s.sections?.length||s.surfaceCues.some(r=>!validSurfaceRecipe(r))))return false;
   if(s?.musicCues!==undefined&&!validMusicCues(s.musicCues,s.sections?.length))return false;
   if(s?.modulationOff!==undefined&&typeof s.modulationOff!=='boolean')return false;

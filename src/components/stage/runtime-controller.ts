@@ -41,6 +41,7 @@ interface ControllerBindings {
 /** Public controller and teardown for the existing stage session. */
 export function createRuntimeController(context:RuntimeContext,local:ControllerBindings):StageController {
   return {
+    previewParticleTuning(value){if(import.meta.env.DEV)context.previewParticleTuning(value);},
     previewWeather(settings){if(context.weatherDrive){context.weatherDrive.configure(settings);if(context.reduced())context.renderNow();else context.schedule();}},
     previewParticles:()=>{},
     playWeatherLooks:()=>{},
@@ -134,7 +135,7 @@ export function createRuntimeController(context:RuntimeContext,local:ControllerB
       removeEventListener("pointerdown",local.onDragStart);removeEventListener("pointerup",local.onDragEnd);removeEventListener("pointercancel",local.onDragEnd);document.documentElement.removeEventListener("pointerleave",local.onPointerLeave);removeEventListener("blur",local.onPointerLeave);removeEventListener("pointermove", local.onPointer);removeEventListener("pointerdown", local.onFirstTap);removeEventListener("deviceorientation", local.onTilt);
       context.canvas.removeEventListener("webglcontextlost", local.onLost);
       context.canvas.removeEventListener("webglcontextrestored", local.onRestored);
-      context.built.dispose();
+      context.disposeParticles();context.built.dispose();
       local.renderer.dispose();
       local.active = null;
     },
