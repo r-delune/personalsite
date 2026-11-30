@@ -11,6 +11,7 @@ _Last updated by Claude, 2026-11-30 16:20. Read this first whenever you are aske
    - Both are live on me.rdelune.dev. Don't undo them. The Project doc `claude/fix-49-stale-build-load-jump-haze.md` has the details.
 3. Brian's direction (30 Nov): **the Vũ "view album" storyboard is the main focus.** Every other track stays calm, with no full-screen visuals for now.
 4. The look to aim for is the demo in `docs/demos/worlds.html`. Open it in a browser.
+5. The storyboard (`/lab/storyboard?album=vu`) is Brian's one review surface. Its listening notes (`src/lab/listening-notes.ts`, `scripts/listening-notes.mjs`, data in `.local-tracks/authoring/listening-notes-vu.json`) are how he tells us what each section needs. Never remove them, never write to that file, and don't add new review pages.
 
 ## 2. Run these plans, in order, one report each
 
