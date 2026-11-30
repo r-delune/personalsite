@@ -1,0 +1,91 @@
+export const quadVertex = `
+void main() { gl_Position = vec4(position.xy,0.,1.); }
+`;
+export const simulationFragment = `
+precision highp float;
+uniform sampler2D uPosition, uVelocity, uStatic;
+uniform vec2 uResolution;
+uniform float uDt,uTime,uInit,uAspect,uFlow,uScale,uSwirl,uGravity,uWind,uLife,uSpawn,uBehind,uDensity;
+uniform vec3 uPlanet;
+uniform vec4 uMusic;
+layout(location=0) out vec4 nextPosition;
+layout(location=1) out vec4 nextVelocity;
+float hash(vec3 p) { p=fract(p*.1031); p+=dot(p,p.yzx+33.33); return fract((p.x+p.y)*p.z); }
+float noise3(vec3 p) {
+ vec3 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
+ return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+ mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1)),f.x),f.y),f.z);
+}
+vec2 curl(vec3 p) { float e=.06; return vec2(noise3(p+vec3(0,e,0))-noise3(p-vec3(0,e,0)),noise3(p-vec3(e,0,0))-noise3(p+vec3(e,0,0)))/(2.*e); }
+void main() {
+ vec2 uv=gl_FragCoord.xy/uResolution;
+ vec4 s=texture(uStatic,uv), p=texture(uPosition,uv), v=texture(uVelocity,uv);
+ float generation=v.w;
+ bool init=uInit>.5;
+ if(init || p.w>=1. || abs(p.x)>uAspect+ .2 || abs(p.y)>1.2) {
+   generation=init?0.:mod(generation+1.,1024.);
+   vec3 key=vec3(s.x,generation,s.y);
+   float rx=hash(key+3.), ry=hash(key+7.), rd=hash(key+11.);
+   // Exactly uBehind of the seeded population lies below the .62 draw split.
+   float depth=rd<uBehind ? rd/max(.001,uBehind)*.62 : .62+(rd-uBehind)/max(.001,1.-uBehind)*.38;
+   p=vec4((rx*2.-1.)*uAspect,ry*2.-1.,depth,init?s.z:0.);
+   if(!init) { if(uSpawn>.5 && uSpawn<1.5) p.y=1.15; else if(uSpawn>=1.5 && uSpawn<2.5) p.y=-1.15;
+     else if(uSpawn>=2.5) p.xy=uPlanet.xy+vec2(cos(rx*6.283),sin(rx*6.283))*uPlanet.z; }
+   v=vec4(0.,0.,init?step(s.w,uDensity/2.5):v.z,generation);
+ }
+ vec2 delta=p.xy-uPlanet.xy;
+ float r=length(delta);
+ // Tangential only: no radial accumulation at the limb.
+ vec2 tangent=vec2(-delta.y,delta.x)/max(.001,r);
+ float limb=exp(-pow((r-uPlanet.z)/max(.08,uPlanet.z*.45),2.));
+ vec2 field=curl(vec3(p.xy*uScale,uTime*.13)) * uFlow*(1.+uMusic.y*.6+uMusic.z*.4);
+ field+=tangent*limb*uSwirl+vec2(uWind,uGravity);
+ field+=curl(vec3(p.xy*28.,uTime*.7))*uMusic.w*.008;
+ v.xy+=(field-v.xy)*min(1.,uDt*2.5);
+ // A short kick envelope is supplied by the native-time modulation bus.
+ v.xy+=delta/max(.05,r)*uMusic.x*.06*uDt;
+ p.xy+=v.xy*uDt;
+ p.w+=uDt/max(.1,uLife);
+ float active=step(s.w,uDensity/2.5);
+ v.z+=clamp(active-v.z,-uDt,uDt);
+ nextPosition=p; nextVelocity=v;
+}
+`;
+export const pointsVertex = `
+uniform sampler2D uPosition,uVelocity,uStatic,uRampA,uRampB;
+uniform float uAspect,uSize,uSpread,uRampMix,uLife,uPixelRatio,uTime,uAsh,uStreak;
+attribute vec2 particleUv;
+varying vec4 vColour;
+varying vec3 vSky;
+varying vec2 vMotion;
+void main() {
+ vec4 p=texture2D(uPosition,particleUv), v=texture2D(uVelocity,particleUv), s=texture2D(uStatic,particleUv);
+ float life=clamp(p.w,0.,1.);
+ float t=clamp(.42+uSpread*((s.x-.5)+.7*((1.-p.y)*.5-.5)+.35*(p.z-.5))+(life-.5)*.045,0.,1.);
+ vec3 colour=mix(texture2D(uRampA,vec2(t,.5)).rgb,texture2D(uRampB,vec2(t,.5)).rgb,uRampMix);
+ colour=mix(colour,vec3(.11,.10,.095),uAsh*smoothstep(.55,1.,life));
+ float fade=smoothstep(0.,.12,life)*(1.-smoothstep(.82,1.,life));
+ vColour=vec4(colour,v.z*fade*(.1+.25*p.z)*(.94+.06*sin(s.x*23.+uTime*.8)));
+ vSky=p.xyz;
+ vMotion=length(v.xy)>.001?normalize(v.xy):vec2(0.,-1.);
+ gl_Position=vec4(p.x/uAspect,p.y,0.,1.);
+ gl_PointSize=clamp(uSize*(.6+1.5*p.z)*uPixelRatio*mix(1.,3.,uStreak),1.,24.);
+}
+`;
+export const pointsFragment = `
+uniform float uFront,uStreak;
+uniform vec3 uPlanet;
+varying vec4 vColour;
+varying vec3 vSky;
+varying vec2 vMotion;
+void main() {
+ if((vSky.z>=.62 ? 1.:0.)!=uFront) discard;
+ if(uFront<.5 && distance(vSky.xy,uPlanet.xy)<uPlanet.z) discard;
+ vec2 q=(gl_PointCoord-.5)*2.;
+ vec2 axis=vec2(vMotion.x,-vMotion.y);
+ vec2 grain=vec2(dot(q,vec2(-axis.y,axis.x)),dot(q,axis));
+ float r=length(vec2(grain.x*mix(1.,4.,uStreak),grain.y));
+ float soft=exp(-r*r*4.)*(1.-smoothstep(.65,1.,r));
+ gl_FragColor=vec4(vColour.rgb,vColour.a*soft);
+}
+`;
