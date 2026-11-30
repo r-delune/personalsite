@@ -1,0 +1,35 @@
+WINDOW A — GPU PARTICLE CORE (PLAN 52, BOUNDED IMPLEMENTATION)
+
+Work on the personal site. Read claude-prompt-codex-NEXT.md and claude-prompt-codex-52-particle-core.md before implementing anything. The coordinating window is finishing plan 50 and owns integration. This task authorizes the independent particle-core portion of 52 to proceed in parallel; it does not mark plan 50 or the whole of 52 complete.
+
+ISOLATION AND BASE
+Create a separate Git worktree and branch from commit c6a3c42f31727ad5cb38d9633abc3cb3c2534062:
+  branch: codex/particle-core-window-a
+  worktree: /Users/briandillon/Desktop/Code/rdelune/personalsite-particle-core
+The source repo is /Users/briandillon/Desktop/Code/rdelune/personalsite. Do not change files in that shared checkout. Reuse an existing matching worktree if appropriate; do not reset an existing branch. If worktree creation is blocked by approval-service availability, tell Brian what setup is needed rather than editing the shared checkout.
+
+YOUR FILES
+- src/components/stage/particles/**
+- New tests named tests/particle-core*.test.ts or tests/particle-core*.test.mjs
+- CODEX-PARTICLE-CORE.md in your worktree, clearly identifying this as the core portion and listing integration still pending
+
+DO NOT EDIT
+- runtime.ts, scene.ts, camera-drive.ts, handoff.ts, vu-director.ts, exclusions.ts, renderer.ts or stage/dev/**
+- Existing storyboard schema, lab files, player files, package.json, lockfile, build config or scripts/test.mjs
+- Any private authoring data, catalogue edits, media or publication files
+If you need a change outside your files, describe the precise patch/API requirement in your report for the coordinating window.
+
+IMPLEMENT
+Open docs/demos/worlds.html in a browser and try density, size and colour-spread sliders. Use that feel as the reference. Build the real GPU simulation and drawing modules described in plan 52: ping-pong position/velocity, persistent momentum, curl flow, tangential limb swirl, native-audio-time music inputs, life/respawn, damping, quality tiers and unsupported-float fallback. Add the three-tone particle ramp, smooth density/size/spread controls and force presets. Burst maps to swarm. Title grains remain outside the simulation.
+
+Design the module to receive an existing Three.js renderer and explicit frame inputs. It must not create another application renderer, own the audio clock or import runtime.ts as a value dependency. Expose a small typed API for creation/support detection, native-time update/seek reconstruction, particle outputs or behind/front drawing, tuning, size/quality changes and disposal. Document that API and the exact integration order. Keep GPU resources owned and disposable; preserve the caller's renderer state around simulation passes. No per-frame readback in production.
+
+Use the plan's density/size/spread ranges, stable preset blends and seek reconstruction limit. Provide tuning validation/defaults within your module without modifying the existing storyboard schema yet. Rain should support the planned majority-behind depth distribution. Do not implement world selection, signature moments, globe-face families, album openings or public generative shuffle.
+
+VALIDATION AND DELIVERY
+Run focused new tests directly (do not register them in scripts/test.mjs). Run npm test, npm run check, npm run build and node scripts/check-locator-privacy.mjs when possible. Distinguish actual GPU/browser results from pure tests; do not claim frame-rate or pixel-budget certification without measurements. Report any inability to exercise the GPU path.
+
+Commit only your assigned files, authored Brian Diolún <bdillon@live.ie>. No push, merge, deployment or dependency installation without an identified need. Return the worktree path, base and feature commit hashes, public API, tests/measurements and integration checklist. Do not cherry-pick into main yourself.
+
+NON-NEGOTIABLES
+Vũ alone is audiovisual. Ordinary audio stays calm. The storyboard at /lab/storyboard?album=vu is the only review surface; create no new review pages. Never remove or write .local-tracks/authoring/listening-notes-vu.json. Preserve its handlers too. No permanent mist, crisp grids, debris rings, full-frame flashes or large-area luminance changes faster than 3 Hz. Respect existing centred framing and title-only inscriptions.

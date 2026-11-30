@@ -52,7 +52,7 @@ if (!enabled) {
   for (const url of report.assets)
     assert(!isExcluded(url), `Forbidden cached asset ${url}`);
   assert(
-    !report.assets.some((url) => /(?:^|\/)runtime\.[\w-]+\.js$/.test(url)),
+    !report.assets.some((url) => /(?:^|\/)(?:runtime|renderer|scene|three-vendor)\.[\w-]+\.js$/.test(url)),
     "Optional scene runtime must stay lazy",
   );
   const worker = await readFile("dist/sw.js", "utf8");

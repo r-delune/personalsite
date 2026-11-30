@@ -4,6 +4,7 @@ import { defineConfig } from "astro/config";
 import { loadEnv } from "vite";
 import { siteOrigin } from "./scripts/site-config.mjs";
 import { launchAssets } from "./scripts/launch-assets.mjs";
+import {stageBundleReport} from "./scripts/stage-bundle-report.mjs";
 import preact from "@astrojs/preact";
 import mdx from '@astrojs/mdx';
 import { localMixPlugin } from './scripts/local-mix-plugin.mjs';
@@ -54,7 +55,9 @@ export default defineConfig({
   markdown: { shikiConfig: { theme: 'github-dark' } },
   vite: {
     define: { "import.meta.env.PUBLIC_AV_RELEASE_ENABLED": JSON.stringify(avReleaseEnabled) },
-    plugins: [localMixPlugin(), devWatch()],
+    // Keep the lazy renderer dependency cacheable independently of authored stage code.
+    build: {rolldownOptions:{output:{codeSplitting:{groups:[{name:'three-vendor',test:/node_modules[\\/]three[\\/]/,priority:20}]}}}},
+    plugins: [localMixPlugin(), devWatch(), ...(process.env.STAGE_BUNDLE_REPORT ? [stageBundleReport()] : [])],
     server: {
       ...(process.env.PHONE_DEV_SERVER === '1' ? { strictPort: true } : {}),
       // Accept only the explicitly configured private Tailscale hostname.

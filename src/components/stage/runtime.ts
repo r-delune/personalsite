@@ -1,14 +1,14 @@
+import {createVuDirector} from './vu-director.ts';
 import {applyCalmStage} from './calm-stage.ts';
-import {stageExclusionRects} from './exclusion-rects.ts';
-import {boundedFraming} from './framing.ts';
-import {CameraRig,type CameraTarget,type CameraContext} from './camera.ts';
+import {createExclusionUpdater} from './exclusions.ts';
+import {createCameraDrive} from './camera-drive.ts';
 import {THEME_SIGNATURES,themeAt} from './themes.ts';
-import {validSurfaceRecipe,type SurfaceRecipe} from './surface-synth.ts';
+import type {SurfaceRecipe} from './surface-synth.ts';
 import {prepareModulation,modulationAt,createModulationBus,type ModulationPlan} from './modulation.ts';
-import {particleStateAt,createParticleFrame} from './particle-states.ts';
+import {createParticleFrame} from './particle-states.ts';
 import {prepareEvolution,evolutionAt,createEvolutionFrame} from './particle-evolution.ts';
 import {prepareShocks,shockAt,type ShockPlan} from './shockwave.ts';
-import {prepareDevices,devicesAt,createDeviceFrame,deviceBlend,wetDeviceGain} from './devices.ts';
+import {prepareDevices,devicesAt,createDeviceFrame,deviceBlend} from './devices.ts';
 import {albumRainFloor,prepareAlbumCurve,sampleAlbumCurve,albumBoundaryAt} from './album-weather.ts';
 import {unpackWeather} from './weather-cards.ts';
 import {createRainFrame,particleRainAt} from './particle-weather.ts';
@@ -67,7 +67,7 @@ import {
   type Phase,
   type Pose,
 } from "./coupling.ts";
-import { CAPS, MAX_EXCLUSIONS, PALETTE, VARIANTS, variantFromString, type SceneParams, type VariantId } from "./params.ts";
+import { CAPS, PALETTE, VARIANTS, variantFromString, type SceneParams, type VariantId } from "./params.ts";
 import type { BuiltScene } from "./scene.ts";
 import { validStoryboard, storyboardAt, storyboardTint, isListeningSurface, markerState, crossedMarker, markerAnticipation, type Marker, type Character, type Storyboard } from "./storyboard.ts";
 import { LayerEnvelopes, validLayers, type InstrumentLayers } from "./layers.ts";
@@ -79,7 +79,7 @@ import { VisualSmoother } from "./smoothing.ts";
 import { JumpJournal, JUMP_EVENTS, uniformReaders } from './jump-journal.ts';
 import { createControlDraft, composeControls, CONTROL_OWNERS, type CompositionInput } from './compositor.ts';
 import { prepareMotionTimeline, sampleMotionTimeline, sampleNativeFeatures, type MotionTimeline } from './motion-timeline.ts';
-import { PathHandoff } from './path-handoff.ts';
+import {createHandoff} from './handoff.ts';
 
 export interface StageOptions {
   host?: HTMLElement;
@@ -166,6 +166,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const canvas = host?.querySelector<HTMLCanvasElement>("canvas");
   if (!host || !canvas) return null;
   const bridge = options.bridge || (await import("../../lib/stage-bridge")).stageBridge;
+  const devModule=import.meta.env.DEV?import('./dev/controls.ts'):null;
   const query = new URLSearchParams(location.search);
   let variant: VariantId =
     options.variant ||
@@ -181,18 +182,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const weatherPhone=weatherLab&&query.get('phone')==='1';
   const mobile = weatherPhone||matchMedia("(max-width: 767px)").matches;
   try {
-    const three = await import("three");
-    const { buildScene } = await import("./scene.ts");
-    renderer = new three.WebGLRenderer({
-      canvas,
-      alpha: false,
-      antialias: false,
-      powerPreference: "high-performance",
-      preserveDrawingBuffer: !!options.still || import.meta.env.DEV && query.get('debug')==='1',
-    });
-    renderer.outputColorSpace = three.SRGBColorSpace;
-    renderer.toneMapping = three.ACESFilmicToneMapping;
-    renderer.autoClear = false;
+    const [{createStageRenderer},{buildScene}]=await Promise.all([import('./renderer.ts'),import('./scene.ts')]);
+    renderer=createStageRenderer(canvas,!!options.still || import.meta.env.DEV && query.get('debug')==='1');
     built = buildScene(renderer, { mobile, seed: DEFAULT_SEED, flow: query.get('flow')==='1', weather:import.meta.env.DEV,weatherField:query.get('wave-field')!=='analytic',weatherVisibility:query.get('weather-visibility')!=='0' });
   } catch (error) {
     host.dataset.renderer = "poster";
@@ -200,16 +191,27 @@ async function start(options: StageOptions): Promise<StageController | null> {
     return null;
   }
   const renderU=built.uniforms;
-  const cameraRig=new CameraRig(renderU.uCenter.value.x,renderU.uCenter.value.y,Math.min(renderU.uRadius.value,.62*Math.min(1,innerWidth/innerHeight)));
-  const cameraTarget:CameraTarget={x:0,y:0,r:1,focus:0},cameraContext:CameraContext={item:null,section:'',critical:false,reduced:false,interactive:false,aspect:1};
+  const cameraDrive=createCameraDrive(renderU,{
+    bridge,
+    get fixedCamera(){return fixedCamera;},
+    get story(){return story;},
+    get deviceCameraTo(){return deviceCameraTo;},
+    get devicePlan(){return devicePlan;},
+    get sectionRoles(){return sectionRoles;},
+    get rimPlan(){return rimPlan;},
+    get albumEntryPose(){return albumEntryPose;},
+    get albumExitPose(){return albumExitPose;},
+    get albumBoundary(){return albumBoundary;},
+    reduced:()=>reduced(),focusSteering:()=>focusSteering(),
+  },innerWidth/innerHeight);
+  const cameraRig=cameraDrive.rig;
   let backdropRain=0,rainAt=-1,rainItem:string|null=null;
   let livingClock=0;
   let sectionRoles:number[]=[];let rimPlan:import("three").Color[][]=[];const rimHSL={h:0,s:0,l:0},previousRimHSL={h:0,s:0,l:0};
-  const springPose:Pose={cx:0,cy:0,r:1,calm:1};
   const weatherSecond={...renderU,uOutflow:renderU.uOutflowB,uRainLab:renderU.uRainLabB,uMistLab:renderU.uMistLabB,uLightDir:{value:renderU.uLightDir.value.clone()},uEclipse:{value:renderU.uEclipse.value.clone()}};
   const weatherLightA=renderU.uLightDir.value.clone(),weatherEclipseA=renderU.uEclipse.value.clone();
   const controlsDraft=createControlDraft(renderU),u=controlsDraft.draft;
-  const outgoing=createControlDraft(renderU),handoff=new PathHandoff();
+  const stageHandoff=createHandoff(renderU,()=>built.snapColour()),handoff=stageHandoff.path;
   let lookEnabled=query.get('look')==='1';
   // Plan H technique 1 (review only): warm ember light inside the globe, ?look=1&ember=1.
   const eclipseEnabled=query.get('eclipse')==='1',eclipseOverride=Number(query.get('eclipse-at'))||null,eclipseFrame=createEclipseFrame();let eclipsePlan:EclipsePlan=null;
@@ -233,11 +235,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const themeFrame={id:0,amount:0};
   const modulationBus=createModulationBus();let modulationPlan:ModulationPlan|null=null;
   let motionTimeline:MotionTimeline|null=null;
-  let outgoingPlanVersion=0, outgoingTime=0, renderedTime=0;
   const nativeFeatures={energy:0,low:0,mid:0,high:0,playing:1};
   let reconstruct=false,seekLookSection=-1;
   const presentationClock=()=>isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)&&bridge.getSnapshot().itemId?bridge.getSnapshot().positionSec*1000:performance.now();
-  function requestHandoff(){outgoing.capture();outgoingTime=renderedTime;outgoingPlanVersion=planVersion;handoff.request();}
+  function requestHandoff(){stageHandoff.request(planVersion);}
   function prepareMotion(){
     const s=bridge.getSnapshot(),candidate=bridge.getScoreWindow(0,s.durationSec??0);
     const score=candidate&&scoreMatchesDuration(candidate.duration,s.durationSec)?candidate:null;
@@ -276,8 +277,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const winnerReaders=Object.fromEntries(Object.keys(CONTROL_OWNERS).map(channel=>[`winner.${channel}`,()=>winnerCode(channel)]));
   const diagnostic=import.meta.env.DEV&&(query.get('debug')==='1'||location.pathname==='/sky');
   const journal=diagnostic?new JumpJournal({nativeTime:()=>bridge.getSnapshot().positionSec,frameDelta:()=>journalDelta,planVersion:()=>planVersion,
-    renderedPlanVersion:()=>handoff.holdOld?outgoingPlanVersion:planVersion,handoffAlpha:()=>handoff.alpha,handoffHeldOld:()=>handoff.holdOld?1:0,
-    requestedSection:()=>sectionLookFrame.index,requestedBuild:()=>sectionLookFrame.build,renderedTime:()=>renderedTime,pausedHold:()=>env.hold?1:0,
+    renderedPlanVersion:()=>handoff.holdOld?stageHandoff.outgoingPlanVersion:planVersion,handoffAlpha:()=>handoff.alpha,handoffHeldOld:()=>handoff.holdOld?1:0,
+    requestedSection:()=>sectionLookFrame.index,requestedBuild:()=>sectionLookFrame.build,renderedTime:()=>stageHandoff.renderedTime,pausedHold:()=>env.hold?1:0,
     section:()=>directorFrame.section,quality:()=>built.drawQuality(),phase:()=>['idle','loading','playing','buffering','paused','ended','error'].indexOf(bridge.getSnapshot().phase),
     cue:()=>hitFrame.index,hitInhale:()=>hitFrame.inhale,hitStrike:()=>hitFrame.strike,hitSettle:()=>hitFrame.settle,signatureAge:()=>signatureFrame.age,
     ...winnerReaders,
@@ -658,16 +659,10 @@ async function start(options: StageOptions): Promise<StageController | null> {
     else renderNow();
   };
 
-  const updateExclusions = () => {
-    // A contained stage (the storyboard review) sits inside page UI whose window
-    // rectangles don't map to its canvas; text-safe dimming is for the full-screen view.
-    const rects = options.contained ? [] : bridge.getExclusionRects();
-    const slots = u.uExcl.value;
-    const visible=stageExclusionRects(rects,width,height,MAX_EXCLUSIONS);
-    const n=visible.length;
-    for(let i=0;i<n;i++){const r=visible[i];slots[i].set(r.left,r.top,r.right,r.bottom);}
-    u.uExclCount.value = n;
-  };
+  const updateExclusions=createExclusionUpdater({
+    contained:options.contained,bridge,uniforms:u,
+    get width(){return width;},get height(){return height;},
+  });
 
   const ensureMacro = (snap: StageSnapshot) => {
     if (!snap.scoreAvailable || !snap.itemId) {
@@ -1288,17 +1283,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     composeControls(u,renderU,composition,controlsDraft.copy);
     if(weatherLab&&!document.body.classList.contains('watching')&&!fixedCamera){renderU.uCenter.value.set(mobile?0:.45,mobile?.4:.06);renderU.uRadius.value=mobile?Math.min(.65,renderU.uAspect.value*.72):.65;}
     if(weatherLab&&!bridge.getSnapshot().itemId)renderU.uLook.value.set(1,1,1,3);
-    const cx=renderU.uCenter.value.x,cy=renderU.uCenter.value.y,radius=renderU.uRadius.value,px=renderU.uParallax.value.x,py=renderU.uParallax.value.y;
-    const held=handoff.holdOld;handoff.step(dt);if(handoff.holdOld)outgoing.copy();renderU.uPathFade.value=handoff.alpha;
-    // Retain the opaque globe through an interruption; its known camera
-    // transform glides while the relocating grains pass through zero light.
-    if(handoff.active){
-      const old=outgoing.draft,t=handoff.progress;
-      renderU.uCenter.value.set(old.uCenter.value.x+(cx-old.uCenter.value.x)*t,old.uCenter.value.y+(cy-old.uCenter.value.y)*t);
-      renderU.uRadius.value=old.uRadius.value+(radius-old.uRadius.value)*t;
-      renderU.uParallax.value.set(old.uParallax.value.x+(px-old.uParallax.value.x)*t,old.uParallax.value.y+(py-old.uParallax.value.y)*t);
-    }
-    if(held&&!handoff.holdOld)built.snapColour();
+    stageHandoff.apply(dt);
     if(weatherDrive){
       const snap=bridge.getSnapshot(),f=motionTimeline?.hasAnalysis?sampleNativeFeatures(motionTimeline,snap.positionSec,nativeFeatures):bridge.getFeatures();
       const weatherMusic={time:snap.positionSec,playing:snap.phase==='playing',energy:f.energy,low:f.low,mid:f.mid,high:f.high,build:sectionLookFrame.build,breakdown:!!story?.sections[sectionLookFrame.index]?.break,marker:renderU.uMarker.value.y>.1?1:0,beat:renderU.uBeat.value.w};
@@ -1326,61 +1311,34 @@ async function start(options: StageOptions): Promise<StageController | null> {
       }else weatherDrive.frame(renderU,dt,reduced(),mobile,weatherMusic);
     }
   }
-  function currentDeviceLevel(id:number){const f=renderU.uDevice.value;return (f.x===id?f.y:0)+(f.z===id?f.w:0);}
-  function applyDevices(){
-    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uStarDensity.value=1;renderU.uSynth.value.w=0;renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uParticleState.value.set(0,0,0,0);renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);renderU.uDevice.value.set(0,0,0,0);renderU.uBeauty.value.w=0;renderU.uBeautyBody.value=0;renderU.uEvolution.value.set(1,0,0,0);renderU.uDeviceRain.value.set(1,1,1,0);return;}
-    const f=deviceFrame,config=devicePlan![f.index],fromFlags=config.previous[5]??0,toFlags=config.row[5]??0;renderU.uDevice.value.set(f.from,f.fromGain*(f.from===2?wetDeviceGain(albumVars.wetness,!!(fromFlags&1),!!(fromFlags&2)):1),f.to,f.toGain*(f.to===2?wetDeviceGain(albumVars.wetness,!!(toFlags&1),!!(toFlags&2)):1));
-    // The plan can outlive its story for a frame while tracks change; skip rather than throw.
-    if(evolutionPlan&&story?.devices){const e=evolutionFrame,cols=sectionLookColours[e.index],next=sectionLookColours[Math.min(sectionLookColours.length-1,e.index+1)],last=e.index===evolutionPlan.length-1;for(let i=0;i<2;i++){renderU.uEvolutionOld.value[i].copy(e.index===0&&story?.albumArc?albumEntryColours[i]:cols.previous[i]);renderU.uEvolutionNew.value[i].copy(cols.current[i]);if(last&&story?.albumArc)renderU.uEvolutionNew.value[i].lerp(albumExitColours[i],albumBoundary.closing);renderU.uEvolutionNext.value[i].copy(last&&story?.evolution?evolutionExit[i]:next.current[i]);}renderU.uEvolution.value.set(e.progress,e.drift,e.source,0);renderU.uEvolutionPhase.value.set(e.oldPhase,e.phase,e.nextPhase);renderU.uEvolutionTime.value=e.time;const rows=story!.devices!;renderU.uEvolutionModes.value.set(e.index===0?(story!.evolution?.m?.[0]??rows[0][4]):rows[e.index-1][4],rows[e.index][4],last?(story!.evolution?.m?.[1]??rows[e.index][4]):rows[e.index+1][4]);}
-
-    const beauty=f.beauty+f.beautyPrevious;beautyMix.copy(beautyColours[Math.max(0,f.beautyPreviousTone)]).multiplyScalar(f.beautyPrevious);beautyMix.add(beautyTemp.copy(beautyColours[Math.max(0,f.beautyTone)]).multiplyScalar(f.beauty));if(beauty>0)beautyMix.multiplyScalar(1/beauty);renderU.uBeauty.value.set(beautyMix.r,beautyMix.g,beautyMix.b,beauty);renderU.uBeautyBody.value=beauty*(1-Math.min(1,currentDeviceLevel(3)+currentDeviceLevel(10)));
-
-    // Plan 40 B: the digital surface is revealed by the face mix's scan line.
-    {const digital=currentDeviceLevel(11);if(digital>.001){const face=renderU.uFace.value;if(renderU.uFaceEnabled.value<.5){face.set(0,10,0,0);renderU.uFaceParams.value.set(2,1,.5,.5);renderU.uFaceMod.value.set(0,.3,0,.3);renderU.uFaceClock.value=reduced()?0:bridge.getSnapshot().positionSec*.12;}renderU.uFaceEnabled.value=1;face.y=10;face.z=Math.max(face.z,digital);face.w=Math.max(face.w,.85*digital);}}
-    const rise=currentDeviceLevel(1),down=currentDeviceLevel(2),snow=currentDeviceLevel(4),rain=Math.min(1,rise+down+snow),orbit=currentDeviceLevel(5),vortex=currentDeviceLevel(6),back=currentDeviceLevel(7),flip=currentDeviceLevel(8);
-    renderU.uParticleRain.value.x=Math.max(renderU.uParticleRain.value.x,rain);if(rain>0){renderU.uParticleRain.value.y=.3;renderU.uParticleRain.value.z=100;renderU.uParticleRain.value.w=-1;renderU.uRainMusic.value=1;}
-    renderU.uRainClock.value=f.clock;renderU.uDeviceRain.value.set(f.rate,1+down*2.5-snow*.94,1+down*.5+snow*2.5,snow);
-    if(orbit+vortex>0){renderU.uStorm.value.x=Math.max(renderU.uStorm.value.x,orbit*.75+vortex);renderU.uStorm.value.y=vortex*.8;renderU.uStorm.value.z=0;renderU.uStorm.value.w=f.clock;}
-    renderU.uEclipse.value.x=Math.max(renderU.uEclipse.value.x,back);renderU.uProgressionFlip.value=Math.max(renderU.uProgressionFlip.value,flip);
-    const a=deviceCameraFrom[f.index],b=deviceCameraTo[f.index];renderU.uCenter.value.set(a.cx+(b.cx-a.cx)*f.blend,a.cy+(b.cy-a.cy)*f.blend);renderU.uRadius.value=a.r+(b.r-a.r)*f.blend;
-    if(story?.particleCues){
-      const t=snap.positionSec,frame=particleStateAt(story.sections,story.particleCues,t,particleStateFrame,reduced()||seekLookSection===sectionLookFrame.index);
-      const section=story.sections[frame.index],cue=story.musicCues?.[frame.index]??[0,.5,0];
-      modulationAt(modulationPlan,t,story.particleCues[frame.index][4],(t-section.start)/(section.end-section.start),modulationBus,reduced());
-      if(story.modulationOff)modulationBus.depth=0;
-      const depth=modulationBus.depth*cue[1];
-      renderU.uModulation.value.set(modulationBus.kick*depth,modulationBus.bass*depth,modulationBus.pads*depth,modulationBus.hats*depth);
-      renderU.uMusicDetail.value.set(modulationBus.lead*depth,modulationBus.bright*depth,modulationBus.energy*depth,depth);
-      const recipe=story.surfaceCues?.[frame.index];if(recipe){renderU.uSynth.value.set(recipe[0],recipe[1],recipe[5],1);renderU.uSynthParams.value.set(recipe[2],recipe[3],recipe[4],0);}else renderU.uSynth.value.w=0;
-      const oldCue=story.musicCues?.[Math.max(0,frame.index-1)]??cue,sceneMix=reduced()?1:Math.min(1,Math.max(0,t-section.start)/6);
-      renderU.uMusicScene.value.set(oldCue[2],cue[2],sceneMix,cue[0]);
-      renderU.uRimGain.value*=1+.045*modulationBus.kick*depth;renderU.uAtmoThick.value*=1+.08*modulationBus.energy*depth;
-      if(cue[2]===4)renderU.uRadius.value*=1-.65*sceneMix;
-      if(cue[2]===3){renderU.uCenter.value.y-=1.4*sceneMix;renderU.uRadius.value*=1+.6*sceneMix;}
-      renderU.uPrivateStage.value=1;renderU.uParticleState.value.set(frame.from,frame.to,frame.mix,frame.age);
-
-      renderU.uBackdrop.value.set(Math.min(1,frame.rain*(.925+.15*Math.min(1,nativeFeatures.energy))),frame.wind,0,reduced()?1:0);
-      const forcedVoid=(config.row[5]??0)&1?currentDeviceLevel(3):0;
-      // Device void already fades through device/atmosphere gain; never replace a state ID at nonzero light.
-      renderU.uAtmosphere.value.set(frame.texture,nativeFeatures.energy,Math.max(frame.void,forcedVoid),t);
-      renderU.uParticleRain.value.x=0;renderU.uStorm.value.x=0;renderU.uSolar.value.set(0,0,0,0);
-      // Legacy overrides remain aliases; no duplicate rain/void particle paths.
-      if(currentDeviceLevel(2)>0)renderU.uBackdrop.value.x=Math.max(frame.rain,currentDeviceLevel(2));
-      if(currentDeviceLevel(4)>0)renderU.uBackdrop.value.z=1;
-      renderU.uDevice.value.set(f.from===3?0:f.from,f.fromGain,f.to===3?0:f.to,f.toGain);
-    }else{renderU.uSynth.value.w=0;renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uParticleState.value.set(0,0,0,0);renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);}
-    if(story?.particleCues){renderU.uOutflow.value[0].x=0;renderU.uOutflowB.value[0].x=0;}
-    if(story?.worldView){renderU.uRadius.value*=story.worldView[0];renderU.uStarDensity.value=story.worldView[1];}else renderU.uStarDensity.value=1;
-    const oldSign=(f.index-1)%2===0?-1:1,newSign=f.index%2===0?-1:1,variation=oldSign+(newSign-oldSign)*f.blend;renderU.uRimGain.value*=1+variation*.06;renderU.uAtmoThick.value*=1+variation*.08;
-  }
-  function applyAlbumLight(){
-    if(!story?.albumArc)return;
-    const section=story.sections[sectionLookFrame.index];let own=section?.look?.daylight??.5;own+=(story.albumArc.entry[7]-own)*albumBoundary.opening;own+=(story.albumArc.exit[7]-own)*albumBoundary.closing;const day=(albumVars.daylight-.5)*.25+(own-.5),angle=day*.25;
-    const x=renderU.uLightDir.value.x,z=renderU.uLightDir.value.z;renderU.uLightDir.value.x=x*Math.cos(angle)-z*Math.sin(angle);renderU.uLightDir.value.z=z*Math.cos(angle)+x*Math.sin(angle)+(own-.5);renderU.uLightDir.value.normalize();
-    renderU.uLook.value.z*=Math.max(.75,Math.min(1.25,1+(albumVars.daylight-.5)*.5));
-    albumRoleTemp.copy(renderU.uLookRoles.value[2]);if(albumVars.warmth>0)renderU.uLookRoles.value[3].lerp(albumRoleTemp,albumVars.warmth*.2);else renderU.uLookRoles.value[2].lerp(renderU.uLookRoles.value[3],-albumVars.warmth*.2);
-    renderU.uCenter.value.x+=(albumEntryPose.cx-renderU.uCenter.value.x)*albumBoundary.opening;renderU.uCenter.value.y+=(albumEntryPose.cy-renderU.uCenter.value.y)*albumBoundary.opening;renderU.uRadius.value+=(albumEntryPose.r-renderU.uRadius.value)*albumBoundary.opening;renderU.uCenter.value.x+=(albumExitPose.cx-renderU.uCenter.value.x)*albumBoundary.closing;renderU.uCenter.value.y+=(albumExitPose.cy-renderU.uCenter.value.y)*albumBoundary.closing;renderU.uRadius.value+=(albumExitPose.r-renderU.uRadius.value)*albumBoundary.closing;
-  }
+  const {applyDevices,applyAlbumLight}=createVuDirector({
+    renderU,bridge,reduced:()=>reduced(),
+    get devicePlan(){return devicePlan;},
+    get deviceFrame(){return deviceFrame;},
+    get story(){return story;},
+    get albumVars(){return albumVars;},
+    get evolutionPlan(){return evolutionPlan;},
+    get evolutionFrame(){return evolutionFrame;},
+    get sectionLookColours(){return sectionLookColours;},
+    get albumEntryColours(){return albumEntryColours;},
+    get albumExitColours(){return albumExitColours;},
+    get albumBoundary(){return albumBoundary;},
+    get evolutionExit(){return evolutionExit;},
+    get beautyMix(){return beautyMix;},
+    get beautyColours(){return beautyColours;},
+    get beautyTemp(){return beautyTemp;},
+    get deviceCameraFrom(){return deviceCameraFrom;},
+    get deviceCameraTo(){return deviceCameraTo;},
+    get particleStateFrame(){return particleStateFrame;},
+    get seekLookSection(){return seekLookSection;},
+    get sectionLookFrame(){return sectionLookFrame;},
+    get modulationPlan(){return modulationPlan;},
+    get modulationBus(){return modulationBus;},
+    get nativeFeatures(){return nativeFeatures;},
+    get albumRoleTemp(){return albumRoleTemp;},
+    get albumEntryPose(){return albumEntryPose;},
+    get albumExitPose(){return albumExitPose;},
+  });
   function publishMoon() {
     const u=renderU;
     const w=u.uViewport.value.x,h=u.uViewport.value.y;
@@ -1392,27 +1350,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     rootStyle.setProperty('--orbit-squash',String(lookEnabled?LOOK_RINGS.squash:1));
     rootStyle.setProperty('--orbit-tilt',`${lookEnabled?-LOOK_RINGS.tilt:0}rad`);
   }
-  function applyCamera(dt:number){
-    if(fixedCamera)return; // Explicit development-only calibration, not a playback view.
-    const snap=bridge.getSnapshot(),listening=isListeningSurface(snap.ui,snap.route);
-    let index=0;if(story)while(index+1<story.sections.length&&snap.positionSec>=story.sections[index+1].start)index++;
-    cameraTarget.x=renderU.uCenter.value.x;cameraTarget.y=renderU.uCenter.value.y;cameraTarget.r=renderU.uRadius.value;cameraTarget.focus=renderU.uBeauty.value.w;
-    if(listening&&story){
-      const device=deviceCameraTo[index];if(device&&devicePlan){cameraTarget.x=device.cx;cameraTarget.y=device.cy;cameraTarget.r=device.r;}
-      else{poseFor(`storyboard-${story.shots[index]?.pose??0}`,renderU.uAspect.value,springPose);cameraTarget.x=springPose.cx;cameraTarget.y=springPose.cy;cameraTarget.r=springPose.r;}
-      const scene=story.musicCues?.[index]?.[2]??0;if(scene===4)cameraTarget.r*=.35;if(scene===3){cameraTarget.y-=1.4;cameraTarget.r*=1.6;}
-      if(story.worldView)cameraTarget.r*=story.worldView[0];
-      if(story.albumArc){cameraTarget.x+=(albumEntryPose.cx-cameraTarget.x)*albumBoundary.opening;cameraTarget.y+=(albumEntryPose.cy-cameraTarget.y)*albumBoundary.opening;cameraTarget.r+=(albumEntryPose.r-cameraTarget.r)*albumBoundary.opening;cameraTarget.x+=(albumExitPose.cx-cameraTarget.x)*albumBoundary.closing;cameraTarget.y+=(albumExitPose.cy-cameraTarget.y)*albumBoundary.closing;cameraTarget.r+=(albumExitPose.r-cameraTarget.r)*albumBoundary.closing;}
-    }
-    const rim=rimPlan[index],oldRim=rimPlan[Math.max(0,index-1)];if(listening&&rim&&oldRim){const seconds=sectionRoles[index]===1?.6:3,age=snap.positionSec-(story?.sections[index]?.start??0),q=reduced()?1:easeInOut(Math.max(0,Math.min(1,age/seconds)));renderU.uRimColour.value.copy(oldRim[0]).lerp(rim[0],q);renderU.uRimColour2.value.copy(oldRim[1]).lerp(rim[1],q);}else{renderU.uRimColour.value.copy(renderU.uAccent.value);renderU.uRimColour2.value.copy(renderU.uAccent2.value);}
-    const bounded=boundedFraming(cameraTarget.r,cameraTarget.x,cameraTarget.y,renderU.uAspect.value,listening);cameraTarget.r=bounded.r;cameraTarget.x=bounded.x;cameraTarget.y=bounded.y;
-    cameraContext.item=listening?snap.itemId:null;cameraContext.section=listening&&story?index:snap.route;cameraContext.critical=!!(listening&&story&&(sectionRoles[index]===1||story.sections[index]?.act==='peak'));
-    cameraContext.interactive=focusSteering();cameraContext.reduced=reduced();cameraContext.aspect=renderU.uAspect.value;
-    const c=cameraRig.step(cameraTarget,dt,cameraContext);renderU.uCenter.value.set(c.x,c.y);renderU.uRadius.value=c.r;renderU.uFocus.value=c.focus;
-    renderU.uCameraOrbit.value.set(c.orbitX,c.orbitY);
-    if(cameraContext.interactive)renderU.uParallax.value.set(c.parallaxX,c.parallaxY);
-    renderU.uCursor.value.set(c.steerX*renderU.uAspect.value,-c.steerY,.24,cameraContext.interactive?Math.min(1,Math.hypot(c.steerX,c.steerY)*3):0);
-  }
+  const applyCamera=cameraDrive.step;
+
   let cameraProbeOnly=false;
   function draw(dt=0) {
     built.setBloom(!mobile && !reduced());
@@ -1464,7 +1403,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       const section=story?.sections[sectionLookFrame.index];
       document.dispatchEvent(new CustomEvent('stage:locator-frame',{detail:{itemId:native.itemId,time:native.positionSec,at:section?.start??0,modulation:modulationBus,blend:sectionLookFrame.blend,stable:!handoff.active,weatherBlend:renderU.uWeatherMix.value,arcBlend:arcFrame.blend,reduced:reduced()}}));
     }
-    renderedTime=handoff.holdOld?outgoingTime:bridge.getSnapshot().positionSec;
+    stageHandoff.markRendered(bridge.getSnapshot().positionSec);
     if(journal&&screenshots){
       journalDelta=dt;journal.record();
       const shot=screenshots[screenshotIndex];
@@ -1500,7 +1439,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       host!.dataset.storyItem=storyItem??'';
       host!.dataset.cueCount=String(story?.markers?.length??0);
       host!.dataset.arcRung=arcFrame.active?String(arcFrame.rung):'off';
-      host!.dataset.renderedTime=renderedTime.toFixed(6);
+      host!.dataset.renderedTime=stageHandoff.renderedTime.toFixed(6);
       host!.dataset.requestedTime=bridge.getSnapshot().positionSec.toFixed(6);
       host!.dataset.sampledSection=String(sectionLookFrame.index);
       host!.dataset.handoff=`${handoff.active?1:0},${handoff.holdOld?1:0},${handoff.alpha.toFixed(3)}`;
@@ -1805,64 +1744,89 @@ async function start(options: StageOptions): Promise<StageController | null> {
   });
   schedule();
 
+  const devControls=devModule?(await devModule).createDevControls({
+    get story(){return story;},
+    get requestHandoff(){return requestHandoff;},
+    get bridge(){return bridge;},
+    get particlePreview(){return particlePreview;},set particlePreview(value){particlePreview=value;},
+    get reduced(){return reduced;},
+    get renderNow(){return renderNow;},
+    get schedule(){return schedule;},
+    get watchWeather(){return watchWeather;},set watchWeather(value){watchWeather=value;},
+    get lifeEnabled(){return lifeEnabled;},set lifeEnabled(value){lifeEnabled=value;},
+    get query(){return query;},
+    get lookEnabled(){return lookEnabled;},set lookEnabled(value){lookEnabled=value;},
+    get host(){return host;},
+    get moonX(){return moonX;},set moonX(value){moonX=value;},
+    get reconstruct(){return reconstruct;},set reconstruct(value){reconstruct=value;},
+    get renderU(){return renderU;},
+    get built(){return built;},
+    get manualContinuity(){return manualContinuity;},set manualContinuity(value){manualContinuity=value;},
+    get frame(){return frame;},set frame(value){frame=value;},
+    get manualNow(){return manualNow;},set manualNow(value){manualNow=value;},
+    get step(){return step;},
+    get cameraProbeOnly(){return cameraProbeOnly;},set cameraProbeOnly(value){cameraProbeOnly=value;},
+    get draw(){return draw;},
+    get journal(){return journal;},
+    get u(){return u;},
+    get commitControls(){return commitControls;},
+    get hitFrame(){return hitFrame;},
+    get startSurfaceExit(){return startSurfaceExit;},
+    get surfaceFadeAt(){return surfaceFadeAt;},set surfaceFadeAt(value){surfaceFadeAt=value;},
+    get surfaceClock(){return surfaceClock;},
+    get directorEnabled(){return directorEnabled;},set directorEnabled(value){directorEnabled=value;},
+    get signatureSolo(){return signatureSolo;},set signatureSolo(value){signatureSolo=value;},
+    get signatureSoloAt(){return signatureSoloAt;},set signatureSoloAt(value){signatureSoloAt=value;},
+    get soloKind(){return soloKind;},set soloKind(value){soloKind=value;},
+    get soloAt(){return soloAt;},set soloAt(value){soloAt=value;},
+    get soloCharacter(){return soloCharacter;},set soloCharacter(value){soloCharacter=value;},
+    get smooth(){return smooth;},
+    get soloHitPlan(){return soloHitPlan;},set soloHitPlan(value){soloHitPlan=value;},
+    get soloHitAt(){return soloHitAt;},set soloHitAt(value){soloHitAt=value;},
+    get atmospherePreview(){return atmospherePreview;},set atmospherePreview(value){atmospherePreview=value;},
+    get backdropPreview(){return backdropPreview;},set backdropPreview(value){backdropPreview=value;},
+    get surfacePreview(){return surfacePreview;},set surfacePreview(value){surfacePreview=value;},
+    get probeMode(){return probeMode;},set probeMode(value){probeMode=value;},
+    get inscriptions(){return inscriptions;},
+    get surfaceSoloKind(){return surfaceSoloKind;},set surfaceSoloKind(value){surfaceSoloKind=value;},
+    get surfaceMask(){return surfaceMask;},set surfaceMask(value){surfaceMask=value;},
+    get literalEarth(){return literalEarth;},set literalEarth(value){literalEarth=value;},
+    get surfaceSoloAt(){return surfaceSoloAt;},set surfaceSoloAt(value){surfaceSoloAt=value;},
+    get ringVariant(){return ringVariant;},
+    get rolePlan(){return rolePlan;},
+    get debugReaders(){return debugReaders;},
+    get fixedCamera(){return fixedCamera;},
+    get tempo(){return tempo;},
+    get breath(){return breath;},
+    get high(){return high;},
+    get env(){return env;},
+    get params(){return params;},
+    get renderer(){return renderer;},
+  }):{};
+
   return {
     previewWeather(settings){if(weatherDrive){weatherDrive.configure(settings);if(reduced())renderNow();else schedule();}},
-    previewParticles(value){if(import.meta.env.DEV&&story){requestHandoff();const time=bridge.getSnapshot().positionSec;particlePreview={...story,sections:story.sections.map(s=>time>=s.start&&time<s.end?{...s,...value}:s)};if(reduced())renderNow();else schedule();}},
-    playWeatherLooks(enabled){if(import.meta.env.DEV){const previewChanged=enabled&&!!particlePreview;if(enabled)particlePreview=null;if(watchWeather===enabled&&!previewChanged)return;requestHandoff();watchWeather=enabled;if(reduced())renderNow();else schedule();}},
+    previewParticles:()=>{},
+    playWeatherLooks:()=>{},
     weatherBeat(){weatherDrive?.tap();if(reduced())renderNow();else schedule();},
-    previewLife(enabled){if(import.meta.env.DEV){lifeEnabled=enabled;requestHandoff();if(reduced())renderNow();else schedule();}},
-    previewFaces(settings){
-      if(!import.meta.env.DEV)return;
-      for(const key of ['face','face-b','face-mix','strength','scale','speed','depth','intensity','fold','warp','glow','noise','curl']){
-        if(settings[key]!==undefined)query.set(key,settings[key]);
-      }
-      if(reduced())renderNow();else schedule();
-    },
-    reviewLook(enabled){
-      if(!import.meta.env.DEV)throw Error('Development-only look comparison');
-      lookEnabled=enabled;host.dataset.look=document.documentElement.dataset.look=enabled?'1':'0';
-      moonX=-1;requestHandoff();reconstruct=true;schedule();
-    },
-    continuityReference(view){
-      if(!import.meta.env.DEV)throw Error('Development-only camera compensation');
-      const width=renderU.uViewport.value.x,height=renderU.uViewport.value.y,aspect=renderU.uAspect.value,cx=renderU.uCenter.value.x,cy=renderU.uCenter.value.y,radius=renderU.uRadius.value,px=renderU.uParallax.value.x,py=renderU.uParallax.value.y;
-      try{renderU.uViewport.value.set(view.width,view.height);renderU.uAspect.value=view.width/view.height;renderU.uCenter.value.set(view.cx,view.cy);renderU.uRadius.value=view.radius;renderU.uParallax.value.set(0,0);return Array.from(built.motionReadback(undefined,true).pixels);}
-      finally{renderU.uViewport.value.set(width,height);renderU.uAspect.value=aspect;renderU.uCenter.value.set(cx,cy);renderU.uRadius.value=radius;renderU.uParallax.value.set(px,py);}
-    },
+    previewLife:()=>{},
+    previewFaces:()=>{},
+    reviewLook:()=>{throw Error('Development-only look comparison');},
+    continuityReference:()=>{throw Error('Development-only camera compensation');},
     continuityVertex(source){built.probeVertex(source);},
     jumpCapture,
-    async probePass(kind,rain,living){if(!import.meta.env.DEV)return null;const previousLiving=renderU.uLiving.value.x,previous=renderU.uBackdrop.value.x;if(living!==undefined)renderU.uLiving.value.x=living?1:0;if(rain!==undefined)renderU.uBackdrop.value.x=rain;try{return await built.probePass(kind);}finally{renderU.uBackdrop.value.x=previous;renderU.uLiving.value.x=previousLiving;}},
-    continuityFrame(settings){
-      if(!import.meta.env.DEV)throw Error('Development-only probe');
-      manualContinuity=true;cancelAnimationFrame(frame);frame=0;manualNow+=settings.dt*1000;
-      step(manualNow,settings.dt);
-      if(settings.cameraOnly){cameraProbeOnly=true;try{draw(settings.dt);}finally{cameraProbeOnly=false;}return {x:renderU.uCenter.value.x,y:renderU.uCenter.value.y,r:renderU.uRadius.value,focus:renderU.uFocus.value,px:renderU.uParallax.value.x,py:renderU.uParallax.value.y};}
-      if(settings.quality!==undefined){built.setQuality(settings.quality);journal?.event(JUMP_EVENTS.quality);}
-      for(const [key,value] of Object.entries(settings.uniforms??{})){
-        const entry=(u as any)[key];if(!entry)throw Error(`Unknown probe uniform ${key}`);
-        if(Array.isArray(value))entry.value.fromArray(value);else entry.value=value;
-      }
-      if(settings.render!==false)draw(settings.dt);
-      else commitControls(settings.dt);
-      if(settings.readback===false){if(settings.render===false)built.update(settings.dt);return null;}
-      const readback=built.motionReadback(settings.render===false?settings.dt:undefined);
-      return {ids:readback.ids,pixels:Array.from(readback.pixels),camera:[renderU.uCenter.value.x,renderU.uCenter.value.y,renderU.uRadius.value],time:bridge.getSnapshot().positionSec,quality:built.drawQuality(),hit:hitFrame.age>=0&&hitFrame.age<1.6&&hitFrame.amp>0};
-    },
+    probePass:async()=>null,
+    continuityFrame:()=>{throw Error('Development-only probe');},
     inscribe: (text,options)=>inscriptionsEnabled?inscriptions.test(text,options):Promise.resolve(),
-    setDirector(enabled) {if(import.meta.env.DEV){requestHandoff();const exit=startSurfaceExit();surfaceFadeAt=surfaceClock+exit;directorEnabled=enabled;}},
+    setDirector:()=>{},
     directorInfo:()=>({plan:directorPlan,frame:directorFrame,preview:import.meta.env.DEV?(soloCharacter??(soloAt>=0&&performance.now()-soloAt<(previewSeconds(soloKind)+.7)*1000?GESTURES[soloKind]??null:null)):null}),
     soloDirector(gesture,character=null) {requestHandoff();soloKind=gesture;soloAt=performance.now();soloCharacter=character;signatureSolo=null;schedule();},
-    soloSignature(kind) {
-      if(!import.meta.env.DEV)return;
-      requestHandoff();
-      signatureSolo=kind;signatureSoloAt=performance.now();soloKind=-1;soloAt=-1;soloCharacter=null;
-      smooth.scalar('signature',0,0,0);u.uStorm.value.x=0;schedule();
-    },
+    soloSignature:()=>{},
     signatureInfo:()=>{
       const preview=signatureSolo!==null&&signatureSolo!=='none'&&performance.now()-signatureSoloAt<12000;
       return {kind:preview?signatureSolo!:signatureSolo==='none'?'none':signaturePlan?.kind??'none',preview,amount:u.uStorm.value.x,at:signaturePlan?.at??null};
     },
-    soloHit(dir,amp) {if(!import.meta.env.DEV)return;soloHitPlan=prepareHits({...(story??{version:1,title:'',artist:'',bpm:null,palette:['#a9c5e5','#a080b5'],sections:[{start:0,end:10,energy:.5,dominant:'mid'}],shots:[{at:0,pose:0}]}),hits:[[1.2,Math.min(1,amp),dir,1,.8,0]]});soloHitAt=performance.now();schedule();},
+    soloHit:()=>{},
     hitInfo:()=>({plan:hitPlan,frame:hitFrame}),
     journeyInfo() {
       if(!story || storyItem!==bridge.getSnapshot().itemId)return null;
@@ -1900,9 +1864,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
     },
     params: () => params,
     refreshMusicData,
-    setAtmosphereTechnique(technique){if(import.meta.env.DEV&&(technique===null||Number.isInteger(technique)&&technique>=0&&technique<7)){atmospherePreview=technique;schedule();}},
-    previewBackdrop(value){if(import.meta.env.DEV&&(value===null||[value.amount,value.wind,value.size].every(Number.isFinite)&&value.amount>=0&&value.amount<=1&&value.wind>=0&&value.wind<=1&&value.size>=.4&&value.size<=2&&typeof value.snow==='boolean')){backdropPreview=value;schedule();}},
-    setSurfaceRecipe(recipe){if(import.meta.env.DEV&&(recipe===null||validSurfaceRecipe(recipe))){surfacePreview=recipe;schedule();}},
+    setAtmosphereTechnique:()=>{},
+    previewBackdrop:()=>{},
+    setSurfaceRecipe:()=>{},
     setSeed(seed) {
       requestHandoff();
       seedOverride = seed;
@@ -1910,30 +1874,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
       schedule();
     },
     renderNow,
-    surfaceProbe(mode) {if(import.meta.env.DEV){probeMode=mode;if(mode!=='earth+inscription')inscriptions.cancel();if(mode?.startsWith('earth'))built.ensureEarth();schedule();}},
-    soloSurface(kind,mask=2,literal=false) {if(!import.meta.env.DEV)return;const exit=startSurfaceExit();surfaceSoloKind=kind;surfaceMask=mask;literalEarth=literal;surfaceSoloAt=performance.now()+exit*1000;if(kind===3)built.ensureEarth();schedule();},
-    inspect: import.meta.env.DEV ? () => {const u=renderU;return ({
-      look:{enabled:lookEnabled,rings:ringVariant,roles:rolePlan?.map(p=>({start:p.start,end:p.end,authored:p.authored,roles:p.roles})),lightDirection:renderU.uLightDir.value.toArray()},
-      uniforms:debugReaders?Object.fromEntries(Object.entries(debugReaders).map(([key,read])=>[key,read()])):null,
-      camera:{fixed:fixedCamera,center:renderU.uCenter.value.toArray(),radius:renderU.uRadius.value,orbit:renderU.uCameraOrbit.value.toArray(),cursor:renderU.uCursor.value.toArray()},
-      inscription:{age:u.uInscription.value.x,count:u.uInscription.value.w,rect:u.uInscriptionRect.value.toArray(),active:inscriptions.active},
-      tempo: { ...tempo },
-      breath, high,
-      twinkleRate: 1.1 + (tempo.twinkleRate - 1.1) * env.coupling,
-      sparkle: u.uSparkle.value / params.sparkle,
-      rippleSeconds: u.uRipple.value.w,
-      palette: [u.uAccent.value.getHexString(), u.uAccent2.value.getHexString()],
-      light: u.uLightDir.value.toArray(),
-      rim: u.uRimGain.value,
-      faceGlow: u.uFaceGlow.value.toArray(),
-      surfaceMood: u.uSurfaceMood.value.toArray(),
-      atmosphere: u.uAtmoThick.value,
-      surfaceShape:u.uSurfaceShape.value.toArray(),
-      earthReady:u.uEarthReady.value,
-      probe: built.probeStats(),
-      geometries: renderer.info.memory.geometries,
-      textures: renderer.info.memory.textures,
-    });} : undefined,
+    surfaceProbe:()=>{},
+    soloSurface:()=>{},
+    inspect:undefined,
     destroy() {
       captureButton?.remove();removeEventListener('keydown',onMarkJump);
       ownersOverlay?.remove();arcStrip?.remove();if(ownersTimer)clearInterval(ownersTimer);
@@ -1958,5 +1901,6 @@ async function start(options: StageOptions): Promise<StageController | null> {
       renderer.dispose();
       active = null;
     },
+    ...devControls,
   };
 }

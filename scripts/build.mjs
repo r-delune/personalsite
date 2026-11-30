@@ -18,6 +18,7 @@ const commands = [
   ["scripts/build-pwa.mjs", ...(preview ? ["--preview"] : [])],
   ...(!preview ? [["scripts/check-content.mjs"]] : []),
   ["scripts/check-coming-soon.mjs"],
+  ["scripts/check-stage-bundle.mjs"],
   ["scripts/check-site.mjs", ...(preview ? ["--preview"] : [])],
   ["scripts/check-pwa.mjs", ...(preview ? ["--preview"] : [])],
 ];

@@ -133,3 +133,32 @@ Current active script count (excluding archive): 258. Shader extraction adds fiv
 Plan 51 is implemented. Plan 50 remains **in progress** at the runtime responsibility split/dev-only extraction and full visual evidence matrix. Active-lab route retirement also needs replacement of the verified calibration dependencies. Do not start plans 52–55 until this cleanup is finished or NEXT is explicitly revised. No GPU performance certification or complete no-visible-change matrix has been claimed. Business GC remains awaiting approval after automatic review rejected it; it does not block the personal-site work.
 
 Final checkpoint gates: 401 portable tests passed (zero skips), three local integration tests passed, clean-checkout portable tests passed, Astro check zero errors/warnings (47 hints), production build passed, private-note scan passed. Logs are retained under ignored `artifacts/plan50/`. All implemented parts are local commits authored Brian Diolún <bdillon@live.ie>; concurrent catalogue/fixture edits remain unstaged. Nothing was pushed or deployed.
+
+
+## Runtime extraction checkpoint — continued 30 November
+
+Opened the checkout and dated archive in Finder for Brian's review. The business-repo GC remains unexecuted; no approval has been received and it does not block personal-site work.
+
+Extracted live responsibilities without changing their equations:
+
+- `camera-drive.ts`: persistent camera rig, target selection, section rim interpolation and pointer response. The original rig remains accessible to seek/steering handlers; live getters follow new stories without resetting velocity.
+- `handoff.ts`: outgoing control capture, rendered-time/plan bookkeeping and one `PathHandoff`; retains the opaque planet while relocating paths. Added a regression that verifies the outgoing time/control hold, zero-contribution relocation, single reveal callback and final target.
+- `vu-director.ts`: authored device/particle/modulation contributions and album lighting, sharing the existing prepared plans and frames.
+- `exclusions.ts`: full-page/contained exclusion updates.
+- `renderer.ts`: lazy renderer construction with the original colour space, tone mapping and framebuffer options.
+- `dev/controls.ts`: 17 preview, inspection and continuity-probe methods, dynamically imported only in development. Live typed getters/setters preserve the running session. Production keeps the prior no-op/throw fallbacks.
+
+The production module report contains no `stage/dev/` modules. `STAGE_BUNDLE_REPORT=1 npm run build` saves ownership metadata in ignored `artifacts/plan50/bundle-modules.json`. Three.js was the dominant runtime contributor, so it now has an independently cached lazy vendor chunk. `scripts/check-stage-bundle.mjs` is a build gate for the 500 KB runtime ceiling and absence of the development continuity-probe implementation. PWA checks now keep runtime, scene, renderer and vendor chunks outside the precache.
+
+| Delivery group | Raw bytes | gzip bytes (Python) |
+| --- | ---: | ---: |
+| Previous runtime chunk | 853,500 | 226,794 |
+| Current authored runtime | 118,261 | 44,414 |
+| Current Three.js vendor | 532,494 | 130,110 |
+| Current runtime + vendor | 650,755 | 174,524 |
+
+Renderer/bootstrap and other shared/scene chunks remain additional dependencies. The build gate uses Node's gzip implementation and reports a slightly different compressed byte count. This table uses the same Python compression method as the earlier checkpoints.
+
+The runtime chunk target is met. The source file is still 123,436 bytes; the remaining frame orchestration and session loading need further decomposition to meet the 40 KB source cap. The complete before/after clip matrix and device GPU budgets remain unverified. Plan 50 is still in progress; plans 52–55 have not been implemented here.
+
+Validation: 402 portable tests passed, zero skips; Astro check has zero errors/warnings. Browser QA exercised the live surface scale control and Watch the album → Outhere → Kohnut Charm with no captured console errors. Saved `artifacts/plan50/dev-controls-after.jpg` and `vu-after-runtime-split.jpg`. Listening notes were not edited. No push or deploy.

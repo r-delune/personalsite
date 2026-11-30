@@ -1,0 +1,41 @@
+WINDOW B — ALBUM STORY UI AND PLAYBACK (PLAN 54, BOUNDED IMPLEMENTATION)
+
+Work on the personal site. Read claude-prompt-codex-NEXT.md and claude-prompt-codex-54-album-as-a-story.md before implementing anything. The coordinating window is finishing plan 50 and owns stage integration. This task authorizes the independent album-story UI/playback portion of 54 to proceed in parallel; do not mark the whole of plan 54 complete.
+
+ISOLATION AND BASE
+Create a separate Git worktree and branch from commit c6a3c42f31727ad5cb38d9633abc3cb3c2534062:
+  branch: codex/album-story-window-b
+  worktree: /Users/briandillon/Desktop/Code/rdelune/personalsite-album-story
+The source repo is /Users/briandillon/Desktop/Code/rdelune/personalsite. Do not change files in that shared checkout. Reuse an existing matching worktree if appropriate; do not reset an existing branch. If worktree creation is blocked by approval-service availability, tell Brian what setup is needed rather than editing the shared checkout.
+
+YOUR FILES
+- src/lib/player.ts, src/lib/ui-mode.ts and src/lib/album-playback.ts
+- Album-story helpers under src/lib/album-story*.ts
+- src/components/player/Player.tsx, OrbitPlayhead.tsx and player.css, plus a small new album-progress component if useful
+- New tests named tests/album-story*.test.ts or tests/album-story*.test.mjs
+- CODEX-ALBUM-STORY.md in your worktree, identifying the completed portion and pending stage integration
+
+DO NOT EDIT
+- src/components/stage/**, src/lab/** or private authoring data
+- Catalogue edits, fixtures, audio/media, package.json, lockfile, build config or scripts/test.mjs
+Describe any required cross-boundary change in your report for the coordinating window.
+
+IMPLEMENT
+Complete plan 54 A and the playback-preload portion of C:
+- In AV focus mode show the current title, Vũ · N of 9 and Next: [next title] while controls are awake. Derive names, count and order from the active release queue rather than hard-coded track IDs.
+- Add an accessible whole-album segmented progress control. Show played/current/upcoming segments, provide track names on hover/focus and play a chosen track from its beginning when activated. Preserve native seeking within the current track through a clear accessible control; avoid ambiguous overlapping hit areas.
+- In AV focus mode, Left/Right change tracks, Space toggles playback and Escape/Back to list leaves focus. Keep ordinary audio's existing browsing and seek behavior. Avoid duplicate handlers and ignore typing/form interactions.
+- After 80% of an AV track, prepare the next track's audio and storyboard using existing release context, cancellation/generation guards and media policies. Do not start audio prematurely, change playback rate or break explicit Next/Previous, pause/resume, error handling, mix chapters or shared-track release metadata.
+
+Inspect the current player before changing it: ordered AV playback and Watch the album already work. Preserve them. If true gapless playback cannot be verified, implement the safe preloading boundary and describe the remaining gapless work precisely; do not label unmeasured preload as gapless.
+
+OUTSIDE YOUR SCOPE
+Do not implement the first-20-second dust assembly, fadeout visuals, world blending, globe-face changes, album intensity tuning or visual handover rendering. Those belong to stage integration after the other core work. Document any small playback events or metadata the coordinating window will need. Do not create another review page.
+
+VALIDATION AND DELIVERY
+Use meaningful tests for album queue identity/order, progress segmentation, activation targets, keyboard routing and preload cancellation/threshold behavior. Run new tests directly without changing scripts/test.mjs. Run npm test, npm run check, npm run build and node scripts/check-locator-privacy.mjs when possible. Exercise the UI with real playback and report what was actually tested, including narrow viewports and keyboard access. Do not claim the full album or gapless handovers were verified unless they were.
+
+Commit only your assigned files, authored Brian Diolún <bdillon@live.ie>. No push, merge, deployment or dependency installation without an identified need. Return the worktree path, base and feature commit hashes, validation evidence, any limitations and the remaining stage-integration checklist. Do not cherry-pick into main yourself.
+
+NON-NEGOTIABLES
+Vũ alone is audiovisual; all other tracks stay calm and cannot enter full-screen visuals. Never remove or write .local-tracks/authoring/listening-notes-vu.json or its handlers. Keep /lab/storyboard?album=vu as the single review surface. Keep controls at the lower left, the centred globe, album order, title-only particle inscriptions that form once per track, no mist/rings/headphones card/New visuals button, and the prompt service-worker update path. No full-frame flashes or large-area luminance changes faster than 3 Hz.

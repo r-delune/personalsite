@@ -6,7 +6,7 @@ test('brightness dip is judged against both endpoints; exclusions clip to the vi
 
 import {readFile} from 'node:fs/promises';
 test('one live PathHandoff owns transitions without frozen frame targets',async()=>{
- const runtime=await readFile('src/components/stage/runtime.ts','utf8'),scene=await readFile('src/components/stage/scene.ts','utf8')+await readFile('src/components/stage/shaders/post.ts','utf8');
+ const runtime=await readFile('src/components/stage/runtime.ts','utf8')+await readFile('src/components/stage/handoff.ts','utf8'),scene=await readFile('src/components/stage/scene.ts','utf8')+await readFile('src/components/stage/shaders/post.ts','utf8');
  assert.equal((runtime.match(/new PathHandoff\(/g)||[]).length,1);
  assert.match(runtime,/function requestHandoff\(/);
  assert.doesNotMatch(runtime+scene,/uArrival(?:Mix|Texture)|captureArrival|arrivalTarget|snapshotTarget|new SoftChoice\(|tHistory|uHistoryMix/);
