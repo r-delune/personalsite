@@ -47,7 +47,9 @@ export default defineConfig({
   } },
   output: "static",
   // Cloudflare serves the matching rules in public/_redirects.
-  build: { format: "file", redirects: false },
+  // Page CSS stays in external files: the CSP hashes only the first page's inline styles,
+  // so inline <style> from a client-side navigation would be blocked.
+  build: { format: "file", redirects: false, inlineStylesheets: "never" },
   integrations: [preact(), mdx(), stageLab(), photoReview(), developmentSections(), writingDesk(), albumManager(), localTracks({ directory: process.env.LOCAL_TRACKS_DIR || env.LOCAL_TRACKS_DIR }), launchAssets({ preview })],
   markdown: { shikiConfig: { theme: 'github-dark' } },
   vite: {

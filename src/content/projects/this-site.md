@@ -5,7 +5,7 @@ summary: A music visualiser for my own tracks and DJ mixes.
 kind: Music visualiser
 status: Ongoing
 cover: ./this-site.webp
-coverAlt: The site's particle globe at rest on the home page
+coverAlt: The rdeluna home page, a particle planet in a field of stars beside the menu
 order: 10
 stack: [Astro, TypeScript, three.js, Web Audio, Cloudflare]
 links:
