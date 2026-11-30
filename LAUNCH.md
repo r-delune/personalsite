@@ -1,21 +1,21 @@
 # Launching me.rdelune.dev
 
-## Active maintenance pause
+## Site availability
 
-`me.rdelune.dev` is paused across all routes as of 28 November 2026. The
-`rdelune-personalsite-pause` Worker runs on `me.rdelune.dev/*` ahead of Pages
-and serves maintenance with no-store headers. The consultancy and its `/links`
-page remain live. Details and verification are in
-`artifacts/deployments/2026-11-28/`.
+`me.rdelune.dev` is live, verified on 30 November 2026 after approval to reopen
+the site. The former `me.rdelune.dev/*` maintenance Worker route is absent;
+the `audio.rdelune.dev/*` route still points to `r2-cors`.
+Historical pause and restore records are in `artifacts/deployments/2026-11-28/`.
 
-A Pages deployment alone does not reopen the personal hostname. To restore it,
-first obtain approval and deploy the reviewed full site, then remove only the
-`me.rdelune.dev/*` route from the pause Worker. Preserve the audio Worker route.
+If a future maintenance pause is needed, reopening requires a checked full-site
+deployment and removal of only the personal hostname's maintenance route.
+Preserve the audio Worker route.
 
 `PUBLIC_SITE_URL` defaults to `https://me.rdelune.dev`. Override it with a bare
 HTTPS origin if the domain changes. Canonicals, social URLs, sitemap, structured
-data and RSS use that same origin. The default social card can be regenerated
-with `node scripts/generate-social.mjs`.
+data and RSS use that same origin. The approved default social card is
+`public/og.jpg`, a 1200×627 capture of the site's particle sphere. The older
+`scripts/generate-social.mjs` generates the unused legacy card.
 
 The separate Cloudflare Pages project is `rdelune-personalsite`. Publish the checked
 `dist` artifact using Wrangler Direct Upload; Cloudflare does not rebuild it.

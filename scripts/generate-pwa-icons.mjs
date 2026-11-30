@@ -9,8 +9,8 @@ const svg = Buffer.from(
 for (const size of [180, 192, 512])
   await sharp(svg)
     .resize(size, size)
-    .png()
+    .png({ compressionLevel: 9 })
     .toFile(`public/icons/icon-${size}.png`);
-await sharp(svg).png().toFile("public/icons/maskable-512.png");
+await sharp(svg).png({ compressionLevel: 9 }).toFile("public/icons/maskable-512.png");
 // Release artwork is fetched and optimized by catalogue:sync. Do not overwrite
 // current covers with the original three-album prototype artwork here.
