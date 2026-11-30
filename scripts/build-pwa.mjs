@@ -62,7 +62,7 @@ export async function buildPWA(directory, { enabled, preview = false } = {}) {
     // Keep the install dependency graph within the offline budget.
     const runtimeImage = url.startsWith("/artwork/") ||
       url.startsWith("/_astro/") && /\.(?:avif|png|jpe?g|webp)$/i.test(url);
-    if (runtimeImage && bytes.length > 48 * 1024) return;
+    if (runtimeImage && bytes.length > 32 * 1024) return;
     entries.set(url, { url, revision: hash(bytes), bytes: bytes.length });
     const text = bytes.toString("utf8");
     if (path.endsWith(".js")) {

@@ -14,9 +14,10 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
   let quality=1,assembly=2.2,cohort:number|undefined,debug=false,debugBox:HTMLDivElement|null=null;
   let fallbackText='',fallbackUntil=-1,seekedId:string|null=null;
   let queuedTitle=false,titleDelay=0;
+  let titleHud:HTMLElement|null=null;
   let titleDocked=false,titlePersistent=false,titleProgress=0;
   const titleCorner={x:24,y:24,width:200,height:40};
-  function measureCorner(){if(!activeResult)return;const w=u.uViewport.value.x,h=u.uViewport.value.y,box=document.querySelector<HTMLElement>('.play-hud.is-on .visual-track-caption'),r=box?.getBoundingClientRect(),origin=host?.getBoundingClientRect();const size=mobile?15:Math.min(20,Math.max(15,w*.015)),scale=Math.min(size/(activeResult.fontSize??42),(w-48)/activeResult.rect.width);titleCorner.width=activeResult.rect.width*scale;titleCorner.height=activeResult.rect.height*scale;titleCorner.x=r&&r.width>0?r.left-(origin?.left??0):24;titleCorner.y=r&&r.height>0?r.bottom-(origin?.top??0)-titleCorner.height:h-(mobile?176:28)-titleCorner.height;}
+  function measureCorner(){if(!activeResult)return;const w=u.uViewport.value.x,h=u.uViewport.value.y,box=document.querySelector<HTMLElement>('.play-hud.is-on .visual-track-caption'),r=box?.getBoundingClientRect(),origin=host?.getBoundingClientRect();titleHud=box?.closest<HTMLElement>('.play-hud')??null;const size=mobile?15:Math.min(20,Math.max(15,w*.015)),scale=Math.min(size/(activeResult.fontSize??42),(w-48)/activeResult.rect.width);titleCorner.width=activeResult.rect.width*scale;titleCorner.height=activeResult.rect.height*scale;titleCorner.x=r&&r.width>0?r.left-(origin?.left??0):24;titleCorner.y=r&&r.height>0?r.bottom-(origin?.top??0)-titleCorner.height:h-(mobile?176:28)-titleCorner.height;}
   addEventListener('resize',measureCorner);
   let displayPhase='';
   let startedAt=0,zeroDrawn=false;
@@ -132,7 +133,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
         if((mx-nx)*(mx-nx)+(my-ny)*(my-ny)<mr*mr) {cancelling=true;fallback(activeCue);}
       }
       if(r&&!titlePersistent)for(const rect of bridge.getExclusionRects())if(r.x<rect.right+12&&r.x+r.width>rect.left-12&&r.y<rect.bottom+12&&r.y+r.height>rect.top-12)cancelling=true;
-      if(titlePersistent&&r){if(!cancelling){titleProgress=titleDocked?1:titleTravel(age,assembly,activeCue.hold,reduced);if(titleProgress>=1)titleDocked=true;}const q=titleProgress;u.uInscriptionRect.value.set(r.x+(titleCorner.x-r.x)*q,r.y+(titleCorner.y-r.y)*q,r.width+(titleCorner.width-r.width)*q,r.height+(titleCorner.height-r.height)*q);u.uInscriptionTravel.value.set(q,document.querySelector('.play-hud.is-on:not(.is-awake)')?.62:1);}
+      if(titlePersistent&&r){if(!cancelling){titleProgress=titleDocked?1:titleTravel(age,assembly,activeCue.hold,reduced);if(titleProgress>=1)titleDocked=true;}const q=titleProgress;u.uInscriptionRect.value.set(r.x+(titleCorner.x-r.x)*q,r.y+(titleCorner.y-r.y)*q,r.width+(titleCorner.width-r.width)*q,r.height+(titleCorner.height-r.height)*q);u.uInscriptionTravel.value.set(q,titleHud&&!titleHud.classList.contains('is-awake')?.62:1);}
       else u.uInscriptionTravel.value.set(0,1);
       u.uInscription.value.x=titlePersistent?Math.min(age,assembly+activeCue.hold-.001):age;u.uInscriptionFade.value=fade;
       if(!titlePersistent&&age>assembly+activeCue.hold+2.5||fade===0&&zeroDrawn) {activeCue=null;age=-1;u.uInscription.value.x=-1;if(activeResult!==prepared&&activeResult!==queued?.result)activeResult?.texture.dispose();activeResult=null;

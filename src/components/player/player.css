@@ -1870,3 +1870,9 @@ html[data-ui="storyboard"] .play-hud.is-on .play-hud-exit { cursor:pointer !impo
 .play-hud:not(.is-awake) .visual-track-caption { opacity:.62; }
 html.sky-inscription-active .visual-track-caption { opacity:0; }
 @media(max-width:767px) { .play-hud .visual-track-caption { text-align:left; } }
+
+/* Only a soft glyph-shaped shadow under the persistent GPU caption. */
+html[data-inscription-phase="corner"] .play-hud .visual-track-caption { opacity:1; }
+html[data-inscription-phase="corner"] .play-hud .visual-track-caption > span { color:transparent; text-shadow:0 1px 5px #000; }
+html[data-inscription-phase="corner"] .play-hud:not(.is-awake) .visual-track-caption { opacity:.62; }
+.play-hud .visual-track-caption > span + span { font-size:clamp(9.3px,.93vw,12.4px); }

@@ -1462,7 +1462,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     renderU.uRainDropSize.value=1;
     if(import.meta.env.DEV&&backdropPreview){renderU.uBackdrop.value.set(backdropPreview.amount,backdropPreview.wind,backdropPreview.snow?1:0,reduced()?1:0);renderU.uRainDropSize.value=backdropPreview.size;renderU.uRainLab.value[0].x=0;renderU.uRainLabB.value[0].x=0;}
     applyCamera(dt);
-    if(story?.particleCues&&!mobile)built.setQuality(Math.min(governor.quality,.3));
+    if(story?.particleCues&&!mobile)built.setQuality(Math.min(governor.quality,.24));
     if(cameraProbeOnly)built.update(dt);else built.render(dt);
     if(import.meta.env.DEV&&document.getElementById('locator-timing')){
       const native=bridge.getSnapshot();
@@ -1920,7 +1920,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     inspect: import.meta.env.DEV ? () => {const u=renderU;return ({
       look:{enabled:lookEnabled,rings:ringVariant,roles:rolePlan?.map(p=>({start:p.start,end:p.end,authored:p.authored,roles:p.roles})),lightDirection:renderU.uLightDir.value.toArray()},
       uniforms:debugReaders?Object.fromEntries(Object.entries(debugReaders).map(([key,read])=>[key,read()])):null,
-      camera:{fixed:fixedCamera,center:renderU.uCenter.value.toArray(),radius:renderU.uRadius.value},
+      camera:{fixed:fixedCamera,center:renderU.uCenter.value.toArray(),radius:renderU.uRadius.value,orbit:renderU.uCameraOrbit.value.toArray(),cursor:renderU.uCursor.value.toArray()},
       inscription:{age:u.uInscription.value.x,count:u.uInscription.value.w,rect:u.uInscriptionRect.value.toArray(),active:inscriptions.active},
       tempo: { ...tempo },
       breath, high,
