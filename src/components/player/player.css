@@ -1899,3 +1899,13 @@ html[data-ui="storyboard"] .story-caption { display:none !important; }
 @media(min-width:1000px){html:not([data-ui="storyboard"]) .player-dock { max-width:520px; }}
 body main { padding-bottom:calc(var(--player-h,64px) + 64px); }
 @media(max-width:767px){.play-hud .focus-progress { top:calc(var(--title-top,calc(100vh - 260px)) + var(--title-height,50px) + 10px); }}
+
+.dock-visuals-label { overflow:hidden;max-width:0;opacity:0;transition:opacity 1s ease,max-width 1s ease;margin-left:0;font:400 11px "Geist Variable",sans-serif; }
+html.visuals-cue .dock-visuals { color:#dfede8;filter:drop-shadow(0 0 8px #aed6ce88); }
+html.visuals-cue .dock-visuals-label { max-width:60px;opacity:1;margin-left:6px; }
+html.visuals-cue #stage canvas { filter:brightness(1.1);transition:filter 2s ease; }
+html.visuals-cue body { cursor:pointer; }
+html.visuals-cue main { cursor:auto; }
+html.visuals-drifting main,html.visuals-drifting .rail,html.visuals-drifting .topbar,html.visuals-drifting .site-footer { transition:opacity 3s ease,visibility 0s 3s !important; }
+html.visuals-returning main,html.visuals-returning .rail,html.visuals-returning .topbar,html.visuals-returning .site-footer { transition:opacity .6s ease,visibility 0s !important; }
+@media(prefers-reduced-motion:reduce){html.visuals-cue #stage canvas { filter:none; }}

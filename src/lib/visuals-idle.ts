@@ -1,0 +1,1 @@
+export function canAutoVisuals(s:{desktop:boolean;reduced:boolean;hidden:boolean;playing:boolean;focused:boolean;blocked:boolean;manualLeft:boolean}){return s.desktop&&!s.reduced&&!s.hidden&&s.playing&&!s.focused&&!s.blocked&&!s.manualLeft;}

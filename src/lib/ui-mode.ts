@@ -1,3 +1,4 @@
+import {canAutoVisuals} from './visuals-idle';
 import { atom } from "nanostores";
 import { bindReducedStoryCaptions } from "./reduced-story-captions";
 import { navigate } from "astro:transitions/client";
@@ -33,6 +34,8 @@ let bound = false,
 let shot = 0;
 let restoreFocus: HTMLElement | null = null;
 let browseURL = '';
+let automaticFocus=false,manualLeft=false;
+const rememberManualExit=()=>{manualLeft=true;try{sessionStorage.setItem('visuals-manual-exit','1');}catch{}};
 export const featuredTrackId = () => initialTracks[0]?.id;
 function setMode(mode: UIMode) {
   $ui.set(mode);
@@ -96,8 +99,9 @@ export function enterPlayMode() {
   );
 
 }
-export function exitPlayMode() {
+export function exitPlayMode(manual=true) {
   if (!$playMode.get()) return;
+  if(manual)rememberManualExit();automaticFocus=false;
   clearTimeout(sleepTimer);
   document.documentElement.classList.remove("hud-asleep");
   $playMode.set(false);
@@ -207,6 +211,7 @@ export function bindPlayMode() {
     });
     if (valid) {
       if($playMode.get()&&(start?.hudAsleep || start?.touch))wakeHud();
+      else if(!$playMode.get()&&$player.get().playing)enterPlayMode();
       else goUp();
     }
   });
@@ -252,7 +257,7 @@ export function bindPlayMode() {
     previous = location.pathname;
     if (e.navigationType !== "traverse") pendingPrevious = previous;
     else pendingPrevious = null;
-    exitPlayMode();
+    exitPlayMode(false);
   }) as EventListener);
   let pendingPrevious: string | null = null;
   document.addEventListener("astro:page-load", () => {
@@ -271,12 +276,13 @@ export function bindPlayMode() {
     syncMode();
     const context=`${currentTrack()?.href}|${currentTrack()?.experience}`;
     const switched = context!==previousContext;
-    if (switched && $playMode.get() && currentTrack()?.experience === "audio") exitPlayMode();
+    if (switched && $playMode.get() && currentTrack()?.experience === "audio") exitPlayMode(false);
     previousContext=context;
     // Enter on a fresh start, or when an already-playing player switches into an AV album.
     if (shouldEnterAV(s.playing, started, switched, $playMode.get(), currentTrack()?.experience) && !document.hidden && !document.querySelector(`${FORM_FIELDS},[data-audio-preview]`)) enterPlayMode();
     if($playMode.get()&&!s.playing&&!s.pending)wakeHud();
   });
+  bindVisualDiscovery();
   // Keep the default menu visible throughout playback.
   document.documentElement.classList.remove("home-asleep");
   bindSkyHint();
@@ -320,4 +326,28 @@ function bindSkyHint() {
     document.body.append(hint);
     hide();
   });
+}
+
+function bindVisualDiscovery(){
+  let lastInput=performance.now(),cueTimer=0,returnTimer=0,lastCueTrack='',returnAt=-Infinity;
+  try{manualLeft=sessionStorage.getItem('visuals-manual-exit')==='1';}catch{}
+  const input=(event:Event)=>{
+    lastInput=performance.now();
+    if(automaticFocus){automaticFocus=false;returnAt=lastInput;document.documentElement.classList.remove('visuals-drifting');document.documentElement.classList.add('visuals-returning');exitPlayMode(false);clearTimeout(returnTimer);returnTimer=window.setTimeout(()=>document.documentElement.classList.remove('visuals-returning'),650);if(event instanceof KeyboardEvent){event.preventDefault();event.stopImmediatePropagation();}}
+  };
+  for(const name of ['pointermove','pointerdown','keydown','wheel','scroll','touchstart'])window.addEventListener(name,input,{capture:true,passive:name!=='keydown'});
+  document.addEventListener('click',event=>{if(performance.now()-returnAt<650){event.preventDefault();event.stopImmediatePropagation();}},{capture:true});
+  document.addEventListener('visibilitychange',()=>{lastInput=performance.now();if(document.hidden&&automaticFocus)input(new Event('visibilitychange'));});
+  $player.subscribe(state=>{
+    if(!state.playing||$playMode.get()||!state.id||state.id===lastCueTrack)return;
+    lastCueTrack=state.id;let seen=false;try{seen=sessionStorage.getItem('visuals-cue-seen')==='1';sessionStorage.setItem('visuals-cue-seen','1');}catch{}
+    if(!seen||manualLeft){document.documentElement.classList.add('visuals-cue');clearTimeout(cueTimer);cueTimer=window.setTimeout(()=>document.documentElement.classList.remove('visuals-cue'),6000);}
+    lastInput=performance.now();
+  });
+  window.setInterval(()=>{
+    const blocked=!!document.querySelector('dialog[open],[aria-expanded="true"],.volume-control.is-open')||!!document.activeElement?.closest('input,textarea,select,[contenteditable=true]')||/^\/(?:lab|worksheet|local|albums|writing-desk)(?:\/|$)/.test(location.pathname);
+    if(performance.now()-lastInput>=20000&&canAutoVisuals({desktop:innerWidth>=1024&&matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(any-pointer:coarse)').matches,reduced:matchMedia('(prefers-reduced-motion:reduce)').matches,hidden:document.hidden,playing:$player.get().playing,focused:$playMode.get(),blocked,manualLeft})){
+      document.documentElement.classList.add('visuals-drifting');automaticFocus=true;enterPlayMode();if(!$playMode.get()){automaticFocus=false;document.documentElement.classList.remove('visuals-drifting');}
+    }
+  },500);
 }

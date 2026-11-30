@@ -1,0 +1,2 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {canAutoVisuals} from '../src/lib/visuals-idle.ts';
+test('screensaver enters only on an unobstructed active desktop and respects every exclusion',()=>{const s={desktop:true,reduced:false,hidden:false,playing:true,focused:false,blocked:false,manualLeft:false};assert(canAutoVisuals(s));for(const key of ['desktop','reduced','hidden','playing','focused','blocked','manualLeft'] as const)assert(!canAutoVisuals({...s,[key]:!s[key]}),key);});

@@ -76,6 +76,7 @@ export default function Dock({ item, active, state, inert }: {
       {active && <button class="dock-shuffle dock-visuals" onClick={() => void import('../../lib/ui-mode').then(m => m.enterPlayMode())}
         aria-label="Show the visuals full screen" title="Visuals · F">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <span class="dock-visuals-label">Visuals</span>
       </button>}
       {item.kind === 'track' && <button class="dock-shuffle" aria-pressed={shuffle.on} onClick={shuffleAll}
         aria-label="Shuffle: play another song" title="Play another song · S">
