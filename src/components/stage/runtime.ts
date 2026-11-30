@@ -1683,7 +1683,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }),
     bridge.subscribe("itemchange", (s) => {
       journal?.event(JUMP_EVENTS.item);
-      if(!reduced())built.captureArrival();handoff.cut();motionTimeline=null;savedWeather=[];savedFaces=[];storyRequest++;
+      requestHandoff();motionTimeline=null;savedWeather=[];savedFaces=[];storyRequest++;
       surfaceExitMood.copy(u.uSurfaceMood.value);surfaceExitShape.copy(u.uSurfaceShape.value);surfaceExit=.8;surfaceWaiting=false;surfaceResumeAt=-1;
       inscriptions.cancel();
       presence.reset();
