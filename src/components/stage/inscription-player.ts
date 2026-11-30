@@ -17,6 +17,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
   let queuedTitle=false,titleDelay=0;
   let titleHud:HTMLElement|null=null;
   let wasFocused=false,returnDocked=false,focusAlpha=0;
+  let titleShownFor='';
   let titleDocked=false,titlePersistent=false,titleProgress=0;
   const titleCorner={x:24,y:24,width:200,height:40};
   function measureCorner(){
@@ -94,7 +95,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     const snap=bridge.getSnapshot(),item=bridge.getItemMeta()?.inscriptionItem;
     if(!item||snap.phase!=='playing'||snap.ui!=='storyboard'||activeCue)return;
     const cue:InscriptionCue={at:snap.positionSec,text:item.title,hold:3,kind:'title'};
-    session?.consumeTitle();
+    session?.consumeTitle();titleShownFor=snap.itemId||'';
     if(snap.reducedMotion||snap.userPausedAnimation||quality<=.25) {fallback(cue);return;}
     const request=++generation,id=snap.itemId;
     await prepare(cue);
@@ -109,12 +110,13 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     if(activeCue){queued={cue,result};cancelling=true;return;}
     if(activeResult&&activeResult!==result)activeResult.texture.dispose();
     if(prepared!==result) {if(prepared!==activeResult)prepared?.texture.dispose();prepared=result;}
-    activeResult=result;returnDocked=false;titleDocked=false;titleProgress=0;titlePersistent=cue.kind==='title'&&bridge.getSnapshot().itemKind==='track';if(titlePersistent)measureCorner();
+    activeResult=result;returnDocked=false;titleDocked=false;titleProgress=0;titlePersistent=false; // The name forms, holds and dissolves. The DOM caption carries it after that.
+    if(titlePersistent)measureCorner();
     // Release only the initial one-texel placeholder; prepared textures own subsequent disposal.
     if(u.uInscriptionTargets.value.image.width===1)u.uInscriptionTargets.value.dispose();
     u.uInscriptionTargets.value=result.texture;
     u.uInscriptionRect.value.set(result.rect.x,result.rect.y,result.rect.width,result.rect.height);
-    activeCue=cue;age=0;fade=1;cancelling=false;
+    activeCue=cue;age=0;fade=1;cancelling=false;if(cue.kind==='title')titleShownFor=bridge.getSnapshot().itemId||'';
     startedAt=bridge.getSnapshot().positionSec;zeroDrawn=false;
     u.uInscription.value.set(age,assembly,cue.hold,result.count);
   }
@@ -123,6 +125,9 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     let blocked=false;
     const focused=snap.ui==='storyboard';
     if(wasFocused&&!focused){queuedTitle=false;returnDocked=true;}
+    // Opening the visuals on a track whose title hasn't formed yet writes it now,
+    // so the name always assembles once per track, wherever playback started.
+    if(focused&&!activeCue&&!queuedTitle&&snap.itemId&&titleShownFor!==snap.itemId&&snap.phase==='playing'&&listening){queuedTitle=true;titleDelay=.8;}
     if(!wasFocused&&focused&&returnDocked&&titlePersistent&&activeCue){titleDocked=true;titleProgress=1;age=assembly+activeCue.hold;startedAt=snap.positionSec-age;measureCorner();}
     wasFocused=focused;
     // Read the actual CSS page fade, including the 3 s idle entry and .6 s return.

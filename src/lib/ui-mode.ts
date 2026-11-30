@@ -210,7 +210,9 @@ export function bindPlayMode() {
       selected: !!String(getSelection() || ""),
     });
     if (valid) {
-      if($playMode.get()&&(start?.hudAsleep || start?.touch))wakeHud();
+      // In the visuals a sky click only wakes the controls. Leaving is Back to list, Esc or F,
+      // so an album plays through as a story without a stray click ending it.
+      if($playMode.get())wakeHud();
       else if(!$playMode.get()&&$player.get().playing)enterPlayMode();
       else goUp();
     }

@@ -41,6 +41,7 @@ export function launchStage() {
       // Preferences may change while the deferred chunk downloads.
       if (reduced.matches || paused || (connection?.saveData && !optedIn)) return;
       const controller = await initStage();
+      if (import.meta.env.DEV) Object.assign(window, { __stage: controller });
       activated = !!controller;
       if (!activated) document.addEventListener("click", onToggle, true);
       else {

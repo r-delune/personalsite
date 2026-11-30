@@ -28,6 +28,8 @@ export class CameraRig {
   // The first frame starts on its framing. Easing in from the shader's
   // placeholder centre read as a jump on every page load.
   if(!this.observed){this.x.value=target.x;this.y.value=target.y;this.zoom.value=Math.log(Math.max(.02,target.r));this.x.velocity=this.y.velocity=this.zoom.velocity=0;}
+  // Entering the visuals from a page: reach the listening framing in about two seconds, not eight.
+  if(this.observed&&this.item===null&&context.item!==null)this.seek();
   const changed=!this.observed||context.item!==this.item||context.section!==this.key,track=context.item!==this.item;
   if(changed||this.seeking){
    const dx=target.x-this.goal.x,dy=target.y-this.goal.y,dz=Math.log(Math.max(.02,target.r)/this.goal.r),age=this.now-this.lastMove;

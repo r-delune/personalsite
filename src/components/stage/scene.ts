@@ -530,8 +530,6 @@ void main(){
     float lon = uFlow * .06;
     float cloud = .5 + .5 * sin(cq.x * 1.3 + sin(cq.y * 2.1 + lon) * 1.6 + lon * 1.7)
       * sin(cq.z * 1.7 + sin(cq.x * 1.4 - lon * .8) * 1.4 - lon);
-    float contour=1.-smoothstep(0.,.12,abs(fract(terr*(6.+12.*uTexture.z+6.*uGesture.w)+uFlow*.006*uWeather.w)-.5)*2.);
-    alpha*=1.+.25*contour*uTexture.z*day*(1.-excl);
     alpha *= 1. - .38 * smoothstep(.45, .85, cloud) * day * uMotion * mix(1., .4, excl);
     float rim = pow(limb, 4.) * uRimAlpha * mix(.12, 1., day) * (uRimGain + rip * .12 * uRippleLight);
     rim *= 1. + .16 * lw * mix(1., .4, excl);
@@ -995,20 +993,27 @@ void main(){
       vec2 target=pos;float gain=1.;float clock=uRainClock;
       if(state>.5&&state<1.5){target.y-=fract(clock*.07+aSeed.x)*.35;gain=0.;}
       else if(state<2.5&&state>1.5){target=uCenter+vec2((aSeed.x-.5)*4.,(aSeed.y-.5)*3.)+vec2(sin(clock*.03+aSeed.z*6.)*.04);gain=step(.998,aSeed.z)*.45;}
-      else if(state<3.5&&state>2.5){target+=vec2(sin(clock*.05+aSeed.x*9.),cos(clock*.04+aSeed.y*9.))*.2;gain=.25;soft+=1.;size*=1.4;}
-      else if(state<4.5&&state>3.5){float angle=aSeed.x*6.2831853+clock*.12;float rad=.9+aSeed.y*.65;target=uCenter+vec2(cos(angle)*rad,sin(angle)*rad*.23)*uRadius;gain=.65;}
-      else if(state<5.5&&state>4.5){target=uCenter+vec2(sin(aSeed.x*6.+clock*.07),cos(aSeed.x*6.+clock*.07)*.3+(aSeed.y-.5)*.2)*uRadius*1.6;gain=.8;}
+      else if(state<3.5&&state>2.5){target+=vec2(sin(clock*.05+aSeed.x*9.),cos(clock*.04+aSeed.y*9.))*.2;gain=.25;soft+=.25;size*=1.1;} // was soft+1, size*1.4: thousands of out-of-focus grains merged into fog
+      // 4 and 5 were tilted rings. Brian removed them (30 Nov): both are now a slow
+      // noise current, so free grains stream and curl instead of tracing an ellipse.
+      else if(state<5.5&&state>3.5){vec2 q=pos*1.7+vec2(clock*.021,-clock*.017)+aSeed.xy*.35;vec2 flow=vec2(sin(q.y*2.3+sin(q.x*1.3)),cos(q.x*2.1+sin(q.y*1.7)));target=pos+flow*(.1+.12*aSeed.z)+vec2(0.,(fract(clock*.012+aSeed.y)-.5)*.08);gain=.6+.3*step(4.5,state);}
       else if(state<6.5&&state>5.5){target=uCenter+(pos-uCenter)*(1.+.6*exp(-uParticleState.w*.6));}
       else if(state>6.5){float cycle=fract(aSeed.x+clock*.035);target=uCenter+vec2((aSeed.y-.5)*2.5,(cycle-.4)*3.)*uRadius;gain=sin(cycle*3.14159)*.7;col=mix(col,uAccent,.5);}
       if(j==0){targetA=target;gainA=gain;}else{targetB=target;gainB=gain;}
     }
     pos=mix(targetA,targetB,uParticleState.z);
+    // Every free grain rides a slow two-layer noise current, so the sky is never still.
+    // Bass and pads push it harder (Brian, 30 Nov: particles should move more, with noise).
+    {vec2 q=pos*1.15+vec2(uRainClock*.018,-uRainClock*.013)+aSeed.zx*.2;vec2 c1=vec2(sin(q.y*1.9+sin(q.x*1.4+uRainClock*.02)),cos(q.x*1.7+sin(q.y*1.2-uRainClock*.017)));
+     vec2 q2=pos*3.1+c1*.6+vec2(-uRainClock*.031,uRainClock*.027);vec2 c2=vec2(sin(q2.y*2.3),cos(q2.x*2.1));
+     pos+=(c1*.035+c2*.012)*(.5+aSeed.z)*(1.+1.5*uModulation.y+.8*uModulation.z)*uMotion;}
     float behaviour=uMusicScene.w;
     if(behaviour>.5&&behaviour<1.5){float cycle=fract(aSeed.x+uRainClock*(.025+.01*uMusicDetail.x));pos=mix(pos,uCenter+vec2((aSeed.y-.5)*3.,(cycle-.5)*4.)*uRadius,.8);alpha*=sin(cycle*3.14159);}
     else if(behaviour>1.5&&behaviour<2.5)pos=uCenter+(pos-uCenter)*(1.-uMusicDetail.w*.12+uModulation.x*.08);
     else if(behaviour>2.5&&behaviour<3.5)pos+=vec2(sin(pos.y*4.+uRainClock*.1),cos(pos.x*4.-uRainClock*.08))*.15*uModulation.y;
     else if(behaviour>3.5&&behaviour<4.5)pos.y-=fract(aSeed.x+uRainClock*.015)*.8;
-    else if(behaviour>5.5){float a=aSeed.x*6.2831853+uRainClock*.025;pos=mix(pos,uCenter+vec2(cos(a),sin(a)*.6)*uRadius*(1.3+.2*sin(a*3.)),.45);}
+    // behaviour 6 was another orbit ellipse; it is now a slow vortex that curls grains around the globe.
+    else if(behaviour>5.5){vec2 rel=pos-uCenter;float d0=length(rel)/max(.001,uRadius);float turn=.35*exp(-max(0.,d0-1.)*1.2)*sin(uRainClock*.05+aSeed.y*2.);pos=uCenter+mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*rel;}
     pos=uCenter+(pos-uCenter)*(1.+.025*uModulation.x);size*=1.+.08*uModulation.x;
     alpha*=1.+.12*uMusicDetail.x+.06*uModulation.z;
     alpha*=mix(gainA,gainB,uParticleState.z);
@@ -1145,12 +1150,7 @@ void main(){
       relief=max(0.,dot(normal,uLightDir))*day;
       maria=clamp((maria-.5)*1.5+.5,0.,1.);
     }
-    if(uTexture.z>.001) {
-      float level=h*(6.+12.*uTexture.z+6.*uGesture.w)+uFlow*.006*uWeather.w;
-      float distance_=abs(fract(level)-.5)*2.;
-      float line=1.-smoothstep(0.,max(.001,fwidth(level)*3.),distance_);
-      body+=uMoon*line*.08*uTexture.z*day*relief*(1.-excl)*(1.-.8*uWeather.y);
-    }
+    // Contour lines on the face are retired (Brian: no crisp lines or rhythmic contours).
     if(uLook.x>.5){
     float shape=maria;
     // The diffuse subject stays readable at the opening rung. The arc already
@@ -1347,7 +1347,10 @@ void main(){
   vec3 ringColour=beautyTint(max(mix(uAccent,uAccent2,.4),vec3(.09)),uBeauty.w);
   float ringLine=exp(-pow((r-1.)/max(.007,px*2.),2.));
   atmo=mix(atmo,ringColour*ringLine*.65,empty)*(1.-.15*heavy);
-  if(uSynth.w>.5){float pattern=synthField(vec3(d,n.z),uAtmosphere.w,uModulation.y);vec3 tone=mix(uAccent,uAccent2,pattern);tone.r+=uSynthParams.z*(pattern-.5)*.04;body=mix(body,body*.55+tone*(.035+.19*pattern)*(.35+.65*lam),uSynth.z);}
+  // The surface pattern lives on the turning sphere, not on the screen, so the face rotates
+  // with the grains and keeps evolving (Brian, 30 Nov: "the face is not moving").
+  vec3 spun=n;{float a=.38+uCameraOrbit.y,b=uSpin+uCameraOrbit.x;spun.yz=mat2(cos(a),-sin(a),sin(a),cos(a))*spun.yz;spun.xz=mat2(cos(b),sin(b),-sin(b),cos(b))*spun.xz;}
+  if(uSynth.w>.5){float pattern=synthField(spun*1.25,uAtmosphere.w*2.5,uModulation.y);vec3 tone=mix(uAccent,uAccent2,pattern);tone.r+=uSynthParams.z*(pattern-.5)*.04;body=mix(body,body*.55+tone*(.035+.19*pattern)*(.35+.65*lam),uSynth.z);}
   if(uColourMoment>.5)body=mix(body,body*.65+mix(uAccent,uAccent2,.4)*(.025+.15*lam),.4);
   if(uColourMoment>1.5){body*=1.12;atmo*=1.08;}
   if(uTheme.y>.001)atmo+=uAccent*exp(-pow((r-1.03)/.1,2.))*.1*uTheme.y;
@@ -1804,7 +1807,7 @@ export function buildScene(
         bloomMaterial.uniforms.uStep.value.set(0,2/bloomA.height);
         renderer.setRenderTarget(bloomB);renderer.render(bloomScene,camera);
       }
-      const nativeTime=uniforms.uAtmosphere.value.w,historyEnabled=uniforms.uMotion.value>.001&&uniforms.uSynth.value.w>.5&&(Math.abs(uniforms.uSynth.value.x-1.)<.1||Math.abs(uniforms.uMusicScene.value.w-5.)<.1);
+      const nativeTime=uniforms.uAtmosphere.value.w,historyEnabled=false&&uniforms.uMotion.value>.001&&uniforms.uSynth.value.w>.5&&(Math.abs(uniforms.uSynth.value.x-1.)<.1||Math.abs(uniforms.uMusicScene.value.w-5.)<.1);
       if(nativeTime<lastHistoryTime||nativeTime-lastHistoryTime>.25||uniforms.uSynth.value.y!==lastHistorySeed)historyReady=false;lastHistorySeed=uniforms.uSynth.value.y;
       composite.uniforms.tHistory.value=historyRead.texture;composite.uniforms.uHistoryMix.value=historyEnabled&&historyReady?.28:0;
       if(historyEnabled){renderer.setRenderTarget(historyWrite);renderer.render(post,camera);}

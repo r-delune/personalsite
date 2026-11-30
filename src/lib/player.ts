@@ -365,7 +365,8 @@ export function seek(value: number) {
 export function next(direction: number, automatic = false) {
   const item = currentTrack();
   if (!item || item.kind === "mix") return;
-  if ($shuffle.get().on) {
+  // An audiovisual album is a story: it always plays in order, even with shuffle on.
+  if ($shuffle.get().on && item.experience !== "audiovisual") {
     if (direction > 0) return shuffleAll();
     const back = heard.length > 1 ? heard[heard.length - 2] : undefined;
     const target = back ? media.get(back) : undefined;
@@ -645,8 +646,11 @@ export function bindPlayback() {
     const button = (event.target as Element).closest<HTMLElement>(
       "[data-track-id]",
     );
-    if (button?.dataset.trackId && !button.hasAttribute("disabled"))
+    if (button?.dataset.trackId && !button.hasAttribute("disabled")) {
+      // Choosing a release or track means "play this in order", so shuffle ends.
+      if ($shuffle.get().on) setShuffle(false);
       void playTrack(button.dataset.trackId, undefined, button.closest<HTMLElement>("[data-release-href]")?.dataset.releaseHref);
+    }
   });
   $player.subscribe(syncButtons);
   document.addEventListener("astro:page-load", registerPageMedia);

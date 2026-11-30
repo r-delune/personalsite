@@ -1730,9 +1730,10 @@ html.sky-inscription-active .play-hud-caption { opacity: 0 !important; transitio
 /* Focus transport is ink made from grains, without a button plate. The canvas
    animates its own arrival/departure; fading the container would hide the flight. */
 .play-hud .play-hud-controls.particle-transport {
+  /* Sits with the caption, scrub and time in the lower-left column (Brian, 30 Nov). */
   position: fixed;
-  inset: auto auto calc(52px + env(safe-area-inset-bottom)) 50%;
-  translate: -50% 0;
+  inset: auto auto var(--transport-bottom, calc(176px + env(safe-area-inset-bottom))) -6px;
+  translate: none;
   width: 240px;
   height: 64px;
   display: grid;
@@ -1873,12 +1874,12 @@ html.sky-inscription-active .visual-track-caption { opacity:0; }
 
 /* Only a soft glyph-shaped shadow under the persistent GPU caption. */
 html[data-inscription-phase="corner"] .play-hud .visual-track-caption { opacity:1; }
-html[data-inscription-phase="corner"] .play-hud .visual-track-caption > span { color:transparent; text-shadow:0 1px 5px #000; }
 html[data-inscription-phase="corner"] .play-hud:not(.is-awake) .visual-track-caption { opacity:.62; }
 .play-hud .visual-track-caption > span + span { font-size:clamp(9.3px,.93vw,12.4px); }
 
 /* One title column, measured from the inscription's safe corner. */
-.play-hud .visual-track-caption { left:var(--title-left,24px);top:var(--title-top,auto);bottom:96px;width:max-content;max-width:calc(100vw - 48px);gap:2px; }
+/* Bottom-anchored only: a measured top plus a fixed bottom crushed the caption into one squashed line. */
+.play-hud .visual-track-caption { left:var(--title-left,24px);top:auto;bottom:96px;width:max-content;max-width:calc(100vw - 48px);gap:2px; }
 .play-hud .visual-track-caption > span { line-height:1.35; }
 .play-hud .visual-track-caption > span + span { font-size:.62em; }
 .play-hud .visual-track-caption { font:400 clamp(15px,1.5vw,20px)/1.35 "Geist Variable",sans-serif;letter-spacing:.02em; }
@@ -1886,7 +1887,7 @@ html[data-ui="storyboard"] .story-caption { display:none !important; }
 @media(max-width:767px){.play-hud .visual-track-caption { bottom:208px;right:auto; }}
 
 /* Focus seeking belongs to the title column, never to the viewport edge. */
-.play-hud .focus-progress { position:fixed;inset:auto;left:var(--title-left,24px);top:calc(var(--title-top,calc(100vh - 146px)) + var(--title-height,50px) + 10px);width:var(--title-width,200px);height:44px;opacity:0;pointer-events:none;transition:opacity 1.2s ease;font:400 11px/1.35 "Geist Variable",sans-serif;letter-spacing:.02em; }
+.play-hud .focus-progress { position:fixed;inset:auto;left:var(--title-left,24px);top:auto;bottom:calc(36px + env(safe-area-inset-bottom));width:var(--title-width,200px);height:44px;opacity:0;pointer-events:none;transition:opacity 1.2s ease;font:400 11px/1.35 "Geist Variable",sans-serif;letter-spacing:.02em; }
 .play-hud.is-on.is-awake .focus-progress,.play-hud.is-on .focus-progress:hover,.play-hud.is-on .focus-progress:focus-within { opacity:1;pointer-events:auto;transition-duration:.4s; }
 .play-hud:not(.is-on) .focus-progress { display:none; }
 .focus-progress .focus-progress-track { inset:7px 0 auto;height:2px; }
@@ -1898,7 +1899,7 @@ html[data-ui="storyboard"] .story-caption { display:none !important; }
 .play-hud .progress-hud,.play-hud .play-hud-time { display:none; }
 @media(min-width:1000px){html:not([data-ui="storyboard"]) .player-dock { max-width:520px; }}
 body main { padding-bottom:calc(var(--player-h,64px) + 64px); }
-@media(max-width:767px){.play-hud .focus-progress { top:calc(var(--title-top,calc(100vh - 260px)) + var(--title-height,50px) + 10px); }}
+@media(max-width:767px){.play-hud .focus-progress { top:auto;bottom:calc(150px + env(safe-area-inset-bottom)); }}
 
 .dock-visuals-label { overflow:hidden;max-width:0;opacity:0;transition:opacity 1s ease,max-width 1s ease;margin-left:0;font:400 11px "Geist Variable",sans-serif; }
 html.visuals-cue .dock-visuals { color:#dfede8;filter:drop-shadow(0 0 8px #aed6ce88); }

@@ -620,7 +620,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     u.uRimAlpha.value = params.rimAlpha;
     u.uAtmoIntensity.value = params.atmoIntensity;
     u.uDustAlpha.value = params.dustAlpha;
-    u.uRingAlpha.value = ringVariant ? params.ringAlpha : 0;
+    u.uRingAlpha.value = 0; // The debris ring is gone (Brian, 30 Nov).
     u.uRipple.value.w = params.rippleSeconds * tempo.rippleScale;
     built.composite.uniforms.uGrain.value = params.grain;
     built.composite.uniforms.uVignette.value = params.vignette;
@@ -938,14 +938,6 @@ async function start(options: StageOptions): Promise<StageController | null> {
       u.uAccent2.value.lerp(storyPalette[0],Math.max(0,-nudge)).lerp(warm,mood.warmth);
     }
     updateCaption(snap,now);
-    // Plan 40 G2: a quiet "best with headphones" card as the album's first track begins, once per visit.
-    if(storyMode&&story?.albumArc?.range?.[0]===0&&!options.contained&&snap.phase==='playing'&&snap.positionSec<2.5&&host){
-      let seen=false;try{seen=sessionStorage.getItem('av-headphones')==='1';sessionStorage.setItem('av-headphones','1');}catch{}
-      if(!seen){const card=document.createElement('div');card.className='av-headphones';card.textContent='Best with headphones';card.setAttribute('aria-hidden','true');
-        Object.assign(card.style,{position:'absolute',left:'0',right:'0',bottom:'22%',textAlign:'center',font:'400 14px/1.4 inherit',letterSpacing:'.12em',textTransform:'uppercase',color:'rgba(235,238,242,.78)',pointerEvents:'none',opacity:'0',transition:reduced()?'none':'opacity 1.2s ease',zIndex:'2'});
-        (host.parentElement??host).appendChild(card);requestAnimationFrame(()=>{card.style.opacity='1';});
-        setTimeout(()=>{card.style.opacity='0';setTimeout(()=>card.remove(),1400);},reduced()?2000:3000);}
-    }
     // ---- pose (route camera move, ease-in-out)
     const chapterStrength=mood ? (story?.chapterStarts?.length ? .65 : .45) : 0;
     cameraStrength=approach(cameraStrength,Math.max(chapterStrength,structure?.strength ?? 0),dt,1.2);
@@ -1443,7 +1435,8 @@ async function start(options: StageOptions): Promise<StageController | null> {
     themeAt(story?.albumArc?story.themes:undefined,story?.sections??emptyThemeSections,snap.positionSec,themeFrame);
     renderU.uTheme.value.set(themeFrame.id,reduced()?0:themeFrame.amount*(.6+.4*(story?.intensity??1)),reduced()?0:snap.positionSec,story?.intensity??1);
     if(themeFrame.id&&themeFrame.amount){const signature=THEME_SIGNATURES[themeFrame.id-1],colours=themeColours[themeFrame.id-1],amount=signature.mix*themeFrame.amount*(.6+.4*(story?.intensity??1));renderU.uAccent.value.lerp(colours[0],amount);renderU.uAccent2.value.lerp(colours[1],amount);for(let i=0;i<4;i++)renderU.uParticlePalette.value[i].lerp(colours[Math.floor(i/2)],amount);renderU.uColourMoment.value=1;}
-    renderU.uCloudGain.value=1;
+    // Any cloud wash (technique 1) swells and fades within twelve seconds of its section starting.
+    {const s=bridge.getSnapshot(),index=story?storyboardAt(story,s.positionSec).section:0,start=story?story.sections[index]?.start??0:0,age=s.positionSec-start,peak=!!story&&(sectionRoles[index]===1||story.sections[index]?.act==='peak'),swell=reduced()||!peak?0:Math.min(1,Math.max(0,age/4))*(1-Math.min(1,Math.max(0,(age-8)/4)));renderU.uCloudGain.value=swell*swell*(3-2*swell);} // only peaks get a sky swell: rare, never a mist
     if(host?.dataset.publicVisuals==='shuffle'&&!story?.albumArc&&isListeningSurface(snap.ui,snap.route)&&snap.itemId){
       const index=story?storyboardAt(story,snap.positionSec).section:Math.floor(snap.positionSec/45);if(snap.itemId!==publicCueItem)publicReroll=0;if(snap.itemId!==publicCueItem||index!==publicCueIndex||publicReroll!==publicCueRoll){publicCueItem=snap.itemId;publicCueIndex=index;publicCueRoll=publicReroll;publicCueCache=publicVisualCue(snap.itemId,index,publicReroll);}const cue=publicCueCache,r=cue.surface;
       renderU.uSynth.value.set(r[0],r[1],r[5],1);renderU.uSynthParams.value.set(r[2],r[3],r[4],0);if(story){const key=`${snap.itemId}:${publicReroll}`;if(publicParticleKey!==key){publicParticleKey=key;publicParticleRows=story.sections.map((_,i)=>{const c=publicVisualCue(snap.itemId!,i,publicReroll);return[c.state,c.rain,.1,1,sectionRoles[i]??0];});}const f=particleStateAt(story.sections,publicParticleRows,snap.positionSec,publicParticleFrame,reduced());renderU.uParticleState.value.set(f.from,f.to,f.mix,f.age);renderU.uBackdrop.value.set(f.rain,.1,0,reduced()?1:0);}else{renderU.uParticleState.value.set(cue.state,cue.state,1,6);renderU.uBackdrop.value.set(cue.rain,.1,0,reduced()?1:0);}
