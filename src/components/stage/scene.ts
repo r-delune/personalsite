@@ -150,7 +150,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uEvolution:{value:new Vector4(1,0,0,0)},uEvolutionPhase:{value:new Vector3()},uEvolutionModes:{value:new Vector3()},uEvolutionTime:{value:0},uEvolutionCounts:{value:new Vector2(1,1)},uEvolutionOld:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNew:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNext:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},
     uBeauty:{value:new Vector4(1,.5,.1,0)},uBeautyBody:{value:0},
     uDevice: {value:new Vector4(0,0,0,0)},uDeviceRain:{value:new Vector4(1,1,1,0)},uDeviceEnabled:{value:0},
-    uFocus:{value:0},uCameraOrbit:{value:new Vector2()},uCursor:{value:new Vector4()},
+    uRimColour:{value:new Color("#9cbec5")},uRimColour2:{value:new Color("#b9a4bd")},uFocus:{value:0},uCameraOrbit:{value:new Vector2()},uCursor:{value:new Vector4()},
     uRainDropSize:{value:1},
     uStarDensity:{value:1},
     uTheme:{value:new Vector4()},uColourMoment:{value:0},
@@ -287,6 +287,7 @@ vec2 earthGeography(vec3 ground) {
 
 const DEVICE_GLSL=/* glsl */ `
 uniform vec4 uTheme;
+uniform vec3 uRimColour,uRimColour2;
 uniform float uFocus,uStarDensity;
 uniform vec2 uCameraOrbit;
 uniform vec4 uCursor;
@@ -1070,6 +1071,7 @@ ${COMMON}
 ${SURFACE_GLSL}
 ${DEVICE_GLSL}
 uniform float uColourFront,uParticleMode,uMobile;
+uniform float uLifeTime;
 uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight, uSpin;
 uniform vec3 uSeedPhase;
 uniform vec2 uParallax;
@@ -1238,7 +1240,7 @@ void main(){
   vec3 near = mix(uMoon * .9, mix(uAccent,temperature,temperatureMix), frontShade);
   vec3 far = mix(uMoon * .55, mix(uAccent2,temperature,temperatureMix), frontShade);
   vec3 atmo = mix(near, far, depth) * glow * mix(1., .58, excl);
-  if(uLook.x>.5){near=uLookRoles[2];far=uLookRoles[3];atmo=uLookRoles[3]*glow*(.55+.45*(1.-litSide))*mix(1.,.58,excl);}
+  near=mix(uRimColour,uRimColour2,.25);far=uRimColour2;atmo=mix(near,far,depth*.65)*glow*(.65+.35*(1.-litSide))*mix(1.,.58,excl);
   if(uEclipse.x>.001){
     // Backlit atmosphere: a thin bright ring all the way round, strongest toward the hidden
     // sun, with a soft outer halo. The bead flares where the sun last touched the limb.
@@ -1333,6 +1335,15 @@ void main(){
   if(uColourMoment>.5)body=mix(body,body*.65+mix(uAccent,uAccent2,.4)*(.025+.15*lam),.4);
   if(uColourMoment>1.5){body*=1.12;atmo*=1.08;}
   if(uTheme.y>.001)atmo+=uAccent*exp(-pow((r-1.03)/.1,2.))*.1*uTheme.y;
+  if(r<1.){
+    vec3 layered=vec3(d,n.z);float clock=uLifeTime*.012;
+    float low=synthNoise(layered*2.2+vec3(clock,-clock*.7,0.)),high=synthNoise(layered*7.5+vec3(-clock*.6,0.,clock*.4));
+    float twilight=exp(-pow(dot(n,uLightDir)/.16,2.));float night=1.-smoothstep(-.24,.2,dot(n,uLightDir));
+    vec3 terrainTone=mix(uAccent,uAccent2,clamp(.25+.5*low+.15*layered.y,0.,1.));
+    body=body*(.86+.19*low+.08*high);body+=terrainTone*(.012+.035*low)*(.2+.8*lam);
+    body*=1.-.12*smoothstep(.48,.76,low+.1*sin(high*5.+clock));
+    body+=vec3(.15,.065,.028)*twilight*.22+uRimColour*pow(r,6.)*night*.035;
+  }
   body*=sceneVisibility(p);atmo*=sceneVisibility(p);
   body*=1.+.025*uModulation.w;
   vec3 col = (body * inside + atmo) * uDim;

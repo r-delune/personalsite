@@ -200,6 +200,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const renderU=built.uniforms;
   const cameraRig=new CameraRig(renderU.uCenter.value.x,renderU.uCenter.value.y,Math.min(renderU.uRadius.value,.62*Math.min(1,innerWidth/innerHeight)));
   const cameraTarget:CameraTarget={x:0,y:0,r:1,focus:0},cameraContext:CameraContext={item:null,section:'',critical:false,reduced:false,interactive:false,aspect:1};
+  let rimPlan:import("three").Color[][]=[];const rimHSL={h:0,s:0,l:0},previousRimHSL={h:0,s:0,l:0};
   const springPose:Pose={cx:0,cy:0,r:1,calm:1};
   const weatherSecond={...renderU,uOutflow:renderU.uOutflowB,uRainLab:renderU.uRainLabB,uMistLab:renderU.uMistLabB,uLightDir:{value:renderU.uLightDir.value.clone()},uEclipse:{value:renderU.uEclipse.value.clone()}};
   const weatherLightA=renderU.uLightDir.value.clone(),weatherEclipseA=renderU.uEclipse.value.clone();
@@ -458,6 +459,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     releaseAzimuth=.65+releaseSeed*1.85;
     releaseLight=Math.cos((20+30*releaseSeed)*Math.PI/180);
     sectionLookColours=sectionLooks?.map(s=>({previous:s.previous.palette.map(c=>new Color(c)),current:s.look.palette.map(c=>new Color(c))}))??[];
+    rimPlan=sectionLookColours.map((row,i)=>{const a=row.current[0].clone().lerp(row.current[1],.25),b=row.current[1].clone();a.getHSL(rimHSL);if(i&&!story?.colourMoments?.[i]){const prev=sectionLookColours[i-1].current[0];prev.getHSL(previousRimHSL);let delta=((rimHSL.h-previousRimHSL.h+1.5)%1)-.5;if(Math.abs(delta)<25/360)a.setHSL((previousRimHSL.h+(i%2?1:-1)*30/360+1)%1,Math.max(.28,Math.min(.55,rimHSL.s)),rimHSL.l);}return[a,b];});
     signaturePlan=story?prepareSignature(story,ladderEnabled):null;
     signatureBuild=!!story&&!!signaturePlan&&(journeyAt(story,signaturePlan.at-signaturePlan.lead)?.amount??1)>=.5;
     inscriptions.load(story,bridge.getSnapshot().positionSec,presentTitle&&inscriptionsEnabled);
@@ -1419,6 +1421,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(story.worldView)cameraTarget.r*=story.worldView[0];
       if(story.albumArc){cameraTarget.x+=(albumEntryPose.cx-cameraTarget.x)*albumBoundary.opening;cameraTarget.y+=(albumEntryPose.cy-cameraTarget.y)*albumBoundary.opening;cameraTarget.r+=(albumEntryPose.r-cameraTarget.r)*albumBoundary.opening;cameraTarget.x+=(albumExitPose.cx-cameraTarget.x)*albumBoundary.closing;cameraTarget.y+=(albumExitPose.cy-cameraTarget.y)*albumBoundary.closing;cameraTarget.r+=(albumExitPose.r-cameraTarget.r)*albumBoundary.closing;}
     }
+    const rim=rimPlan[index],oldRim=rimPlan[Math.max(0,index-1)];if(listening&&rim&&oldRim){const seconds=story?.particleCues?.[index]?.[4]===1?.6:3,age=snap.positionSec-(story?.sections[index]?.start??0),q=reduced()?1:easeInOut(Math.max(0,Math.min(1,age/seconds)));renderU.uRimColour.value.copy(oldRim[0]).lerp(rim[0],q);renderU.uRimColour2.value.copy(oldRim[1]).lerp(rim[1],q);}else{renderU.uRimColour.value.copy(renderU.uAccent.value);renderU.uRimColour2.value.copy(renderU.uAccent2.value);}
     const bounded=boundedFraming(cameraTarget.r,cameraTarget.x,cameraTarget.y,renderU.uAspect.value,listening);cameraTarget.r=bounded.r;cameraTarget.x=bounded.x;cameraTarget.y=bounded.y;
     cameraContext.item=listening?snap.itemId:null;cameraContext.section=listening&&story?index:snap.route;cameraContext.critical=!!(listening&&story&&(story.particleCues?.[index]?.[4]===1||story.sections[index]?.act==='peak'));
     cameraContext.interactive=focusSteering();cameraContext.reduced=reduced();cameraContext.aspect=renderU.uAspect.value;
