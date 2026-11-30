@@ -4,7 +4,6 @@ const DevBar = import.meta.env.DEV ? (await import('../lab/DevBar.astro')).defau
 import Stage from "../components/stage/Stage.astro";
 import ImageLoading from "../components/ImageLoading.astro";
 import Player from "../components/player/Player";
-import Icon from "../components/Icon.astro";
 import { realPosts, isPreview } from "../lib/content";
 import { mixes, getReleases } from "../lib/catalogue";
 import publishedMedia from "../fixtures/playable-tracks.json";
@@ -166,14 +165,7 @@ if (import.meta.env.DEV) {
         <span>Brían Diolún</span><span class="identity-descriptor">rdeluna</span>
       </a>
       <div class="topbar-right">
-        <a
-          href="https://rdelune.dev"
-          class="external-link"
-          target="_blank"
-          rel="noreferrer"
-        >
-          rdelune <Icon name="external" size={14} />
-        </a>
+        {/* rdelune is linked once, in the footer with the other external links. */}
         <button
           type="button"
           class="menu-trigger"
