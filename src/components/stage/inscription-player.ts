@@ -37,7 +37,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     document.documentElement.dataset.inscriptionPhase=phase;
   }
   const fallback=(cue:InscriptionCue)=>{fallbackText=cue.text;fallbackUntil=bridge.getSnapshot().positionSec+4;};
-  function obstacles(title=false) {
+  function obstacles() {
     const origin=host?.getBoundingClientRect();
     const list:SkyRect[]=[];
     // Include live menus/HUD even in storyboard mode, where bridge exclusions are empty.
@@ -65,7 +65,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     const current=generation,w=u.uViewport.value.x,h=u.uViewport.value.y;
     try {
       const trackTitle=cue.kind==='title'&&bridge.getSnapshot().itemKind==='track',item=bridge.getItemMeta()?.inscriptionItem,subtitle=[item?.artist,[item?.album,item?.year].filter(Boolean).join(' · ')].filter(Boolean).join('\n');
-      const result=await prepareInscription(cue.text,{x:16,y:40,width:w-32,height:h-120},obstacles(trackTitle),mobile,quality,Math.round(cue.at*1000)+cue.text.length,cohort,trackTitle?{subtitle,centred:true}:undefined);
+      const result=await prepareInscription(cue.text,{x:16,y:40,width:w-32,height:h-120},obstacles(),mobile,quality,Math.round(cue.at*1000)+cue.text.length,cohort,trackTitle?{subtitle,centred:true}:undefined);
       if(current!==generation) {result?.texture.dispose();return;}
       if(next) {nextPrepared?.texture.dispose();nextPrepared=result;}else {if(prepared!==activeResult)prepared?.texture.dispose();prepared=result;}
     } catch { /* Fonts, canvas and vertex textures can fail: caption remains. */ }

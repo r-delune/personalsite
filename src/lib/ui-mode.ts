@@ -345,7 +345,8 @@ function bindVisualDiscovery(){
     lastInput=performance.now();
   });
   window.setInterval(()=>{
-    const blocked=!!document.querySelector('dialog[open],[aria-expanded="true"],.volume-control.is-open')||!!document.activeElement?.closest('input,textarea,select,[contenteditable=true]')||/^\/(?:lab|worksheet|local|albums|writing-desk)(?:\/|$)/.test(location.pathname);
+    const formOpen=Array.from(document.querySelectorAll<HTMLElement>(FORM_FIELDS)).some(el=>el.getClientRects().length>0&&!el.closest('[hidden],[inert]'));
+    const blocked=formOpen||!!document.querySelector('dialog[open],[aria-expanded="true"],.volume-control.is-open')||!!document.activeElement?.closest('input,textarea,select,[contenteditable=true]')||/^\/(?:lab|worksheet|local|unreleased|sky|albums|writing-desk)(?:\/|$)/.test(location.pathname);
     if(performance.now()-lastInput>=20000&&canAutoVisuals({desktop:innerWidth>=1024&&matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(any-pointer:coarse)').matches,reduced:matchMedia('(prefers-reduced-motion:reduce)').matches,hidden:document.hidden,playing:$player.get().playing,focused:$playMode.get(),blocked,manualLeft})){
       document.documentElement.classList.add('visuals-drifting');automaticFocus=true;enterPlayMode();if(!$playMode.get()){automaticFocus=false;document.documentElement.classList.remove('visuals-drifting');}
     }

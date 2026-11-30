@@ -1909,3 +1909,23 @@ html.visuals-cue main { cursor:auto; }
 html.visuals-drifting main,html.visuals-drifting .rail,html.visuals-drifting .topbar,html.visuals-drifting .site-footer { transition:opacity 3s ease,visibility 0s 3s !important; }
 html.visuals-returning main,html.visuals-returning .rail,html.visuals-returning .topbar,html.visuals-returning .site-footer { transition:opacity .6s ease,visibility 0s !important; }
 @media(prefers-reduced-motion:reduce){html.visuals-cue #stage canvas { filter:none; }}
+
+/* Measured sidebar reservation: the dock line cannot cross into page content. */
+@media(min-width:768px) and (hover:hover) and (pointer:fine){
+ .player.player-dock { left:var(--dock-column-left,24px);right:auto;width:var(--dock-column-width,200px);max-width:none; }
+ .player-dock .dock-line { display:grid;grid-template-columns:minmax(0,1fr) 44px 44px 44px;height:auto;gap:4px; }
+ .player-dock .dock-play { grid-column:1/-1;max-width:none;width:100%;min-width:0; }
+ .player-dock .dock-mobile-secondary { display:block;opacity:.65;font-size:10px; }
+ .player-dock .dock-context { display:none; }
+ .player-dock .dock-elapsed { margin-left:0; }
+ .player-dock .dock-scrub { bottom:calc(100% + 4px); }
+ .player-dock .dock-details { left:0;right:0;width:auto;bottom:calc(100% + 32px); }
+ html.visuals-cue .dock-visuals svg { display:none; }
+ html.visuals-cue .dock-visuals-label { display:block;max-width:44px;margin:0; }
+}
+@media(min-width:768px) and (max-width:1100px) and (hover:hover) and (pointer:fine){
+ .player-dock .dock-line { grid-template-columns:repeat(3,minmax(0,1fr)); }
+ .player-dock .dock-play { grid-column:1/-1; }
+ .player-dock .dock-elapsed { display:none; }
+ .player-dock .dock-shuffle,.player-dock .dock-toggle { min-width:32px;width:100%; }
+}

@@ -10,7 +10,7 @@ const smooth=(v:number)=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
 export function themeAt(marks:readonly number[][]|undefined,sections:readonly {start:number;end:number}[],time:number,out={id:0,amount:0}){
  out.id=0;out.amount=0;if(!marks)return out;
  let index=-1;for(let i=0;i<marks.length;i++)if(marks[i][0]<=time)index=i;else break;if(index<0)return out;
- const mark=marks[index],age=time-mark[0];let end=mark[0]+8;for(let i=0;i<sections.length;i++)if(mark[0]>=sections[i].start&&mark[0]<sections[i].end){end=sections[i].end;break;}const duration=mark[2]??(end-mark[0]);
- if(age<0||age>=duration)return out;const transient=mark[2]!==undefined;
- out.id=mark[1];out.amount=smooth(age/2)*(transient?1-smooth((age-(duration-3))/3):1);return out;
+ const mark=marks[index],age=time-mark[0];let end=mark[0]+8;for(let i=0;i<sections.length;i++)if(mark[0]>=sections[i].start&&mark[0]<sections[i].end){end=sections[i].end;break;}const duration=Math.min(mark[2]??(end-mark[0]),marks[index+1]?marks[index+1][0]-mark[0]:Infinity);
+ if(age<0||age>=duration||duration<4)return out;
+ out.id=mark[1];out.amount=smooth(age/2)*(1-smooth((age-(duration-Math.min(3,duration/2)))/Math.min(3,duration/2)));return out;
 }
