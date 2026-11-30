@@ -1,0 +1,62 @@
+{
+  "baseline": "d0a59dc",
+  "normalization": "Ignore comments and state-owner prefixes; expand shorthand properties and inline the extracted visuals phase in its original position. Types are checked separately.",
+  "comparisons": [
+    {
+      "function": "step",
+      "sha256": "28bb1320c9d15e0f2e90974ab357ea393db311e6329eb68352307abb1dcaab11"
+    },
+    {
+      "function": "applyHit",
+      "sha256": "c49f92cb653a0bf0a53d6c3a7e2bfa63b62483d8eb715607ef53f642e5e19ba4"
+    },
+    {
+      "function": "tick",
+      "sha256": "dba9dd21f95edc339f0f657abdd7e1e942bbb2aacfaba24299f405b4bcfae51a"
+    },
+    {
+      "function": "commitControls",
+      "sha256": "2de6678b47b71623349ab6f6ab493dee715c2db9e52cbcee0bafb15b9f066d88"
+    },
+    {
+      "function": "draw",
+      "sha256": "037633d7d2672560b9287e2567e5a27414e1e0f6b7d0d55e2cd72743ebb9efaf"
+    },
+    {
+      "function": "publishMoon",
+      "sha256": "6ffd4a3fe5c1886b777a07eec03854ec6c8c70612605ec445324bb9c8f3cb416"
+    },
+    {
+      "function": "loadStory",
+      "sha256": "06ff0d00eab87130906c06815357b4891e1c0dfa58bf3107477b34b4534d4b23"
+    },
+    {
+      "function": "prepareMotion",
+      "sha256": "9bda4651a28940b34d122205908b68320eb259eb9fba417870ac7570564ebc9c"
+    },
+    {
+      "function": "ensureMacro",
+      "sha256": "c80edf5595ed28d0fcf3367297fd594e0d34942e0e29b8f513b608329b35c4ad"
+    },
+    {
+      "function": "updateCaption",
+      "sha256": "74fab9d35fabcfecedfd0f585cbcac9f9eb29ece0f21218cdf6feb04a7262c65"
+    },
+    {
+      "function": "renderNow",
+      "sha256": "7cf3ba039e7e7f178f4ad4835921585f0289b30e7120b0f97d69afc71dcbed2d"
+    },
+    {
+      "function": "loop",
+      "sha256": "5d12ec3acd588f03e727baf1f299ac63253a590ff706d1f6c7b05b48f6116272"
+    },
+    {
+      "function": "schedule",
+      "sha256": "29e1d0271f2b5e5269063e78efb85091f02459c6400565b4afe4e0e9b2736e95"
+    },
+    {
+      "function": "resize",
+      "sha256": "ee43e535c65d8ffb25249c7b38dfc300dc8290929258bb4fe35aff4b4b4a7961"
+    }
+  ]
+}

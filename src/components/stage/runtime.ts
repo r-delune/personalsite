@@ -1,158 +1,64 @@
-import {createVuDirector} from './vu-director.ts';
-import {applyCalmStage} from './calm-stage.ts';
-import {createExclusionUpdater} from './exclusions.ts';
-import {createCameraDrive} from './camera-drive.ts';
-import {THEME_SIGNATURES,themeAt} from './themes.ts';
-import type {SurfaceRecipe} from './surface-synth.ts';
-import {prepareModulation,modulationAt,createModulationBus,type ModulationPlan} from './modulation.ts';
-import {createParticleFrame} from './particle-states.ts';
-import {prepareEvolution,evolutionAt,createEvolutionFrame} from './particle-evolution.ts';
-import {prepareShocks,shockAt,type ShockPlan} from './shockwave.ts';
-import {prepareDevices,devicesAt,createDeviceFrame,deviceBlend} from './devices.ts';
-import {albumRainFloor,prepareAlbumCurve,sampleAlbumCurve,albumBoundaryAt} from './album-weather.ts';
-import {unpackWeather} from './weather-cards.ts';
-import {createRainFrame,particleRainAt} from './particle-weather.ts';
-import {createSolarFrame,particleLightAt} from './particle-light.ts';
-import {unpackPrivateStory,sampleFaces,type FaceTimeline} from './orchestration.ts';
-import {prepareWeatherTimeline,sampleWeatherTimeline,type WeatherTimeline} from './weather-timeline.ts';
-import {inferMinors} from '../../../scripts/infer-minors.mjs';
-import {prepareLife,sampleLife,openerStory,openerLight,type LifePlan} from './first-impression.ts';
-import { createWeatherDrive } from "./weather-drive.ts";
-import { faceId } from "./faces.ts";
-import {LOOK_RINGS,prepareLookRoles,sampleLookRoles,lookFraming} from './look-pass.ts';
-import {arcAt,createArcFrame} from './arc-ladder.ts';
-import {prepareEmber,emberAt,emberColour,createEmberFrame,type EmberPlan} from './ember.ts';
-import {prepareFlow,flowAt,type FlowPlan} from './flow.ts';
-import {prepareEclipse,eclipseAt,createEclipseFrame,type EclipsePlan} from './eclipse.ts';
-import {prepareFlares,flaresAt,tripAt,type FlarePlan,type FlareStory} from './flares.ts';
-import {companions,earthTones} from './surface-colour.ts';
-import {EarthLoadGate} from './surface-loading.ts';
-import { RhythmResponse } from './rhythm.ts';
-import { sectionGlow } from './moon-glow.ts';
-import { prepareDirector, directorAt, directorStructure, createDirectorFrame, previewSurface, previewDirector, previewSeconds, GESTURES, TEXTURES, type DirectorPlan } from './director.ts';
-import { applyDirector, createDirectorContribution } from './director-apply.ts';
-import { prepareSignature, signatureAt, rainTextureAt, createSignatureFrame, isSignature, type Signature, type SignaturePlan } from './signatures.ts';
-import { prepareHits, hitAt, hitMotion, createHitFrame, MEDIUM_TIER, type HitPlan } from './section-hits.ts';
+import { createArcFrame } from './arc-ladder.ts';
+import { createCameraDrive } from './camera-drive.ts';
+import { createDeviceFrame,deviceBlend } from './devices.ts';
+import { createDirectorContribution } from './director-apply.ts';
+import { createDirectorFrame } from './director.ts';
+import { createEclipseFrame } from './eclipse.ts';
+import { createEmberFrame } from './ember.ts';
+import { createExclusionUpdater } from './exclusions.ts';
+import { createFrameRender } from './frame-render.ts';
+import { createFrameScheduler } from './frame-scheduler.ts';
+import { createFrameSignals } from './frame-signals.ts';
+import { createFrameVisuals } from './frame-visuals.ts';
 import { createInscriptionPlayer } from "./inscription-player.ts";
-import { MOODS, isMixMood, moodJourney, chapterPaletteStep, type MixMood } from "./moods.ts";
+import { createModulationBus } from './modulation.ts';
+import { isMixMood,MOODS,type MixMood } from "./moods.ts";
+import { type FaceTimeline } from './orchestration.ts';
+import { createEvolutionFrame } from './particle-evolution.ts';
+import { createSolarFrame } from './particle-light.ts';
+import { createParticleFrame } from './particle-states.ts';
+import { createRainFrame } from './particle-weather.ts';
+import { RhythmResponse } from './rhythm.ts';
+import { RuntimeContext } from './runtime-context.ts';
+import { createRuntimeController } from './runtime-controller.ts';
+import type { StageController,StageOptions } from './runtime-types.ts';
+import { createHitFrame } from './section-hits.ts';
+import { createSignatureFrame,isSignature,type Signature } from './signatures.ts';
+import { createStorySession } from './story-session.ts';
+import { EarthLoadGate } from './surface-loading.ts';
+import { THEME_SIGNATURES } from './themes.ts';
+import { createVuDirector } from './vu-director.ts';
+import { createWeatherDrive } from "./weather-drive.ts";
+import { type WeatherTimeline } from './weather-timeline.ts';
+export type { StageController,StageOptions,StageStats } from './runtime-types.ts';
 // Hosts the one background scene. Reads the app only through the stage
 // bridge (D-042). Owns frame tiers, the quality governor, route poses,
 // exclusion zones, motion settings, context loss and the poster swap.
-import type { StageBridge, StageSnapshot } from "../../lib/stage-bridge";
+import type { StageSnapshot } from "../../lib/stage-bridge";
+import { createControlDraft } from './compositor.ts';
 import {
-  ARC_LOOKAHEAD_SEC,
-  PlayingPresence, beatGrid,
-  DEFAULT_SEED,
-  PhaseEnvelopes,
-  poseSecondsFor,
-  QualityGovernor,
-  activeBoundaries,
-  approach,
-  crossedBoundary,
-  easeInOut,
-  hashString,
-  lunarPhase,
-  moonLightZ,
-  DEFAULT_LIGHT_Z,
-  macroEnvelope,
-  mixPose,
-  musicalGains,
-  poseFor,
-  rippleBudget,
-  sampleEnvelope,
-  scoreMatchesDuration,
-  seeded,
-  tempoProfile,
-  tempoBreath,
-  type Phase,
-  type Pose,
+DEFAULT_LIGHT_Z,
+DEFAULT_SEED,
+hashString,
+lunarPhase,
+mixPose,
+moonLightZ,
+PhaseEnvelopes,
+PlayingPresence,
+poseFor,
+poseSecondsFor,
+QualityGovernor,
+seeded,
+tempoProfile
 } from "./coupling.ts";
-import { CAPS, PALETTE, VARIANTS, variantFromString, type SceneParams, type VariantId } from "./params.ts";
+import { createHandoff } from './handoff.ts';
+import { JUMP_EVENTS } from './jump-journal.ts';
+import { LayerEnvelopes,type InstrumentLayers } from "./layers.ts";
+import { PALETTE,variantFromString,VARIANTS,type SceneParams,type VariantId } from "./params.ts";
 import type { BuiltScene } from "./scene.ts";
-import { validStoryboard, storyboardAt, storyboardTint, isListeningSurface, markerState, crossedMarker, markerAnticipation, type Marker, type Character, type Storyboard } from "./storyboard.ts";
-import { LayerEnvelopes, validLayers, type InstrumentLayers } from "./layers.ts";
-import {prepareJourney,journeyAt,journeyPose,crossedPeak} from "./journey.ts";
-import {prepareSectionLooks,sectionLookAt} from './section-look.ts';
-import {lateLineFrame} from './quiet-skies.ts';
-import "./storyboard.css";
 import { VisualSmoother } from "./smoothing.ts";
-import { JumpJournal, JUMP_EVENTS, uniformReaders } from './jump-journal.ts';
-import { createControlDraft, composeControls, CONTROL_OWNERS, type CompositionInput } from './compositor.ts';
-import { prepareMotionTimeline, sampleMotionTimeline, sampleNativeFeatures, type MotionTimeline } from './motion-timeline.ts';
-import {createHandoff} from './handoff.ts';
-
-export interface StageOptions {
-  host?: HTMLElement;
-  /** Review screen: use the picture region rather than the full viewport. */
-  contained?:boolean;
-  bridge?: StageBridge;
-  /** Lab transport speed: scales musical smoothing so ×10 replays track. */
-  timeScale?: () => number;
-  variant?: VariantId;
-  seed?: number;
-  /** Render a single still at idle (poster generation). */
-  still?: boolean;
-  onFrame?: (stats: StageStats) => void;
-}
-export interface StageStats {
-  fps: number;
-  frameMs: number;
-  gpuMs: number | null;
-  particles: number;
-  quality: number;
-  dpr: number;
-  tier: "active" | "idle" | "still" | "frozen";
-  colour: number;
-  coupling: number;
-  breath: number;
-  scored: boolean;
-  arc: number;
-  rim: number;
-  /** Seconds into the current ripple, or -1. */
-  ripple: number;
-  frames: number;
-}
-export interface StageController {
-  previewParticles(value:Pick<import('./storyboard.ts').StorySection,'rain'|'backlight'|'wind'|'rays'>):void;
-  previewWeather(settings:unknown):void;
-  weatherBeat():void;
-  playWeatherLooks(enabled:boolean):void;
-  previewLife(enabled:boolean):void;
-  previewFaces(settings:Record<string,string>):void;
-  reviewLook(enabled:boolean):void;
-  probePass(kind:'points'|'body'|'post'|'title',rain?:number,living?:boolean):Promise<number|null>;
-  continuityReference(view:{width:number;height:number;cx:number;cy:number;radius:number}):number[];
-  continuityVertex(source:string|null):void;
-  continuityFrame(options:{cameraOnly?:boolean;dt:number;uniforms?:Record<string,number|number[]>;quality?:number;render?:boolean;readback?:boolean}):any;
-  jumpCapture():void;
-  inscribe(text:string,options?:{cohort?:number;assembly?:number;debug?:boolean}):Promise<void>;
-  directorInfo(): {plan:DirectorPlan|null;frame:ReturnType<typeof createDirectorFrame>;preview:string|null};
-  setDirector(enabled:boolean):void;
-  soloDirector(gesture:number,character?:Character|null):void;
-  soloSignature(kind:Signature|null):void;
-  signatureInfo():{kind:Signature;preview:boolean;amount:number;at:number|null};
-  /** Dev: fire a synthetic section hit (dir -1|0|1, amplitude 0..1). */
-  soloHit(dir:number,amp:number):void;
-  hitInfo():{plan:HitPlan|null;frame:ReturnType<typeof createHitFrame>};
-  journeyInfo(): {value:number;peakAt:number|null;ending:number} | null;
-  markerInfo(): { next: Marker | null; countdown: number } | null;
-  setVariant(v: VariantId): void;
-  setMood(value: MixMood | null): void;
-  setParam<K extends keyof SceneParams>(key: K, value: SceneParams[K]): void;
-  params(): SceneParams;
-  /** Editor saves invalidate the optional music data without restarting audio. */
-  refreshMusicData(): Promise<void>;
-  setAtmosphereTechnique(technique:number|null):void;
-  previewBackdrop(value:{amount:number;wind:number;size:number;snow:boolean}|null):void;
-  setSurfaceRecipe(recipe:SurfaceRecipe|null):void;
-  setSeed(seed: number | null): void;
-  renderNow(): void;
-  surfaceProbe(mode: string | null): void;
-  soloSurface(kind:number,mask?:number,literal?:boolean):void;
-  destroy(): void;
-  /** Development-only diagnostics read from the actual uniforms and renderer. */
-  inspect?: () => { palette: string[]; light: number[]; rim: number; atmosphere: number; geometries: number; textures: number; tempo: ReturnType<typeof tempoProfile>; breath: number; high: number; twinkleRate: number; sparkle: number; rippleSeconds: number; inscription:{age:number;count:number;rect:number[];active:boolean} };
-}
+import "./storyboard.css";
+import { isListeningSurface,markerState,storyboardAt,type Storyboard } from "./storyboard.ts";
 
 let active: Promise<StageController | null> | null = null;
 
@@ -191,1060 +97,418 @@ async function start(options: StageOptions): Promise<StageController | null> {
     return null;
   }
   const renderU=built.uniforms;
-  const cameraDrive=createCameraDrive(renderU,{
-    bridge,
-    get fixedCamera(){return fixedCamera;},
-    get story(){return story;},
+  const context=new RuntimeContext();
+  context.bridge=bridge;
+  context.params=params;
+  context.host=host;
+  context.weatherDrive=weatherDrive;
+  context.savedWeather=savedWeather;
+  context.savedFaces=savedFaces;
+  context.query=query;
+  context.mobile=mobile;
+  context.built=built;
+  context.weatherPhone=weatherPhone;
+  context.options=options;
+  context.timeScale=timeScale;
+  context.variant=variant;
+  context.watchWeather=watchWeather;
+  context.weatherLab=weatherLab;
+  context.renderU=renderU;
+  context.canvas=canvas;
+  context.requestHandoff=requestHandoff;
+  context.deviceCameras=deviceCameras;
+  context.albumCameras=albumCameras;
+  const {step,applyHit,tick}=createFrameSignals(context);
+  context.step=step;
+  context.applyHit=applyHit;
+  context.tick=tick;
+  const {applyFrameVisuals}=createFrameVisuals(context);
+  context.applyFrameVisuals=applyFrameVisuals;
+  const {commitControls,draw,publishMoon}=createFrameRender(context);
+  context.commitControls=commitControls;
+  context.draw=draw;
+  context.publishMoon=publishMoon;
+  const {loadStory,prepareMotion,ensureMacro,updateCaption}=createStorySession(context);
+  context.loadStory=loadStory;
+  context.prepareMotion=prepareMotion;
+  context.ensureMacro=ensureMacro;
+  context.updateCaption=updateCaption;
+  const {renderNow,loop,schedule,resize}=createFrameScheduler(context);
+  context.renderNow=renderNow;
+  context.loop=loop;
+  context.schedule=schedule;
+
+  const cameraDrive=createCameraDrive(context.renderU,{
+    bridge:context.bridge,
+    get fixedCamera(){return context.fixedCamera;},
+    get story(){return context.story;},
     get deviceCameraTo(){return deviceCameraTo;},
-    get devicePlan(){return devicePlan;},
-    get sectionRoles(){return sectionRoles;},
-    get rimPlan(){return rimPlan;},
+    get devicePlan(){return context.devicePlan;},
+    get sectionRoles(){return context.sectionRoles;},
+    get rimPlan(){return context.rimPlan;},
     get albumEntryPose(){return albumEntryPose;},
     get albumExitPose(){return albumExitPose;},
-    get albumBoundary(){return albumBoundary;},
-    reduced:()=>reduced(),focusSteering:()=>focusSteering(),
+    get albumBoundary(){return context.albumBoundary;},
+    reduced:()=>context.reduced(),focusSteering:()=>focusSteering(),
   },innerWidth/innerHeight);
   const cameraRig=cameraDrive.rig;
-  let backdropRain=0,rainAt=-1,rainItem:string|null=null;
-  let livingClock=0;
-  let sectionRoles:number[]=[];let rimPlan:import("three").Color[][]=[];const rimHSL={h:0,s:0,l:0},previousRimHSL={h:0,s:0,l:0};
-  const weatherSecond={...renderU,uOutflow:renderU.uOutflowB,uRainLab:renderU.uRainLabB,uMistLab:renderU.uMistLabB,uLightDir:{value:renderU.uLightDir.value.clone()},uEclipse:{value:renderU.uEclipse.value.clone()}};
-  const weatherLightA=renderU.uLightDir.value.clone(),weatherEclipseA=renderU.uEclipse.value.clone();
-  const controlsDraft=createControlDraft(renderU),u=controlsDraft.draft;
-  const stageHandoff=createHandoff(renderU,()=>built.snapColour()),handoff=stageHandoff.path;
-  let lookEnabled=query.get('look')==='1';
+  context.backdropRain=0;
+  context.rainAt=-1;
+  context.rainItem=null;
+  context.livingClock=0;
+  context.sectionRoles=[];context.rimPlan=[];context.rimHSL={h:0,s:0,l:0};
+  context.previousRimHSL={h:0,s:0,l:0};
+  context.weatherSecond={...context.renderU,uOutflow:context.renderU.uOutflowB,uRainLab:context.renderU.uRainLabB,uMistLab:context.renderU.uMistLabB,uLightDir:{value:context.renderU.uLightDir.value.clone()},uEclipse:{value:context.renderU.uEclipse.value.clone()}};
+  context.weatherLightA=context.renderU.uLightDir.value.clone();
+  context.weatherEclipseA=context.renderU.uEclipse.value.clone();
+  context.controlsDraft=createControlDraft(context.renderU);
+  context.u=context.controlsDraft.draft;
+  context.stageHandoff=createHandoff(context.renderU,()=>context.built.snapColour());
+  context.handoff=context.stageHandoff.path;
+  context.lookEnabled=context.query.get('look')==='1';
   // Plan H technique 1 (review only): warm ember light inside the globe, ?look=1&ember=1.
-  const eclipseEnabled=query.get('eclipse')==='1',eclipseOverride=Number(query.get('eclipse-at'))||null,eclipseFrame=createEclipseFrame();let eclipsePlan:EclipsePlan=null;
-  const emberEnabled=query.get('ember')==='1',emberPull=query.get('ember-hue')==='palette'?0:.75,emberFrame=createEmberFrame();let emberPlan:EmberPlan=null;
-  const flowEnabled=query.get('flow')==='1',flowFrame={clock:0,rate:0};let flowPlan:FlowPlan|null=null;
+  context.eclipseEnabled=context.query.get('eclipse')==='1';
+  context.eclipseOverride=Number(context.query.get('eclipse-at'))||null;
+  context.eclipseFrame=createEclipseFrame();context.eclipsePlan=null;
+  context.emberEnabled=context.query.get('ember')==='1';
+  context.emberPull=context.query.get('ember-hue')==='palette'?0:.75;
+  context.emberFrame=createEmberFrame();context.emberPlan=null;
+  context.flowEnabled=context.query.get('flow')==='1';
+  context.flowFrame={clock:0,rate:0};context.flowPlan=null;
   // Plan H technique 3 (review only): ?look=1&flares=1, with &trip-max=<0..1> or &trip=<0..1>.
-  const flaresEnabled=query.get('flares')==='1',flareTripMax=query.has('trip-max')?Number(query.get('trip-max')):null,flareTrip=query.has('trip')?Number(query.get('trip')):null;
-  let flarePlan:FlarePlan=null;const flareA=new Float32Array(48),flareB=new Float32Array(48);
-  const ringVariant=query.get('rings')==='a'?1:query.get('rings')==='b'?2:query.get('rings')==='c'?3:0;
-  const lookTarget={x:0,y:0,radius:1},lookCamera={scale:1,x:0},lookBasePose={cx:0,cy:0,r:1,calm:1};
-  let lifeEnabled=query.get('life')!=='0';const lifeFrame={angle:0,spin:0};let lifePlan:LifePlan|null=null;
-  let rolePlan:ReturnType<typeof prepareLookRoles>|null=null,releaseLight=DEFAULT_LIGHT_Z,releaseAzimuth=.94,releaseSide=.5;
-  host.dataset.look=lookEnabled?'1':'0';
-  document.documentElement.dataset.look=lookEnabled?'1':'0';
-  const arcFrame=createArcFrame(),ladderEnabled=query.get('ladder')!=='0';
-  const composition:CompositionInput={arc:arcFrame,persistent:{authoredPalette:null,fixedCamera:false,cx:0,cy:0,radius:1},phases:{spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0},transients:{textCalm:0,hit:createHitFrame(),hitPresence:0,reduced:false,rippleStrength:0,rippleAngle:0,sparkleBase:params.sparkle,surfaceLight:0},director:createDirectorContribution()};
-  const nativePhases={spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0};
-  let atmospherePreview:number|null=null,backdropPreview:{amount:number;wind:number;size:number;snow:boolean}|null=null;
-  const emptyThemeSections:readonly {start:number;end:number}[]=[];
-  let surfacePreview:SurfaceRecipe|null=null;
-  const themeFrame={id:0,amount:0};
-  const modulationBus=createModulationBus();let modulationPlan:ModulationPlan|null=null;
-  let motionTimeline:MotionTimeline|null=null;
-  const nativeFeatures={energy:0,low:0,mid:0,high:0,playing:1};
-  let reconstruct=false,seekLookSection=-1;
-  const presentationClock=()=>isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)&&bridge.getSnapshot().itemId?bridge.getSnapshot().positionSec*1000:performance.now();
-  function requestHandoff(){stageHandoff.request(planVersion);}
-  function prepareMotion(){
-    const s=bridge.getSnapshot(),candidate=bridge.getScoreWindow(0,s.durationSec??0);
-    const score=candidate&&scoreMatchesDuration(candidate.duration,s.durationSec)?candidate:null;
-    modulationPlan=s.durationSec?prepareModulation(s.durationSec,score?.data??null,score?.rateHz??4,story?.bpm??120,instrumentLayers as unknown as Record<string,readonly number[]>|null,story?.beatStartAtSec??0):null;
-    motionTimeline=s.durationSec?prepareMotionTimeline(s.durationSec,score?.data.energy??null,score?.rateHz??4,params,directorPlan,hitPlan,score?.data):null;
-    if(lifeEnabled&&story?.arc&&story.arc.source!=='reviewed'&&score){const minors=inferMinors(story,score);if(minors.length){story.arc.minors=[...story.arc.minors,...minors].sort((a,b)=>a-b);story.arc.minorSources=[...(story.arc.minorSources??[]),...minors.map(at=>({at,source:'inferred' as const}))].slice(0,12);}}
-    emberPlan=prepareEmber(score?.data.energy,score?.rateHz??4,score?.data.low);
-    flowPlan=flowEnabled?prepareFlow(emberPlan,s.durationSec??0,ladderEnabled?story:null):null;
-    flarePlan=flaresEnabled?prepareFlares(story as FlareStory,s.durationSec??0,{level:emberPlan?.level??null,rateHz:emberPlan?.rateHz,tripMax:flareTripMax,tripOverride:flareTrip,bpm:story?.bpm??bridge.getItemMeta()?.bpm,beatStart:story?.beatStartAtSec??bridge.getItemMeta()?.beatStartAtSec}):null;
-    if(flaresEnabled)host!.dataset.flareLaunches=String(flarePlan?.launches??0);
-    eclipsePlan=prepareEclipse({override:eclipseOverride,arcPeak:story?.arc?.peak??null,peakAt:story?.peakAt??null,level:emberPlan?.level??null,rateHz:emberPlan?.rateHz,duration:s.durationSec??0,bpm:story?.bpm??bridge.getItemMeta()?.bpm});
-    if(eclipseEnabled)host!.dataset.eclipsePeak=eclipsePlan?eclipsePlan.peak.toFixed(2):'none';
-    planVersion++;
-  }
-  let manualContinuity=false,manualNow=0,planVersion=0,journalDelta=0;
-  const winnerNames=['defaults/route','inferred analysis/layers','native plan/journey','reviewed section look','fixed preview','authored hit','inscription','renderer lifecycle','signature','surface world','outgoing plan handoff','interruption camera glide','opt-in look framing'];
-  function winnerCode(channel:string){
-    if(handoff.holdOld&&channel!=='camera'&&channel!=='visibility'&&channel!=='material')return 10;
-    if(handoff.active&&channel==='camera'&&!fixedCamera)return 11;
-    switch(channel){
-      case 'palette':return composition.persistent.authoredPalette?3:story?1:0;
-      case 'displacement':return sectionLooks?3:directorEnabled&&directorPlan?1:0;
-      case 'camera':return composition.persistent.lookCamera?12:fixedCamera?4:cameraMode?2:0;
-      case 'light':return hitFrame.strike>0||hitFrame.settle>0?5:directorFrame.surface[0]>0?9:1;
-      case 'background':return sectionLooks?3:0;
-      case 'text':return inscriptions.active?6:0;
-      case 'phases':return bridge.getSnapshot().itemId?2:0;
-      case 'surface':return renderU.uSurfaceMood.value.x+renderU.uSurfaceMood.value.y+renderU.uSurfaceMood.value.z>0?9:0;
-      case 'visibility':return 7;
-      case 'events':return hitFrame.strike>0||hitFrame.settle>0?5:1;
-      case 'signature':return signatureFrame.amount>0?8:0;
-      default:return 0;
-    }
-  }
-  const debugReaders=import.meta.env.DEV?uniformReaders(built.composite.uniforms):null;
-  const winnerReaders=Object.fromEntries(Object.keys(CONTROL_OWNERS).map(channel=>[`winner.${channel}`,()=>winnerCode(channel)]));
-  const diagnostic=import.meta.env.DEV&&(query.get('debug')==='1'||location.pathname==='/sky');
-  const journal=diagnostic?new JumpJournal({nativeTime:()=>bridge.getSnapshot().positionSec,frameDelta:()=>journalDelta,planVersion:()=>planVersion,
-    renderedPlanVersion:()=>handoff.holdOld?stageHandoff.outgoingPlanVersion:planVersion,handoffAlpha:()=>handoff.alpha,handoffHeldOld:()=>handoff.holdOld?1:0,
-    requestedSection:()=>sectionLookFrame.index,requestedBuild:()=>sectionLookFrame.build,renderedTime:()=>stageHandoff.renderedTime,pausedHold:()=>env.hold?1:0,
-    section:()=>directorFrame.section,quality:()=>built.drawQuality(),phase:()=>['idle','loading','playing','buffering','paused','ended','error'].indexOf(bridge.getSnapshot().phase),
-    cue:()=>hitFrame.index,hitInhale:()=>hitFrame.inhale,hitStrike:()=>hitFrame.strike,hitSettle:()=>hitFrame.settle,signatureAge:()=>signatureFrame.age,
-    ...winnerReaders,
-    ...uniformReaders(built.composite.uniforms)}):null;
-  const screenshots=diagnostic?[document.createElement('canvas'),document.createElement('canvas')]:null;
-  let screenshotIndex=0,capturePending=false,captureBefore='',captureJournal:unknown=null;
-  let captureNativeTime=0,captureItem:string|null=null;
-  const captureButton=diagnostic?document.createElement('button'):null;
-  function jumpCapture(){
-    if(!journal||!screenshots||capturePending)return;
-    captureJournal={...journal.snapshot(),owners:CONTROL_OWNERS,sourceCodes:winnerNames};captureBefore=screenshots[1-screenshotIndex].toDataURL('image/png');capturePending=true;
-    captureNativeTime=bridge.getSnapshot().positionSec;captureItem=bridge.getSnapshot().itemId;
-    if(frozen()||reduced())requestAnimationFrame(()=>draw());else schedule();
-  }
-  const onMarkJump=(event:KeyboardEvent)=>{
-    if(event.code!=='KeyJ'||event.repeat||event.metaKey||event.ctrlKey||event.altKey||(event.target as HTMLElement)?.closest('input,textarea,select,[contenteditable]'))return;
-    jumpCapture();
-  };
-  if(captureButton){captureButton.type='button';captureButton.textContent='Mark jump (J)';captureButton.setAttribute('data-stage-exclude','');captureButton.style.cssText='position:fixed;right:12px;bottom:90px;z-index:10000;min-height:44px;padding:8px 12px;background:#0b0c0eee;color:#a9c5e5;border:1px solid #2d3947;border-radius:6px;font:12px monospace';captureButton.onclick=jumpCapture;document.body.append(captureButton);addEventListener('keydown',onMarkJump);}
-  const ownersOverlay=diagnostic&&location.pathname==='/sky'?document.createElement('pre'):null;
-  if(ownersOverlay){ownersOverlay.style.cssText='position:fixed;left:12px;bottom:110px;max-width:560px;white-space:pre-wrap;font:10px monospace;background:#0b0c0edd;color:#a9c5e5;z-index:9999;pointer-events:none';document.body.append(ownersOverlay);}
-  const arcStrip=diagnostic&&location.pathname==='/sky'?document.createElement('div'):null;
-  if(arcStrip){arcStrip.style.cssText='position:fixed;left:12px;right:12px;bottom:80px;z-index:9998;display:flex;height:20px;font:11px monospace;color:white;pointer-events:none';document.body.append(arcStrip);}
-  const ownersTimer=ownersOverlay?setInterval(()=>{ownersOverlay.textContent=`Ladder ${ladderEnabled?'on':'off'} · rung ${arcFrame.rung} · ${story?.arc?.source??'legacy'} ${story?.arc?.shape??''}\nControl owners (plan ${planVersion})\n`+Object.entries(CONTROL_OWNERS).map(([k,v])=>`${k}: ${winnerNames[winnerCode(k)]}\n  ${v}`).join('\n');},500):null;
-  let probeMode: string | null = null;
-  const earthGate=new EarthLoadGate();
-  let surfaceSoloKind=0,surfaceSoloAt=-1,surfaceMask=2,literalEarth=import.meta.env.DEV&&query.get('earth-palette')==='literal';
-  let surfaceClock=performance.now()/1000;
-  let surfaceFadeAt=-1,surfaceExit=0,surfaceFlourish=0,surfaceWaiting=false,surfaceResumeAt=-1;
-  const surfaceExitMood=u.uSurfaceMood.value.clone(),surfaceExitShape=u.uSurfaceShape.value.clone();
+  context.flaresEnabled=context.query.get('flares')==='1';
+  context.flareTripMax=context.query.has('trip-max')?Number(context.query.get('trip-max')):null;
+  context.flareTrip=context.query.has('trip')?Number(context.query.get('trip')):null;
+  context.flarePlan=null;context.flareA=new Float32Array(48);
+  context.flareB=new Float32Array(48);
+  context.ringVariant=context.query.get('rings')==='a'?1:context.query.get('rings')==='b'?2:context.query.get('rings')==='c'?3:0;
+  context.lookTarget={x:0,y:0,radius:1};
+  context.lookCamera={scale:1,x:0};
+  context.lookBasePose={cx:0,cy:0,r:1,calm:1};
+  context.lifeEnabled=context.query.get('life')!=='0';context.lifeFrame={angle:0,spin:0};context.lifePlan=null;
+  context.rolePlan=null;
+  context.releaseLight=DEFAULT_LIGHT_Z;
+  context.releaseAzimuth=.94;
+  context.releaseSide=.5;
+  context.host.dataset.look=context.lookEnabled?'1':'0';
+  document.documentElement.dataset.look=context.lookEnabled?'1':'0';
+  context.arcFrame=createArcFrame();
+  context.ladderEnabled=context.query.get('ladder')!=='0';
+  context.composition={arc:context.arcFrame,persistent:{authoredPalette:null,fixedCamera:false,cx:0,cy:0,radius:1},phases:{spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0},transients:{textCalm:0,hit:createHitFrame(),hitPresence:0,reduced:false,rippleStrength:0,rippleAngle:0,sparkleBase:context.params.sparkle,surfaceLight:0},director:createDirectorContribution()};
+  context.nativePhases={spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0};
+  context.atmospherePreview=null;
+  context.backdropPreview=null;
+  context.emptyThemeSections=[];
+  context.surfacePreview=null;
+  context.themeFrame={id:0,amount:0};
+  context.modulationBus=createModulationBus();context.modulationPlan=null;
+  context.motionTimeline=null;
+  context.nativeFeatures={energy:0,low:0,mid:0,high:0,playing:1};
+  context.reconstruct=false;
+  context.seekLookSection=-1;
+  context.presentationClock=()=>isListeningSurface(context.bridge.getSnapshot().ui,context.bridge.getSnapshot().route)&&context.bridge.getSnapshot().itemId?context.bridge.getSnapshot().positionSec*1000:performance.now();
+  function requestHandoff(){context.stageHandoff.request(context.planVersion);}
+
+  context.manualContinuity=false;
+  context.planVersion=0;
+  context.journalDelta=0;
+  context.journal=null;context.screenshots=null;context.arcStrip=null;
+  context.screenshotIndex=0;context.capturePending=false;context.captureBefore='';
+  context.captureJournal=null;context.captureNativeTime=0;context.captureItem=null;
+  const diagnostics=import.meta.env.DEV?(await import('./dev/jump-diagnostics.ts')).createJumpDiagnostics(context):null;
+  const {jumpCapture=()=>{},captureButton=null,onMarkJump=()=>{},ownersOverlay=null,ownersTimer=null,debugReaders=null}=diagnostics??{};
+  context.probeMode=null;
+  context.earthGate=new EarthLoadGate();
+  context.surfaceSoloKind=0;
+  context.surfaceSoloAt=-1;
+  context.surfaceMask=2;
+  context.literalEarth=import.meta.env.DEV&&context.query.get('earth-palette')==='literal';
+  context.surfaceClock=performance.now()/1000;
+  context.surfaceFadeAt=-1;
+  context.surfaceExit=0;
+  context.surfaceFlourish=0;
+  context.surfaceWaiting=false;
+  context.surfaceResumeAt=-1;
+  context.surfaceExitMood=context.u.uSurfaceMood.value.clone();
+  context.surfaceExitShape=context.u.uSurfaceShape.value.clone();
   function startSurfaceExit(){
-    const mood=renderU.uSurfaceMood.value;
+    const mood=context.renderU.uSurfaceMood.value;
     if(mood.x+mood.y+mood.z<=0)return 0;
-    surfaceExitMood.copy(mood);surfaceExitShape.copy(renderU.uSurfaceShape.value);surfaceExit=.8;return .8;
+    context.surfaceExitMood.copy(mood);context.surfaceExitShape.copy(context.renderU.uSurfaceShape.value);context.surfaceExit=.8;return .8;
   }
-  const surfaceEnabled=query.get('surface')!=='0';
+  context.surfaceEnabled=context.query.get('surface')!=='0';
   // Full-body Earth remains a lab path until paired costs are qualified.
-  const fullEarth=import.meta.env.DEV&&query.get('earth-path')==='full';
-  let complementAvailable=1;
+  context.fullEarth=import.meta.env.DEV&&context.query.get('earth-path')==='full';
+  context.complementAvailable=1;
 
-  const smooth = new VisualSmoother();
+  context.smooth=new VisualSmoother();
   const { Color, SRGBColorSpace } = await import("three");
-  const themeColours=THEME_SIGNATURES.map(t=>t.palette.map(c=>new Color(c)));
-  const fixedPalette = [new Color(PALETTE.accent),new Color(PALETTE.accent2)];
+  context.Color=Color;
+  context.SRGBColorSpace=SRGBColorSpace;
+  context.themeColours=THEME_SIGNATURES.map(t=>t.palette.map(c=>new context.Color(c)));
+  context.fixedPalette=[new context.Color(PALETTE.accent),new context.Color(PALETTE.accent2)];
   // Plan 40 H: each track's colour world sets the space behind the planet and the particle accent.
-  const defaultSpace=new Color(PALETTE.bg),spaceTarget=new Color(PALETTE.bg),worldAccent=new Color(PALETTE.accent);let worldStory:unknown=null;
-  const storyPalette = fixedPalette.map(c=>c.clone());
-  let evolutionPlan:ReturnType<typeof prepareEvolution>|null=null;const evolutionFrame=createEvolutionFrame(),evolutionExit=fixedPalette.map(c=>c.clone());
-  let devicePlan:ReturnType<typeof prepareDevices>|null=null;
-  const beautyColours=fixedPalette.map(c=>c.clone()),beautyMix=fixedPalette[0].clone(),beautyTemp=fixedPalette[0].clone();
+  context.defaultSpace=new context.Color(PALETTE.bg);
+  context.spaceTarget=new context.Color(PALETTE.bg);
+  context.worldAccent=new context.Color(PALETTE.accent);context.worldStory=null;
+  context.storyPalette=context.fixedPalette.map(c=>c.clone());
+  context.evolutionPlan=null;context.evolutionFrame=createEvolutionFrame();
+  context.evolutionExit=context.fixedPalette.map(c=>c.clone());
+  context.devicePlan=null;
+  context.beautyColours=context.fixedPalette.map(c=>c.clone());
+  const beautyMix=context.fixedPalette[0].clone();
+  const beautyTemp=context.fixedPalette[0].clone();
   let deviceCameraFrom:{cx:number;cy:number;r:number}[]=[],deviceCameraTo:{cx:number;cy:number;r:number}[]=[];
-  const deviceFrame=createDeviceFrame(),devicePoses=Array.from({length:5},()=>({cx:0,cy:0,r:.7}));
-  function deviceCameras(){const aspect=width/Math.max(1,height),radii=[.68,.95,1.4,.22,2.4];for(let i=0;i<5;i++){devicePoses[i].cx=i===2?.18:i===4?-.45:0;devicePoses[i].cy=i===4?-1.4:-.04;devicePoses[i].r=radii[i]*(mobile?Math.min(1,aspect/.8):1);}if(devicePlan){deviceCameraTo=devicePlan.map(s=>{const target={...devicePoses[s.row[2]]};if(s.row[1]<1&&(s.row[0]===9||s.row[0]===10)){const preset=devicePoses[s.row[0]===9?4:3];target.cx+=(preset.cx-target.cx)*s.row[1];target.cy+=(preset.cy-target.cy)*s.row[1];target.r+=(preset.r-target.r)*s.row[1];}return target;});deviceCameraFrom=[];devicePlan.forEach((s,i)=>{if(!i){deviceCameraFrom.push({...deviceCameraTo[0]});return;}const p=devicePlan![i-1],q=deviceBlend(s.start-s.ease-p.start,p.ease),a=deviceCameraFrom[i-1],b=deviceCameraTo[i-1];deviceCameraFrom.push({cx:a.cx+(b.cx-a.cx)*q,cy:a.cy+(b.cy-a.cy)*q,r:a.r+(b.r-a.r)*q});});}}
-  let albumPlan:ReturnType<typeof prepareAlbumCurve>|null=null;
-  const albumVars={wetness:0,haze:0,warmth:0,daylight:.5},albumBoundary={opening:0,closing:0};
-  const albumEntryColours=fixedPalette.map(c=>c.clone()),albumExitColours=fixedPalette.map(c=>c.clone()),albumMixColours=fixedPalette.map(c=>c.clone());
+  context.deviceFrame=createDeviceFrame();
+  const devicePoses=Array.from({length:5},()=>({cx:0,cy:0,r:.7}));
+  function deviceCameras(){const aspect=context.width/Math.max(1,context.height),radii=[.68,.95,1.4,.22,2.4];for(let i=0;i<5;i++){devicePoses[i].cx=i===2?.18:i===4?-.45:0;devicePoses[i].cy=i===4?-1.4:-.04;devicePoses[i].r=radii[i]*(context.mobile?Math.min(1,aspect/.8):1);}if(context.devicePlan){deviceCameraTo=context.devicePlan.map(s=>{const target={...devicePoses[s.row[2]]};if(s.row[1]<1&&(s.row[0]===9||s.row[0]===10)){const preset=devicePoses[s.row[0]===9?4:3];target.cx+=(preset.cx-target.cx)*s.row[1];target.cy+=(preset.cy-target.cy)*s.row[1];target.r+=(preset.r-target.r)*s.row[1];}return target;});deviceCameraFrom=[];context.devicePlan.forEach((s,i)=>{if(!i){deviceCameraFrom.push({...deviceCameraTo[0]});return;}const p=context.devicePlan![i-1],q=deviceBlend(s.start-s.ease-p.start,p.ease),a=deviceCameraFrom[i-1],b=deviceCameraTo[i-1];deviceCameraFrom.push({cx:a.cx+(b.cx-a.cx)*q,cy:a.cy+(b.cy-a.cy)*q,r:a.r+(b.r-a.r)*q});});}}
+  context.albumPlan=null;
+  context.albumVars={wetness:0,haze:0,warmth:0,daylight:.5};
+  context.albumBoundary={opening:0,closing:0};
+  context.albumEntryColours=context.fixedPalette.map(c=>c.clone());
+  context.albumExitColours=context.fixedPalette.map(c=>c.clone());
+  context.albumMixColours=context.fixedPalette.map(c=>c.clone());
   const albumEntryPose={cx:0,cy:0,r:1,calm:1},albumExitPose={cx:0,cy:0,r:1,calm:1},albumPoseA={cx:0,cy:0,r:1,calm:1},albumPoseB={cx:0,cy:0,r:1,calm:1};
-  function albumCameras(){if(!story?.albumArc)return;for(const [value,out] of [[story.albumArc.entry[3],albumEntryPose],[story.albumArc.exit[3],albumExitPose]] as const){poseFor(`storyboard-${Math.floor(value)}`,width/Math.max(1,height),albumPoseA);poseFor(`storyboard-${Math.ceil(value)}`,width/Math.max(1,height),albumPoseB);mixPose(albumPoseA,albumPoseB,value-Math.floor(value),out);}}
-  const albumRoleTemp=u.uLookRoles.value[2].clone();
+  function albumCameras(){if(!context.story?.albumArc)return;for(const [value,out] of [[context.story.albumArc.entry[3],albumEntryPose],[context.story.albumArc.exit[3],albumExitPose]] as const){poseFor(`storyboard-${Math.floor(value)}`,context.width/Math.max(1,context.height),albumPoseA);poseFor(`storyboard-${Math.ceil(value)}`,context.width/Math.max(1,context.height),albumPoseB);mixPose(albumPoseA,albumPoseB,value-Math.floor(value),out);}}
+  const albumRoleTemp=context.u.uLookRoles.value[2].clone();
 
-  let sectionLooks:ReturnType<typeof prepareSectionLooks>=null;
-  const sectionLookFrame={index:0,blend:0,phase:0,stream:0,glow:0,background:0,density:1,build:-1,flip:0,paletteBlend:0};
-  let sectionLookColours:{previous:InstanceType<typeof Color>[];current:InstanceType<typeof Color>[]}[]=[];
-  const particlePalette = u.uParticlePalette.value.map(c=>c.clone());
-  let moodOverride: MixMood | null = import.meta.env.DEV&&isMixMood(query.get("mood"))?query.get("mood") as MixMood:null;
-  const activeMood=()=>storyItem?.startsWith("mix:") ? MOODS[moodOverride ?? story?.mood ?? "dusk"] : null;
-  let story: Storyboard | null = null, storyItem: string | null = null, storyRequest = 0;
-  let directorEnabled=!(import.meta.env.DEV&&query.get('director')==='0');
-  const gestureBudget=import.meta.env.DEV&&query.get('gesture-budget')==='1';
-  let directorPlan:DirectorPlan|null=null,directorSuppressedAt=-Infinity,directorPresence=0;
-  const directorFrame=createDirectorFrame();
-  const directorState={layers:0,drop:0,dropped:false,band:'',left:'',bandStrength:0,angle:0,strength:0};
-  let soloKind=-1,soloAt=-1,soloCharacter:Character|null=null;
-  let signaturePlan:SignaturePlan|null=null,signatureBuild=true;
-  const signatureFrame=createSignatureFrame();
+  context.sectionLooks=null;
+  context.sectionLookFrame={index:0,blend:0,phase:0,stream:0,glow:0,background:0,density:1,build:-1,flip:0,paletteBlend:0};
+  context.sectionLookColours=[];
+  context.particlePalette=context.u.uParticlePalette.value.map(c=>c.clone());
+  context.moodOverride=import.meta.env.DEV&&isMixMood(context.query.get("mood"))?context.query.get("mood") as MixMood:null;
+  context.activeMood=()=>context.storyItem?.startsWith("mix:") ? MOODS[context.moodOverride ?? context.story?.mood ?? "dusk"] : null;
+  context.story=null;
+  context.storyItem=null;
+  context.storyRequest=0;
+  context.directorEnabled=!(import.meta.env.DEV&&context.query.get('director')==='0');
+  context.gestureBudget=import.meta.env.DEV&&context.query.get('gesture-budget')==='1';
+  context.directorPlan=null;
+  context.directorSuppressedAt=-Infinity;
+  context.directorPresence=0;
+  context.directorFrame=createDirectorFrame();
+  context.directorState={layers:0,drop:0,dropped:false,band:'',left:'',bandStrength:0,angle:0,strength:0};
+  context.soloKind=-1;
+  context.soloAt=-1;
+  context.soloCharacter=null;
+  context.signaturePlan=null;
+  context.signatureBuild=true;
+  context.signatureFrame=createSignatureFrame();
   const particleStateFrame=createParticleFrame();
-  const particleRainFrame=createRainFrame();
-  const solarFrame=createSolarFrame();
-  let particlePreview:Storyboard|null=null;
-  let signatureSolo:Signature|null=import.meta.env.DEV&&isSignature(query.get('signature'))?query.get('signature') as Signature:null;
-  let signatureSoloAt=performance.now();
-  const signaturePreview:SignaturePlan={kind:'rain',strength:1,at:4,lead:4};
+  context.particleRainFrame=createRainFrame();
+  context.solarFrame=createSolarFrame();
+  context.particlePreview=null;
+  context.signatureSolo=import.meta.env.DEV&&isSignature(context.query.get('signature'))?context.query.get('signature') as Signature:null;
+  context.signatureSoloAt=performance.now();
+  context.signaturePreview={kind:'rain',strength:1,at:4,lead:4};
   // Section hits (D-085). `?hits=0` (dev) compares against the plain crossfade;
   // `?ticks=1` flashes and `?ticks=click` also clicks on every hit/marker.
-  const hitsEnabled=!(import.meta.env.DEV&&query.get('hits')==='0');
-  const fixedCamera=import.meta.env.DEV&&query.get('camera')==='fixed';
-  const ticks=import.meta.env.DEV?query.get('ticks'):null;
-  let hitPlan:HitPlan|null=null,soloHitPlan:HitPlan|null=null,soloHitAt=-1,poseEaseOut=false,tickPos=-1,tickFlash=0;
-  let tickAudio:AudioContext|null=null;
-  const hitFrame=createHitFrame();
-  let markerHit: Marker | null = null, suppressUntil = -1;
-  let instrumentLayers: InstrumentLayers | null = null;
-  const layerEnvelopes = new LayerEnvelopes();
+  context.hitsEnabled=!(import.meta.env.DEV&&context.query.get('hits')==='0');
+  context.fixedCamera=import.meta.env.DEV&&context.query.get('camera')==='fixed';
+  context.ticks=import.meta.env.DEV?context.query.get('ticks'):null;
+  context.hitPlan=null;
+  context.soloHitPlan=null;
+  context.soloHitAt=-1;
+  context.poseEaseOut=false;
+  context.tickPos=-1;
+  context.tickFlash=0;
+  context.tickAudio=null;
+  context.hitFrame=createHitFrame();
+  context.markerHit=null;
+  context.suppressUntil=-1;
+  context.instrumentLayers=null;
+  context.layerEnvelopes=new LayerEnvelopes();
   // Plan 40 D: kick and HIT shockwaves, rebuilt when the story or its layers change.
-  let shockPlan:ShockPlan|null=null,shockStory:unknown=null,shockLayers:unknown=null;const shockFrame={age:-1,strength:0};
-  let visualLayers=0, visualDrop=0, anticipationEnvelope=0, shiftEnvelope=0, cameraStrength=0, bloomEnvelope=0, peakEnvelope=0;
-  const layerCache = new Map<string, InstrumentLayers | null>();
-  let peakFired=false, peakEventAt=-1, cameraJourney=0, cameraDrop=0;
-  const homePose:Pose={cx:0,cy:0,r:1,calm:1},musicalPose:Pose={cx:0,cy:0,r:1,calm:1},shotPose:Pose={cx:0,cy:0,r:1,calm:1};
-  const cameraFrom: Pose = {cx:0,cy:0,r:1,calm:1}, cameraBlend: Pose = {...cameraFrom};
-  let cameraMode = false, cameraTransition = -1;
-  let snapStoryPose = false, markerAngle = 0, markerScale = 1;
-  let captionKey = "", captionUntil = 0, colourMix = 0;
-  const caption = document.createElement("div");
-  caption.className = "story-caption";
-  caption.setAttribute("aria-hidden", "true");
-  document.body.append(caption);
-  const storyCache = new Map<string, Storyboard | null>();
-  const loadStory = async (id: string | null, refresh = false, presentTitle = false) => {
-    const request = ++storyRequest;
-    const sameItem=storyItem===id;
-    if(!sameItem)particlePreview=null;
-    storyItem = id;
-    if(!sameItem){story=null;directorPlan=null;signaturePlan=null;hitPlan=null;seekLookSection=-1;}
-    captionKey = ""; markerHit=null; suppressUntil=-1;
-    instrumentLayers=null;
-    if (!id) return;
-    if(refresh) {storyCache.delete(id);layerCache.delete(id);}
-    const itemDuration=bridge.getSnapshot().durationSec ?? undefined;
-    const loadLayers = async () => {
-      if(layerCache.has(id))return layerCache.get(id)!;
-      let data: InstrumentLayers | null=null;
-      try {
-        const layerURL = import.meta.env.DEV && id.startsWith('local:') ? `/__local-tracks/data/${id.slice(6)}/layers.json` : `/data/layers/${id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`;
-        const r=await fetch(layerURL,{cache:import.meta.env.DEV?'no-store':'default'});
-        const json:unknown=r.ok?await r.json():null;
-        if(validLayers(json,itemDuration))data=json;
-      } catch {}
-      layerCache.set(id,data);return data;
-    };
-    const pendingLayers=loadLayers();
-    let data = storyCache.get(id);
-    if (data === undefined) {
-      try {
-        const storyURL = bridge.getItemMeta()?.storyboardUrl || (import.meta.env.DEV && id.startsWith("local:")
-          ? `/__local-tracks/data/${id.slice(6)}/storyboard.json`
-          : `/data/storyboards/${id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`);
-        const r = await fetch(storyURL,{cache:import.meta.env.DEV?'no-store':'default'});
-        const json: unknown = r.ok ? (import.meta.env.DEV || import.meta.env.PUBLIC_AV_RELEASE_ENABLED ? unpackPrivateStory(await r.json()) : await r.json()) : null;
-        data = validStoryboard(json) ? json : null;
-      } catch { data = null; }
-      storyCache.set(id, data);
-    }
-    if(data&&lifeEnabled)data=structuredClone(data);
-    if(import.meta.env.DEV&&weatherDrive&&!id.startsWith('mix:')){
-      try{const r=await fetch(`/__lab/weather-workbench?id=${encodeURIComponent(id)}&story=1`,{cache:'no-store'});const json=r.ok?unpackPrivateStory(await r.json()):null;if(request===storyRequest){const valid=validStoryboard(json)&&(!itemDuration||Math.abs(json.sections.at(-1)!.end-itemDuration)<.05);savedWeather=prepareWeatherTimeline(valid?(json.weatherPacked?unpackWeather(json.weatherPacked):json.weather??[]):[]);savedFaces=valid?json.faceScore??[]:[];if(valid)data=json;}}catch{if(request===storyRequest){savedWeather=[];savedFaces=[];}}
-    }
-    data=openerStory(data,query.get('opener')==='1');
-    if(data) { try { await prepareJourney(data); } catch { data=null; } }
-    const layers=await pendingLayers;
-    if (destroyed || request !== storyRequest) return;
-    instrumentLayers=data?.albumArc?layers:null;
-    if(bridge.getSnapshot().positionSec>0){if(data?.albumArc)handoff.cut();else requestHandoff();}
-    layerEnvelopes.seek(bridge.getSnapshot().positionSec);
-    // Only authored Vũ album stories drive stage events; ordinary audio stays calm.
-    story = data?.albumArc ? data : null;
-    const desiredDpr=story?.particleCues&&!mobile?Math.min(baseDpr,.65):governor.dpr(baseDpr);if(desiredDpr!==dpr){dpr=desiredDpr;built.setSize(width,height,dpr);}
-    // Saved development looks must play on the normal home URL too.
-    // Keep explicit comparison overrides and production review gating intact.
-    if(import.meta.env.DEV&&!query.has('look')){
-      lookEnabled=!!story?.sections.some(section=>section.look);
-      host.dataset.look=document.documentElement.dataset.look=lookEnabled?'1':'0';
-    }
-    if(story&&bridge.getSnapshot().positionSec>0)seekLookSection=storyboardAt(story,bridge.getSnapshot().positionSec).section;
-    reconstruct=true;
-    planVersion++;journal?.event(JUMP_EVENTS.load);
-    if(arcStrip){
-      arcStrip.replaceChildren();
-      if(story?.arc){const duration=story.sections.at(-1)!.end;
-        for(const section of story.sections){const el=document.createElement('span');el.textContent=String(section.rung);el.style.cssText=`width:${100*(section.end-section.start)/duration}%;background:${['#253140','#43556a','#647c8a','#9c8c76','#d0b38a'][(section.rung??1)-1]};border-right:1px solid #111;`;if(section.break)el.style.backgroundImage='repeating-linear-gradient(45deg,transparent,transparent 3px,#1118 3px,#1118 6px)';arcStrip.append(el);}
-        for(const t of [story.arc.peak,...story.arc.minors]){const el=document.createElement('span');el.textContent=t===story.arc.peak?'◆':'│';el.style.cssText=`position:absolute;left:${100*t/duration}%;top:0`;arcStrip.append(el);}
-      }
-    }
-    evolutionPlan=story?.devices?prepareEvolution(story.sections,story.evolution?.start):null;if(story?.evolution)for(let i=0;i<2;i++)evolutionExit[i].set(story.evolution.end[i]);
-    devicePlan=story?.devices?prepareDevices(story.sections,story.devices,story.deviceClock):null;if(story?.deviceColours)for(let i=0;i<2;i++)beautyColours[i].set(story.deviceColours[i]);deviceCameras();
-    applySeed(story?.albumArc?'album:vu':id);albumCameras();
-    albumPlan=story?.albumArc?prepareAlbumCurve(story.albumArc.curve):null;
-    if(story?.albumArc){for(let i=0;i<2;i++){albumEntryColours[i].set(story.albumArc.entry[i+5] as string);albumExitColours[i].set(story.albumArc.exit[i+5] as string);}}
-    sectionLooks=story?prepareSectionLooks(story,ladderEnabled):null;
-    lifePlan=prepareLife(story);
-    rolePlan=story?prepareLookRoles(story,query.get('colour')==='alternate'):null;
-    const releaseSeed=hashString(bridge.getItemMeta()?.releaseKey??story?.title??id??'idle')/4294967295;
-    releaseSide=releaseSeed;
-    releaseAzimuth=.65+releaseSeed*1.85;
-    releaseLight=Math.cos((20+30*releaseSeed)*Math.PI/180);
-    sectionLookColours=sectionLooks?.map(s=>({previous:s.previous.palette.map(c=>new Color(c)),current:s.look.palette.map(c=>new Color(c))}))??[];
-    sectionRoles=story?.sections.map((section,i)=>story!.particleCues?.[i]?.[4]??(section.act==='peak'||story!.markers?.some(m=>!m.minor&&Math.abs(m.at-section.start)<.5&&(m.kind==='drop'||m.kind==='peak'))?1:0))??[];
-    rimPlan=[];for(const [i,row]of sectionLookColours.entries()){const a=row.current[0].clone().lerp(row.current[1],.25),b=row.current[1].clone();a.getHSL(rimHSL);if(i&&!story?.colourMoments?.[i]){rimPlan[i-1][0].getHSL(previousRimHSL);const delta=((rimHSL.h-previousRimHSL.h+1.5)%1)-.5;if(Math.abs(delta)<25/360)a.setHSL((previousRimHSL.h+(i%2?1:-1)*30/360+1)%1,Math.max(.28,Math.min(.55,rimHSL.s)),rimHSL.l);}rimPlan.push([a,b]);}
-    signaturePlan=story?prepareSignature(story,ladderEnabled):null;
-    signatureBuild=!!story&&!!signaturePlan&&(journeyAt(story,signaturePlan.at-signaturePlan.lead)?.amount??1)>=.5;
-    if(!sameItem||refresh)inscriptions.load(story,bridge.getSnapshot().positionSec,presentTitle&&inscriptionsEnabled);
-    else if(presentTitle&&inscriptionsEnabled)void inscriptions.showTitle();
-    const directedStory=story?.arc&&ladderEnabled?{...story,markers:story.markers?.filter(m=>!m.moment&&!m.minor),hits:story.hits?.filter(h=>h[5]===1)}:story;
-    directorPlan=directedStory?prepareDirector(hitsEnabled?directedStory:{...directedStory,hits:undefined}):null;
-    const lateWorld=directorPlan?.worlds.find(w=>bridge.getSnapshot().positionSec>w.start&&bridge.getSnapshot().positionSec<w.end);
-    const continuing=sameItem&&(lateWorld?.kind??0)===directorFrame.surface[0];
-    if(!continuing){
-      if(u.uSurfaceMood.value.x+u.uSurfaceMood.value.y+u.uSurfaceMood.value.z>0){surfaceExitMood.copy(u.uSurfaceMood.value);surfaceExitShape.copy(u.uSurfaceShape.value);surfaceExit=.8;}
-      earthGate.reset(lateWorld?.kind===3?lateWorld.section:-1);
-      surfaceFadeAt=surfaceClock+surfaceExit;
-    }
-    if(directorPlan?.worlds.some(w=>w.kind===3))built.ensureEarth(()=>{if(!destroyed&&!contextLost){if(reduced())renderNow();else schedule();}});
-    hitPlan=directedStory&&hitsEnabled?prepareHits(directedStory):null;
-    prepareMotion();
-    directorSuppressedAt=bridge.getSnapshot().positionSec>2?bridge.getSnapshot().positionSec:-Infinity;
-    if(refresh)peakFired=story?.peakAt!==undefined&&bridge.getSnapshot().positionSec>=story.peakAt;
-    tempo=tempoProfile(story?.bpm ?? bridge.getItemMeta()?.bpm);
-    u.uRipple.value.w=params.rippleSeconds*tempo.rippleScale;
-    if (story && bridge.getSnapshot().positionSec>2) {
-      suppressUntil=refresh ? -1 : markerState(story,bridge.getSnapshot().positionSec).next?.at ?? -1;
-      if(!refresh)snapStoryPose=true;
-      if(story.peakAt!==undefined && bridge.getSnapshot().positionSec>=story.peakAt)peakFired=true;
-    }
-    if (story) {
-      story.palette.forEach((c,i)=>storyPalette[i].set(c));
-      const hsl={h:0,s:0,l:0};
-      for(let i=0;i<4;i++) {
-        storyPalette[Math.floor(i/2)].getHSL(hsl,SRGBColorSpace);
-        particlePalette[i].setHSL(hsl.h,Math.min(.55,hsl.s),Math.max(.2,Math.min(.75,hsl.l+(i%2?-.18:.08))),SRGBColorSpace);
-      }
-      particlePalette[4].copy(u.uMoon.value);
-      const colours=companions(story.palette);
-      complementAvailable=colours.some(Boolean)?1:0;
-      u.uComplement.value.set(colours[0]??story.palette[0]);
-      u.uComplement2.value.set(colours[1]??story.palette[1]);
-      u.uComplementShare.value=story.paletteShares?.[0]??.5;
-      const tones=earthTones(story.palette);u.uEarthOcean.value.set(tones[0]);u.uEarthLand.value.set(tones[1]);
-    }
-    if (reduced()) { updateCaption(bridge.getSnapshot(),performance.now()); renderNow(); }
-    schedule();
-  };
-  const baseDpr = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2);
-  const governor = new QualityGovernor();
+  context.shockPlan=null;
+  context.shockStory=null;
+  context.shockLayers=null;context.shockFrame={age:-1,strength:0};
+  context.visualLayers=0;
+  context.visualDrop=0;
+  context.anticipationEnvelope=0;
+  context.shiftEnvelope=0;
+  context.cameraStrength=0;
+  context.bloomEnvelope=0;
+  context.peakEnvelope=0;
+  context.layerCache=new Map<string, InstrumentLayers | null>();
+  context.peakFired=false;
+  context.peakEventAt=-1;
+  context.cameraJourney=0;
+  context.cameraDrop=0;
+  context.homePose={cx:0,cy:0,r:1,calm:1};
+  context.musicalPose={cx:0,cy:0,r:1,calm:1};
+  context.shotPose={cx:0,cy:0,r:1,calm:1};
+  context.cameraFrom={cx:0,cy:0,r:1,calm:1};
+  context.cameraBlend={...context.cameraFrom};
+  context.cameraMode=false;
+  context.cameraTransition=-1;
+  context.snapStoryPose=false;
+  context.markerAngle=0;
+  context.markerScale=1;
+  context.captionKey="";
+  context.captionUntil=0;
+  context.colourMix=0;
+  context.caption=document.createElement("div");
+  context.caption.className = "story-caption";
+  context.caption.setAttribute("aria-hidden", "true");
+  document.body.append(context.caption);
+  context.storyCache=new Map<string, Storyboard | null>();
+
+  context.baseDpr=Math.min(devicePixelRatio || 1, context.mobile ? 1.5 : 2);
+  context.governor=new QualityGovernor();
   // Development-only fixed tier makes paired GPU probes comparable.
-  const requestedQuality=Number(query.get("quality"));
-  const fixedQuality=import.meta.env.DEV&&query.has("quality")&&[1,.75,.5,.25,.125].includes(requestedQuality)?requestedQuality:null;
-  if(fixedQuality!==null)governor.quality=fixedQuality;
-  const inscriptions=createInscriptionPlayer(bridge,u,mobile,host);
-  const inscriptionsEnabled=!(import.meta.env.DEV&&query.get("inscriptions")==="0");
-  const env = new PhaseEnvelopes(params.idleColour);
-  const presence = new PlayingPresence();
-  const rhythm = new RhythmResponse();
+  const requestedQuality=Number(context.query.get("quality"));
+  context.fixedQuality=import.meta.env.DEV&&context.query.has("quality")&&[1,.75,.5,.25,.125].includes(requestedQuality)?requestedQuality:null;
+  if(context.fixedQuality!==null)context.governor.quality=context.fixedQuality;
+  context.inscriptions=createInscriptionPlayer(context.bridge,context.u,context.mobile,context.host);
+  context.inscriptionsEnabled=!(import.meta.env.DEV&&context.query.get("inscriptions")==="0");
+  context.env=new PhaseEnvelopes(context.params.idleColour);
+  context.presence=new PlayingPresence();
+  context.rhythm=new RhythmResponse();
 
   // ---- state
-  let width = 0,
-    height = 0,
-    dpr = baseDpr;
-  let frame = 0,
-    previous = 0,
-    lastRender = 0,
-    frames = 0,
-    destroyed = false;
-  let contextLost = false, inView = true;
-  let life=0;
-  let spin = 0,
-    drift = 0,
-    twinkle = 0,
-    disturb = 0;
-  let breath = 0,
-    arc = 0,
-    high = 0,
-    low = 0,
-    mid = 0,
-    seekBoost = 0;
-  let macro: Float32Array | null = null;
-  let macroFor: string | null = null;
-  let boundaryItem: string | null | undefined;
-  let boundaries: number[] = [];
-  let lastPos = 0;
-  let tempo = tempoProfile(bridge.getItemMeta()?.bpm);
-  let rippleAge = -1,rippleOrigin=-1;
-  let rippleSeed = 0;
-  let rippleStrength = 1;
+  context.width=0;
+  context.height=0;
+  context.dpr=context.baseDpr;
+  context.frame=0;
+  context.previous=0;
+  context.lastRender=0;
+  context.frames=0;
+  context.destroyed=false;
+  context.contextLost=false;
+  context.inView=true;
+  context.life=0;
+  context.spin=0;
+  context.drift=0;
+  context.twinkle=0;
+  context.disturb=0;
+  context.breath=0;
+  context.arc=0;
+  context.high=0;
+  context.low=0;
+  context.mid=0;
+  context.seekBoost=0;
+  context.macro=null;
+  context.macroFor=null;
+  context.boundaryItem=undefined!;
+  context.boundaries=[];
+  context.lastPos=0;
+  context.tempo=tempoProfile(context.bridge.getItemMeta()?.bpm);
+  context.rippleAge=-1;
+  context.rippleOrigin=-1;
+  context.rippleSeed=0;
+  context.rippleStrength=1;
   // Ambient texture clocks (integrated so tempo/state changes never jump).
-  let flow = 0,
-    pulse = 0;
-  const REST_PULSE_SEC = 5.2;
-  let orbit = 0;
-  let seedOverride: number | null = import.meta.env.DEV && query.has("seed") ? Number(query.get("seed")) || 0 : options.seed ?? null;
-  const seedPhase = { x: 0, y: 0, z: 0 };
-  const seedTarget = { x: 0, y: 0, z: 0 };
-  const poseFrom: Pose = { cx: 0, cy: 0, r: 1, calm: 1 };
-  const poseTo: Pose = { cx: 0, cy: 0, r: 1, calm: 1 };
-  const pose: Pose = { cx: 0, cy: 0, r: 1, calm: 1 };
-  let poseStart = -1;
-  let poseSeconds = 0.9;
-  let poseRoute = bridge.getSnapshot().route;
+  context.flow=0;
+  context.pulse=0;
+  context.REST_PULSE_SEC=5.2;
+  context.orbit=0;
+  let seedOverride: number | null = import.meta.env.DEV && context.query.has("seed") ? Number(context.query.get("seed")) || 0 : context.options.seed ?? null;
+  context.seedPhase={ x: 0, y: 0, z: 0 };
+  context.seedTarget={ x: 0, y: 0, z: 0 };
+  context.poseFrom={ cx: 0, cy: 0, r: 1, calm: 1 };
+  context.poseTo={ cx: 0, cy: 0, r: 1, calm: 1 };
+  context.pose={ cx: 0, cy: 0, r: 1, calm: 1 };
+  context.poseStart=-1;
+  context.poseSeconds=0.9;
+  context.poseRoute=context.bridge.getSnapshot().route;
   // Tonight's moon eases in after the poster swap (lab: ?moon=0..1).
-  const moonOverride = import.meta.env.DEV && query.has("moon") ? Number(query.get("moon")) : null;
-  const moonTarget = moonLightZ(moonOverride ?? lunarPhase(new Date()));
-  let lightZ = DEFAULT_LIGHT_Z;
+  const moonOverride = import.meta.env.DEV && context.query.has("moon") ? Number(context.query.get("moon")) : null;
+  context.moonTarget=moonLightZ(moonOverride ?? lunarPhase(new Date()));
+  context.lightZ=DEFAULT_LIGHT_Z;
   // Pointer parallax: desktop with a fine pointer only, never when frozen
   // or in reduced motion.
   const fine = matchMedia("(pointer: fine)");
-  const parallax = { x: 0, y: 0, tx: 0, ty: 0 };
+  context.parallax={ x: 0, y: 0, tx: 0, ty: 0 };
   let dragId=-1,dragX=0,dragY=0;
-  const focusSteering=()=>bridge.getSnapshot().ui==='storyboard'&&!options.still&&!frozen()&&!reduced();
+  const focusSteering=()=>context.bridge.getSnapshot().ui==='storyboard'&&!context.options.still&&!context.frozen()&&!context.reduced();
   const onDragStart=(event:PointerEvent)=>{if(event.pointerType==='touch'&&focusSteering()&&!(event.target instanceof Element&&event.target.closest('button,a,input,[role="slider"],.focus-progress'))){dragId=event.pointerId;dragX=event.clientX;dragY=event.clientY;}};
   const onDragEnd=()=>{dragId=-1;};
   const onPointer = (event: PointerEvent) => {
-    if(options.still||frozen()||reduced())return;
+    if(context.options.still||context.frozen()||context.reduced())return;
     const touch=event.pointerType==='touch';if(touch&&(dragId!==event.pointerId||Math.hypot(event.clientX-dragX,event.clientY-dragY)<8))return;
     if(!touch&&!fine.matches)return;
-    const rect=host.getBoundingClientRect(),x=(event.clientX-rect.left)/Math.max(1,rect.width)*2-1,y=(event.clientY-rect.top)/Math.max(1,rect.height)*2-1;
+    const rect=context.host.getBoundingClientRect(),x=(event.clientX-rect.left)/Math.max(1,rect.width)*2-1,y=(event.clientY-rect.top)/Math.max(1,rect.height)*2-1;
     if(focusSteering())cameraRig.steer(x,y);
-    else if(!touch){parallax.tx=x;parallax.ty=y;}
-    schedule();
+    else if(!touch){context.parallax.tx=x;context.parallax.ty=y;}
+    context.schedule();
   };
-  const onPointerLeave=()=>{cameraRig.leave();schedule();};
+  const onPointerLeave=()=>{cameraRig.leave();context.schedule();};
   addEventListener("pointermove",onPointer,{passive:true});
   addEventListener("pointerdown",onDragStart,{passive:true});addEventListener("pointerup",onDragEnd,{passive:true});addEventListener("pointercancel",onDragEnd,{passive:true});
   document.documentElement.addEventListener("pointerleave",onPointerLeave);addEventListener("blur",onPointerLeave);
   // Plan 40 E: phones tilt the scene. Motion permission is only ever asked from a tap.
   let tiltAsked=false;
   const onTilt=(event:DeviceOrientationEvent)=>{
-    if(fine.matches||options.still||frozen()||reduced()||event.gamma==null||event.beta==null)return;
-    const x=Math.max(-1,Math.min(1,event.gamma/30)),y=Math.max(-1,Math.min(1,(event.beta-45)/30));if(focusSteering())cameraRig.steer(x,y);else{parallax.tx=x;parallax.ty=y;}schedule();
+    if(fine.matches||context.options.still||context.frozen()||context.reduced()||event.gamma==null||event.beta==null)return;
+    const x=Math.max(-1,Math.min(1,event.gamma/30)),y=Math.max(-1,Math.min(1,(event.beta-45)/30));if(focusSteering())cameraRig.steer(x,y);else{context.parallax.tx=x;context.parallax.ty=y;}context.schedule();
   };
   const onFirstTap=()=>{
-    if(tiltAsked||fine.matches||reduced())return;tiltAsked=true;
+    if(tiltAsked||fine.matches||context.reduced())return;tiltAsked=true;
     const request=(globalThis.DeviceOrientationEvent as unknown as {requestPermission?:()=>Promise<string>})?.requestPermission;
     if(request)request().then(state=>{if(state==='granted')addEventListener("deviceorientation",onTilt,{passive:true});}).catch(()=>{});
     else if('DeviceOrientationEvent' in globalThis)addEventListener("deviceorientation",onTilt,{passive:true});
   };
   addEventListener("pointerdown", onFirstTap, { passive: true });
-  let fpsEma = 0,
-    msEma = 0;
+  context.fpsEma=0;
+  context.msEma=0;
 
-  const applySeed = (id: string | null) => {
+  context.applySeed=(id: string | null) => {
     const seed = seedOverride ?? (id ? hashString(id) : DEFAULT_SEED);
-    seedTarget.x = (seeded(seed, 1) - 0.5) * 6;
-    seedTarget.y = (seeded(seed, 2) - 0.5) * 6;
-    seedTarget.z = (seeded(seed, 3) - 0.5) * 6;
-    rippleSeed = seed;
+    context.seedTarget.x = (seeded(seed, 1) - 0.5) * 6;
+    context.seedTarget.y = (seeded(seed, 2) - 0.5) * 6;
+    context.seedTarget.z = (seeded(seed, 3) - 0.5) * 6;
+    context.rippleSeed = seed;
   };
-  applySeed(bridge.getSnapshot().itemId);
-  Object.assign(seedPhase, seedTarget);
+  context.applySeed(context.bridge.getSnapshot().itemId);
+  Object.assign(context.seedPhase, context.seedTarget);
 
   const applyParams = () => {
-    u.uSurfaceAlpha.value = params.surfaceAlpha;
-    u.uRimAlpha.value = params.rimAlpha;
-    u.uAtmoIntensity.value = params.atmoIntensity;
-    u.uDustAlpha.value = params.dustAlpha;
-    u.uRingAlpha.value = 0; // The debris ring is gone (Brian, 30 Nov).
-    u.uRipple.value.w = params.rippleSeconds * tempo.rippleScale;
-    built.composite.uniforms.uGrain.value = params.grain;
-    built.composite.uniforms.uVignette.value = params.vignette;
-    built.composite.uniforms.uExposure.value = params.exposure;
-    env.setIdleColour(params.idleColour);
+    context.u.uSurfaceAlpha.value = context.params.surfaceAlpha;
+    context.u.uRimAlpha.value = context.params.rimAlpha;
+    context.u.uAtmoIntensity.value = context.params.atmoIntensity;
+    context.u.uDustAlpha.value = context.params.dustAlpha;
+    context.u.uRingAlpha.value = 0; // The debris ring is gone (Brian, 30 Nov).
+    context.u.uRipple.value.w = context.params.rippleSeconds * context.tempo.rippleScale;
+    context.built.composite.uniforms.uGrain.value = context.params.grain;
+    context.built.composite.uniforms.uVignette.value = context.params.vignette;
+    context.built.composite.uniforms.uExposure.value = context.params.exposure;
+    context.env.setIdleColour(context.params.idleColour);
   };
   applyParams();
 
-  const snapPose = (route: string) => {
-    poseFor(route, width / Math.max(1, height), poseTo);
-    Object.assign(pose, poseTo);
-    Object.assign(poseFrom, poseTo);
-    poseStart = -1;
-    poseRoute = route as StageSnapshot["route"];
+  context.snapPose=(route: string) => {
+    poseFor(route, context.width / Math.max(1, context.height), context.poseTo);
+    Object.assign(context.pose, context.poseTo);
+    Object.assign(context.poseFrom, context.poseTo);
+    context.poseStart = -1;
+    context.poseRoute = route as StageSnapshot["route"];
   };
-  const glideTo = (route: string, now: number) => {
-    Object.assign(poseFrom, pose);
-    poseSeconds = route.startsWith("storyboard-")&&activeMood()?Math.min(activeMood()!.shotSeconds,activeMood()!.transitionSeconds):poseSecondsFor(poseRoute, route);
-    poseFor(route, width / Math.max(1, height), poseTo);
-    poseStart = now;
-    poseRoute = route as StageSnapshot["route"];
-  };
-
-  const resize = () => {
-    journal?.event(JUMP_EVENTS.resize);
-    requestHandoff();
-    width = weatherPhone?390:Math.max(1, options.contained?host.clientWidth:innerWidth);
-    height = Math.max(1, options.contained?host.clientHeight:innerHeight);
-    if (bridge.getSnapshot().phase !== "playing") dpr = story?.particleCues&&!mobile?Math.min(baseDpr,.65):governor.dpr(baseDpr);
-    built.setSize(width, height, dpr);albumCameras();deviceCameras();
-    if (!frozen()) glideTo(poseRoute, presentationClock());
-    updateExclusions();
-    if (frozen()) draw(); // same uniforms, resized framebuffer
-    else renderNow();
+  context.glideTo=(route: string, now: number) => {
+    Object.assign(context.poseFrom, context.pose);
+    context.poseSeconds = route.startsWith("storyboard-")&&context.activeMood()?Math.min(context.activeMood()!.shotSeconds,context.activeMood()!.transitionSeconds):poseSecondsFor(context.poseRoute, route);
+    poseFor(route, context.width / Math.max(1, context.height), context.poseTo);
+    context.poseStart = now;
+    context.poseRoute = route as StageSnapshot["route"];
   };
 
-  const updateExclusions=createExclusionUpdater({
-    contained:options.contained,bridge,uniforms:u,
-    get width(){return width;},get height(){return height;},
+  context.updateExclusions=createExclusionUpdater({
+    contained:context.options.contained,bridge:context.bridge,uniforms:context.u,
+    get width(){return context.width;},get height(){return context.height;},
   });
 
-  const ensureMacro = (snap: StageSnapshot) => {
-    if (!snap.scoreAvailable || !snap.itemId) {
-      macro = null;
-      macroFor = null;
-      if (boundaryItem !== snap.itemId) {
-        boundaries = activeBoundaries(bridge.getItemMeta()?.boundariesSec, null);
-        boundaryItem = snap.itemId;
-      }
-      return;
-    }
-    const window = bridge.getScoreWindow(0, 1);
-    if (!window) return;
-    if (!scoreMatchesDuration(window.duration, snap.durationSec)) {
-      if (macro || boundaryItem !== snap.itemId) {
-        boundaries = activeBoundaries(bridge.getItemMeta()?.boundariesSec, null);
-        boundaryItem = snap.itemId;
-        rippleAge = -1;
-      }
-      macro = null;
-      macroFor = null;
-      return;
-    }
-    if (macroFor === snap.itemId) return;
-    macro = macroEnvelope(window.data.energy, window.rateHz);
-    macroFor = snap.itemId;
-    requestHandoff();prepareMotion();journal?.event(JUMP_EVENTS.load);
-    boundaries = activeBoundaries(bridge.getItemMeta()?.boundariesSec, window.boundaries);
-    boundaryItem = snap.itemId;
-  };
-
-  const frozen = () => bridge.getSnapshot().userPausedAnimation;
-  const reduced = () => bridge.getSnapshot().reducedMotion || !!options.still;
-
-  function updateCaption(snap: StageSnapshot, now: number) {
-    const storyMode=isListeningSurface(snap.ui,snap.route);
-    const currentSection=story?storyboardAt(story,snap.positionSec):null;
-    if (storyMode && story && currentSection) {
-      if (!caption.isConnected) document.body.append(caption);
-      const key = `${snap.itemId}:${currentSection.section}`;
-      if (captionKey !== key) {
-        const entering = !captionKey || captionKey.split(":").slice(0,-1).join(":") !== snap.itemId;
-        caption.replaceChildren();
-        if (entering) {
-          const title=document.createElement("strong"); title.textContent=story.title;
-          caption.append(title, document.createTextNode(story.artist));
-        } else caption.textContent = import.meta.env.DEV?`${String(currentSection.section+1).padStart(2,"0")} / ${String(story.sections.length).padStart(2,"0")}`:"";
-        captionKey=key; captionUntil=now+4000;
-        setTimeout(()=>{ if(captionKey===key) caption.classList.remove("is-visible"); }, 4000);
-      }
-    } else { captionKey=""; captionUntil=0; }
-    const inscriptionFallback=inscriptions.caption(snap.positionSec);
-    if(inscriptionFallback)caption.textContent=inscriptionFallback;
-    const titleInDust=!reduced()&&governor.quality>.25&&(inscriptions.active||(inscriptions.titleReady&&snap.positionSec<2));
-    caption.classList.toggle("is-visible", storyMode && (!!inscriptionFallback || now < captionUntil) && !titleInDust);
-  }
+  context.frozen=() => context.bridge.getSnapshot().userPausedAnimation;
+  context.reduced=() => context.bridge.getSnapshot().reducedMotion || !!context.options.still;
 
   /** Section hits act after the final smoothing filter so the strike lands
    * crisply (D-085). Values are recomputed from scratch every frame. */
-  function applyHit(dt: number) {
-    const f=hitFrame,p=import.meta.env.DEV&&soloHitPlan&&performance.now()-soloHitAt<7000?1:directorPresence,r=reduced();
-    const s=f.strike*p,st=f.settle*p,inh=f.inhale*p,up=f.dir>0,down=f.dir<0;
-    tickFlash=Math.max(0,tickFlash-dt*4);
-    built.composite.uniforms.uExposure.value=params.exposure*(1-.08*inh+(up?.16:down?.04:.08)*s-(down?.12*st:0)+.35*tickFlash)*(arcFrame.active?.85+.15*arcFrame.light:1);
-    const contribution=composition.transients;
-    contribution.hit=f;contribution.hitPresence=p;contribution.reduced=r;
-    contribution.rippleStrength=params.rippleStrength;contribution.rippleAngle=Math.atan2(-pose.cy,-pose.cx)-1.1;
-    contribution.sparkleBase=params.sparkle;contribution.surfaceLight=.35*Math.min(1,u.uSurfaceMood.value.w);
-  }
-  function tick(story: Storyboard, pos: number, playing: boolean) {
-    if(playing&&tickPos>=0&&pos>tickPos&&pos-tickPos<.5) {
-      let crossed=false;
-      for(const h of story.hits??[])if(h[0]>tickPos&&h[0]<=pos)crossed=true;
-      for(const m of story.markers??[])if(!m.minor&&m.at>tickPos&&m.at<=pos)crossed=true;
-      if(crossed) {
-        tickFlash=1;
-        if(ticks==='click')try {
-          tickAudio??=new AudioContext();
-          const o=tickAudio.createOscillator(),g=tickAudio.createGain(),t0=tickAudio.currentTime;
-          o.frequency.value=1800;g.gain.setValueAtTime(.25,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.03);
-          o.connect(g).connect(tickAudio.destination);o.start(t0);o.stop(t0+.04);
-        } catch {}
-      }
-    }
-    tickPos=pos;
-  }
-  function step(now: number, dt: number) {
-    const snap = bridge.getSnapshot();
-    const bridgeFeatures = bridge.getFeatures();
-    const features=motionTimeline?.hasAnalysis?sampleNativeFeatures(motionTimeline,snap.positionSec,nativeFeatures):bridgeFeatures;
-    const phase = snap.phase as Phase;
-    const sim = dt * (seekBoost > 0 ? 1 : Math.max(1, timeScale()));
-    ensureMacro(snap);
-    const listening = isListeningSurface(snap.ui,snap.route);
-    const storyMode = listening && !!story?.albumArc;
-    if (listening && snap.itemId !== storyItem) void loadStory(snap.itemId,false,snap.ui==='storyboard');
-    arcAt(storyMode?story:null,snap.positionSec,arcFrame,ladderEnabled,reduced());
-    const settledSection=story?storyboardAt(story,snap.positionSec).section:-1;
-    if(story?.albumArc&&albumPlan){const arc=story.albumArc,duration=story.sections.at(-1)!.end;sampleAlbumCurve(albumPlan,arc.range[0]+(arc.range[1]-arc.range[0])*(reduced()?story.sections[settledSection].start:snap.positionSec)/duration,albumVars);albumBoundaryAt(arc,snap.positionSec,duration,reduced(),albumBoundary);}else albumBoundary.opening=albumBoundary.closing=0;
-    if(evolutionPlan)evolutionAt(evolutionPlan,snap.positionSec,reduced(),evolutionFrame);
-    if(devicePlan&&story)devicesAt(devicePlan,reduced()?story.sections[settledSection].start:snap.positionSec,reduced(),deviceFrame);
-    if(seekLookSection!==settledSection)seekLookSection=-1;
-    const sectionLook=storyMode&&story&&storyItem===snap.itemId&&sectionLooks?sectionLookAt(sectionLooks,snap.positionSec,sectionLookFrame,reduced()||seekLookSection===settledSection):null;
-    const directing=directorEnabled&&storyMode&&!!directorPlan;
-    if(directing)directorAt(directorPlan!,snap.positionSec,reduced(),directorFrame,directorSuppressedAt);
-    else {directorFrame.surface.fill(0);directorFrame.texture.fill(0);directorFrame.channels.fill(0);directorFrame.hero=-1;directorFrame.budget=0;}
-    const soloActive=import.meta.env.DEV&&soloAt>=0&&now-soloAt<(previewSeconds(soloKind)+.7)*1000&&soloKind>=0;
-    const signatureSoloActive=import.meta.env.DEV&&signatureSolo!==null&&signatureSolo!=='none'&&now-signatureSoloAt<12000;
-    if(signatureSoloActive){
-      signaturePreview.kind=signatureSolo!;
-      signatureAt(signaturePreview,(now-signatureSoloAt)/1000,signatureFrame,reduced());
-      directorFrame.channels.fill(0);directorFrame.hero=-1;directorFrame.budget=0;
-    }else signatureAt(directing&&signatureSolo!=='none'?signaturePlan:null,snap.positionSec,signatureFrame,reduced(),directorSuppressedAt,signatureBuild);
-    if(arcFrame.active&&!signatureSoloActive&&peakFired&&peakEventAt<0)signatureFrame.amount=0;
-    if(!signatureSoloActive&&directing)rainTextureAt(story,snap.positionSec,signatureFrame,reduced(),governor.quality,query.get('rain')!=='0');
-    particleRainAt(storyMode?(particlePreview??story):null,snap.positionSec,particleRainFrame,reduced(),import.meta.env.DEV&&query.get('rain')!=='0'&&(!!particlePreview||story?.progressionLooks||story?.title.toLowerCase()!=='cloud again'||query.get('rain')==='particles'));
-    if(story?.albumArc&&!reduced()&&query.get('rain')!=='0'){const section=story.sections[sectionLookFrame.index],arc=story.albumArc,protectedRain=section?.break||section?.look?.eye||section?.signature&&snap.positionSec-section.start<8;
-      if(!protectedRain&&!arc.rising){particleRainFrame.amount=albumRainFloor(particleRainFrame.amount,albumVars.wetness,false,arc.rising);particleRainFrame.amount+=(arc.entry[0]-particleRainFrame.amount)*albumBoundary.opening;particleRainFrame.amount+=(arc.exit[0]-particleRainFrame.amount)*albumBoundary.closing;}
-      if(section?.break||section?.look?.eye)particleRainFrame.amount=0;
-    }
-    particleLightAt(storyMode?(particlePreview??story):null,snap.positionSec,solarFrame,reduced(),Number(query.get('intensity')??.5),features.energy,import.meta.env.DEV&&query.get('solar')!=='0');
-    if(soloActive)previewDirector(soloKind,(now-soloAt)/1000,directorFrame);
-    if(import.meta.env.DEV&&soloCharacter)for(let i=0;i<5;i++)directorFrame.texture[i]=TEXTURES[soloCharacter][i];
-    if(import.meta.env.DEV&&soloHitPlan&&now-soloHitAt<7000)hitAt(soloHitPlan,(now-soloHitAt)/1000,reduced(),hitFrame);
-    else if(!soloActive&&!signatureSoloActive&&directing&&hitsEnabled&&hitPlan)hitAt(hitPlan,snap.positionSec,reduced(),hitFrame,directorSuppressedAt);
-    else {hitFrame.inhale=hitFrame.strike=hitFrame.settle=hitFrame.amp=hitFrame.camera=0;hitFrame.age=-1;hitFrame.index=-1;}
-    directorPresence=approach(directorPresence,phase==='playing'||soloActive||signatureSoloActive||!!soloCharacter?1:0,dt,.35);
-    if(directing&&directorFrame.channels[7]>0&&!soloActive) {
-      if(peakFired&&peakEventAt<0)directorFrame.channels[7]=0;
-      else if(!peakFired){peakFired=true;peakEventAt=story!.peakAt!;}
-    }
-    if(import.meta.env.DEV&&ticks&&story)tick(story,snap.positionSec,phase==='playing');
-    const structure = directing ? directorStructure(directorPlan!,snap.positionSec,directorState) : storyMode && story ? markerState(story,snap.positionSec) : null;
-    if(reconstruct){
-      smooth.reset();visualLayers=structure?.layers??0;visualDrop=structure?.drop??0;shiftEnvelope=structure?.bandStrength??0;
-      markerAngle=structure?.angle??0;markerScale=1+.15*visualDrop-.045*visualLayers;
-      anticipationEnvelope=bloomEnvelope=peakEnvelope=0;
-      if(phase==='playing'){env.coupling=env.colour=env.dim=1;env.inhale=0;directorPresence=1;}
-      breath=features.energy;high=features.high;low=features.low;mid=features.mid;
-      arc=macro?sampleEnvelope(macro,snap.positionSec+ARC_LOOKAHEAD_SEC):0;
-    }
-    const journey=storyMode&&story?journeyAt(story,snap.positionSec):null;
-    const mood=storyMode?activeMood():null;
-    const journeyAmount=journey?(mood?moodJourney(journey.amount,mood):journey.amount):0;
-    if(reconstruct){cameraJourney=journeyAmount;cameraDrop=structure?.drop??0;cameraStrength=structure?.strength??0;}
-    const amount=journey ? journeyAmount*(1-visualDrop)+Math.min(.06,journeyAmount)*visualDrop : null;
-    if(!directing&&storyMode&&story&&phase==='playing'&&crossedPeak(story,lastPos,snap.positionSec,.75+sim*1.5,peakFired,seekBoost>0)) {
-      peakFired=true;peakEventAt=story.peakAt!;
-    }
-    const peakAge=peakEventAt<0?-1:snap.positionSec-peakEventAt;
-    const peakStrength=story?.markers?.find(m=>m.kind==='peak')?.strength ?? 1;
-    const peakTarget=peakAge>=0&&peakAge<8&&!reduced()&&phase==='playing'?Math.sin(peakAge/8*Math.PI)*peakStrength:0;
-    const legacyNext = !directing&&story ? markerState(story,snap.positionSec).next : null;
-    const anticipationTarget = !directing && structure && phase==='playing' ? markerAnticipation(legacyNext,snap.positionSec,story!.bpm,
-      reduced() || legacyNext?.at===suppressUntil) : 0;
-    const hit = !directing && storyMode && story && phase==='playing'
-      ? crossedMarker(story,lastPos,snap.positionSec,.75+sim*1.5,seekBoost>0) : null;
-    if(hit) markerHit=hit;
-    anticipationEnvelope=approach(anticipationEnvelope,anticipationTarget,dt,anticipationTarget>anticipationEnvelope ? .35 : .8);
-    const anticipation=reduced()?0:anticipationEnvelope;
-    visualLayers=approach(visualLayers,structure?.layers ?? 0,dt,.9);
-    visualDrop=approach(visualDrop,structure?.drop ?? 0,dt,1.2);
-    shiftEnvelope=approach(shiftEnvelope,structure?.bandStrength ?? 0,dt,.8);
-    const age=markerHit?snap.positionSec-markerHit.at:-1;
-    const bloomTarget=markerHit?.kind==='arrival' && age>=0 && age<6 && !reduced() && phase==='playing'
-      ? Math.sin(age/6*Math.PI)*markerHit.strength*(markerHit.minor ? .25 : 1) : 0;
 
-    bloomEnvelope=approach(bloomEnvelope,bloomTarget,dt,bloomTarget>bloomEnvelope ? .12 : .7);
-    peakEnvelope=approach(peakEnvelope,peakTarget,dt,peakTarget>peakEnvelope ? .12 : .9);
-    const bloom=reduced()?0:bloomEnvelope, peakBloom=reduced()?0:directing||soloActive?directorFrame.channels[7]*directorPresence:peakEnvelope;
-
-    env.step(dt, phase, Math.max(0, (now - snap.phaseSince) / 1000));
-    if(phase!=='buffering'&&(phase!=='paused'||surfaceSoloKind>0&&now-surfaceSoloAt<12000))surfaceClock+=dt;
-
-    // Everyday relief follows the existing score energy and section-hit envelope.
-    if (!env.hold || reduced()) {
-      const character=story?.sections[directorFrame.section]?.character;
-      const quiet=character==='still'||character==='deep';
-      const act=storyMode?directorFrame.act:1;
-      const level=Math.max(0,Math.min(1,features.energy))*act*(quiet?.4:1);
-      u.uFaceGlow.value.set(reduced()?0:smooth.scalar('faceLevel',level,dt,.3),reduced()?0:sectionGlow(hitFrame));
-    }
-
-    if (!reduced()) presence.step(dt, phase);
-
-    // ---- musical inputs (score-driven; identical on every device)
-    if (!env.hold) {
-      const scored = snap.scoreAvailable && !!macro;
-      const pos = snap.positionSec;
-      const tau = seekBoost > 0 ? 0.4 : 1;
-      breath = approach(breath, scored ? features.energy : !snap.scoreAvailable ? tempoBreath(tempo, pos) : 0, sim, 1.5 * tau);
-      arc = approach(arc, scored && macro ? sampleEnvelope(macro, pos + ARC_LOOKAHEAD_SEC) : 0, sim, 1.5 * tau);
-      high = approach(high, scored ? features.high : !snap.scoreAvailable ? tempo.shimmer : 0, sim, 0.8);
-      low = approach(low, scored ? features.low : tempo.breathDepth, sim, 1.2);
-      mid = approach(mid, scored ? features.mid : tempo.shimmer, sim, .8);
-      if (phase === "playing") {
-        const hit = !story?.albumArc || (storyMode && story?.markers) ? null : crossedBoundary(boundaries, lastPos, pos, 0.75 + sim * 1.5);
-        if (hit !== null) {
-          rippleAge = 0;rippleOrigin=hit;
-          const w = bridge.getScoreWindow(Math.max(0, hit - 2), hit + 2);
-          if (w) {
-            const a = w.data.energy[Math.max(0, Math.floor((hit - 1) * w.rateHz))] ?? 0;
-            const b = w.data.energy[Math.min(w.data.energy.length - 1, Math.floor((hit + 1) * w.rateHz))] ?? a;
-            rippleStrength = .45 + .55 * Math.abs(b - a) / 255;
-          } else rippleStrength = .6;
-          // Start where the limb is on screen and travel across it.
-          const toScreen = Math.atan2(-pose.cy, -pose.cx);
-          u.uRipple.value.y = toScreen - 1.1 + (seeded(rippleSeed, Math.round(hit)) - 0.5) * 0.4;
-        }
-      }
-      // variant B: ring orbit follows progress through the item
-      const progress = snap.durationSec ? Math.min(1, pos / snap.durationSec) : 0;
-      orbit = approach(orbit, progress * params.ringTurnsPerItem * Math.PI * 2, sim, seekBoost > 0 ? 0.45 : 1.2);
-      lastPos = pos;
-    }
-    seekBoost = Math.max(0, seekBoost - dt);
-
-    layerEnvelopes.step(instrumentLayers,snap.positionSec,sim,phase==='playing',env.hold,mood?.layerProfile);
-    const layer=layerEnvelopes.values, layerMix=storyMode ? layerEnvelopes.mix : 0;
-    const c = env.coupling;
-    const gains = musicalGains(
-      params,
-      { breath: breath * c, arc: arc * c, high: high * c, low: (low*(1-layerMix)+layer.bass*layerMix) * c, playing: c, ...(amount===null?{}:{journey:amount}) },
-      VARIANTS[variant].atmosphereCap,
-    );
-
-    // Instrument layers share the existing D-070 budget, rather than adding
-    // a second gain on top of it. Quiet instruments return to the idle limb.
-    gains.rim=1+(gains.rim-1)*(1-layerMix+layerMix*layer.bass);
-    gains.atmosphere=1+(gains.atmosphere-1)*(1-layerMix+layerMix*layer.pads);
-    gains.sparkle=1+(gains.sparkle-1)*(1-layerMix+layerMix*layer.air);
-
-    if(mood) {
-      gains.drift=1+(gains.drift-1)*mood.dust;
-      gains.atmosphere=1+(gains.atmosphere-1)*mood.aurora;
-      gains.density=.72+(gains.density-.72)*mood.dust;
-      gains.sparkle=1+(gains.sparkle-1)*mood.dust;
-      built.composite.uniforms.uGrain.value=Math.min(.05,params.grain*mood.grain);
-    }else built.composite.uniforms.uGrain.value=params.grain;
-
-    // The native audio clock owns shots; /sky and the site share this path.
-    let route = snap.route;
-    const currentSection = story ? storyboardAt(story, snap.positionSec) : null;
-    if (storyMode && !reduced()) {
-      const poseIndex=mood?mood.poses[(currentSection?.section??0)%5]:currentSection?.pose??0;
-      route=`storyboard-${poseIndex}`;
-    }
-    // Reduced motion keeps the current framing while still showing captions.
-    if (reduced() && storyMode) route = poseRoute;
-    const targetTint = journey ? Math.min(1,(amount ?? 0)+visualLayers*.06*(1-journey.ending)) : reduced() ? 0 : storyboardTint(storyMode ? "storyboard" : snap.ui, structure?.dropped ? .04 : (currentSection?.energy ?? 0)+.1*(structure?.layers ?? 0));
-    if(reconstruct){colourMix=targetTint;lightZ=moonTarget;}
-    const committing=hitFrame.age>=0&&hitFrame.age<.6&&!!hitPlan?.section[hitFrame.index];
-    colourMix = storyMode ? (approach(colourMix,targetTint,dt,committing?.15:2)) : 0;
-    const tint = (journey && storyMode ? 1 : colourMix)*(mood?.palette ?? 1);
-    if(sectionLook){const colours=sectionLookColours[sectionLook.index];for(let i=0;i<2;i++)storyPalette[i].copy(colours.previous[i]).lerp(colours.current[i],sectionLook.paletteBlend);}
-    u.uAccent.value.copy(fixedPalette[0]).lerp(storyPalette[0], tint);
-    u.uAccent2.value.copy(fixedPalette[1]).lerp(storyPalette[1], tint);
-    const colourMoment=story?.colourMoments?.[sectionLook?.index??0]??0;
-    if(story?.albumArc&&sectionLook){const cap=colourMoment?.15:1;for(let i=0;i<2;i++){storyPalette[i].lerp(albumEntryColours[i],albumBoundary.opening*cap).lerp(albumExitColours[i],albumBoundary.closing*cap);albumMixColours[i].copy(storyPalette[i]);}storyPalette[0].lerp(albumMixColours[1],Math.max(0,-albumVars.warmth)*(colourMoment?.03:.2));storyPalette[1].lerp(albumMixColours[0],Math.max(0,albumVars.warmth)*(colourMoment?.03:.2));}
-    if(sectionLook){u.uAccent.value.copy(storyPalette[0]);u.uAccent2.value.copy(storyPalette[1]);for(let i=0;i<4;i++)particlePalette[i].copy(storyPalette[Math.floor(i/2)]);}
-    {const world=storyMode&&story?.world&&storyItem===snap.itemId?story.world:null;
-     if(world&&worldStory!==story){worldStory=story;spaceTarget.set(world[0]);worldAccent.set(world[1]);}else if(!world){worldStory=null;spaceTarget.copy(defaultSpace);}
-     if(world&&sectionLook)particlePalette[3].lerp(worldAccent,colourMoment?.1:.6);
-     const k=reconstruct||reduced()?1:Math.min(1,dt/1.2);u.uSpace.value.lerp(spaceTarget,k);}
-    if(mood&&!colourMoment) {
-      const nudge=story?.sections[directorFrame.section]?.surface?.[0]?0:chapterPaletteStep(story?.chapterStarts,snap.positionSec);
-      const firstWarm=storyPalette[0].r-storyPalette[0].b>storyPalette[1].r-storyPalette[1].b;
-      const warm=storyPalette[firstWarm?0:1];
-      u.uAccent.value.lerp(storyPalette[1],Math.max(0,nudge)).lerp(warm,mood.warmth);
-      u.uAccent2.value.lerp(storyPalette[0],Math.max(0,-nudge)).lerp(warm,mood.warmth);
-    }
-    updateCaption(snap,now);
-    // ---- pose (route camera move, ease-in-out)
-    const chapterStrength=mood ? (story?.chapterStarts?.length ? .65 : .45) : 0;
-    cameraStrength=approach(cameraStrength,Math.max(chapterStrength,structure?.strength ?? 0),dt,1.2);
-    cameraJourney=approach(cameraJourney,amount ?? 0,dt,mood?mood.shotSeconds/9:2);
-    cameraDrop=approach(cameraDrop,structure?.drop ?? 0,dt,2);
-    const scaleTarget=1+.15*visualDrop-.045*visualLayers;
-    markerScale=approach(markerScale,scaleTarget,dt,2);
-    markerAngle=approach(markerAngle,structure?.angle ?? 0,dt,2);
-    const cameraNow=storyMode&&snap.itemId?snap.positionSec*1000:now;
-    if(reconstruct&&storyMode&&phase==='paused'&&!reduced())snapPose(route);
-    if(snapStoryPose && !reduced()) { if(reconstruct)snapPose(route);else glideTo(route,cameraNow); snapStoryPose=false; }
-    if (route !== poseRoute) {
-      // A pose change on a section hit starts moving on the beat (ease-out),
-      // rather than waiting through an eleven-second ease-in.
-      poseEaseOut=storyMode&&hitFrame.age>=0&&hitFrame.age<.6&&hitFrame.amp>=MEDIUM_TIER;
-      glideTo(route, cameraNow);
-    }
-    if (poseStart >= 0) {
-      const t = (cameraNow - poseStart) / 1000 / poseSeconds;
-      mixPose(poseFrom, poseTo, poseEaseOut ? 1 - (1 - Math.min(1, Math.max(0, t))) ** 3 : easeInOut(t), pose);
-      if (t >= 1) poseStart = -1;
-    }
-
-    life+=dt;
-    // ---- integrated phases: speed changes never jump
-    const motion = (1 - 0.15 * env.inhale) * (0.72 + 0.28 * pose.calm) * (1 - (1 - hitMotion(hitFrame)) * directorPresence);
-    drift += dt * (1-.7*visualDrop) * params.driftSpeed * (env.hold ? 1 : gains.drift) * motion;
-    spin += dt * params.spinSpeed * motion;
-    twinkle += dt * (1.1 + (tempo.twinkleRate - 1.1) * c) * (journey?1+CAPS.sparkle*(1/3+2/3*(amount ?? 0))*c:1);
-    flow += dt * (env.hold ? 1 : gains.drift) * motion;
-    pulse += (dt * motion) / (REST_PULSE_SEC + (tempo.breathSec - REST_PULSE_SEC) * c);
-    disturb = approach(disturb, 0, dt, 0.6);
-    if (rippleAge >= 0 && !env.hold) {
-      rippleAge = snap.itemId?snap.positionSec-rippleOrigin:rippleAge+dt;
-      if (rippleAge > params.rippleSeconds * tempo.rippleScale) rippleAge = -1;
-    }
-    if(snap.itemId){seedPhase.x=seedTarget.x;seedPhase.y=seedTarget.y;seedPhase.z=seedTarget.z;}
-    else {seedPhase.x=approach(seedPhase.x,seedTarget.x,dt,1);seedPhase.y=approach(seedPhase.y,seedTarget.y,dt,1);seedPhase.z=approach(seedPhase.z,seedTarget.z,dt,1);}
-    // A selected recording owns every positional phase. Idle alone keeps
-    // ambient integration. Paused/buffering native position holds these.
-    if(snap.itemId&&!reduced()){
-      sampleMotionTimeline(motionTimeline,snap.positionSec,params,story?.bpm??bridge.getItemMeta()?.bpm??120,nativePhases);
-      spin=nativePhases.spin;drift=nativePhases.drift;twinkle=nativePhases.twinkle;
-      flow=nativePhases.flow;pulse=nativePhases.pulse;life=nativePhases.life;
-      orbit=(snap.durationSec?snap.positionSec/snap.durationSec:0)*params.ringTurnsPerItem*Math.PI*2;
-    }
-    if(flowEnabled&&lookEnabled){
-      flowAt(flowPlan,snap.positionSec,!isListeningSurface(snap.ui,snap.route),reduced(),flowFrame);
-      flow=flowFrame.clock;spin=flow*params.spinSpeed;drift=flow*params.driftSpeed;twinkle=flow*1.1;
-      orbit=(snap.durationSec?flow/snap.durationSec:0)*params.ringTurnsPerItem*Math.PI*2;
-      if(reduced()){pulse=0;life=0;}
-    }
-
-    // ---- uniforms
-    // The compositor also uses this pose for idle home, without a journey.
-    // Refresh it every frame so first paint and viewport changes use the
-    // responsive home radius rather than the scratch pose's default of 1.
-    poseFor('home',width/Math.max(1,height),homePose);
-    let framing=pose;
-    if(journey&&!reduced()) {
-      framing=journeyPose(homePose,cameraJourney,cameraDrop,journey.ending,musicalPose);
-      // Preserve the long journey reveal while allowing each section's
-      // selected view to steer it; a whisper barely moves the camera.
-      mixPose(framing,pose,.28*cameraStrength*(1-journey.ending)*c,shotPose);
-      framing=shotPose;
-    }
-    const nextCameraMode = !!journey && !reduced();
-    if (nextCameraMode !== cameraMode) {
-      cameraMode = nextCameraMode;
-      cameraFrom.cx = u.uCenter.value.x; cameraFrom.cy = u.uCenter.value.y;
-      cameraFrom.r = u.uRadius.value; cameraFrom.calm = u.uCalm.value;
-      cameraTransition = cameraNow;
-    }
-    if (cameraTransition >= 0) {
-      const elapsed = (cameraNow-cameraTransition)/500;
-      mixPose(cameraFrom,framing,easeInOut(elapsed),cameraBlend);
-      framing = cameraBlend;
-      if (elapsed >= 1) cameraTransition = -1;
-    }
-    if(fixedCamera)framing=homePose;
-    u.uCenter.value.set(framing.cx + (!fixedCamera && !reduced() && structure ? Math.sin(markerAngle*.7)*.07*(1-(journey?.ending ?? 0)) : 0), framing.cy);
-    u.uRadius.value = framing.r * (fixedCamera || reduced() || journey ? 1 : markerScale);
-    u.uJourney.value.set(amount ?? 0,peakBloom,amount===null?0:(1/3+2/3*amount)*c,journey?1:0);
-    u.uProgressionFlip.value=sectionLook?.flip??0;
-    u.uSectionLook.value.set(sectionLook&&!reduced()?sectionLook.phase:0,!reduced()?(arcFrame.active?arcFrame.stream:sectionLook?.stream??0):0,sectionLook?.glow??0,sectionLook?1:0);
-    if(sectionLook&&sectionLook.build>=0&&!reduced()){u.uSparkle.value*=1+.1*sectionLook.build;built.composite.uniforms.uExposure.value*=1-.1*sectionLook.build;}
-    u.uOrganic.value.set(sectionLook?.background??0,reduced()?0:snap.positionSec);
-    let lookRung=5;
-    if(arcFrame.active&&story){const i=sectionLook?.index??0,section=story.sections[i],previous=story.sections[Math.max(0,i-1)],q=i?(sectionLook?.blend??arcFrame.blend):1;lookRung=(previous.rung??1)*(1-q)+(section.rung??1)*q;}
-    u.uLook.value.set(lookEnabled?1:0,ringVariant,arcFrame.active?arcFrame.light:1,lookRung);
-    u.uFlowEnabled.value=flowEnabled&&lookEnabled?1:0;
-    u.uFlowRate.value=flowEnabled&&lookEnabled?flowFrame.rate:0;
-    u.uFlowOctaves.value=mobile||governor.quality<.5?3:5;
-    {
-      // Ember strength opens with the rung (authored tracks without an arc sit at rung 5) and
-      // is quieter on browse pages. Native time only, so seeks and pauses reconstruct it.
-      const eg=beatGrid(story?.bpm ?? bridge.getItemMeta()?.bpm, story?.beatStartAtSec ?? bridge.getItemMeta()?.beatStartAtSec, snap.positionSec);
-      const rungOpen=Math.max(0,Math.min(1,(lookRung-1)/4)),listening=isListeningSurface(snap.ui,snap.route)?1:.4;
-      emberAt(emberEnabled&&lookEnabled?emberPlan:null,snap.positionSec,eg.bar,eg.barIndex,(.45+.55*rungOpen)*listening,reduced(),emberFrame);
-      u.uEmber.value.set(emberFrame.amount,emberFrame.level,emberFrame.breath,emberFrame.warmth);
-      if(emberFrame.amount>0)emberColour(u.uLookRoles.value[2],emberPull,emberFrame.warmth,u.uEmberColour.value);
-      // Flares: burst slots and trip are pure functions of native time; reduced motion keeps the hot spots only.
-      const flaring=flaresEnabled&&lookEnabled&&!!flarePlan;
-      flaresAt(flaring?flarePlan:null,snap.positionSec,flareA,flareB);
-      for(let i=0;i<12;i++){u.uFlareA.value[i].fromArray(flareA,i*4);u.uFlareB.value[i].fromArray(flareB,i*4);}
-      u.uFlare.value.set(flaring&&!reduced()?1:0,flaring?tripAt(flarePlan,snap.positionSec):0,listening,flaring?1:0);
-    }
-    if(lookEnabled&&rolePlan){
-      const i=sectionLook?.index??0,blend=sectionLook?.blend??1;
-      sampleLookRoles(rolePlan,i,sectionLook?.paletteBlend??blend,u.uLookRoles.value,arcFrame.minor);
-    }
-    lookFraming(lookEnabled&&query.get('framing')!=='centre'?story:null,snap.positionSec,releaseSide,mobile,reduced(),lookCamera);
-    const authoredPose=!!story?.sections[sectionLookFrame.index]?.look||story?.arc?.source==='reviewed'||story?.arc?.source==='locators';
-    composition.persistent.preservePose=lookEnabled&&storyMode&&authoredPose;
-    composition.persistent.lookCamera=null;
-    if(lookEnabled&&storyMode&&!fixedCamera&&!authoredPose){
-      poseFor('storyboard-0',width/Math.max(1,height),lookBasePose);
-      lookTarget.radius=lookBasePose.r*lookCamera.scale;
-      lookTarget.x=lookBasePose.cx+lookCamera.x/.20*(width/Math.max(1,height))/3;lookTarget.y=lookBasePose.cy;
-      composition.persistent.lookCamera=lookTarget;
-    }
-    u.uMarker.value.set(anticipation,Math.max(bloom,peakBloom),visualLayers,visualDrop);
-    u.uInstruments.value.set(layer.bass,layer.drums,layer.pads,layer.lead);
-    u.uLayerTexture.value.set(layer.air,layer.brightness,reduced()?0:layerMix*c,0);
-    layerEnvelopes.events.forEach((event,i)=>u.uOnsets.value[i].set(event.age,event.strength*(reduced()?0:layerMix*c),event.seed,0));
-    if(story?.devices&&storyMode&&storyItem===snap.itemId){
-      if(shockStory!==story||shockLayers!==instrumentLayers){shockStory=story;shockLayers=instrumentLayers;shockPlan=prepareShocks(instrumentLayers,story.sections,story.moments??[],{scale:story.intensity??1});}
-      shockAt(shockPlan,snap.positionSec,reduced(),shockFrame);u.uShock.value.set(shockFrame.age,shockFrame.strength,0,0);
-    }else u.uShock.value.set(-1,0,0,0);
-    u.uCalm.value = pose.calm;
-    u.uMotion.value = pose.calm;
-    u.uLifeTime.value=life;
-    u.uParticleMode.value=storyMode?1:0;
-    const enteringBand=visualDrop>.99?0:structure?.band==='low'?1:structure?.band==='mid'?2:structure?.band==='high'?3:0;
-    if(reconstruct)u.uBandTint.value.x=enteringBand;
-    const tintStrength = smooth.scalar("bandStrength", enteringBand === u.uBandTint.value.x ? 1 : 0, dt, .18);
-    if (tintStrength < .03) u.uBandTint.value.x = enteringBand;
-    u.uBandTint.value.set(u.uBandTint.value.x, tintStrength * (enteringBand ? .65*shiftEnvelope*(1-visualDrop)*env.colour*(journey?Math.min(1,(amount ?? 0)*4):1) : 0),0,0);
-    sampleLife(lifeEnabled?lifePlan:null,snap.positionSec,reduced(),lifeFrame);
-    u.uSpin.value = spin+lifeFrame.spin;
-    u.uDrift.value = drift;
-    u.uTwinkle.value = twinkle;
-    u.uDisturb.value = disturb;
-    u.uRimGain.value = Math.min(1 + CAPS.rim - .12 * presence.pulse, gains.rim * (1 + 0.04 * env.inhale) + anticipation*.04);
-    u.uDensity.value = gains.density * (reduced()?1:sectionLook?.density??1);
-    u.uSparkle.value = params.sparkle * gains.sparkle;
-    u.uAtmoThick.value = params.atmoThickness * gains.atmosphere;
-    u.uEdge.value = gains.edge;
-    u.uColour.value = journey ? env.colour*colourMix : env.colour * (structure ? (.06*visualDrop+Math.min(1,.65+.09*visualLayers)*(1-visualDrop)) : 1);
-    u.uDim.value = env.dim;
-    u.uOrbit.value = orbit;
-    u.uFlow.value = flow;
-    u.uPulse.value = pulse % 1024;
-    u.uWave.value = 1 + CAPS.texture * Math.min(1, Math.max(0, breath*(1-layerMix)+layer.bass*layerMix)) * c;
-    u.uRipple.value.x = rippleAge;
-    u.uRipple.value.z = rippleAge >= 0 ? params.rippleStrength * rippleStrength * (journey?1/3+2/3*(amount ?? 0):1) : 0;
-    const grid = beatGrid(story?.bpm ?? bridge.getItemMeta()?.bpm, story?.beatStartAtSec ?? bridge.getItemMeta()?.beatStartAtSec, snap.positionSec);
-    const rhythmScore = macro ? bridge.getScoreWindow(Math.max(0, snap.positionSec - 1), snap.positionSec) : null;
-    const detectedOnset = layerEnvelopes.events.reduce((v, e) => Math.max(v, e.age >= 0 ? e.strength * Math.exp(-e.age / .16) : 0), 0);
-    const beatBpm = instrumentLayers?.beat.bpm ?? story?.bpm ?? bridge.getItemMeta()?.bpm;
-    const beatStart = instrumentLayers?.beat.startSec ?? story?.beatStartAtSec ?? bridge.getItemMeta()?.beatStartAtSec;
-    const accent = env.hold ? rhythm.accent : rhythm.step(rhythmScore, snap.positionSec, dt, phase === 'playing', beatBpm, beatStart, detectedOnset);
-    u.uBeat.value.set(grid.bar, grid.beat, reduced() ? 0 : presence.pulse, accent);
-    const bandLevel=(name:string,value:number)=>structure?.band===name?value+(1-value)*shiftEnvelope:structure?.left===name?value*(1-.85*shiftEnvelope):value;
-    u.uBands.value.set(bandLevel('low',low)*(1-layerMix)+layer.bass*layerMix, bandLevel('mid',mid), bandLevel('high',high), reduced() ? 0 : presence.orbits*(journey?1/3+2/3*(amount ?? 0):1));
-    if(mood) { u.uBands.value.w*=mood.orbit; u.uColour.value*=mood.palette; }
-    if(hit && (hit.kind==='turn' || hit.minor) && !reduced()) {
-      rippleAge=0;rippleOrigin=hit.at; rippleStrength=hit.strength*(hit.minor ? .25 : .45);
-      u.uRipple.value.x=0; u.uRipple.value.z=params.rippleStrength*rippleStrength*(journey?1/3+2/3*(amount ?? 0):1);
-      u.uRipple.value.y=Math.atan2(-pose.cy,-pose.cx)-1.1;
-    }
-    // Ripple brightness only spends what is left of the +15% rim cap.
-    u.uRippleLight.value = Math.min(1, rippleBudget(u.uRimGain.value) / 0.12);
-    u.uSeedPhase.value.set(seedPhase.x, seedPhase.y, seedPhase.z);
-    // Sun upper right, slightly behind: a terminator crosses the visible limb
-    // and the side nearest the content stays dark.
-    const la = (lookEnabled?releaseAzimuth:Math.atan2(0.68, 0.5))+lifeFrame.angle*.35;
-    if (!reduced()) lightZ = approach(lightZ, moonTarget, dt, 2);
-    eclipseAt(eclipseEnabled&&lookEnabled?eclipsePlan:null,snap.positionSec,reduced(),eclipseFrame);
-    u.uEclipse.value.set(eclipseFrame.amount,eclipseFrame.bead);
-    // Eclipse swings the key light behind the globe (z → -.93) along the same azimuth.
-    const z0=lookEnabled?releaseLight:lightZ,ez=eclipseFrame.amount*eclipseFrame.amount*(3-2*eclipseFrame.amount);
-    const movingZ=Math.cos(Math.acos(Math.max(-1,Math.min(1,z0)))+lifeFrame.angle);
-    const zBase=movingZ+(-.93-movingZ)*ez;
-    const z=query.get('opener')==='1'&&story?.title.trim().toLowerCase()==='outhere'?openerLight(snap.positionSec,zBase):zBase,xy = Math.sqrt(Math.max(0,1 - z * z));
-    u.uLightDir.value.set(Math.cos(la) * xy, Math.sin(la) * xy, z);
-    // ~8 px of depth at the near layer, ~2 px on the planet
-    parallax.x = approach(parallax.x, parallax.tx, dt, 0.9);
-    parallax.y = approach(parallax.y, parallax.ty, dt, 0.9);
-    const unit = 2 / Math.max(1, height);
-    u.uParallax.value.set(-parallax.x * 6 * unit * pose.calm, parallax.y * 6 * unit * pose.calm);
-    built.composite.uniforms.uTime.value = snap.itemId?snap.positionSec:built.composite.uniforms.uTime.value+dt;
-
-    if(directing||(import.meta.env.DEV&&(soloAt>=0||soloCharacter))) {
-      applyDirector(directorFrame,u,CAPS,directorPresence,governor.quality,reduced(),gestureBudget,params.sparkle,composition.director);
-      let gestureDucking=0;
-      for(let i=1;i<8;i++)gestureDucking=Math.max(gestureDucking,directorFrame.channels[i]);
-      for(const onset of u.uOnsets.value)onset.y*=1-.65*gestureDucking;
-      if(mobile&&!storyMode)u.uTexture.value.z=0;
-      built.composite.uniforms.uGrain.value=Math.min(.05,params.grain*(.85+.3*directorFrame.texture[4])*(mood?.grain??1));
-    } else {u.uTexture.value.set(0,0,0,0);u.uGesture.value.set(0,0,0,0);u.uWeather.value.set(0,0,0,0);
-      const d=composition.director;d.radius=d.sparkleFactor=d.colourFactor=1;d.rimAdd=d.colourFloor=d.gather=d.bloom=0;d.rimCap=CAPS.rim;d.sparkleCap=CAPS.sparkle;
-    }
-
-    const surfaceSoloActive=import.meta.env.DEV&&surfaceSoloKind>0&&now-surfaceSoloAt<12000;
-    const stillPreview=import.meta.env.DEV?query.get('surface-preview'):null;
-    if(surfaceSoloActive)previewSurface(surfaceSoloKind,(now-surfaceSoloAt)/1000,directorFrame);
-    else if(stillPreview&&stillPreview!=='particles')previewSurface(stillPreview==='earth'?3:stillPreview==='amber'?2:1,6,directorFrame);
-    const inscriptionActive=inscriptions.frame(snap,probeMode==='earth+inscription'?0:dt,governor.quality,storyMode,reduced()||!inscriptionsEnabled);
-    const textAge=u.uInscription.value.x,textEnd=u.uInscription.value.y+u.uInscription.value.z+2.5;
-    const textEdge=Math.max(0,Math.min(1,textAge/.6,(textEnd-textAge)/.6));
-    composition.transients.textCalm=inscriptionActive?textEdge*textEdge*(3-2*textEdge)*u.uInscriptionFade.value:0;
-    composition.persistent.authoredPalette=sectionLook?storyPalette:null;
-    // Home keeps its menu framing while the full music-driven effects run.
-    composition.persistent.fixedCamera=fixedCamera||(snap.route==='home'&&snap.ui!=='storyboard');
-    composition.persistent.cx=homePose.cx;composition.persistent.cy=homePose.cy;composition.persistent.radius=homePose.r;
-    if(!env.hold||reduced()) {
-      const f=directorFrame.surface;
-      const kind=f[0];let world;
-      if(directorPlan)for(const w of directorPlan.worlds)if(w.section===f[5]&&w.kind===kind){world=w;break;}
-      // A forming inscription admits no new entrance. Planned chapter delays
-      // are clock-pure; this guard also protects manually requested words.
-      const assembling=inscriptionActive&&inscriptions.assembling;
-      const entering=world?snap.positionSec<=world.at+1.6:surfaceSoloActive&&(now-surfaceSoloAt)<3600;
-      if(assembling&&entering){surfaceWaiting=true;surfaceResumeAt=-1;}
-      else if(surfaceWaiting&&!assembling){surfaceWaiting=false;surfaceResumeAt=surfaceClock;}
-      const allowed=surfaceEnabled&&!surfaceWaiting;
-      const resumed=surfaceResumeAt<0?1:Math.max(0,Math.min(1,(surfaceClock-surfaceResumeAt)/1.5));
-      const late=reduced()||surfaceFadeAt<0?1:Math.max(0,Math.min(1,(surfaceClock-surfaceFadeAt)/1.5));
-      const browse=storyMode?1:.4;
-      const presence=(phase==='playing'||phase==='paused'||reduced()||surfaceSoloActive||!!stillPreview)?1:0;
-      let amount=allowed?f[1]*late*resumed*browse*presence:0;
-      if(kind===3) {
-        if(surfaceSoloActive||stillPreview==='earth')built.ensureEarth();
-        amount*=governor.quality<.25?0:reduced()?(u.uEarthReady.value>0?1:0):earthGate.sample(f[5],world?.start??Infinity,snap.positionSec,u.uEarthReady.value>0,surfaceClock);
-      }
-      const paused=phase==='paused'?0:1;
-      // World light spends the same .35 continuous gain ceiling as base glow.
-      // Optional extra entrance light is a proposal and defaults off.
-      const extra=import.meta.env.DEV&&query.get('surface-budget')==='1'&&!reduced()?f[2]*paused:0;
-      surfaceFlourish=reduced()?0:approach(surfaceFlourish,!allowed?0:f[2]*paused,dt,.18);
-      u.uFaceGlow.value.y=Math.max(u.uFaceGlow.value.y,surfaceFlourish*(.2+extra*.3));
-      u.uSurfaceMood.value.set(kind===2?amount:0,kind===3?amount:0,kind===1?amount*complementAvailable:0,browse*presence);
-      u.uSurfaceShape.value.set(surfaceMask,reduced()?1:f[3],(!mobile&&governor.quality>=.5&&fullEarth?f[4]:0),literalEarth?1:0);
-      if(fullEarth&&!mobile&&governor.quality>=.5&&query.get('earth-reveal')==='simultaneous')u.uSurfaceShape.value.z=f[1];
-      if(surfaceExit>0){const everyday=u.uSurfaceMood.value.w;surfaceExit=Math.max(0,surfaceExit-dt);u.uSurfaceMood.value.copy(surfaceExitMood).multiplyScalar(surfaceExit/.8);u.uSurfaceMood.value.w=everyday;u.uSurfaceShape.value.copy(surfaceExitShape);}
-    }
-    const signatureAmount=reduced()?0:signatureFrame.amount*directorPresence*(inscriptionActive&&inscriptions.assembling?.35:1);
-    u.uStorm.value.set(signatureAmount,signatureFrame.spread,signatureFrame.direction,signatureFrame.age);
-    if(reduced())u.uStorm.value.x=0;
-    // Flares is the peak signature when on: the same dust cohort can't also be the storm.
-    if(flaresEnabled&&lookEnabled&&flarePlan)u.uStorm.value.x=0;
-    u.uStormTempo.value=story?.bpm&&story.bpm>0?story.bpm:120;
-    u.uParticleDirection.value=story?.albumArc?.rising?-1:1;
-    u.uParticleRain.value.set(particleRainFrame.amount,particleRainFrame.wind,particleRainFrame.age,particleRainFrame.leaving);
-    u.uRainClock.value=particleRainFrame.clock+(story?.albumArc?(story.sections.at(-1)!.end*story.albumArc.range[0]/(story.albumArc.range[1]-story.albumArc.range[0])):0);
-    u.uRainMusic.value=particleRainFrame.music*(.4+.6*features.energy)*(1+.15*Math.max(0,sectionLookFrame.build));
-    u.uSolar.value.set(solarFrame.amount,solarFrame.wind,mobile?0:solarFrame.rays,solarFrame.clock);
-    u.uSolarLight.value=solarFrame.light;
-
-    // Filter the complete continuous output, including transitions between
-    // journey/browse branches and data that arrives after playback starts.
-    for (const key of ["uRadius", "uCalm", "uMotion", "uParticleMode", "uRimGain", "uDensity", "uSparkle", "uAtmoThick", "uEdge", "uColour", "uDim", "uWave", "uRippleLight"] as const)
-      u[key].value = smooth.scalar(key, u[key].value, dt, key === "uRadius" ? .22 : .35);
-    for (const key of ["uCenter", "uJourney", "uMarker", "uInstruments", "uLayerTexture", "uBands", "uAccent", "uAccent2"] as const)
-      smooth.vector(key, u[key].value, dt, key === "uCenter" ? .22 : .4);
-    // Section texture already has its native-clock locator envelope. Applying
-    // another low-pass filter would delay its 70% commit. Filter gestures before the
-    // deliberate section strike, which keeps its original attack timing.
-    for(const key of ["uGesture","uWeather"] as const)
-      smooth.vector(key,u[key].value,dt,.18);
-    if(arcFrame.active){composition.director.gather=u.uGesture.value.w;composition.director.bloom=Math.max(u.uWeather.value.x,u.uJourney.value.y);}
-    // Reserve the fast accent's rim budget after smoothing and director output.
-    // It must not be delayed by the continuous-channel low-pass filter.
-    applyHit(dt);
-    if(signatureFrame.direction<0)built.composite.uniforms.uExposure.value*=1-.05*u.uStorm.value.x;
-    for (let i=0;i<particlePalette.length;i++) {
-      u.uParticlePalette.value[i].copy(particlePalette[i]);
-      smooth.vector(`palette-${i}`,u.uParticlePalette.value[i],dt,1.2);
-    }
-
-    stats.colour = env.colour;
-    stats.coupling = c;
-    stats.breath = breath;
-    stats.scored = !!macro;
-    stats.arc = arc;
-    stats.rim = gains.rim;
-    stats.ripple = rippleAge;
-    reconstruct=false;
-    return (
-      phase === "playing" ||
-      soloActive || signatureSoloActive || surfaceSoloActive || surfaceExit>0 ||
-      poseStart >= 0 ||
-      (rippleAge >= 0 && !env.hold) ||
-      disturb > 0.01 ||
-      Math.abs(lightZ - moonTarget) > 0.002 ||
-      Math.abs(parallax.x - parallax.tx) + Math.abs(parallax.y - parallax.ty) > 0.004 ||
-      env.settling(phase) ||
-      seekBoost > 0
-      || handoff.active
-    );
-  }
-
-  const stats: StageStats = {
+  context.stats={
     fps: 0,
     frameMs: 0,
     gpuMs: null,
     particles: 0,
     quality: 1,
-    dpr,
+    dpr:context.dpr,
     tier: "idle",
     colour: 0,
     coupling: 0,
@@ -1258,406 +522,154 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
   // Publish the moon's screen disc for the focus-mode orbit playhead (CSS px).
   // Written only when it moves by more than half a pixel.
-  let moonX=-1,moonY=-1,moonR=-1;
-  const rootStyle=document.documentElement.style;
-  function commitControls(dt:number){
-    const scoreFace=import.meta.env.DEV&&(watchWeather||weatherLab)?sampleFaces(savedFaces,bridge.getSnapshot().positionSec,reduced()):null;
-    const enabled=import.meta.env.DEV && query.has('face') && query.get('face')!=='off';
-    u.uFaceEnabled.value=enabled?1:0;
-    u.uFaceNoise.value=import.meta.env.DEV&&query.get('noise')==='1'?1:0;
-    u.uCurlEnabled.value=import.meta.env.DEV&&query.get('curl')==='1'?1:0;
-    if(enabled){
-      u.uFace.value.set(faceId(query.get('face')),faceId(query.get('face-b')??query.get('face')),Math.max(0,Math.min(1,Number(query.get('face-mix')??0))),Math.max(0,Math.min(1,Number(query.get('strength')??.7))));
-      u.uFaceMod.value.set(Number(query.get('fold'))||0,Math.max(0,Math.min(1,Number(query.get('warp')??.3))),0,Math.max(0,Math.min(1,Number(query.get('glow')??.3))));
-      u.uFaceParams.value.set(Math.max(.3,Math.min(5,Number(query.get('scale')??2))),Math.max(0,Math.min(2,Number(query.get('speed')??1))),Math.max(0,Math.min(1,Number(query.get('depth')??.5))),Math.max(0,Math.min(1,Number(query.get('intensity')??.5))));
-      u.uFaceClock.value=reduced()?0:u.uFlow.value;
-    }
-    if(scoreFace&&!query.has('face')){
-      u.uFaceEnabled.value=1;u.uFace.value.set(scoreFace.a,scoreFace.b,reduced()?1:scoreFace.mix,scoreFace.strength);
-      u.uFaceMod.value.set(scoreFace.fold,.3,scoreFace.lead===1?.35:-.35,.3);u.uFaceParams.value.set(2,1,.5,.5);u.uFaceClock.value=reduced()?0:bridge.getSnapshot().positionSec*.12;
-    }
-    if(story?.albumArc){const arc=story.albumArc;u.uFace.value.w+=(arc.entry[4]-u.uFace.value.w)*albumBoundary.opening;u.uFace.value.w+=(arc.exit[4]-u.uFace.value.w)*albumBoundary.closing;u.uFaceMod.value.w=Math.min(1,u.uFaceMod.value.w+.06*albumVars.wetness);}
-    const p=composition.phases;
-    p.spin=u.uSpin.value;p.drift=u.uDrift.value;p.twinkle=u.uTwinkle.value;p.flow=u.uFlow.value;p.pulse=u.uPulse.value;p.life=u.uLifeTime.value;p.orbit=u.uOrbit.value;
-    composition.lifeFloor=lifeEnabled&&!reduced();
-    composeControls(u,renderU,composition,controlsDraft.copy);
-    if(weatherLab&&!document.body.classList.contains('watching')&&!fixedCamera){renderU.uCenter.value.set(mobile?0:.45,mobile?.4:.06);renderU.uRadius.value=mobile?Math.min(.65,renderU.uAspect.value*.72):.65;}
-    if(weatherLab&&!bridge.getSnapshot().itemId)renderU.uLook.value.set(1,1,1,3);
-    stageHandoff.apply(dt);
-    if(weatherDrive){
-      const snap=bridge.getSnapshot(),f=motionTimeline?.hasAnalysis?sampleNativeFeatures(motionTimeline,snap.positionSec,nativeFeatures):bridge.getFeatures();
-      const weatherMusic={time:snap.positionSec,playing:snap.phase==='playing',energy:f.energy,low:f.low,mid:f.mid,high:f.high,build:sectionLookFrame.build,breakdown:!!story?.sections[sectionLookFrame.index]?.break,marker:renderU.uMarker.value.y>.1?1:0,beat:renderU.uBeat.value.w};
-      renderU.uWeatherMix.value=0;
-      if(watchWeather){
-        const sample=sampleWeatherTimeline(savedWeather,snap.positionSec,reduced());
-        // Analytic streaks and lens effects are workbench-only. Migrated song
-        // rain is a separate particle state, never a full-screen overlay.
-        if(!weatherLab){sample.from={...sample.from,rain:'off'};sample.to={...sample.to,rain:'off'};}
-        if(story?.albumArc){const arc=story.albumArc;let mist=Math.max(sample.to.mist,albumVars.haze*.3);mist+=(arc.entry[1]-mist)*albumBoundary.opening;mist+=(arc.exit[1]-mist)*albumBoundary.closing;sample.from={...sample.from,mist};sample.to={...sample.to,mist};}
-        weatherSecond.uLightDir.value.copy(renderU.uLightDir.value);weatherSecond.uEclipse.value.copy(renderU.uEclipse.value);
-        weatherDrive.configure(reduced()?sample.to:sample.from);weatherDrive.frame(renderU,dt,reduced(),mobile,weatherMusic);
-        weatherLightA.copy(renderU.uLightDir.value);weatherEclipseA.copy(renderU.uEclipse.value);
-        weatherDrive.configure(sample.to);weatherDrive.frame(weatherSecond,0,reduced(),mobile,weatherMusic);
-        if(!story?.progressionLooks){
-        const growth=lateLineFrame((story?.sections??[]).map(s=>{const w=savedWeather.findLast(w=>w.at<=s.start);return {at:s.start,on:!!w?.value&&w.value.lines!=='off'};}),snap.positionSec,story?.sections.at(-1)?.end??snap.durationSec??0);
-        for(const layer of [renderU.uOutflow.value,renderU.uOutflowB.value]){
-          layer[0].y=growth.density;layer[1].y*=growth.speed;layer[1].z*=growth.speed;
-          layer[2].y=growth.reach;
-          layer[3].set(layer[3].x,1,growth.gain,0);
-        }
-        }
-        const blend=reduced()?1:sample.mix;renderU.uWeatherMix.value=blend;
-        renderU.uLightDir.value.copy(weatherLightA).lerp(weatherSecond.uLightDir.value,blend).normalize();renderU.uEclipse.value.copy(weatherEclipseA).lerp(weatherSecond.uEclipse.value,blend);
-      }else weatherDrive.frame(renderU,dt,reduced(),mobile,weatherMusic);
-    }
-  }
+  context.moonX=-1;
+  context.moonY=-1;
+  context.moonR=-1;
+  context.rootStyle=document.documentElement.style;
+
   const {applyDevices,applyAlbumLight}=createVuDirector({
-    renderU,bridge,reduced:()=>reduced(),
-    get devicePlan(){return devicePlan;},
-    get deviceFrame(){return deviceFrame;},
-    get story(){return story;},
-    get albumVars(){return albumVars;},
-    get evolutionPlan(){return evolutionPlan;},
-    get evolutionFrame(){return evolutionFrame;},
-    get sectionLookColours(){return sectionLookColours;},
-    get albumEntryColours(){return albumEntryColours;},
-    get albumExitColours(){return albumExitColours;},
-    get albumBoundary(){return albumBoundary;},
-    get evolutionExit(){return evolutionExit;},
+    renderU:context.renderU,bridge:context.bridge,reduced:()=>context.reduced(),
+    get devicePlan(){return context.devicePlan;},
+    get deviceFrame(){return context.deviceFrame;},
+    get story(){return context.story;},
+    get albumVars(){return context.albumVars;},
+    get evolutionPlan(){return context.evolutionPlan;},
+    get evolutionFrame(){return context.evolutionFrame;},
+    get sectionLookColours(){return context.sectionLookColours;},
+    get albumEntryColours(){return context.albumEntryColours;},
+    get albumExitColours(){return context.albumExitColours;},
+    get albumBoundary(){return context.albumBoundary;},
+    get evolutionExit(){return context.evolutionExit;},
     get beautyMix(){return beautyMix;},
-    get beautyColours(){return beautyColours;},
+    get beautyColours(){return context.beautyColours;},
     get beautyTemp(){return beautyTemp;},
     get deviceCameraFrom(){return deviceCameraFrom;},
     get deviceCameraTo(){return deviceCameraTo;},
     get particleStateFrame(){return particleStateFrame;},
-    get seekLookSection(){return seekLookSection;},
-    get sectionLookFrame(){return sectionLookFrame;},
-    get modulationPlan(){return modulationPlan;},
-    get modulationBus(){return modulationBus;},
-    get nativeFeatures(){return nativeFeatures;},
+    get seekLookSection(){return context.seekLookSection;},
+    get sectionLookFrame(){return context.sectionLookFrame;},
+    get modulationPlan(){return context.modulationPlan;},
+    get modulationBus(){return context.modulationBus;},
+    get nativeFeatures(){return context.nativeFeatures;},
     get albumRoleTemp(){return albumRoleTemp;},
     get albumEntryPose(){return albumEntryPose;},
     get albumExitPose(){return albumExitPose;},
   });
-  function publishMoon() {
-    const u=renderU;
-    const w=u.uViewport.value.x,h=u.uViewport.value.y;
-    const x=((u.uCenter.value.x+u.uParallax.value.x*.25)/u.uAspect.value+1)*w/2,y=(1-u.uCenter.value.y-u.uParallax.value.y*.25)*h/2,r=u.uRadius.value*h/2;
-    if(Math.abs(x-moonX)+Math.abs(y-moonY)+Math.abs(r-moonR)<.5)return;
-    moonX=x;moonY=y;moonR=r;
-    rootStyle.setProperty('--moon-x',`${x.toFixed(1)}px`);rootStyle.setProperty('--moon-y',`${y.toFixed(1)}px`);rootStyle.setProperty('--moon-r',`${r.toFixed(1)}px`);
-    rootStyle.setProperty('--orbit-scale',String(lookEnabled?LOOK_RINGS.playhead:1.18));
-    rootStyle.setProperty('--orbit-squash',String(lookEnabled?LOOK_RINGS.squash:1));
-    rootStyle.setProperty('--orbit-tilt',`${lookEnabled?-LOOK_RINGS.tilt:0}rad`);
-  }
-  const applyCamera=cameraDrive.step;
+  context.applyDevices=applyDevices;
+  context.applyAlbumLight=applyAlbumLight;
 
-  let cameraProbeOnly=false;
-  function draw(dt=0) {
-    built.setBloom(!mobile && !reduced());
-    if(import.meta.env.DEV && probeMode!==null) {
-      const m=probeMode;
-      u.uCenter.value.set(0,0);u.uRadius.value=.72;u.uSpin.value=.4;
-      u.uFlow.value=2;u.uTwinkle.value=2;u.uLifeTime.value=2;
-      u.uFaceGlow.value.set(m==='base'?0:.7,0);
-      u.uSurfaceMood.value.set(m==='amber'?1:0,m.startsWith('earth')?1:0,m.startsWith('complement')?1:0,m==='base'?0:1);
-      u.uWeather.value.x=m==='earth+hit'?1:0;
-      u.uMarker.value.y=m==='earth+hit'?1:0;
-      u.uStorm.value.set(m==='storm+glow'?1:0,1,0,4);
-      if(m==='seam'){u.uMarker.value.z=1.37;u.uWave.value=1;}
-      u.uSurfaceShape.value.set(m.includes('seed')?0:m.includes('band')?1:2,1,mobile||m==='earth-points'?0:1,m==='earth-literal'?1:0);
-      if(m==='earth+hit'){u.uRimGain.value=1.65;u.uSparkle.value=params.sparkle*1.95;}
-      if(m==='earth+inscription'){u.uInscription.value.x=1;u.uInscription.value.w=Math.max(1,u.uInscription.value.w);}
-    }
-    commitControls(dt);applyDevices();applyAlbumLight();
-    const snap=bridge.getSnapshot();
-    const moment=story?.colourMoments?.[sectionLookFrame.index]??0;renderU.uColourMoment.value=moment;
-    themeAt(story?.albumArc?story.themes:undefined,story?.sections??emptyThemeSections,snap.positionSec,themeFrame);
-    renderU.uTheme.value.set(themeFrame.id,reduced()?0:themeFrame.amount*(.6+.4*(story?.intensity??1)),reduced()?0:snap.positionSec,story?.intensity??1);
-    if(themeFrame.id&&themeFrame.amount){const signature=THEME_SIGNATURES[themeFrame.id-1],colours=themeColours[themeFrame.id-1],amount=signature.mix*themeFrame.amount*(.6+.4*(story?.intensity??1));renderU.uAccent.value.lerp(colours[0],amount);renderU.uAccent2.value.lerp(colours[1],amount);for(let i=0;i<4;i++)renderU.uParticlePalette.value[i].lerp(colours[Math.floor(i/2)],amount);renderU.uColourMoment.value=1;}
-    // Any cloud wash (technique 1) swells and fades within twelve seconds of its section starting.
-    {const s=bridge.getSnapshot(),index=story?storyboardAt(story,s.positionSec).section:0,start=story?story.sections[index]?.start??0:0,age=s.positionSec-start,peak=!!story&&(sectionRoles[index]===1||story.sections[index]?.act==='peak'),swell=reduced()||!peak?0:Math.min(1,Math.max(0,age/4))*(1-Math.min(1,Math.max(0,(age-8)/4)));renderU.uCloudGain.value=swell*swell*(3-2*swell);} // only peaks get a sky swell: rare, never a mist
-    if(surfacePreview){const r=surfacePreview;renderU.uSynth.value.set(r[0],r[1],r[5],1);renderU.uSynthParams.value.set(r[2],r[3],r[4],0);renderU.uPrivateStage.value=1;renderU.uAtmosphere.value.set(5,.3,0,performance.now()/1000);}
+  context.applyCamera=cameraDrive.step;
 
-    if(import.meta.env.DEV&&atmospherePreview!==null){renderU.uPrivateStage.value=1;renderU.uAtmosphere.value.x=atmospherePreview;}
-    renderU.uRainDropSize.value=1;
-    if(import.meta.env.DEV&&backdropPreview){renderU.uBackdrop.value.set(backdropPreview.amount,backdropPreview.wind,backdropPreview.snow?1:0,reduced()?1:0);renderU.uRainDropSize.value=backdropPreview.size;renderU.uRainLab.value[0].x=0;renderU.uRainLabB.value[0].x=0;}
-    {const s=bridge.getSnapshot(),target=renderU.uBackdrop.value.x,next=approach(backdropRain,target,dt,3),continuous=s.itemId===rainItem&&s.positionSec>=rainAt&&s.positionSec-rainAt<.5;backdropRain=story?.albumArc?.rising&&continuous?Math.max(backdropRain,next):next;renderU.uBackdrop.value.x=backdropRain;rainAt=s.positionSec;rainItem=s.itemId;}
-    {const snap=bridge.getSnapshot(),i=story?storyboardAt(story,snap.positionSec).section:0,section=story?.sections[i],role=sectionRoles[i]??0,quiet=!!section?.break;
-      modulationAt(modulationPlan,snap.positionSec,role,0,modulationBus,reduced()||quiet);
-      const depth=reduced()?0:quiet?.12:role===1?.8:.4,speed=quiet?.12:role===1?1.4:.45;
-      if(snap.phase==='playing'&&!reduced())livingClock+=dt*speed;
-      renderU.uLiving.value.set(reduced()?0:1,livingClock,role===1?1:0,depth);
-      renderU.uLivingPulse.value.set(modulationBus.kick,modulationBus.bass,modulationBus.hats,modulationBus.pads);renderU.uLivingDetail.value.set(modulationBus.lead,hitFrame.age,hitFrame.amp,modulationBus.energy);
-    }
-    if(!story?.albumArc && !(import.meta.env.DEV&&(surfacePreview||atmospherePreview!==null||backdropPreview||particlePreview))){
-      applyCalmStage(renderU);
-      modulationAt(modulationPlan,snap.positionSec,0,0,modulationBus,reduced());
-      renderU.uModulation.value.set(modulationBus.kick*.2,modulationBus.bass*.2,modulationBus.pads*.2,modulationBus.hats*.2);
-    }
-    applyCamera(dt);
-    if(story?.particleCues&&!mobile)built.setQuality(Math.min(governor.quality,.24));
-    if(cameraProbeOnly)built.update(dt);else built.render(dt);
-    if(import.meta.env.DEV&&document.getElementById('locator-timing')){
-      const native=bridge.getSnapshot();
-      const section=story?.sections[sectionLookFrame.index];
-      document.dispatchEvent(new CustomEvent('stage:locator-frame',{detail:{itemId:native.itemId,time:native.positionSec,at:section?.start??0,modulation:modulationBus,blend:sectionLookFrame.blend,stable:!handoff.active,weatherBlend:renderU.uWeatherMix.value,arcBlend:arcFrame.blend,reduced:reduced()}}));
-    }
-    stageHandoff.markRendered(bridge.getSnapshot().positionSec);
-    if(journal&&screenshots){
-      journalDelta=dt;journal.record();
-      const shot=screenshots[screenshotIndex];
-      if(shot.width!==canvas!.width||shot.height!==canvas!.height){shot.width=canvas!.width;shot.height=canvas!.height;}
-      shot.getContext('2d')!.drawImage(canvas!,0,0);
-      if(capturePending){
-        const blob=new Blob([JSON.stringify({journal:captureJournal,itemId:captureItem,markedAt:captureNativeTime,afterAt:bridge.getSnapshot().positionSec,afterItemId:bridge.getSnapshot().itemId,screenshots:{before:captureBefore,after:shot.toDataURL('image/png')}})],{type:'application/json'});
-        const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=`jump-${Date.now()}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);capturePending=false;
-      }
-      screenshotIndex=1-screenshotIndex;
-    }
-    publishMoon();
-    stats.gpuMs=built.gpuMs();
-    stats.particles=Math.round((built.counts.surface+built.counts.dust+built.counts.ring)*built.drawQuality());
-    if(import.meta.env.DEV) {
-      const u=renderU;
-      host!.dataset.fps=stats.fps.toFixed(1);
-      host!.dataset.gpuMs=stats.gpuMs?.toFixed(2)||"unavailable";
-      host!.dataset.quality=String(governor.quality);
-      host!.dataset.drawQuality=String(built.drawQuality());
-      host!.dataset.qualityFade=u.uQualityFade.value.toArray().map(n=>n.toFixed(3)).join(",");
-      host!.dataset.colourFront=u.uColourFront.value.toFixed(3);
-      host!.dataset.cullDensity=u.uCullDensity.value.toFixed(3);
-      host!.dataset.dpr=String(dpr);
-      host!.dataset.particles=String(stats.particles);
-      host!.dataset.pose=poseRoute;
-      host!.dataset.palette=u.uAccent.value.getHexString()+","+u.uAccent2.value.getHexString();
-      host!.dataset.journey=u.uJourney.value.x.toFixed(3);
-      host!.dataset.colour=u.uColour.value.toFixed(3);
-      host!.dataset.radius=renderU.uRadius.value.toFixed(3);
-      host!.dataset.density=u.uDensity.value.toFixed(3);
-      host!.dataset.marker=u.uMarker.value.toArray().map(n=>n.toFixed(3)).join(",");
-      host!.dataset.storyItem=storyItem??'';
-      host!.dataset.cueCount=String(story?.markers?.length??0);
-      host!.dataset.arcRung=arcFrame.active?String(arcFrame.rung):'off';
-      host!.dataset.renderedTime=stageHandoff.renderedTime.toFixed(6);
-      host!.dataset.requestedTime=bridge.getSnapshot().positionSec.toFixed(6);
-      host!.dataset.sampledSection=String(sectionLookFrame.index);
-      host!.dataset.handoff=`${handoff.active?1:0},${handoff.holdOld?1:0},${handoff.alpha.toFixed(3)}`;
-      host!.dataset.pausedHold=String(env.hold);
-      host!.dataset.sectionLook=u.uSectionLook.value.toArray().map(n=>n.toFixed(3)).join(',');
-      host!.dataset.buildProgress=(sectionLooks?sectionLookFrame.build:-1).toFixed(3);
-      host!.dataset.organic=u.uOrganic.value.toArray().map(n=>n.toFixed(3)).join(',');
-      host!.dataset.inscriptionRect=u.uInscriptionRect.value.toArray().map(n=>n.toFixed(1)).join(',');
-      host!.dataset.inscription=u.uInscription.value.toArray().map(n=>n.toFixed(2)).join(',');
-      host!.dataset.hitStrike=hitFrame.strike.toFixed(3);
-      host!.dataset.gesture=u.uGesture.value.toArray().map(n=>n.toFixed(3)).join(',');
-      host!.dataset.exposure=built.composite.uniforms.uExposure.value.toFixed(3);
-      host!.dataset.mood=activeMood() ? moodOverride ?? story?.mood ?? "dusk" : "none";
-      host!.dataset.instrumentSource=instrumentLayers?.source ?? 'score';
-      host!.dataset.instruments=u.uInstruments.value.toArray().map(n=>n.toFixed(3)).join(',');
-      host!.dataset.layerMix=u.uLayerTexture.value.z.toFixed(3);
-      host!.dataset.rim=u.uRimGain.value.toFixed(4);
-      host!.dataset.atmosphere=u.uAtmoThick.value.toFixed(4);
-      host!.dataset.peak=u.uJourney.value.y.toFixed(4);
-      host!.dataset.beatSource=instrumentLayers ? 'layers' : (bridge.getScoreWindow(0,0)?.onsets ? 'onsets' : story?.bpm ? 'metadata' : 'score');
-      host!.dataset.rhythm=u.uBeat.value.toArray().map(n=>n.toFixed(3)).join(',');
-      host!.dataset.onsets=u.uOnsets.value.map(e=>e.toArray().map(n=>n.toFixed(3)).join(',')).join(';');
-      host!.dataset.face=renderU.uFace.value.toArray().map(n=>n.toFixed(2)).join(',')+'|'+renderU.uFaceEnabled.value;host!.dataset.device=renderU.uDevice.value.toArray().map(n=>n.toFixed(2)).join(',');host!.dataset.shock=renderU.uShock.value.toArray().slice(0,2).map(n=>n.toFixed(2)).join(',');
-      host!.dataset.bands=u.uBands.value.toArray().map(n=>n.toFixed(3)).join(",");
-    }
-    frames++;
-    host!.dataset.frames = String(frames);
-    stats.frames = frames;
-  }
+  context.cameraProbeOnly=false;
 
   /** Still frame: idle state, current route pose, no coupling. */
-  let stillGeneration=0;
-  function renderNow() {
-    const generation=++stillGeneration;
-    if (destroyed || contextLost) return;
-    if (frozen() && frames > 0) return;
-    if (reduced()) {
-      parallax.x = parallax.y = parallax.tx = parallax.ty = 0;
-      env.rest();
-      breath = arc = high = low = 0;
-      rippleAge = -1;
-      if (!isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)) snapPose(bridge.getSnapshot().route);
-      step(performance.now(), 0);
-      stats.tier = "still";
-      if(handoff.active){
-        // Reduced motion uses two stills: an exact zero-contribution sample,
-        // then the reconstructed static state. No animation loop is started.
-        handoff.request();handoff.step(.25);draw();
-        requestAnimationFrame(()=>{if(generation===stillGeneration&&!destroyed&&!contextLost){handoff.step(.25);draw();options.onFrame?.(stats);}});
-        return;
-      }
-    }
-    draw();
-    options.onFrame?.(stats);
-  }
-
-  function loop(now: number) {
-    frame = 0;
-    if(manualContinuity)return;
-    if (destroyed || document.hidden || contextLost || !inView) {
-      previous = 0;
-      return;
-    }
-    if (frozen() || reduced()) {
-      stats.tier = frozen() ? "frozen" : "still";
-      previous = 0;
-      return;
-    }
-    // Clamp dt after tab restore.
-    const dt = previous ? Math.min((now - previous) / 1000, 0.1) : 0;
-    previous = now;
-    const isActive = step(now, dt);
-    // Active: at most 60 fps (no 120 Hz burn on ProMotion; the UI shares the
-    // GPU). Idle: 20 fps. Frames that skip rendering teach the governor the
-    // browser's real frame cadence.
-    // Idle carries ambient motion now: 30 fps on desktop keeps it fluid.
-    const due = now - lastRender >= (isActive ? 1000 / 60 : mobile ? 1000 / 20 : 1000 / 30) - 2;
-    if (dt > 0) governor.observeCadence(dt * 1000);
-    if (due) {
-      const frameMs = lastRender ? now - lastRender : 16.7;
-      lastRender = now;
-      if (isActive && bridge.getSnapshot().phase === "playing") {
-        const previousQuality=governor.quality;
-        if(fixedQuality===null)governor.sample(frameMs, Math.min(frameMs / 1000, 0.25), built.gpuMs());
-        if(governor.quality!==previousQuality)journal?.event(JUMP_EVENTS.quality);
-        built.setQuality(governor.quality);
-      }
-      if (bridge.getSnapshot().phase !== "playing") {
-        const next = story?.particleCues&&!mobile?Math.min(baseDpr,.65):governor.dpr(baseDpr);
-        if (next !== dpr) { dpr = next; built.setSize(width, height, dpr); }
-      }
-      msEma = msEma ? msEma + (frameMs - msEma) * 0.08 : frameMs;
-      fpsEma = 1000 / Math.max(1, msEma);
-      stats.fps = fpsEma;
-      stats.frameMs = msEma;
-      stats.quality = governor.quality;
-      stats.dpr = dpr;
-      stats.tier = isActive ? "active" : "idle";
-      draw(frameMs/1000);
-      options.onFrame?.(stats);
-    }
-    frame = requestAnimationFrame(loop);
-  }
-
-  function schedule() {
-    if(manualContinuity)return;
-    if (!frame && !document.hidden && !destroyed && !contextLost && inView && !frozen() && !reduced()) {
-      previous = 0;
-      lastRender = 0;
-      frame = requestAnimationFrame(loop);
-    }
-  }
+  context.stillGeneration=0;
 
   let reducedSectionKey='';
   const captionTimer=window.setInterval(()=>{
-    if(reduced() && !document.hidden && !frozen()) {
-      const snap=bridge.getSnapshot();updateCaption(snap,performance.now());
-      const key=story&&isListeningSurface(snap.ui,snap.route)?`${storyItem}:${storyboardAt(story,snap.positionSec).section}`:'';
-      if(key!==reducedSectionKey){reducedSectionKey=key;if(key)renderNow();}
+    if(context.reduced() && !document.hidden && !context.frozen()) {
+      const snap=context.bridge.getSnapshot();context.updateCaption(snap,performance.now());
+      const key=context.story&&isListeningSurface(snap.ui,snap.route)?`${context.storyItem}:${storyboardAt(context.story,snap.positionSec).section}`:'';
+      if(key!==reducedSectionKey){reducedSectionKey=key;if(key)context.renderNow();}
     }
   },500);
 
   // ---- bridge events
   const unsubscribe = [
-    bridge.subscribe("phase", () => {journal?.event(JUMP_EVENTS.phase);if(options.contained)handoff.cut();else requestHandoff();if(reduced())renderNow();schedule();}),
-    bridge.subscribe("seek", (s) => {
+    context.bridge.subscribe("phase", () => {context.journal?.event(JUMP_EVENTS.phase);if(context.options.contained)context.handoff.cut();else context.requestHandoff();if(context.reduced())context.renderNow();context.schedule();}),
+    context.bridge.subscribe("seek", (s) => {
       cameraRig.seek();
-      journal?.event(JUMP_EVENTS.seek);
-      if(options.contained||story?.albumArc)handoff.cut();else requestHandoff();
-      reconstruct=true;
-      seekLookSection=story?storyboardAt(story,s.positionSec).section:-1;
-      cameraTransition=-1;
-      inscriptions.seek(s.positionSec);
-      presence.seek();
-      rhythm.reset(s.positionSec);
-      directorSuppressedAt=s.positionSec;surfaceWaiting=false;surfaceResumeAt=-1;
-      layerEnvelopes.seek(s.positionSec);
-      markerHit=null; peakEventAt=-1; snapStoryPose=true;
-      if(story?.peakAt!==undefined && s.positionSec>=story.peakAt)peakFired=true;
-      suppressUntil=story?markerState(story,s.positionSec).next?.at ?? -1:-1;
-      rippleAge = -1;
-      seekBoost = 1.3;
-      disturb = 0;
-      lastPos = s.positionSec;
-      if (reduced() && !frozen()) {updateCaption(s,performance.now());renderNow();}
-      schedule();
+      context.journal?.event(JUMP_EVENTS.seek);
+      if(context.options.contained||context.story?.albumArc)context.handoff.cut();else context.requestHandoff();
+      context.reconstruct=true;
+      context.seekLookSection=context.story?storyboardAt(context.story,s.positionSec).section:-1;
+      context.cameraTransition=-1;
+      context.inscriptions.seek(s.positionSec);
+      context.presence.seek();
+      context.rhythm.reset(s.positionSec);
+      context.directorSuppressedAt=s.positionSec;context.surfaceWaiting=false;context.surfaceResumeAt=-1;
+      context.layerEnvelopes.seek(s.positionSec);
+      context.markerHit=null; context.peakEventAt=-1; context.snapStoryPose=true;
+      if(context.story?.peakAt!==undefined && s.positionSec>=context.story.peakAt)context.peakFired=true;
+      context.suppressUntil=context.story?markerState(context.story,s.positionSec).next?.at ?? -1:-1;
+      context.rippleAge = -1;
+      context.seekBoost = 1.3;
+      context.disturb = 0;
+      context.lastPos = s.positionSec;
+      if (context.reduced() && !context.frozen()) {context.updateCaption(s,performance.now());context.renderNow();}
+      context.schedule();
     }),
-    bridge.subscribe("itemchange", (s) => {
-      journal?.event(JUMP_EVENTS.item);
-      requestHandoff();motionTimeline=null;savedWeather=[];savedFaces=[];storyRequest++;
-      surfaceExitMood.copy(u.uSurfaceMood.value);surfaceExitShape.copy(u.uSurfaceShape.value);surfaceExit=.8;surfaceWaiting=false;surfaceResumeAt=-1;
-      inscriptions.cancel();
-      presence.reset();
-      rhythm.reset(s.positionSec);
-      layerEnvelopes.seek(s.positionSec);
-      instrumentLayers=null;
-      tempo = tempoProfile(bridge.getItemMeta()?.bpm);
-      u.uRipple.value.w = params.rippleSeconds * tempo.rippleScale;
-      applySeed(s.itemId);
-      macroFor = null;
-      markerHit=null; snapStoryPose=true; peakFired=false;peakEventAt=-1;
-      lastPos = s.positionSec;
-      rippleAge = -1;
-      if (isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)) void loadStory(s.itemId);
-      schedule();
+    context.bridge.subscribe("itemchange", (s) => {
+      context.journal?.event(JUMP_EVENTS.item);
+      context.requestHandoff();context.motionTimeline=null;context.savedWeather=[];context.savedFaces=[];context.storyRequest++;
+      context.surfaceExitMood.copy(context.u.uSurfaceMood.value);context.surfaceExitShape.copy(context.u.uSurfaceShape.value);context.surfaceExit=.8;context.surfaceWaiting=false;context.surfaceResumeAt=-1;
+      context.inscriptions.cancel();
+      context.presence.reset();
+      context.rhythm.reset(s.positionSec);
+      context.layerEnvelopes.seek(s.positionSec);
+      context.instrumentLayers=null;
+      context.tempo = tempoProfile(context.bridge.getItemMeta()?.bpm);
+      context.u.uRipple.value.w = context.params.rippleSeconds * context.tempo.rippleScale;
+      context.applySeed(s.itemId);
+      context.macroFor = null;
+      context.markerHit=null; context.snapStoryPose=true; context.peakFired=false;context.peakEventAt=-1;
+      context.lastPos = s.positionSec;
+      context.rippleAge = -1;
+      if (isListeningSurface(context.bridge.getSnapshot().ui,context.bridge.getSnapshot().route)) void context.loadStory(s.itemId);
+      context.schedule();
     }),
-    bridge.subscribe("ui", () => {
-      requestHandoff();reconstruct=true;
-      if (isListeningSurface(bridge.getSnapshot().ui,bridge.getSnapshot().route)) void loadStory(bridge.getSnapshot().itemId,false,bridge.getSnapshot().ui==='storyboard');
-      else { caption.classList.remove("is-visible"); captionKey=""; }
-      if (reduced()) {reconstruct=true;updateCaption(bridge.getSnapshot(),performance.now());renderNow();}
-      schedule();
+    context.bridge.subscribe("ui", () => {
+      context.requestHandoff();context.reconstruct=true;
+      if (isListeningSurface(context.bridge.getSnapshot().ui,context.bridge.getSnapshot().route)) void context.loadStory(context.bridge.getSnapshot().itemId,false,context.bridge.getSnapshot().ui==='storyboard');
+      else { context.caption.classList.remove("is-visible"); context.captionKey=""; }
+      if (context.reduced()) {context.reconstruct=true;context.updateCaption(context.bridge.getSnapshot(),performance.now());context.renderNow();}
+      context.schedule();
     }),
-    bridge.subscribe("route", (s) => {
+    context.bridge.subscribe("route", (s) => {
       // Paused animation: never move the scene; apply the pose on resume.
-      if (frozen()) return;
-      if (reduced()) { if (!isListeningSurface(s.ui,s.route)) snapPose(s.route); }
-      else glideTo(s.route, presentationClock());
-      if (reduced()) {reconstruct=true;renderNow();}
-      schedule();
+      if (context.frozen()) return;
+      if (context.reduced()) { if (!isListeningSurface(s.ui,s.route)) context.snapPose(s.route); }
+      else context.glideTo(s.route, context.presentationClock());
+      if (context.reduced()) {context.reconstruct=true;context.renderNow();}
+      context.schedule();
     }),
-    bridge.subscribe("motionprefs", (s) => {
-      requestHandoff();
+    context.bridge.subscribe("motionprefs", (s) => {
+      context.requestHandoff();
       controls();
       if (s.userPausedAnimation) {
-        cancelAnimationFrame(frame);
-        frame = 0;
-        previous = 0;
-        stats.tier = "frozen";
-      } else if (poseStart >= 0) {
-        glideTo(s.route, presentationClock());
+        cancelAnimationFrame(context.frame);
+        context.frame = 0;
+        context.previous = 0;
+        context.stats.tier = "frozen";
+      } else if (context.poseStart >= 0) {
+        context.glideTo(s.route, context.presentationClock());
       }
-      if (!s.userPausedAnimation && !s.reducedMotion && s.route !== poseRoute)
-        glideTo(s.route, presentationClock());
-      if (s.reducedMotion && !s.userPausedAnimation) renderNow();
-      schedule();
+      if (!s.userPausedAnimation && !s.reducedMotion && s.route !== context.poseRoute)
+        context.glideTo(s.route, context.presentationClock());
+      if (s.reducedMotion && !s.userPausedAnimation) context.renderNow();
+      context.schedule();
     }),
-    bridge.subscribe("exclusions", () => {
-      updateExclusions();
-      if (reduced() && !frozen()) renderNow();
+    context.bridge.subscribe("exclusions", () => {
+      context.updateExclusions();
+      if (context.reduced() && !context.frozen()) context.renderNow();
     }),
   ];
 
-  const refreshMusicData=async () => {await loadStory(bridge.getSnapshot().itemId,true);};
+  const refreshMusicData=async () => {await context.loadStory(context.bridge.getSnapshot().itemId,true);};
   const onMusicData=(event:Event) => {
     const id=(event as CustomEvent<{id:string}>).detail?.id;
-    if(id) {storyCache.delete(id);layerCache.delete(id);}
-    if(id===bridge.getSnapshot().itemId)void refreshMusicData();
+    if(id) {context.storyCache.delete(id);context.layerCache.delete(id);}
+    if(id===context.bridge.getSnapshot().itemId)void refreshMusicData();
   };
   if(import.meta.env.DEV)addEventListener('stage:musicdata',onMusicData);
   const onShowTitle=()=>{
-    if(inscriptionsEnabled&&bridge.getSnapshot().ui==='storyboard')void inscriptions.showTitle().then(()=>schedule());
+    if(context.inscriptionsEnabled&&context.bridge.getSnapshot().ui==='storyboard')void context.inscriptions.showTitle().then(()=>context.schedule());
   };
   document.addEventListener('stage:inscribe-title',onShowTitle);
 
   // Footer/menu toggle labels (the bridge owns the persisted preference).
   const controls = () => {
-    const s = bridge.getSnapshot();
+    const s = context.bridge.getSnapshot();
     document.querySelectorAll<HTMLButtonElement>(".motion-toggle").forEach((button) => {
       button.setAttribute("aria-pressed", String(s.userPausedAnimation));
       const label = button.querySelector(".motion-label");
@@ -1673,7 +685,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   };
   const onToggle = (event: Event) => {
     if (!(event.target as Element).closest?.(".motion-toggle")) return;
-    if (bridge.getSnapshot().reducedMotion) return;
+    if (context.bridge.getSnapshot().reducedMotion) return;
     try {
       const next = localStorage.getItem("scene-paused") !== "true";
       localStorage.setItem("scene-paused", String(next));
@@ -1686,221 +698,96 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
   const onVisibility = () => {
     if (document.hidden) {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      previous = 0;
+      cancelAnimationFrame(context.frame);
+      context.frame = 0;
+      context.previous = 0;
     } else {
-      governor.reset();
-      schedule();
+      context.governor.reset();
+      context.schedule();
     }
   };
   document.addEventListener("visibilitychange", onVisibility);
   addEventListener("resize", resize);
   const onLost = (event: Event) => {
-    journal?.event(JUMP_EVENTS.context);
+    context.journal?.event(JUMP_EVENTS.context);
     event.preventDefault();
-    contextLost = true;
-    built.releaseEarth();
-    host.classList.remove("is-ready");
-    cancelAnimationFrame(frame);
-    frame = 0;
+    context.contextLost = true;
+    context.built.releaseEarth();
+    context.host.classList.remove("is-ready");
+    cancelAnimationFrame(context.frame);
+    context.frame = 0;
   };
   const onRestored = () => {
-    contextLost = false;
-    if(directorPlan?.worlds.some(w=>w.kind===3)){earthGate.reset(directorFrame.surface[5]);built.ensureEarth(()=>{if(reduced())renderNow();else schedule();});}
+    context.contextLost = false;
+    if(context.directorPlan?.worlds.some(w=>w.kind===3)){context.earthGate.reset(context.directorFrame.surface[5]);context.built.ensureEarth(()=>{if(context.reduced())context.renderNow();else context.schedule();});}
     resize();
-    if (frozen()) draw();
-    host.classList.add("is-ready");
-    schedule();
+    if (context.frozen()) context.draw();
+    context.host.classList.add("is-ready");
+    context.schedule();
   };
   const observer = new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
-    if (inView) schedule();
-    else { cancelAnimationFrame(frame); frame = 0; previous = 0; }
+    context.inView = entry.isIntersecting;
+    if (context.inView) context.schedule();
+    else { cancelAnimationFrame(context.frame); context.frame = 0; context.previous = 0; }
   });
-  observer.observe(host);
-  const sizeObserver=options.contained?new ResizeObserver(resize):null;sizeObserver?.observe(host);
-  canvas.addEventListener("webglcontextlost", onLost);
-  canvas.addEventListener("webglcontextrestored", onRestored);
+  observer.observe(context.host);
+  const sizeObserver=context.options.contained?new ResizeObserver(resize):null;sizeObserver?.observe(context.host);
+  context.canvas.addEventListener("webglcontextlost", onLost);
+  context.canvas.addEventListener("webglcontextrestored", onRestored);
 
   // ---- first frame: warm shaders, render, then swap the poster
-  width = weatherPhone?390:Math.max(1, options.contained?host.clientWidth:innerWidth);
-  height = Math.max(1, options.contained?host.clientHeight:innerHeight);
-  built.setSize(width, height, dpr);
-  snapPose(bridge.getSnapshot().route);
-  updateExclusions();
-  built.setQuality(governor.quality);
+  context.width = context.weatherPhone?390:Math.max(1, context.options.contained?context.host.clientWidth:innerWidth);
+  context.height = Math.max(1, context.options.contained?context.host.clientHeight:innerHeight);
+  context.built.setSize(context.width, context.height, context.dpr);
+  context.snapPose(context.bridge.getSnapshot().route);
+  context.updateExclusions();
+  context.built.setQuality(context.governor.quality);
   try {
-    await built.compile();
+    await context.built.compile();
   } catch {}
-  step(performance.now(), 0);
-  if (reduced()) renderNow();
-  else draw();
+  context.step(performance.now(), 0);
+  if (context.reduced()) context.renderNow();
+  else context.draw();
   requestAnimationFrame(() => {
-    host.classList.add("is-ready");
-    host.dataset.renderer = "webgl";
-    host.dataset.variant = variant;
+    context.host.classList.add("is-ready");
+    context.host.dataset.renderer = "webgl";
+    context.host.dataset.variant = context.variant;
     (window as unknown as { __stageReady?: boolean }).__stageReady = true;
   });
-  schedule();
+  context.schedule();
 
-  const devControls=devModule?(await devModule).createDevControls({
-    get story(){return story;},
-    get requestHandoff(){return requestHandoff;},
-    get bridge(){return bridge;},
-    get particlePreview(){return particlePreview;},set particlePreview(value){particlePreview=value;},
-    get reduced(){return reduced;},
-    get renderNow(){return renderNow;},
-    get schedule(){return schedule;},
-    get watchWeather(){return watchWeather;},set watchWeather(value){watchWeather=value;},
-    get lifeEnabled(){return lifeEnabled;},set lifeEnabled(value){lifeEnabled=value;},
-    get query(){return query;},
-    get lookEnabled(){return lookEnabled;},set lookEnabled(value){lookEnabled=value;},
-    get host(){return host;},
-    get moonX(){return moonX;},set moonX(value){moonX=value;},
-    get reconstruct(){return reconstruct;},set reconstruct(value){reconstruct=value;},
-    get renderU(){return renderU;},
-    get built(){return built;},
-    get manualContinuity(){return manualContinuity;},set manualContinuity(value){manualContinuity=value;},
-    get frame(){return frame;},set frame(value){frame=value;},
-    get manualNow(){return manualNow;},set manualNow(value){manualNow=value;},
-    get step(){return step;},
-    get cameraProbeOnly(){return cameraProbeOnly;},set cameraProbeOnly(value){cameraProbeOnly=value;},
-    get draw(){return draw;},
-    get journal(){return journal;},
-    get u(){return u;},
-    get commitControls(){return commitControls;},
-    get hitFrame(){return hitFrame;},
-    get startSurfaceExit(){return startSurfaceExit;},
-    get surfaceFadeAt(){return surfaceFadeAt;},set surfaceFadeAt(value){surfaceFadeAt=value;},
-    get surfaceClock(){return surfaceClock;},
-    get directorEnabled(){return directorEnabled;},set directorEnabled(value){directorEnabled=value;},
-    get signatureSolo(){return signatureSolo;},set signatureSolo(value){signatureSolo=value;},
-    get signatureSoloAt(){return signatureSoloAt;},set signatureSoloAt(value){signatureSoloAt=value;},
-    get soloKind(){return soloKind;},set soloKind(value){soloKind=value;},
-    get soloAt(){return soloAt;},set soloAt(value){soloAt=value;},
-    get soloCharacter(){return soloCharacter;},set soloCharacter(value){soloCharacter=value;},
-    get smooth(){return smooth;},
-    get soloHitPlan(){return soloHitPlan;},set soloHitPlan(value){soloHitPlan=value;},
-    get soloHitAt(){return soloHitAt;},set soloHitAt(value){soloHitAt=value;},
-    get atmospherePreview(){return atmospherePreview;},set atmospherePreview(value){atmospherePreview=value;},
-    get backdropPreview(){return backdropPreview;},set backdropPreview(value){backdropPreview=value;},
-    get surfacePreview(){return surfacePreview;},set surfacePreview(value){surfacePreview=value;},
-    get probeMode(){return probeMode;},set probeMode(value){probeMode=value;},
-    get inscriptions(){return inscriptions;},
-    get surfaceSoloKind(){return surfaceSoloKind;},set surfaceSoloKind(value){surfaceSoloKind=value;},
-    get surfaceMask(){return surfaceMask;},set surfaceMask(value){surfaceMask=value;},
-    get literalEarth(){return literalEarth;},set literalEarth(value){literalEarth=value;},
-    get surfaceSoloAt(){return surfaceSoloAt;},set surfaceSoloAt(value){surfaceSoloAt=value;},
-    get ringVariant(){return ringVariant;},
-    get rolePlan(){return rolePlan;},
-    get debugReaders(){return debugReaders;},
-    get fixedCamera(){return fixedCamera;},
-    get tempo(){return tempo;},
-    get breath(){return breath;},
-    get high(){return high;},
-    get env(){return env;},
-    get params(){return params;},
-    get renderer(){return renderer;},
-  }):{};
+  context.manualNow=0;context.startSurfaceExit=startSurfaceExit;context.debugReaders=debugReaders;context.renderer=renderer;
+  const devControls=devModule?(await devModule).createDevControls(context):{};
 
-  return {
-    previewWeather(settings){if(weatherDrive){weatherDrive.configure(settings);if(reduced())renderNow();else schedule();}},
-    previewParticles:()=>{},
-    playWeatherLooks:()=>{},
-    weatherBeat(){weatherDrive?.tap();if(reduced())renderNow();else schedule();},
-    previewLife:()=>{},
-    previewFaces:()=>{},
-    reviewLook:()=>{throw Error('Development-only look comparison');},
-    continuityReference:()=>{throw Error('Development-only camera compensation');},
-    continuityVertex(source){built.probeVertex(source);},
+  return createRuntimeController(context,{
     jumpCapture,
-    probePass:async()=>null,
-    continuityFrame:()=>{throw Error('Development-only probe');},
-    inscribe: (text,options)=>inscriptionsEnabled?inscriptions.test(text,options):Promise.resolve(),
-    setDirector:()=>{},
-    directorInfo:()=>({plan:directorPlan,frame:directorFrame,preview:import.meta.env.DEV?(soloCharacter??(soloAt>=0&&performance.now()-soloAt<(previewSeconds(soloKind)+.7)*1000?GESTURES[soloKind]??null:null)):null}),
-    soloDirector(gesture,character=null) {requestHandoff();soloKind=gesture;soloAt=performance.now();soloCharacter=character;signatureSolo=null;schedule();},
-    soloSignature:()=>{},
-    signatureInfo:()=>{
-      const preview=signatureSolo!==null&&signatureSolo!=='none'&&performance.now()-signatureSoloAt<12000;
-      return {kind:preview?signatureSolo!:signatureSolo==='none'?'none':signaturePlan?.kind??'none',preview,amount:u.uStorm.value.x,at:signaturePlan?.at??null};
-    },
-    soloHit:()=>{},
-    hitInfo:()=>({plan:hitPlan,frame:hitFrame}),
-    journeyInfo() {
-      if(!story || storyItem!==bridge.getSnapshot().itemId)return null;
-      const position=bridge.getSnapshot().positionSec,state=journeyAt(story,position);
-      if(!state)return null;
-      return {value:markerState(story,position).dropped?Math.min(.06,state.amount):state.amount,peakAt:story.peakAt??null,ending:state.ending};
-    },
-    markerInfo() {
-      if(!story || storyItem!==bridge.getSnapshot().itemId) return null;
-      const pos=bridge.getSnapshot().positionSec;
-      const next=markerState(story,pos).next;
-      return {next,countdown:next?Math.max(0,next.at-pos):0};
-    },
-    setMood(value) {
-      moodOverride=value;
-      if(!reduced()&&(story?.mood||storyItem?.startsWith('mix:')))glideTo(poseRoute,presentationClock());
-      if(reduced()&&!frozen())renderNow();
-      schedule();
-    },
-    setVariant(v) {
-      variant = v;
-      params = { ...VARIANTS[v].params };
-      applyParams();
-      host.dataset.variant = v;
-      renderNow();
-      schedule();
-    },
-    setParam(key, value) {
-      const phaseChange=key==='driftSpeed'||key==='spinSpeed'||key==='ringTurnsPerItem'||key==='rippleSeconds';
-      if(phaseChange)requestHandoff();
-      params[key] = value;
-      if(phaseChange)prepareMotion();
-      applyParams();
-      if (reduced() && !frozen()) renderNow();
-    },
-    params: () => params,
+    applyParams,
     refreshMusicData,
-    setAtmosphereTechnique:()=>{},
-    previewBackdrop:()=>{},
-    setSurfaceRecipe:()=>{},
-    setSeed(seed) {
-      requestHandoff();
-      seedOverride = seed;
-      applySeed(bridge.getSnapshot().itemId);
-      schedule();
-    },
-    renderNow,
-    surfaceProbe:()=>{},
-    soloSurface:()=>{},
-    inspect:undefined,
-    destroy() {
-      captureButton?.remove();removeEventListener('keydown',onMarkJump);
-      ownersOverlay?.remove();arcStrip?.remove();if(ownersTimer)clearInterval(ownersTimer);
-      destroyed = true;
-      storyRequest++;
-      if(import.meta.env.DEV)removeEventListener('stage:musicdata',onMusicData);
-      document.removeEventListener('stage:inscribe-title',onShowTitle);
-      inscriptions.destroy();
-      caption.remove();
-      clearInterval(captionTimer);
-      observer.disconnect();sizeObserver?.disconnect();
-      cancelAnimationFrame(frame);
-      unsubscribe.forEach((off) => off());
-      document.removeEventListener("click", onToggle, true);
-      document.removeEventListener("astro:page-load", controls);
-      document.removeEventListener("visibilitychange", onVisibility);
-      removeEventListener("resize", resize);
-      removeEventListener("pointerdown",onDragStart);removeEventListener("pointerup",onDragEnd);removeEventListener("pointercancel",onDragEnd);document.documentElement.removeEventListener("pointerleave",onPointerLeave);removeEventListener("blur",onPointerLeave);removeEventListener("pointermove", onPointer);removeEventListener("pointerdown", onFirstTap);removeEventListener("deviceorientation", onTilt);
-      canvas.removeEventListener("webglcontextlost", onLost);
-      canvas.removeEventListener("webglcontextrestored", onRestored);
-      built.dispose();
-      renderer.dispose();
-      active = null;
-    },
-    ...devControls,
-  };
+    get seedOverride(){return seedOverride;},set seedOverride(value){seedOverride=value;},
+    captureButton,
+    onMarkJump,
+    ownersOverlay,
+    ownersTimer,
+    onMusicData,
+    onShowTitle,
+    captionTimer,
+    observer,
+    sizeObserver,
+    unsubscribe,
+    onToggle,
+    controls,
+    onVisibility,
+    resize,
+    onDragStart,
+    onDragEnd,
+    onPointerLeave,
+    onPointer,
+    onFirstTap,
+    onTilt,
+    onLost,
+    onRestored,
+    renderer,
+    devControls,
+    get active(){return active;},set active(value){active=value;},
+  });
 }

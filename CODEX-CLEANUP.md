@@ -1,6 +1,6 @@
-# Plan 50 — cleanup progress
+# Plan 50 — cleanup implementation and verification
 
-Started 30 November 2026 after plan 51 (`05e1232`). This report is a work log; unfinished parts below are not claimed complete. No push or deployment.
+Started 30 November 2026 after plan 51 (`05e1232`). The latest checkpoint at the end supersedes earlier size and pending-implementation notes. Cleanup implementation is complete with the scope exceptions and validation limits recorded below. No push or deployment.
 
 ## Baseline
 
@@ -162,3 +162,20 @@ Renderer/bootstrap and other shared/scene chunks remain additional dependencies.
 The runtime chunk target is met. The source file is still 123,436 bytes; the remaining frame orchestration and session loading need further decomposition to meet the 40 KB source cap. The complete before/after clip matrix and device GPU budgets remain unverified. Plan 50 is still in progress; plans 52–55 have not been implemented here.
 
 Validation: 402 portable tests passed, zero skips; Astro check has zero errors/warnings. Browser QA exercised the live surface scale control and Watch the album → Outhere → Kohnut Charm with no captured console errors. Saved `artifacts/plan50/dev-controls-after.jpg` and `vu-after-runtime-split.jpg`. Listening notes were not edited. No push or deploy.
+
+
+## Final runtime source checkpoint — 30 November
+
+The remaining responsibilities now live in `story-session.ts` (loading/preparation/captions), `frame-signals.ts` (native-time sampling), `frame-visuals.ts` (uniform contributions), `frame-render.ts` (composition/rendering), `frame-scheduler.ts` (RAF, stills, resize) and `runtime-controller.ts` (public controls and teardown). Public types are in `runtime-types.ts`. `RuntimeContext` owns the shared session state; initialization remains in dependency order before the first frame. Extracted functions use that same mutable state rather than copying primitive snapshots. Development jump diagnostics moved behind a DEV-only dynamic import.
+
+`runtime.ts` is 39,719 bytes, down from 123,436 at the previous checkpoint. Every stage TypeScript source is below 40,000 bytes; the production build now enforces this alongside the authored runtime chunk ceiling. Latest production runtime is 148,901 bytes raw / 51,358 gzip (Python), plus unchanged Three.js 532,494 / 130,110. The session-state access costs more bundle bytes than the intermediate extraction, but remains well below the 500 KB target. No production `stage/dev/` module appears in the bundle ownership report.
+
+`scripts/audit-stage-frame-equivalence.mjs` compares 14 executable frame/story/scheduler bodies with commit `d0a59dc`. It normalizes state-owner prefixes and object shorthand, then reinserts the extracted visual phase at its original call position. All statements, operators, literal values and order match. Hashes and the normalization limits are in `docs/history/plan50-frame-equivalence.json`. This verifies the transferred equations, not renderer output, performance or session initialization by itself.
+
+Browser checks used the actual existing pages, with an isolated reference checkout at `d0a59dc` and the same current catalogue/fixture inputs and local library. Captures are in `artifacts/plan50/frame-split-contact-sheet.png` and its `*-before/after-frame-split.png` source images: home, music browse, ordinary Shangai To Phuket playback, Cloud Again's peak locator, and Outhere focus at 390 × 844. Watch the album, pause, seek to 60s, Next to Kohnut Charm, Previous to Outhere and Back to list were exercised. No captured current-page console errors. Ordinary audio had zero device/face channels and no Visuals control. Listening-note fields and save/status controls were never edited or activated.
+
+The comparison is sampled visual evidence, not pixel-identical certification: native times and phase-smoothing histories differ between tabs. The source-body audit is the deterministic complement. The full requested clip matrix was not recorded retrospectively for every earlier cleanup part. AUTNOTE #6's page displayed its chapter tracklist and an external listening link, with no local playback control in the current catalogue; a live mix chapter handover was therefore not claimed. Existing mix regression tests pass. No Linux CI, real-phone or GPU budget certification is claimed.
+
+Scope decisions retained: active NEXT/plans stay at Brian's requested root paths; linked calibration labs remain because their dependencies are live; no remote refs changed under the no-push instruction. Business GC remains unexecuted after the prior approval rejection. These are documented exceptions, not blockers to Vũ integration. Plans 52–55 remain separate work; isolated windows have now delivered bounded particle-core and album-UI commits for review/integration.
+
+Validation after extraction: 402 portable tests pass, zero skips; Astro check zero errors/warnings, 47 existing hints; production build and all PWA/site/private-note gates pass. The 40 KB source gate and 14-body equivalence audit pass. Nothing pushed or deployed.
