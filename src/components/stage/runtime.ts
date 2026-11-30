@@ -1,3 +1,4 @@
+import {SoftChoice} from './soft-choice.ts';
 import {boundedFraming} from './framing.ts';
 import {CameraRig,type CameraTarget,type CameraContext} from './camera.ts';
 import {THEME_SIGNATURES,themeAt} from './themes.ts';
@@ -200,6 +201,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const renderU=built.uniforms;
   const cameraRig=new CameraRig(renderU.uCenter.value.x,renderU.uCenter.value.y,Math.min(renderU.uRadius.value,.62*Math.min(1,innerWidth/innerHeight)));
   const cameraTarget:CameraTarget={x:0,y:0,r:1,focus:0},cameraContext:CameraContext={item:null,section:'',critical:false,reduced:false,interactive:false,aspect:1};
+  const surfaceChoice=new SoftChoice(),atmosphereChoice=new SoftChoice(),heldSynth=renderU.uSynth.value.clone(),heldSynthParams=renderU.uSynthParams.value.clone();let heldAtmosphere=0;
   let rimPlan:import("three").Color[][]=[];const rimHSL={h:0,s:0,l:0},previousRimHSL={h:0,s:0,l:0};
   const springPose:Pose={cx:0,cy:0,r:1,calm:1};
   const weatherSecond={...renderU,uOutflow:renderU.uOutflowB,uRainLab:renderU.uRainLabB,uMistLab:renderU.uMistLabB,uLightDir:{value:renderU.uLightDir.value.clone()},uEclipse:{value:renderU.uEclipse.value.clone()}};
@@ -1466,6 +1468,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(import.meta.env.DEV&&atmospherePreview!==null){renderU.uPrivateStage.value=1;renderU.uAtmosphere.value.x=atmospherePreview;}
     renderU.uRainDropSize.value=1;
     if(import.meta.env.DEV&&backdropPreview){renderU.uBackdrop.value.set(backdropPreview.amount,backdropPreview.wind,backdropPreview.snow?1:0,reduced()?1:0);renderU.uRainDropSize.value=backdropPreview.size;renderU.uRainLab.value[0].x=0;renderU.uRainLabB.value[0].x=0;}
+    if(!reduced()){
+      const synth=renderU.uSynth.value,params=renderU.uSynthParams.value,key=`${synth.x}:${synth.y}`;surfaceChoice.step(key,dt);
+      if(surfaceChoice.key===key){heldSynth.copy(synth);heldSynthParams.copy(params);}else{synth.copy(heldSynth);params.copy(heldSynthParams);}synth.z*=surfaceChoice.gain;
+      const technique=renderU.uAtmosphere.value.x;atmosphereChoice.step(String(technique),dt);if(atmosphereChoice.key===String(technique))heldAtmosphere=technique;renderU.uAtmosphere.value.x=heldAtmosphere;renderU.uAtmosphereGain.value=atmosphereChoice.gain;
+    }
     applyCamera(dt);
     if(story?.particleCues&&!mobile)built.setQuality(Math.min(governor.quality,.24));
     if(cameraProbeOnly)built.update(dt);else built.render(dt);
@@ -1660,7 +1667,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     }),
     bridge.subscribe("itemchange", (s) => {
       journal?.event(JUMP_EVENTS.item);
-      requestHandoff();motionTimeline=null;savedWeather=[];savedFaces=[];storyRequest++;
+      if(!reduced())built.captureArrival();handoff.cut();motionTimeline=null;savedWeather=[];savedFaces=[];storyRequest++;
       surfaceExitMood.copy(u.uSurfaceMood.value);surfaceExitShape.copy(u.uSurfaceShape.value);surfaceExit=.8;surfaceWaiting=false;surfaceResumeAt=-1;
       inscriptions.cancel();
       presence.reset();
@@ -1925,7 +1932,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     inspect: import.meta.env.DEV ? () => {const u=renderU;return ({
       look:{enabled:lookEnabled,rings:ringVariant,roles:rolePlan?.map(p=>({start:p.start,end:p.end,authored:p.authored,roles:p.roles})),lightDirection:renderU.uLightDir.value.toArray()},
       uniforms:debugReaders?Object.fromEntries(Object.entries(debugReaders).map(([key,read])=>[key,read()])):null,
-      camera:{fixed:fixedCamera,center:renderU.uCenter.value.toArray(),radius:renderU.uRadius.value,orbit:renderU.uCameraOrbit.value.toArray(),cursor:renderU.uCursor.value.toArray()},
+      camera:{fixed:fixedCamera,center:renderU.uCenter.value.toArray(),radius:renderU.uRadius.value,arrival:built.composite.uniforms.uArrival.value.toArray(),orbit:renderU.uCameraOrbit.value.toArray(),cursor:renderU.uCursor.value.toArray()},
       inscription:{age:u.uInscription.value.x,count:u.uInscription.value.w,rect:u.uInscriptionRect.value.toArray(),active:inscriptions.active},
       tempo: { ...tempo },
       breath, high,

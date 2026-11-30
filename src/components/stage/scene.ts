@@ -150,7 +150,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uEvolution:{value:new Vector4(1,0,0,0)},uEvolutionPhase:{value:new Vector3()},uEvolutionModes:{value:new Vector3()},uEvolutionTime:{value:0},uEvolutionCounts:{value:new Vector2(1,1)},uEvolutionOld:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNew:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNext:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},
     uBeauty:{value:new Vector4(1,.5,.1,0)},uBeautyBody:{value:0},
     uDevice: {value:new Vector4(0,0,0,0)},uDeviceRain:{value:new Vector4(1,1,1,0)},uDeviceEnabled:{value:0},
-    uRimColour:{value:new Color("#9cbec5")},uRimColour2:{value:new Color("#b9a4bd")},uFocus:{value:0},uCameraOrbit:{value:new Vector2()},uCursor:{value:new Vector4()},
+    uAtmosphereGain:{value:1},uRimColour:{value:new Color("#9cbec5")},uRimColour2:{value:new Color("#b9a4bd")},uFocus:{value:0},uCameraOrbit:{value:new Vector2()},uCursor:{value:new Vector4()},
     uRainDropSize:{value:1},
     uStarDensity:{value:1},
     uTheme:{value:new Vector4()},uColourMoment:{value:0},
@@ -1378,6 +1378,9 @@ ${COMMON}
 ${ATMOSPHERE_GLSL}
 uniform vec3 uAccent,uAccent2;
 uniform sampler2D tScene, tBloom;
+uniform sampler2D tArrival;
+uniform vec2 uArrival;
+uniform vec4 uArrivalRect;
 uniform sampler2D tHistory;
 uniform float uHistoryMix;
 uniform float uBloom;
@@ -1400,6 +1403,7 @@ void main(){
   float g = (uPrivateStage>.5?mix(hash(floor(gl_FragCoord.xy*.65)+floor(grainTime)*.017),hash(floor(gl_FragCoord.xy*.65)+(floor(grainTime)+1.)*.017),grainMix):hash(gl_FragCoord.xy+fract(uTime*7.31)*113.))-.5;
   float grainGain=uPrivateStage>.5?(1.+.5*uAtmosphere.z+.35*step(1.5,uParticleState.y)*step(uParticleState.y,2.5))*(.85+.15*uAtmosphere.y):1.;
   c += g * uGrain * grainGain * (.015 + dot(c, vec3(.3, .5, .2)));
+  if(uArrival.x<.9999){vec2 css=vec2(vUv.x*uViewport.x,(1.-vUv.y)*uViewport.y);vec2 edge=min(css-uArrivalRect.xy,uArrivalRect.xy+uArrivalRect.zw-css);float titleMask=smoothstep(-18.,0.,min(edge.x,edge.y))*step(.1,uArrivalRect.z);float maskFade=smoothstep(0.,.65,uArrival.y);float incoming=mix(uArrival.x,1.,titleMask*maskFade);c=mix(texture2D(tArrival,vUv).rgb,c,incoming);}
   gl_FragColor = vec4(max(c, 0.), 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -1432,6 +1436,7 @@ void main(){
 `;
 
 export interface BuiltScene {
+  captureArrival():void;
   probePass(kind:'points'|'body'|'post'):Promise<number|null>;
   probeVertex(source:string|null):void;
   update(dt:number):void;
@@ -1597,6 +1602,7 @@ export function buildScene(
   if(waveTarget){waveTarget.texture.internalFormat="RGBA16F";uniforms.tWaveField.value=waveTarget.texture;}
   let waveWidth=1,waveHeight=1;
   let bloomEnabled = !mobile;
+  const arrivalA=new WebGLRenderTarget(1,1,{type:UnsignedByteType,depthBuffer:false}),arrivalB=arrivalA.clone();let arrivalRead=arrivalA,arrivalWrite=arrivalB,arrivalAge=8;
   const historyA=new WebGLRenderTarget(1,1,{type:UnsignedByteType,depthBuffer:false}),historyB=historyA.clone();
   let historyRead=historyA,historyWrite=historyB,historyReady=false,lastHistoryTime=-1,lastHistorySeed=-1;
   const bloomA = mobile ? null : new WebGLRenderTarget(1,1,{type:UnsignedByteType,depthBuffer:false});
@@ -1610,6 +1616,7 @@ export function buildScene(
   const composite = new ShaderMaterial({
     uniforms: {
       ...uniforms,
+      tArrival:{value:arrivalRead.texture},uArrival:{value:new Vector2(1,8)},uArrivalRect:{value:new Vector4()},
       tHistory:{value:historyRead.texture},uHistoryMix:{value:0},
       tScene: { value: target.texture },
       tBloom: { value: bloomB?.texture || target.texture },
@@ -1643,6 +1650,7 @@ export function buildScene(
     return uniforms.uCullExclCount.value===uniforms.uExclCount.value && uniforms.uCullExcl.value.every((r,i)=>i>=uniforms.uExclCount.value||r.equals(uniforms.uExcl.value[i]));
   }
   function organicStep(dt:number) {
+    arrivalAge=Math.min(8,arrivalAge+Math.max(0,dt));const q=arrivalAge/8;composite.uniforms.uArrival.value.set(q*q*(3-2*q),arrivalAge);
     qualityFade.step(requestedQuality,dt);
     uniforms.uQualityFade.value.set(qualityFade.low,qualityFade.high,qualityFade.opacity,qualityFade.active?1:0);
     if(qualityFade.draw!==lastQuality) {
@@ -1673,6 +1681,13 @@ export function buildScene(
   let motionProbe:ReturnType<typeof createMotionReadback>|null=null;
   let referenceProbe:ReturnType<typeof createMotionReadback>|null=null;
   return {
+    captureArrival(){
+      if(uniforms.uMotion.value<.001)return;
+      const previous=renderer.getRenderTarget();renderer.setRenderTarget(arrivalWrite);renderer.render(post,camera);renderer.setRenderTarget(previous);
+      const swap=arrivalRead;arrivalRead=arrivalWrite;arrivalWrite=swap;composite.uniforms.tArrival.value=arrivalRead.texture;
+      composite.uniforms.uArrivalRect.value.copy(uniforms.uInscriptionRect.value);if(uniforms.uInscription.value.x<0)composite.uniforms.uArrivalRect.value.z=0;
+      arrivalAge=0;composite.uniforms.uArrival.value.set(0,0);
+    },
     probeVertex(source){if(!import.meta.env.DEV)throw Error('Development-only shader comparison');pointsMaterial.vertexShader=source??POINTS_VERTEX;pointsMaterial.needsUpdate=true;},
     update:organicStep,
     motionReadback(dt,reference=false){
@@ -1700,6 +1715,7 @@ export function buildScene(
       uniforms.uViewport.value.set(width, height);
       uniforms.uDpr.value = dpr;
       composite.uniforms.uResolution.value.set(width, height);
+      arrivalA.setSize(Math.max(1,Math.round(width*dpr/2)),Math.max(1,Math.round(height*dpr/2)));arrivalB.setSize(arrivalA.width,arrivalA.height);arrivalAge=8;
       historyA.setSize(Math.max(1,Math.round(width*dpr/4)),Math.max(1,Math.round(height*dpr/4)));historyB.setSize(historyA.width,historyA.height);historyReady=false;
     },
     setBloom(enabled) { bloomEnabled=enabled&&!mobile; uniforms.uBloom.value=bloomEnabled?1:0; },
@@ -1783,7 +1799,7 @@ export function buildScene(
       if(!mobile)await renderer.compileAsync(bloomScene,camera);
     },
     dispose() {
-      motionProbe?.dispose();
+      arrivalA.dispose();arrivalB.dispose();motionProbe?.dispose();
       referenceProbe?.dispose();
       uniforms.uInscriptionTargets.value.dispose();
       uniforms.uFlowNoise.value.dispose();
