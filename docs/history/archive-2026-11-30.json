@@ -1,0 +1,439 @@
+{
+  "moves": [
+    {
+      "from": "artifacts/continuity",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/continuity",
+      "allocatedBytes": 5622861824
+    },
+    {
+      "from": "artifacts/home-simplify",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/home-simplify",
+      "allocatedBytes": 81920
+    },
+    {
+      "from": "artifacts/moods",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/moods",
+      "allocatedBytes": 9064448
+    },
+    {
+      "from": "artifacts/listening-room",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/listening-room",
+      "allocatedBytes": 17657856
+    },
+    {
+      "from": "artifacts/handovers",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/handovers",
+      "allocatedBytes": 21532672
+    },
+    {
+      "from": "artifacts/m1",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/m1",
+      "allocatedBytes": 348160
+    },
+    {
+      "from": "artifacts/rain",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/rain",
+      "allocatedBytes": 5697536
+    },
+    {
+      "from": "artifacts/visual-depth",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/visual-depth",
+      "allocatedBytes": 57942016
+    },
+    {
+      "from": "artifacts/visual-verification",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/visual-verification",
+      "allocatedBytes": 22433792
+    },
+    {
+      "from": "artifacts/surface-effects",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/surface-effects",
+      "allocatedBytes": 6348800
+    },
+    {
+      "from": "artifacts/player-refinement",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/player-refinement",
+      "allocatedBytes": 2183168
+    },
+    {
+      "from": "artifacts/director",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/director",
+      "allocatedBytes": 50573312
+    },
+    {
+      "from": "artifacts/about-compact",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/about-compact",
+      "allocatedBytes": 557056
+    },
+    {
+      "from": "artifacts/plan30",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/plan30",
+      "allocatedBytes": 380928
+    },
+    {
+      "from": "artifacts/inscriptions",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/inscriptions",
+      "allocatedBytes": 15491072
+    },
+    {
+      "from": "artifacts/storyboard",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/storyboard",
+      "allocatedBytes": 59793408
+    },
+    {
+      "from": "artifacts/menu-dismissal",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/menu-dismissal",
+      "allocatedBytes": 32768
+    },
+    {
+      "from": "artifacts/plan31",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/plan31",
+      "allocatedBytes": 374677504
+    },
+    {
+      "from": "artifacts/organic",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/organic",
+      "allocatedBytes": 22102016
+    },
+    {
+      "from": "artifacts/phase2",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/phase2",
+      "allocatedBytes": 151552
+    },
+    {
+      "from": "artifacts/tools-tidy",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/tools-tidy",
+      "allocatedBytes": 548864
+    },
+    {
+      "from": "artifacts/minimal-home",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/minimal-home",
+      "allocatedBytes": 3362816
+    },
+    {
+      "from": "artifacts/tempo-duration",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/tempo-duration",
+      "allocatedBytes": 9900032
+    },
+    {
+      "from": "artifacts/project-refresh",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/project-refresh",
+      "allocatedBytes": 4100096
+    },
+    {
+      "from": "artifacts/mix-cues",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/mix-cues",
+      "allocatedBytes": 36864
+    },
+    {
+      "from": "artifacts/listening-feedback",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/listening-feedback",
+      "allocatedBytes": 1699840
+    },
+    {
+      "from": "artifacts/arcs-breakdown",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/arcs-breakdown",
+      "allocatedBytes": 17481728
+    },
+    {
+      "from": "artifacts/arcs",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/arcs",
+      "allocatedBytes": 121995264
+    },
+    {
+      "from": "artifacts/plan28",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/plan28",
+      "allocatedBytes": 100962304
+    },
+    {
+      "from": "artifacts/pwa",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/pwa",
+      "allocatedBytes": 344064
+    },
+    {
+      "from": "artifacts/plan35-about",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/plan35-about",
+      "allocatedBytes": 1388544
+    },
+    {
+      "from": "artifacts/cues",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/cues",
+      "allocatedBytes": 57720832
+    },
+    {
+      "from": "artifacts/orchestration",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/orchestration",
+      "allocatedBytes": 319488
+    },
+    {
+      "from": "artifacts/plan29",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/plan29",
+      "allocatedBytes": 621768704
+    },
+    {
+      "from": "artifacts/rhythm",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/rhythm",
+      "allocatedBytes": 2736128
+    },
+    {
+      "from": "artifacts/weather",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/weather",
+      "allocatedBytes": 192425984
+    },
+    {
+      "from": "artifacts/lab-controls",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/lab-controls",
+      "allocatedBytes": 1998848
+    },
+    {
+      "from": "artifacts/phase2-verification",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/phase2-verification",
+      "allocatedBytes": 1249280
+    },
+    {
+      "from": "artifacts/plan34",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/plan34",
+      "allocatedBytes": 8200192
+    },
+    {
+      "from": "artifacts/surface-moments",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/surface-moments",
+      "allocatedBytes": 129314816
+    },
+    {
+      "from": "artifacts/particle-controls",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/particle-controls",
+      "allocatedBytes": 28672
+    },
+    {
+      "from": "artifacts/review-screen",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/review-screen",
+      "allocatedBytes": 720896
+    },
+    {
+      "from": "artifacts/jumps",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/jumps",
+      "allocatedBytes": 42012672
+    },
+    {
+      "from": "artifacts/claude-visuals-handoff",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/claude-visuals-handoff",
+      "allocatedBytes": 81920
+    },
+    {
+      "from": "artifacts/transitions",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/transitions",
+      "allocatedBytes": 167936
+    },
+    {
+      "from": "artifacts/first-impression",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/first-impression",
+      "allocatedBytes": 509493248
+    },
+    {
+      "from": "artifacts/landing-polish",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/landing-polish",
+      "allocatedBytes": 8515584
+    },
+    {
+      "from": "artifacts/release-review",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/release-review",
+      "allocatedBytes": 73728
+    },
+    {
+      "from": "artifacts/catalogue",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/catalogue",
+      "allocatedBytes": 12288
+    },
+    {
+      "from": "artifacts/player-redesign",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/player-redesign",
+      "allocatedBytes": 34557952
+    },
+    {
+      "from": "artifacts/ui-controls",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/ui-controls",
+      "allocatedBytes": 1548288
+    },
+    {
+      "from": "artifacts/progressions",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/progressions",
+      "allocatedBytes": 81289216
+    },
+    {
+      "from": "artifacts/links-publication",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/links-publication",
+      "allocatedBytes": 45056
+    },
+    {
+      "from": "artifacts/faces",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/faces",
+      "allocatedBytes": 920604672
+    },
+    {
+      "from": "artifacts/section-markers",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/section-markers",
+      "allocatedBytes": 315392
+    },
+    {
+      "from": "artifacts/look",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/look",
+      "allocatedBytes": 2509406208
+    },
+    {
+      "from": "artifacts/devices",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/devices",
+      "allocatedBytes": 485531648
+    },
+    {
+      "from": "artifacts/variety",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/artifacts/variety",
+      "allocatedBytes": 232857600
+    },
+    {
+      "from": ".mix-ingest/review",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.mix-ingest/review",
+      "allocatedBytes": 10928132096
+    },
+    {
+      "from": ".wip-backups",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.wip-backups",
+      "allocatedBytes": 717770752
+    },
+    {
+      "from": "_to_delete",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/_to_delete",
+      "allocatedBytes": 44236800
+    },
+    {
+      "from": "output",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/output",
+      "allocatedBytes": 3969024
+    },
+    {
+      "from": "review",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/review",
+      "allocatedBytes": 22020096
+    },
+    {
+      "from": "deploy-fix49.command",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/deploy-fix49.command",
+      "allocatedBytes": 4096
+    },
+    {
+      "from": ".cache/writing-desk",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/writing-desk",
+      "allocatedBytes": 733184
+    },
+    {
+      "from": ".cache/particle-states",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/particle-states",
+      "allocatedBytes": 25448448
+    },
+    {
+      "from": ".cache/colour-moments-before",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/colour-moments-before",
+      "allocatedBytes": 16908288
+    },
+    {
+      "from": ".cache/soft-surfaces",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/soft-surfaces",
+      "allocatedBytes": 4927488
+    },
+    {
+      "from": ".cache/claude-vu-update.log",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/claude-vu-update.log",
+      "allocatedBytes": 4096
+    },
+    {
+      "from": ".cache/smooth",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/smooth",
+      "allocatedBytes": 18173952
+    },
+    {
+      "from": ".cache/claude-test.log",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/claude-test.log",
+      "allocatedBytes": 135168
+    },
+    {
+      "from": ".cache/colour-moments",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/colour-moments",
+      "allocatedBytes": 16781312
+    },
+    {
+      "from": ".cache/transitions-review",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/transitions-review",
+      "allocatedBytes": 125743104
+    },
+    {
+      "from": ".cache/plan44",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/plan44",
+      "allocatedBytes": 10436608
+    },
+    {
+      "from": ".cache/deploy-fix49.sh",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/deploy-fix49.sh",
+      "allocatedBytes": 4096
+    },
+    {
+      "from": ".cache/ps-data.tgz",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/ps-data.tgz",
+      "allocatedBytes": 2031616
+    },
+    {
+      "from": ".cache/ps-src.tgz",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/ps-src.tgz",
+      "allocatedBytes": 10989568
+    },
+    {
+      "from": ".cache/framing",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/framing",
+      "allocatedBytes": 47677440
+    },
+    {
+      "from": ".cache/claude-checks.log",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/claude-checks.log",
+      "allocatedBytes": 4096
+    },
+    {
+      "from": ".cache/themes",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/themes",
+      "allocatedBytes": 4374528
+    },
+    {
+      "from": ".cache/deploy-fix49.log",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/deploy-fix49.log",
+      "allocatedBytes": 8192
+    },
+    {
+      "from": ".cache/arrivals",
+      "to": "/Users/briandillon/Desktop/Code/rdelune/_archive/2026-11-30/personalsite/.cache/arrivals",
+      "allocatedBytes": 38768640
+    }
+  ],
+  "retained": [
+    "artifacts/plan51",
+    "artifacts/plan50",
+    "artifacts/deployments",
+    ".cache/check-landing.mjs",
+    ".cache/verify-landing.mjs",
+    ".cache/landing-tests.log",
+    ".cache/site-publish",
+    ".cache/landing-check.log",
+    ".cache/landing-release-mix-tests.log",
+    ".cache/landing-controls.patch",
+    ".cache/landing-release-media.log",
+    ".cache/landing-release-build.log",
+    ".cache/landing-fix.patch",
+    ".cache/landing-release.json",
+    ".cache/landing-release-check.log",
+    ".cache/prepare-landing-release.mjs",
+    ".cache/landing-release-deploy.log",
+    ".cache/landing-browser-verification.json",
+    ".cache/landing-phone-tests.log",
+    ".cache/landing-release-tests.log",
+    ".cache/landing-navigation.mjs",
+    ".cache/landing-release-dist.tgz"
+  ],
+  "totalAllocatedBytes": 24434012160
+}

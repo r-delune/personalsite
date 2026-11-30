@@ -1,9 +1,0 @@
-{
-  "url": "https://rdelune.dev/links/",
-  "deployment_url": "https://c1ff2253.rdelune-website.pages.dev",
-  "production_baseline": "2c515e9",
-  "scope": "Approved link hub: portrait, consultancy, commissions contact, music, LinkedIn and ResearchGate. Existing production source preserved.",
-  "source_directory": "/Users/briandillon/Desktop/Code/rdelune/rdelune-website/src/app/links",
-  "release_directory": "/private/tmp/rdelune-links-release",
-  "previous_deployment": "6e6a91da-f0f0-416c-9ccc-6d435f187f43"
-}

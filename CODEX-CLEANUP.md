@@ -68,3 +68,9 @@ The existing landing-page and catalogue changes made concurrently are preserved.
 - `claude-prompt-codex-46-smooth-camera-titles-and-touch.md` → `docs/history/claude-prompt-codex-46-smooth-camera-titles-and-touch.md` (6,397 bytes).
 - `claude-prompt-codex-47-framing-colour-titles.md` → `docs/history/claude-prompt-codex-47-framing-colour-titles.md` (11,111 bytes).
 - `claude-prompt-codex-48-clean-title-arrivals.md` → `docs/history/claude-prompt-codex-48-clean-title-arrivals.md` (17,819 bytes).
+
+## Part B — archive checkpoint
+
+Moved 82 paths, 24,434,012,160 allocated bytes (22.76 GiB), to the dated sibling archive. The exact path/size manifest is [archive-2026-11-30.json](docs/history/archive-2026-11-30.json). Every destination preserves the repo-relative path under `personalsite/`. Nothing was discarded. Deployment records, new plan 50/51 evidence, publishing state and files modified during the concurrent landing work are retained; the manifest names every exception.
+
+Historical artifacts occupy 1,251,497,559 uncompressed bytes across 1,561 unique Git blob objects. Untracking them does not remove that history. No history rewrite is planned.

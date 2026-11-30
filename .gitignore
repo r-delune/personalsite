@@ -94,3 +94,11 @@ _tmp_*
 # Local Vũ rain review recordings.
 /artifacts/rain/
 /inputs/surface-presets.json.tmp
+
+# Review evidence remains local; retain deployment records only.
+/artifacts/*
+!/artifacts/deployments/
+/output/
+/review/
+/.wip-backups/
+/_to_delete/
