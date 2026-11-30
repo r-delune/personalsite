@@ -54,6 +54,14 @@ export function bindAppNavigation() {
       event.preventDefault();openMenu.close();return;
     }
     if (target?.closest("[data-print]")) window.print();
+    const copyButton = target?.closest<HTMLElement>("[data-copy-email]");
+    if (copyButton) {
+      const address = copyButton.dataset.copyEmail ?? "";
+      const status = copyButton.parentElement?.querySelector<HTMLElement>(".copy-status");
+      const done = (message: string) => { if (status) status.textContent = message; };
+      navigator.clipboard?.writeText(address).then(() => done("Copied"), () => done("Select the address to copy it"))
+        ?? done("Select the address to copy it");
+    }
     if (target?.closest(".menu-trigger")) {
       const dialog = document.querySelector<HTMLDialogElement>("#mobile-menu");
       if (!dialog) return;
