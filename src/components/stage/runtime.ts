@@ -1,3 +1,4 @@
+import {boundedFraming} from './framing.ts';
 import {CameraRig,type CameraTarget,type CameraContext} from './camera.ts';
 import {THEME_SIGNATURES,themeAt} from './themes.ts';
 import {publicVisualCue,validSurfaceRecipe,type SurfaceRecipe} from './surface-synth.ts';
@@ -197,7 +198,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     return null;
   }
   const renderU=built.uniforms;
-  const cameraRig=new CameraRig(renderU.uCenter.value.x,renderU.uCenter.value.y,renderU.uRadius.value);
+  const cameraRig=new CameraRig(renderU.uCenter.value.x,renderU.uCenter.value.y,Math.min(renderU.uRadius.value,.62*Math.min(1,innerWidth/innerHeight)));
   const cameraTarget:CameraTarget={x:0,y:0,r:1,focus:0},cameraContext:CameraContext={item:null,section:'',critical:false,reduced:false,interactive:false,aspect:1};
   const springPose:Pose={cx:0,cy:0,r:1,calm:1};
   const weatherSecond={...renderU,uOutflow:renderU.uOutflowB,uRainLab:renderU.uRainLabB,uMistLab:renderU.uMistLabB,uLightDir:{value:renderU.uLightDir.value.clone()},uEclipse:{value:renderU.uEclipse.value.clone()}};
@@ -1418,6 +1419,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(story.worldView)cameraTarget.r*=story.worldView[0];
       if(story.albumArc){cameraTarget.x+=(albumEntryPose.cx-cameraTarget.x)*albumBoundary.opening;cameraTarget.y+=(albumEntryPose.cy-cameraTarget.y)*albumBoundary.opening;cameraTarget.r+=(albumEntryPose.r-cameraTarget.r)*albumBoundary.opening;cameraTarget.x+=(albumExitPose.cx-cameraTarget.x)*albumBoundary.closing;cameraTarget.y+=(albumExitPose.cy-cameraTarget.y)*albumBoundary.closing;cameraTarget.r+=(albumExitPose.r-cameraTarget.r)*albumBoundary.closing;}
     }
+    const bounded=boundedFraming(cameraTarget.r,cameraTarget.x,cameraTarget.y,renderU.uAspect.value,listening);cameraTarget.r=bounded.r;cameraTarget.x=bounded.x;cameraTarget.y=bounded.y;
     cameraContext.item=listening?snap.itemId:null;cameraContext.section=listening&&story?index:snap.route;cameraContext.critical=!!(listening&&story&&(story.particleCues?.[index]?.[4]===1||story.sections[index]?.act==='peak'));
     cameraContext.interactive=focusSteering();cameraContext.reduced=reduced();cameraContext.aspect=renderU.uAspect.value;
     const c=cameraRig.step(cameraTarget,dt,cameraContext);renderU.uCenter.value.set(c.x,c.y);renderU.uRadius.value=c.r;renderU.uFocus.value=c.focus;
