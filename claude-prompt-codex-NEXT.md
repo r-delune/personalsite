@@ -15,7 +15,7 @@ Plans 43, 44, 45 and 42 are done (reports `CODEX-PARTICLE-STATES.md`, `CODEX-MUS
 
 Plans 46 and 47 are done (reports `CODEX-SMOOTH.md`, `CODEX-FRAMING-COLOUR-TITLES.md`). Plan 47 left regressions in title arrivals that Brian can see.
 
-1. `claude-prompt-codex-48-clean-title-arrivals.md`. Report: `CODEX-CLEAN-ARRIVALS.md`. Do this first.
+1. `claude-prompt-codex-48-clean-title-arrivals.md`. Report: `CODEX-CLEAN-ARRIVALS.md`. Do this first. Parts A to D and the E fixes are committed. Start at Part E status, then Part F (two planets during transitions; review of plan 47 transitions).
 
 If a plan file changed since you last read it, re-read it before starting that plan. Before each plan, re-read this file in case Claude has changed the order.
 

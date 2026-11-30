@@ -116,3 +116,32 @@ Everything shares one left edge, and nothing overlaps the nav (E2). Collapsed, i
 `.dock-scrub:focus-within { outline: ... }` draws the hard white rectangle as soon as the range input is clicked. Show it for keyboard focus only (`:has(:focus-visible)`, or a class set when focus is `:focus-visible`). Keep keyboard focus clearly visible.
 
 Commit E0 to E4 separately, then finish the checks and write the report.
+
+## Part F: two planets during transitions, and a review of plan 47's transition changes (Claude, 2026-11-30 10:45)
+
+Brian, after the fixes above: "Still seeing two globes during transitions. This is bad. The old version was way better, whatever it was doing. This new technique looks terrible." His screenshot (Tet, Role Pools, 0:04) shows the new planet with a gold rim and the previous one with a blue rim, offset, both visible at once.
+
+**Cause:** plan 47 D (commit c94ea21) replaced `requestHandoff()` on `itemchange` with `built.captureArrival(); handoff.cut();`. That freezes a half-resolution image of the old frame and cross-fades it over the live new scene for 8 s. Whenever the camera or planet moves between tracks, both planets are on screen.
+
+**Already done by Claude (commit d541de2):** `itemchange` calls `requestHandoff()` again, as before plan 47. Checked in Chrome: one planet moving smoothly through a track change.
+
+### F1. Remove the snapshot machinery
+Nothing calls `captureArrival()` now. Delete it all: `captureArrival`, the arrival read/write render targets, `tArrival`, `uArrival`, `uArrivalRunning`, the arrival branch in the composite shader, `arrivalProbe`, and the `__arrivalStage` hook in `loader.ts`. Rewrite the snapshot assertions in `check-clean-arrivals.mjs` as F4 below. Report the memory and GPU time saved.
+
+### F2. Review every other plan 47 D transition against the pre-plan-47 look
+Brian prefers the old behaviour. Plan 47 D also made surfaces, atmosphere techniques and body faces **fade through zero** (3 s out, swap, 3 s in) via `SoftChoice`. That gives a dull, empty dip in the middle of a change, where the old code blended or carried over.
+- Record side-by-side 12 s clips, old (`9bec6bf`, end of plan 46) against now. Cover 3 track changes (Tet → Wevan, Eve → Atlya, Ehten → Enrose) and 3 section changes with a surface or face swap (one Kohnut Charm, one Cloud Again, one Eve). Put them in `.cache/transitions-review/` with an index.html showing the pairs.
+- For each channel, keep the plan 47 version only if it's clearly better in the clips. Otherwise restore the pre-47 behaviour. Never fade to nothing and back, and never show two of the same object. List the decision per channel in the report.
+
+### F3. Next/previous in visuals should stay in visuals
+Calling the focus HUD's "Next track" button dropped the page back to browse (`data-ui` became `browse`). Check with a real pointer click and the keyboard. If it really exits, fix it: next, previous and shuffle in visuals keep you in visuals. Only Back to list, Esc and the idle-return path exit.
+
+### F4. Tests that look at pixels, not channel numbers
+Plan 47's per-frame contribution test passed while two planets were on screen, because it measured uniforms, not the picture. Add a track-change check in focus and browse:
+- Sample the canvas every 0.25 s for 10 s after a track change.
+- Fail if more than one planet limb is visible. Fit circles to the bright rim pixels, or compare against a render with the previous scene disabled.
+- Fail if any frame's mean brightness drops more than 40 % below both the before and after levels (the dip from fading through zero).
+- Fail if any stage exclusion covers more than 50 % of the viewport (the cause of the blur).
+Save a contact sheet of every sampled frame for each scenario so Brian can scan it.
+
+Run the whole suite on the Mac, then write `CODEX-CLEAN-ARRIVALS.md` covering A to F.
