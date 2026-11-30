@@ -51,6 +51,16 @@ test("static metadata identity changes only with item identity", () => {
   w.item("2", "track", 120);
   assert.notEqual(w.bridge.getItemMeta(), meta);
 });
+test("shared track IDs refresh release metadata and score identity without duplicate item events",()=>{
+  const w=createStageBridge(()=>0),meta={itemKind:'track' as const,itemId:'shared',durationSec:100,peaksUrl:null,scoreUrl:null,boundariesSec:[],bpm:120,beatStartAtSec:0,releaseHref:'/music/first',mediaSource:'/first.mp3'};
+  let events=0;w.bridge.subscribe('itemchange',()=>events++);
+  w.item('shared','track',100,meta);w.transport('playing',30,100);
+  w.item('shared','track',100,{...meta});
+  assert.equal(events,1);assert.equal(w.bridge.getSnapshot().positionSec,30);
+  const alternate={...meta,releaseHref:'/music/vu',mediaSource:'/alternate.mp3'};
+  w.item('shared','track',100,alternate);
+  assert.equal(events,2);assert.equal(w.bridge.getItemMeta(),alternate);assert.equal(w.bridge.getSnapshot().positionSec,0);
+});
 test("pose changes ignore query/hash and classify detail routes", () => {
   assert.equal(routePose("/music/album"), "release");
   assert.equal(routePose("/mixes/mix"), "mix");

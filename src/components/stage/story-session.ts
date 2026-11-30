@@ -32,6 +32,8 @@ import { unpackWeather } from './weather-cards.ts';
 import { prepareWeatherTimeline } from './weather-timeline.ts';
 
 import type { RuntimeContext } from './runtime-context.ts';
+import {cachePreparedStory,storyCacheKey} from './story-cache.ts';
+import type {PreparedAlbumStory} from '../../lib/album-story-preload.ts';
 
 /** story session for one persistent stage session. */
 export function createStorySession(input:RuntimeContext) {
@@ -44,7 +46,8 @@ export function createStorySession(input:RuntimeContext) {
     input.captionKey = ""; input.markerHit=null; input.suppressUntil=-1;
     input.instrumentLayers=null;
     if (!id) return;
-    if(refresh) {input.storyCache.delete(id);input.layerCache.delete(id);}
+    const identity=storyCacheKey(id,input.bridge.getItemMeta(),import.meta.env.DEV);
+    if(refresh) {input.storyCache.delete(identity.key);input.layerCache.delete(id);}
     const itemDuration=input.bridge.getSnapshot().durationSec ?? undefined;
     const loadLayers = async () => {
       if(input.layerCache.has(id))return input.layerCache.get(id)!;
@@ -58,18 +61,17 @@ export function createStorySession(input:RuntimeContext) {
       input.layerCache.set(id,data);return data;
     };
     const pendingLayers=loadLayers();
-    let data = input.storyCache.get(id);
+    let data = input.storyCache.get(identity.key);
     if (data === undefined) {
       try {
-        const storyURL = input.bridge.getItemMeta()?.storyboardUrl || (import.meta.env.DEV && id.startsWith("local:")
-          ? `/__local-tracks/data/${id.slice(6)}/storyboard.json`
-          : `/data/storyboards/${id.replace(/[^a-zA-Z0-9_-]/g,'-')}.json`);
+        const storyURL = identity.url;
         const r = await fetch(storyURL,{cache:import.meta.env.DEV?'no-store':'default'});
         const json: unknown = r.ok ? (import.meta.env.DEV || import.meta.env.PUBLIC_AV_RELEASE_ENABLED ? unpackPrivateStory(await r.json()) : await r.json()) : null;
         data = validStoryboard(json) ? json : null;
       } catch { data = null; }
-      input.storyCache.set(id, data);
+      input.storyCache.set(identity.key, data);
     }
+    if(data&&itemDuration&&Math.abs(data.sections.at(-1)!.end-itemDuration)>.05)data=null;
     if(data&&input.lifeEnabled)data=structuredClone(data);
     if(import.meta.env.DEV&&input.weatherDrive&&!id.startsWith('mix:')){
       try{const r=await fetch(`/__lab/weather-workbench?id=${encodeURIComponent(id)}&story=1`,{cache:'no-store'});const json=r.ok?unpackPrivateStory(await r.json()):null;if(request===input.storyRequest){const valid=validStoryboard(json)&&(!itemDuration||Math.abs(json.sections.at(-1)!.end-itemDuration)<.05);input.savedWeather=prepareWeatherTimeline(valid?(json.weatherPacked?unpackWeather(json.weatherPacked):json.weather??[]):[]);input.savedFaces=valid?json.faceScore??[]:[];if(valid)data=json;}}catch{if(request===input.storyRequest){input.savedWeather=[];input.savedFaces=[];}}
@@ -227,5 +229,13 @@ export function createStorySession(input:RuntimeContext) {
     input.caption.classList.toggle("is-visible", storyMode && (!!inscriptionFallback || now < input.captionUntil) && !titleInDust);
   }
 
-  return {loadStory,prepareMotion,ensureMacro,updateCaption};
+  function bindPreparedStories(){
+    const accept=(event:Event)=>{
+      const value=(event as CustomEvent<PreparedAlbumStory>).detail;
+      if(!input.destroyed&&value?.track)cachePreparedStory(input.storyCache,value,import.meta.env.DEV);
+    };
+    document.addEventListener('album-story:prepared',accept);
+    return ()=>document.removeEventListener('album-story:prepared',accept);
+  }
+  return {loadStory,prepareMotion,ensureMacro,updateCaption,bindPreparedStories};
 }

@@ -277,6 +277,7 @@ export async function playTrack(id: string, position?: number, albumHref?: strin
       error: "",
     });
     stageWriter.item(id, item.kind, item.duration || null, {
+      releaseHref:item.href,mediaSource:item.src,
       releaseKey:item.artwork||item.href||item.id,
       inscriptionItem: {id:item.id,kind:item.kind,title:item.title,artist:item.artist,album:item.album,year:item.year,tracklist:item.tracklist},
       itemId: id,

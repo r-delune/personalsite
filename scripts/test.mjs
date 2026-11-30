@@ -9,6 +9,7 @@ const result = spawnSync(
     "--test",
     ...(local ? ["tests/local/mix-audio.test.ts", "tests/local/vu-native-channels.test.mjs"] : [
     "tests/handoff.test.ts", "tests/camera.test.ts", "tests/framing.test.ts", "tests/visuals-idle.test.ts", "tests/title-travel.test.ts", "tests/transition-pixels.test.mjs", "tests/exclusion-rects.test.ts",
+    "tests/particle-core.test.ts", "tests/album-story-ui.test.ts", "tests/album-story-cache.test.ts",
     "tests/themes-navigation.test.ts",
     "tests/surface-synth.test.ts",
     "tests/modulation.test.ts",

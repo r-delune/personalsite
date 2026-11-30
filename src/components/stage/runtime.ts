@@ -128,7 +128,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   context.commitControls=commitControls;
   context.draw=draw;
   context.publishMoon=publishMoon;
-  const {loadStory,prepareMotion,ensureMacro,updateCaption}=createStorySession(context);
+  const {loadStory,prepareMotion,ensureMacro,updateCaption,bindPreparedStories}=createStorySession(context);
   context.loadStory=loadStory;
   context.prepareMotion=prepareMotion;
   context.ensureMacro=ensureMacro;
@@ -600,6 +600,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       context.schedule();
     }),
     context.bridge.subscribe("itemchange", (s) => {
+      context.storyItem=null;
       context.journal?.event(JUMP_EVENTS.item);
       context.requestHandoff();context.motionTimeline=null;context.savedWeather=[];context.savedFaces=[];context.storyRequest++;
       context.surfaceExitMood.copy(context.u.uSurfaceMood.value);context.surfaceExitShape.copy(context.u.uSurfaceShape.value);context.surfaceExit=.8;context.surfaceWaiting=false;context.surfaceResumeAt=-1;
@@ -658,10 +659,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const refreshMusicData=async () => {await context.loadStory(context.bridge.getSnapshot().itemId,true);};
   const onMusicData=(event:Event) => {
     const id=(event as CustomEvent<{id:string}>).detail?.id;
-    if(id) {context.storyCache.delete(id);context.layerCache.delete(id);}
+    if(id) {context.storyCache.clear();context.layerCache.delete(id);}
     if(id===context.bridge.getSnapshot().itemId)void refreshMusicData();
   };
   if(import.meta.env.DEV)addEventListener('stage:musicdata',onMusicData);
+  const stopPreparedStories=bindPreparedStories();
   const onShowTitle=()=>{
     if(context.inscriptionsEnabled&&context.bridge.getSnapshot().ui==='storyboard')void context.inscriptions.showTitle().then(()=>context.schedule());
   };
@@ -768,7 +770,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     onMarkJump,
     ownersOverlay,
     ownersTimer,
-    onMusicData,
+    onMusicData,stopPreparedStories,
     onShowTitle,
     captionTimer,
     observer,

@@ -95,3 +95,8 @@ No patch to runtime.ts, scene.ts, renderer.ts, the lab, storyboard schema, packa
 - **No actual GPU/browser shader execution, frame-time measurement, M1/phone FPS, radial histogram, nonempty-seek pixel test, <3px transition measurement, pixel-budget certification, or before/after Outhere/Kohnut Charm clips.** Those are integration acceptance work, not claimed results. State queries and bounded seek cost especially need real-device measurement. Float precision, rain shape, gradient appearance, density interpretation and world aesthetic still need review on the sole storyboard review surface.
 
 Existing dependencies were temporarily reused from the source checkout by an untracked node_modules symlink; no dependencies were installed. Only assigned files are committed. The source checkout's pre-existing plan-50/catalogue/media changes remain outside this branch.
+
+
+## Coordinating import checkpoint — 30 November
+
+Window A's isolated core was integrated into main as `f88aaf3`, after the cleanup source split `ec4d6e2`. Its pure/renderer-double tests now run in the default suite. Integrated gates at the album-adapter checkpoint: 418 tests pass, Astro check and production build pass; all stage TypeScript files remain below 40 KB. The optional core is still not wired into the live scene. No GPU execution/performance or plan-52 completion is claimed by this import. Schema, lab controls, runtime/scene adapters and the requested visual tests remain next.

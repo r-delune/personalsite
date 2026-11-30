@@ -55,3 +55,14 @@ Local QA evidence (uncommitted): `/private/tmp/album-story-browser.log`, `/priva
 - Tune/report the album intensity arc and any globe-face changes there. This change adds none of those visuals and does not alter title-inscription lifetime, centred-globe rendering, or the Vũ-only visual gate.
 - Run the full-album harness, one-globe/pixel checks, three-frame handover strips, Outhere 0–40s clip and both requested real-time handover clips after integration. The full album, true gapless continuity and visual handovers have **not** been verified by Window B.
 - Recheck the integrated `/lab/storyboard?album=vu` workflow and preserve all listening-notes handlers/data. Carry these decisions into the coordinator's decision log if required; do not mark all of plan 54 complete.
+
+
+## Coordinating integration checkpoint — 30 November
+
+Window B's commit was integrated into main as `edf8452` after the cleanup source split (`ec4d6e2`). The stage bridge now distinguishes a shared ID's selected release/source and updates its inscription/score metadata accordingly. A focused regression verifies both same-release deduplication and cross-release refresh. Stage item changes reset story identity so a shared-ID release switch cannot retain the previous presentation.
+
+The existing story loader now keys cached stories by track ID, release href, audio source and resolved storyboard URL. It validates/unpacks the guarded prepared-story event and stores only valid audiovisual album stories. Receiving speculative data never requests a handover or changes the playhead. Duration is rechecked when loading; authoring refresh clears the cache, and controller teardown removes the listener. Invalid compact payloads and ordinary-audio stories are rejected. Development workbench overrides remain authoritative when loading a current track.
+
+The three portable particle/album/cache test files now run in the default suite. Integrated gates: 418 tests pass, zero skips; Astro check zero errors/warnings, 47 hints; production build and source/bundle-size gate pass; privacy scan passes. Browser interaction on the actual Vũ page verified Watch the album and activation of Cloud Again's album segment: the HUD reads Vũ · 3 of 9 and Next: Sometimes Rain++. No captured console errors. Screenshot: `artifacts/plan50/album-controls-integrated.png`.
+
+This completes the bounded UI/playback adapter integration. Dust assembly, visual carryover, intensity arc and measured gapless audio remain unfinished; plan 54 as a whole remains incomplete. No push/deploy or listening-notes writes.

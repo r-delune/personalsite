@@ -15,6 +15,7 @@ interface ControllerBindings {
   ownersOverlay:HTMLPreElement | null;
   ownersTimer:number | null;
   onMusicData:(event: Event) => void;
+  stopPreparedStories:()=>void;
   onShowTitle:() => void;
   captionTimer:number;
   observer:IntersectionObserver;
@@ -118,6 +119,7 @@ export function createRuntimeController(context:RuntimeContext,local:ControllerB
       context.destroyed = true;
       context.storyRequest++;
       if(import.meta.env.DEV)removeEventListener('stage:musicdata',local.onMusicData);
+      local.stopPreparedStories();
       document.removeEventListener('stage:inscribe-title',local.onShowTitle);
       context.inscriptions.destroy();
       context.caption.remove();
