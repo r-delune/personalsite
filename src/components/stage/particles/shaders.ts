@@ -71,11 +71,12 @@ void main() {
  vec3 colour=mix(texture2D(uRampA,vec2(t,.5)).rgb,texture2D(uRampB,vec2(t,.5)).rgb,uRampMix);
  colour=mix(colour,vec3(.11,.10,.095),uAsh*smoothstep(.55,1.,life));
  float fade=smoothstep(0.,.12,life)*(1.-smoothstep(.82,1.,life));
- vColour=vec4(colour,v.z*fade*(.1+.25*p.z)*(.94+.06*sin(s.x*23.+uTime*.8)));
+ // Brian (30 Nov): grains were too faint and small to see. Near grains carry most of the light.
+ vColour=vec4(colour,v.z*fade*(.2+.45*p.z)*(.94+.06*sin(s.x*23.+uTime*.8)));
  vSky=p.xyz;
  vMotion=length(v.xy)>.001?normalize(v.xy):vec2(0.,-1.);
  gl_Position=vec4(p.x/uAspect,p.y,0.,1.);
- gl_PointSize=clamp(uSize*(.6+1.5*p.z)*uPixelRatio*mix(1.,3.,uStreak),1.,24.);
+ gl_PointSize=clamp(uSize*(.9+1.9*p.z)*uPixelRatio*mix(1.,3.,uStreak),1.,28.);
 }
 `;
 export const pointsFragment = `
