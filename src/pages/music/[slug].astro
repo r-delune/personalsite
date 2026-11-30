@@ -53,16 +53,16 @@ const comingSoonCopy = "Vũ is a visual album. The full audiovisual release is c
           ))}
         </div>
       </div>
-      {!comingSoon && <div data-stage-exclude class="track-list">
+      {!comingSoon && <div class="track-list">
         {release.listing.map((track, i) => track.nameOnly ? (
-          <div class="track-row is-name-only" aria-disabled="true">
+          <div data-stage-exclude class="track-row is-name-only" aria-disabled="true">
             <span class="micro">{String(i + 1).padStart(2, "0")}</span>
             <span>{track.title}</span>
             <span class="micro">Unreleased</span>
             <span aria-hidden="true"></span>
           </div>
         ) : (
-          <button class="track-row" data-row data-track-id={track.id}>
+          <button data-stage-exclude class="track-row" data-row data-track-id={track.id}>
             <span class="micro">{String(i + 1).padStart(2, "0")}</span>
             <span>{track.title}</span>
             <span class="micro">{time(track.duration)}</span>

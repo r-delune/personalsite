@@ -36,10 +36,10 @@ const avStart = avCoverStart(release.experience,release.tracks);
       </button>
     )}
   </div>
-  <p class="release-caption micro">
+  <p data-stage-exclude class="release-caption micro">
     <a href={`/music/${release.slug}`} data-astro-prefetch>{release.title}</a> · {release.year}
   </p>
-  <p class="release-credit micro">{release.artist}</p>
-  {release.experience === "coming-soon" && <p class="release-credit micro">Visual album · coming soon</p>}
+  <p data-stage-exclude class="release-credit micro">{release.artist}</p>
+  {release.experience === "coming-soon" && <p data-stage-exclude class="release-credit micro">Visual album · coming soon</p>}
   {avStart && <a class="release-tracks micro" href={`/music/${release.slug}`}>Tracks ↗</a>}
 </article>

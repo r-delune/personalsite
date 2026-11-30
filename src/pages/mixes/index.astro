@@ -13,7 +13,7 @@ import { mixes, visibleYearRange } from "../../lib/catalogue";
         {visibleYearRange(mixes) && ` · ${visibleYearRange(mixes)}`}
       </p>
     </header>
-    <div data-stage-exclude class="mix-list">
+    <div class="mix-list">
       {mixes.map((mix, index) => (
         <MixRow mix={mix} index={index} />
       ))}

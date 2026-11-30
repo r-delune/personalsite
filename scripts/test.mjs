@@ -5,7 +5,7 @@ const result = spawnSync(
     "--experimental-strip-types",
     "--test",
     "tests/vu-native-channels.test.mjs",
-    "tests/camera.test.ts", "tests/framing.test.ts", "tests/visuals-idle.test.ts", "tests/title-travel.test.ts",
+    "tests/camera.test.ts", "tests/framing.test.ts", "tests/visuals-idle.test.ts", "tests/title-travel.test.ts", "tests/transition-pixels.test.mjs", "tests/exclusion-rects.test.ts",
     "tests/themes-navigation.test.ts",
     "tests/surface-synth.test.ts",
     "tests/modulation.test.ts",

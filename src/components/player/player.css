@@ -1928,6 +1928,7 @@ html.visuals-returning main,html.visuals-returning .rail,html.visuals-returning 
  .player-dock[data-expanded="true"] .dock-elapsed { visibility:hidden; }
  .player-dock .dock-scrub:focus-within { outline:none; }
  .player-dock .dock-scrub:has(:focus-visible) { outline:1px solid var(--accent);outline-offset:2px; }
+ body:has(.player-dock) .rail { top:min(36%,calc(100svh - var(--dock-block-height,92px) - var(--rail-block-height,390px) - 48px)); }
  .rail { transition:opacity 250ms ease-out,visibility 0s; }
  body:has(.player-dock[data-expanded="true"]) .rail { opacity:0;visibility:hidden;transition:opacity 200ms ease-out,visibility 0s 200ms; }
  html.visuals-cue .dock-visuals svg { display:none; }

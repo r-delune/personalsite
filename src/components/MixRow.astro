@@ -7,7 +7,7 @@ const { mix, index } = Astro.props as {
 };
 ---
 
-<article data-preload-artwork={mix.artwork} class="mix-row" data-row data-row-peaks={mix.peaks}>
+<article data-stage-exclude data-preload-artwork={mix.artwork} class="mix-row" data-row data-row-peaks={mix.peaks}>
   <svg class="mix-row-wave" viewBox="0 0 240 40" preserveAspectRatio="none" aria-hidden="true"><polyline /><polyline class="wave-played" /></svg>
   <span class="micro mix-number">{String(index + 1).padStart(2, "0")}</span>
   <img

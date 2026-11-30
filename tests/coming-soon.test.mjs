@@ -26,5 +26,5 @@ test('release templates render the label and suppress player and track list for 
   assert(card.includes('Visual album · coming soon'));
   assert(page.includes('hidePlayer={comingSoon}'));
   assert(page.includes('{!comingSoon && (release.tracks.length'));
-  assert(page.includes('{!comingSoon && <div data-stage-exclude class="track-list">'));
+  assert(page.includes('{!comingSoon && <div class="track-list">'));
 });

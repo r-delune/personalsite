@@ -1,3 +1,4 @@
+import {stageExclusionRects} from './exclusion-rects.ts';
 import {boundedFraming} from './framing.ts';
 import {CameraRig,type CameraTarget,type CameraContext} from './camera.ts';
 import {THEME_SIGNATURES,themeAt} from './themes.ts';
@@ -661,26 +662,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
     // rectangles don't map to its canvas; text-safe dimming is for the full-screen view.
     const rects = options.contained ? [] : bridge.getExclusionRects();
     const slots = u.uExcl.value;
-    let n = 0;
-    for (let i = 0; i < rects.length; i++) {
-      const r = rects[i];
-      if (n < MAX_EXCLUSIONS - 1 || rects.length <= MAX_EXCLUSIONS) {
-        slots[n++].set(r.left, r.top, r.right, r.bottom);
-      } else {
-        // Merge the overflow into one bounding box in the last slot.
-        const last = slots[MAX_EXCLUSIONS - 1];
-        if (n === MAX_EXCLUSIONS - 1) {
-          last.set(r.left, r.top, r.right, r.bottom);
-          n++;
-        } else
-          last.set(
-            Math.min(last.x, r.left),
-            Math.min(last.y, r.top),
-            Math.max(last.z, r.right),
-            Math.max(last.w, r.bottom),
-          );
-      }
-    }
+    const visible=stageExclusionRects(rects,width,height,MAX_EXCLUSIONS);
+    const n=visible.length;
+    for(let i=0;i<n;i++){const r=visible[i];slots[i].set(r.left,r.top,r.right,r.bottom);}
     u.uExclCount.value = n;
   };
 

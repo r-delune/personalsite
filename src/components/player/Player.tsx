@@ -138,9 +138,9 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
     return () => document.removeEventListener("astro:page-load", sync);
   }, []);
   useEffect(()=>{
-    const measure=()=>{const column=document.querySelector<HTMLElement>('main .page-column'),rail=document.querySelector<HTMLElement>('.rail'),left=Math.max(24,rail?.getBoundingClientRect().left??32),columnLeft=column?.getBoundingClientRect().left??innerWidth*.24,edge=columnLeft>left+100?columnLeft:innerWidth*.24;document.documentElement.style.setProperty('--dock-column-left',`${left}px`);document.documentElement.style.setProperty('--dock-column-width',`${Math.max(104,Math.min(360,edge-left-24))}px`);};
+    const measure=()=>{const column=document.querySelector<HTMLElement>('main .page-column'),rail=document.querySelector<HTMLElement>('.rail'),left=Math.max(24,rail?.getBoundingClientRect().left??32),columnLeft=column?.getBoundingClientRect().left??innerWidth*.24,edge=columnLeft>left+100?columnLeft:innerWidth*.24;document.documentElement.style.setProperty('--rail-block-height',`${rail?.getBoundingClientRect().height??390}px`);document.documentElement.style.setProperty('--dock-block-height',`${document.querySelector('.player-dock')?.getBoundingClientRect().height??92}px`);document.documentElement.style.setProperty('--dock-column-left',`${left}px`);document.documentElement.style.setProperty('--dock-column-width',`${Math.max(104,Math.min(360,edge-left-24))}px`);};
     const sync=()=>requestAnimationFrame(measure);sync();addEventListener('resize',sync);document.addEventListener('astro:page-load',sync);return()=>{removeEventListener('resize',sync);document.removeEventListener('astro:page-load',sync);};
-  },[]);
+  },[state.id]);
   const playMode = useStore($playMode);
   const hudAwake = useStore($hudAwake);
   const track = currentTrack();

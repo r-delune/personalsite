@@ -1023,7 +1023,10 @@ void main(){
   if(kind<.5&&points>.001){alpha=max(alpha*(1.+1.8*points),.5*points);col=mix(col,max(col,uAccent2*1.1),.6*points);size*=1.+.45*points;pos=uCenter+(pos-uCenter)*(1.+points*(.015+.03*uBands.x)*sin(uLifeTime*1.7+aSeed.x*6.2831853));}
   if(!textOwned&&kind>.5&&kind<3.5){pos=uCenter+(pos-uCenter)*(1.-empty*.12*fract(uRainClock*.08+aSeed.x));coverage*=mix(1.,smoothstep(.99,1.035,length((pos-uCenter)/max(.001,uRadius))),empty);}
   if(uQualityFade.w>.5 && aOrder>uQualityFade.x && aOrder<=uQualityFade.y)coverage*=uQualityFade.z;
-  alpha=min(1.,alpha*uDim*mix(.8,1.,uCalm))*coverage*uPathFade;
+  // Only relocating mid/near paths dissolve. The globe grains and far sky
+  // remain lit alongside the opaque body throughout a live handoff.
+  float pathGain=(textOwned||kind<1.5)?1.:uPathFade;
+  alpha=min(1.,alpha*uDim*mix(.8,1.,uCalm))*coverage*pathGain;
   size*=sqrt(max(0.,coverage));
   // Mean-one luminance lifecycle, independent of transport tempo and culling.
   if(kind<.5 || kind>3.5)col*=1.+.15*sin(uLifeTime*6.2831853/lifePeriod+lifePhase);
