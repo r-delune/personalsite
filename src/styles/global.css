@@ -1259,3 +1259,6 @@ input[type="range"] {
     color: inherit;
   }
 }
+
+.work-with-me { font-size:11px; letter-spacing:.04em; padding:9px 16px; border:1px solid rgba(232,222,202,.32); border-radius:999px; color:#e8deca; background:rgba(10,10,14,.35); backdrop-filter:blur(6px); transition:border-color .2s,background .2s; }
+.work-with-me:hover,.work-with-me:focus-visible { border-color:rgba(232,222,202,.7); background:rgba(232,222,202,.08); }

@@ -21,7 +21,7 @@ export default function AlbumProgress(props:{queue:StoryTrack[];id:string;value:
       </button>)}
     </div>
     <span class="album-segment-tip" aria-hidden="true">{tip || '\u00a0'}</span>
-    <label class="album-track-seek">Seek in current track
+    <label class="album-track-seek"><span class="sr-only">Seek in current track</span>
       <input type="range" min="0" max={props.max||0} step="1" value={props.value} disabled={!props.max}
         aria-valuetext={`${time(props.value)} of ${time(props.max)}`}
         onInput={event=>props.onSeek(Number(event.currentTarget.value))} />

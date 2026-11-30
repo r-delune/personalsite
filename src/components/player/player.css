@@ -1956,3 +1956,8 @@ html.visuals-returning main,html.visuals-returning .rail,html.visuals-returning 
 .play-hud:has(.album-progress) .visual-track-caption { bottom:calc(168px + env(safe-area-inset-bottom));width:min(360px,calc(100vw - 48px)); }
 .play-hud:has(.album-progress) .play-hud-controls.particle-transport { bottom:calc(250px + env(safe-area-inset-bottom)); }
 html.sky-inscription-active .play-hud.is-awake:has(.album-progress) .visual-track-caption { opacity:1; }
+
+/* Brian (30 Nov): the corner title uses the same cream grains as the transport controls. */
+.grain-text { position:relative; display:inline-block; line-height:0; }
+.grain-text canvas { display:block; filter:drop-shadow(0 1px 6px #000); }
+.grain-text-copy { position:absolute; inset:0; color:transparent; font:400 20px/1.4 "Geist Variable",sans-serif; white-space:nowrap; overflow:hidden; }
