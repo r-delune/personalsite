@@ -1861,10 +1861,6 @@ html[data-ui="storyboard"] .play-hud.is-on .play-hud-exit { cursor:pointer !impo
 /* While something plays, the dock's progress bar stays visible (not only when the dock is expanded). */
 .player-dock:is([data-phase="playing"],[data-phase="paused"],[data-phase="buffering"]) .dock-scrub { pointer-events:auto; opacity:1; visibility:visible; transition-delay:0s; }
 
-/* Focus mode: re-roll the public visuals, beside "Back to list", only while the HUD is awake. */
-.play-hud-reroll { position:fixed; top:calc(var(--safe-top, 0px) + 22px); right:calc(var(--safe-right, 0px) + 200px); z-index:3; padding:8px 14px; border-radius:999px; border:1px solid rgba(255,255,255,.12); background:rgba(10,12,16,.35); color:var(--fg-muted, #b8c0c8); cursor:pointer; opacity:0; pointer-events:none; transition:opacity .5s ease; }
-.play-hud.is-awake .play-hud-reroll { opacity:1; pointer-events:auto; }
-.play-hud-reroll:hover, .play-hud-reroll:focus-visible { color:var(--fg, #fff); border-color:rgba(255,255,255,.3); }
 
 /* The fallback and travelling glyph cohort share the same caption typography. */
 .play-hud .visual-track-caption > span { letter-spacing:.02em; text-shadow:0 1px 8px #000,0 0 3px #000; }

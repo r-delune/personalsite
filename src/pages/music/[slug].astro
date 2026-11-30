@@ -45,8 +45,8 @@ const comingSoonCopy = "Vũ is a visual album. The full audiovisual release is c
           {comingSoon && <p data-stage-exclude class="album-description">{comingSoonCopy}</p>}
           {!comingSoon && release.description && <p data-stage-exclude class="album-description">{release.description}</p>}
           {!comingSoon && (release.tracks.length > 0 ? (
-            <button class="primary-action" data-track-id={release.tracks[0].id}>
-              <span data-play-glyph>▶</span>Play release
+            <button class="primary-action" data-watch-album={release.experience === "audiovisual" ? "" : undefined} data-track-id={release.tracks[0].id}>
+              <span data-play-glyph>▶</span>{release.experience === "audiovisual" ? "Watch the album" : "Play release"}
             </button>
           ) : (
             <button class="primary-action" disabled>Not out yet</button>

@@ -72,6 +72,7 @@ export function wakeHud() {
 export function enterPlayMode() {
   if (
     !FOCUS_MODE_ENABLED ||
+    currentTrack()?.experience !== "audiovisual" ||
     $playMode.get() ||
     document.querySelector("dialog[open]")
   )
@@ -275,6 +276,7 @@ export function bindPlayMode() {
   $player.subscribe((s) => {
     const started = s.playing && !wasPlaying;
     wasPlaying = s.playing;
+    if ($playMode.get() && currentTrack()?.experience !== "audiovisual") exitPlayMode(false);
     syncMode();
     const context=`${currentTrack()?.href}|${currentTrack()?.experience}`;
     const switched = context!==previousContext;
@@ -341,6 +343,7 @@ function bindVisualDiscovery(){
   document.addEventListener('click',event=>{if(performance.now()-returnAt<650){event.preventDefault();event.stopImmediatePropagation();}},{capture:true});
   document.addEventListener('visibilitychange',()=>{lastInput=performance.now();if(document.hidden&&automaticFocus)input(new Event('visibilitychange'));});
   $player.subscribe(state=>{
+    if(currentTrack()?.experience !== 'audiovisual'){document.documentElement.classList.remove('visuals-cue');clearTimeout(cueTimer);return;}
     if(!state.playing||$playMode.get()||!state.id||state.id===lastCueTrack)return;
     lastCueTrack=state.id;let seen=false;try{seen=sessionStorage.getItem('visuals-cue-seen')==='1';sessionStorage.setItem('visuals-cue-seen','1');}catch{}
     if(!seen||manualLeft){document.documentElement.classList.add('visuals-cue');clearTimeout(cueTimer);cueTimer=window.setTimeout(()=>document.documentElement.classList.remove('visuals-cue'),6000);}
@@ -349,7 +352,7 @@ function bindVisualDiscovery(){
   window.setInterval(()=>{
     const formOpen=Array.from(document.querySelectorAll<HTMLElement>(FORM_FIELDS)).some(el=>el.getClientRects().length>0&&!el.closest('[hidden],[inert]'));
     const blocked=formOpen||!!document.querySelector('dialog[open],[aria-expanded="true"],.volume-control.is-open')||!!document.activeElement?.closest('input,textarea,select,[contenteditable=true]')||/^\/(?:lab|worksheet|local|unreleased|sky|albums|writing-desk)(?:\/|$)/.test(location.pathname);
-    if(performance.now()-lastInput>=20000&&canAutoVisuals({desktop:innerWidth>=1024&&matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(any-pointer:coarse)').matches,reduced:matchMedia('(prefers-reduced-motion:reduce)').matches,hidden:document.hidden,playing:$player.get().playing,focused:$playMode.get(),blocked,manualLeft})){
+    if(performance.now()-lastInput>=20000&&canAutoVisuals({experience:currentTrack()?.experience,desktop:innerWidth>=1024&&matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(any-pointer:coarse)').matches,reduced:matchMedia('(prefers-reduced-motion:reduce)').matches,hidden:document.hidden,playing:$player.get().playing,focused:$playMode.get(),blocked,manualLeft})){
       document.documentElement.classList.add('visuals-drifting');automaticFocus=true;enterPlayMode();if(!$playMode.get()){automaticFocus=false;document.documentElement.classList.remove('visuals-drifting');}
     }
   },500);

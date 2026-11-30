@@ -1,8 +1,9 @@
+import {applyCalmStage} from './calm-stage.ts';
 import {stageExclusionRects} from './exclusion-rects.ts';
 import {boundedFraming} from './framing.ts';
 import {CameraRig,type CameraTarget,type CameraContext} from './camera.ts';
 import {THEME_SIGNATURES,themeAt} from './themes.ts';
-import {publicVisualCue,validSurfaceRecipe,type SurfaceRecipe} from './surface-synth.ts';
+import {validSurfaceRecipe,type SurfaceRecipe} from './surface-synth.ts';
 import {prepareModulation,modulationAt,createModulationBus,type ModulationPlan} from './modulation.ts';
 import {particleStateAt,createParticleFrame} from './particle-states.ts';
 import {prepareEvolution,evolutionAt,createEvolutionFrame} from './particle-evolution.ts';
@@ -228,8 +229,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const nativePhases={spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0};
   let atmospherePreview:number|null=null,backdropPreview:{amount:number;wind:number;size:number;snow:boolean}|null=null;
   const emptyThemeSections:readonly {start:number;end:number}[]=[];
-  let publicParticleKey='',publicParticleRows:import('./particle-states.ts').ParticleCue[]=[];const publicParticleFrame=createParticleFrame();
-  let surfacePreview:SurfaceRecipe|null=null,publicReroll=0,publicCueItem='',publicCueIndex=-1,publicCueRoll=-1,publicCueCache=publicVisualCue('',0);
+  let surfacePreview:SurfaceRecipe|null=null;
   const themeFrame={id:0,amount:0};
   const modulationBus=createModulationBus();let modulationPlan:ModulationPlan|null=null;
   let motionTimeline:MotionTimeline|null=null;
@@ -429,10 +429,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(data) { try { await prepareJourney(data); } catch { data=null; } }
     const layers=await pendingLayers;
     if (destroyed || request !== storyRequest) return;
-    instrumentLayers=layers;
+    instrumentLayers=data?.albumArc?layers:null;
     if(bridge.getSnapshot().positionSec>0){if(data?.albumArc)handoff.cut();else requestHandoff();}
     layerEnvelopes.seek(bridge.getSnapshot().positionSec);
-    story = data;
+    // Only authored Vũ album stories drive stage events; ordinary audio stays calm.
+    story = data?.albumArc ? data : null;
     const desiredDpr=story?.particleCues&&!mobile?Math.min(baseDpr,.65):governor.dpr(baseDpr);if(desiredDpr!==dpr){dpr=desiredDpr;built.setSize(width,height,dpr);}
     // Saved development looks must play on the normal home URL too.
     // Keep explicit comparison overrides and production review gating intact.
@@ -760,8 +761,9 @@ async function start(options: StageOptions): Promise<StageController | null> {
     const phase = snap.phase as Phase;
     const sim = dt * (seekBoost > 0 ? 1 : Math.max(1, timeScale()));
     ensureMacro(snap);
-    const storyMode = isListeningSurface(snap.ui,snap.route);
-    if (storyMode && snap.itemId !== storyItem) void loadStory(snap.itemId,false,snap.ui==='storyboard');
+    const listening = isListeningSurface(snap.ui,snap.route);
+    const storyMode = listening && !!story?.albumArc;
+    if (listening && snap.itemId !== storyItem) void loadStory(snap.itemId,false,snap.ui==='storyboard');
     arcAt(storyMode?story:null,snap.positionSec,arcFrame,ladderEnabled,reduced());
     const settledSection=story?storyboardAt(story,snap.positionSec).section:-1;
     if(story?.albumArc&&albumPlan){const arc=story.albumArc,duration=story.sections.at(-1)!.end;sampleAlbumCurve(albumPlan,arc.range[0]+(arc.range[1]-arc.range[0])*(reduced()?story.sections[settledSection].start:snap.positionSec)/duration,albumVars);albumBoundaryAt(arc,snap.positionSec,duration,reduced(),albumBoundary);}else albumBoundary.opening=albumBoundary.closing=0;
@@ -862,7 +864,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       low = approach(low, scored ? features.low : tempo.breathDepth, sim, 1.2);
       mid = approach(mid, scored ? features.mid : tempo.shimmer, sim, .8);
       if (phase === "playing") {
-        const hit = storyMode && story?.markers ? null : crossedBoundary(boundaries, lastPos, pos, 0.75 + sim * 1.5);
+        const hit = !story?.albumArc || (storyMode && story?.markers) ? null : crossedBoundary(boundaries, lastPos, pos, 0.75 + sim * 1.5);
         if (hit !== null) {
           rippleAge = 0;rippleOrigin=hit;
           const w = bridge.getScoreWindow(Math.max(0, hit - 2), hit + 2);
@@ -1326,7 +1328,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   }
   function currentDeviceLevel(id:number){const f=renderU.uDevice.value;return (f.x===id?f.y:0)+(f.z===id?f.w:0);}
   function applyDevices(){
-    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uStarDensity.value=1;renderU.uSynth.value.w=0;renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);renderU.uDevice.value.set(0,0,0,0);renderU.uBeauty.value.w=0;renderU.uBeautyBody.value=0;renderU.uEvolution.value.set(1,0,0,0);renderU.uDeviceRain.value.set(1,1,1,0);return;}
+    const snap=bridge.getSnapshot(),active=devicePlan&&isListeningSurface(snap.ui,snap.route);renderU.uDeviceEnabled.value=active?1:0;if(!active){renderU.uStarDensity.value=1;renderU.uSynth.value.w=0;renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uParticleState.value.set(0,0,0,0);renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);renderU.uDevice.value.set(0,0,0,0);renderU.uBeauty.value.w=0;renderU.uBeautyBody.value=0;renderU.uEvolution.value.set(1,0,0,0);renderU.uDeviceRain.value.set(1,1,1,0);return;}
     const f=deviceFrame,config=devicePlan![f.index],fromFlags=config.previous[5]??0,toFlags=config.row[5]??0;renderU.uDevice.value.set(f.from,f.fromGain*(f.from===2?wetDeviceGain(albumVars.wetness,!!(fromFlags&1),!!(fromFlags&2)):1),f.to,f.toGain*(f.to===2?wetDeviceGain(albumVars.wetness,!!(toFlags&1),!!(toFlags&2)):1));
     // The plan can outlive its story for a frame while tracks change; skip rather than throw.
     if(evolutionPlan&&story?.devices){const e=evolutionFrame,cols=sectionLookColours[e.index],next=sectionLookColours[Math.min(sectionLookColours.length-1,e.index+1)],last=e.index===evolutionPlan.length-1;for(let i=0;i<2;i++){renderU.uEvolutionOld.value[i].copy(e.index===0&&story?.albumArc?albumEntryColours[i]:cols.previous[i]);renderU.uEvolutionNew.value[i].copy(cols.current[i]);if(last&&story?.albumArc)renderU.uEvolutionNew.value[i].lerp(albumExitColours[i],albumBoundary.closing);renderU.uEvolutionNext.value[i].copy(last&&story?.evolution?evolutionExit[i]:next.current[i]);}renderU.uEvolution.value.set(e.progress,e.drift,e.source,0);renderU.uEvolutionPhase.value.set(e.oldPhase,e.phase,e.nextPhase);renderU.uEvolutionTime.value=e.time;const rows=story!.devices!;renderU.uEvolutionModes.value.set(e.index===0?(story!.evolution?.m?.[0]??rows[0][4]):rows[e.index-1][4],rows[e.index][4],last?(story!.evolution?.m?.[1]??rows[e.index][4]):rows[e.index+1][4]);}
@@ -1366,7 +1368,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(currentDeviceLevel(2)>0)renderU.uBackdrop.value.x=Math.max(frame.rain,currentDeviceLevel(2));
       if(currentDeviceLevel(4)>0)renderU.uBackdrop.value.z=1;
       renderU.uDevice.value.set(f.from===3?0:f.from,f.fromGain,f.to===3?0:f.to,f.toGain);
-    }else{renderU.uSynth.value.w=0;renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);}
+    }else{renderU.uSynth.value.w=0;renderU.uModulation.value.set(0,0,0,0);renderU.uMusicDetail.value.set(0,0,0,0);renderU.uMusicScene.value.set(0,0,0,0);renderU.uPrivateStage.value=0;renderU.uParticleState.value.set(0,0,0,0);renderU.uBackdrop.value.set(0,0,0,0);renderU.uAtmosphere.value.set(0,0,0,0);}
     if(story?.particleCues){renderU.uOutflow.value[0].x=0;renderU.uOutflowB.value[0].x=0;}
     if(story?.worldView){renderU.uRadius.value*=story.worldView[0];renderU.uStarDensity.value=story.worldView[1];}else renderU.uStarDensity.value=1;
     const oldSign=(f.index-1)%2===0?-1:1,newSign=f.index%2===0?-1:1,variation=oldSign+(newSign-oldSign)*f.blend;renderU.uRimGain.value*=1+variation*.06;renderU.uAtmoThick.value*=1+variation*.08;
@@ -1411,7 +1413,6 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(cameraContext.interactive)renderU.uParallax.value.set(c.parallaxX,c.parallaxY);
     renderU.uCursor.value.set(c.steerX*renderU.uAspect.value,-c.steerY,.24,cameraContext.interactive?Math.min(1,Math.hypot(c.steerX,c.steerY)*3):0);
   }
-  const rerollPublic=()=>{publicReroll++;requestHandoff();schedule();};document.addEventListener('stage:reroll-public',rerollPublic);
   let cameraProbeOnly=false;
   function draw(dt=0) {
     built.setBloom(!mobile && !reduced());
@@ -1437,16 +1438,6 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(themeFrame.id&&themeFrame.amount){const signature=THEME_SIGNATURES[themeFrame.id-1],colours=themeColours[themeFrame.id-1],amount=signature.mix*themeFrame.amount*(.6+.4*(story?.intensity??1));renderU.uAccent.value.lerp(colours[0],amount);renderU.uAccent2.value.lerp(colours[1],amount);for(let i=0;i<4;i++)renderU.uParticlePalette.value[i].lerp(colours[Math.floor(i/2)],amount);renderU.uColourMoment.value=1;}
     // Any cloud wash (technique 1) swells and fades within twelve seconds of its section starting.
     {const s=bridge.getSnapshot(),index=story?storyboardAt(story,s.positionSec).section:0,start=story?story.sections[index]?.start??0:0,age=s.positionSec-start,peak=!!story&&(sectionRoles[index]===1||story.sections[index]?.act==='peak'),swell=reduced()||!peak?0:Math.min(1,Math.max(0,age/4))*(1-Math.min(1,Math.max(0,(age-8)/4)));renderU.uCloudGain.value=swell*swell*(3-2*swell);} // only peaks get a sky swell: rare, never a mist
-    if(host?.dataset.publicVisuals==='shuffle'&&!story?.albumArc&&isListeningSurface(snap.ui,snap.route)&&snap.itemId){
-      const index=story?storyboardAt(story,snap.positionSec).section:Math.floor(snap.positionSec/45);if(snap.itemId!==publicCueItem)publicReroll=0;if(snap.itemId!==publicCueItem||index!==publicCueIndex||publicReroll!==publicCueRoll){publicCueItem=snap.itemId;publicCueIndex=index;publicCueRoll=publicReroll;publicCueCache=publicVisualCue(snap.itemId,index,publicReroll);}const cue=publicCueCache,r=cue.surface;
-      renderU.uSynth.value.set(r[0],r[1],r[5],1);renderU.uSynthParams.value.set(r[2],r[3],r[4],0);if(story){const key=`${snap.itemId}:${publicReroll}`;if(publicParticleKey!==key){publicParticleKey=key;publicParticleRows=story.sections.map((_,i)=>{const c=publicVisualCue(snap.itemId!,i,publicReroll);return[c.state,c.rain,.1,1,sectionRoles[i]??0];});}const f=particleStateAt(story.sections,publicParticleRows,snap.positionSec,publicParticleFrame,reduced());renderU.uParticleState.value.set(f.from,f.to,f.mix,f.age);renderU.uBackdrop.value.set(f.rain,.1,0,reduced()?1:0);}else{renderU.uParticleState.value.set(cue.state,cue.state,1,6);renderU.uBackdrop.value.set(cue.rain,.1,0,reduced()?1:0);}
-      // Public subset has no themes, void, embers, rising or off-planet scenes.
-      renderU.uPrivateStage.value=1;renderU.uMusicScene.value.set(0,0,0,0);
-      // The coloured cloud wash is a rare moment, not a tint over the whole song:
-      // about one section in eight swells in and fades within twelve seconds.
-      {const start=story?story.sections[index]?.start??0:index*45,age=snap.positionSec-start,swell=reduced()?0:Math.min(1,Math.max(0,age/4))*(1-Math.min(1,Math.max(0,(age-8)/4)));renderU.uAtmosphere.value.set(cue.haze&&swell>0?1:7,nativeFeatures.energy,0,snap.positionSec);renderU.uCloudGain.value=cue.haze?swell*swell*(3-2*swell):0;}
-      modulationAt(modulationPlan,snap.positionSec,0,0,modulationBus,reduced());renderU.uModulation.value.set(modulationBus.kick*.2,modulationBus.bass*.2,modulationBus.pads*.2,modulationBus.hats*.2);
-    }
     if(surfacePreview){const r=surfacePreview;renderU.uSynth.value.set(r[0],r[1],r[5],1);renderU.uSynthParams.value.set(r[2],r[3],r[4],0);renderU.uPrivateStage.value=1;renderU.uAtmosphere.value.set(5,.3,0,performance.now()/1000);}
 
     if(import.meta.env.DEV&&atmospherePreview!==null){renderU.uPrivateStage.value=1;renderU.uAtmosphere.value.x=atmospherePreview;}
@@ -1459,6 +1450,11 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(snap.phase==='playing'&&!reduced())livingClock+=dt*speed;
       renderU.uLiving.value.set(reduced()?0:1,livingClock,role===1?1:0,depth);
       renderU.uLivingPulse.value.set(modulationBus.kick,modulationBus.bass,modulationBus.hats,modulationBus.pads);renderU.uLivingDetail.value.set(modulationBus.lead,hitFrame.age,hitFrame.amp,modulationBus.energy);
+    }
+    if(!story?.albumArc && !(import.meta.env.DEV&&(surfacePreview||atmospherePreview!==null||backdropPreview||particlePreview))){
+      applyCalmStage(renderU);
+      modulationAt(modulationPlan,snap.positionSec,0,0,modulationBus,reduced());
+      renderU.uModulation.value.set(modulationBus.kick*.2,modulationBus.bass*.2,modulationBus.pads*.2,modulationBus.hats*.2);
     }
     applyCamera(dt);
     if(story?.particleCues&&!mobile)built.setQuality(Math.min(governor.quality,.24));
@@ -1941,7 +1937,6 @@ async function start(options: StageOptions): Promise<StageController | null> {
     destroy() {
       captureButton?.remove();removeEventListener('keydown',onMarkJump);
       ownersOverlay?.remove();arcStrip?.remove();if(ownersTimer)clearInterval(ownersTimer);
-      document.removeEventListener('stage:reroll-public',rerollPublic);
       destroyed = true;
       storyRequest++;
       if(import.meta.env.DEV)removeEventListener('stage:musicdata',onMusicData);

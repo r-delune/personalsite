@@ -649,7 +649,10 @@ export function bindPlayback() {
     if (button?.dataset.trackId && !button.hasAttribute("disabled")) {
       // Choosing a release or track means "play this in order", so shuffle ends.
       if ($shuffle.get().on) setShuffle(false);
-      void playTrack(button.dataset.trackId, undefined, button.closest<HTMLElement>("[data-release-href]")?.dataset.releaseHref);
+      const watchAlbum=button.hasAttribute('data-watch-album');
+      void playTrack(button.dataset.trackId, watchAlbum ? 0 : undefined, button.closest<HTMLElement>("[data-release-href]")?.dataset.releaseHref).then(async()=>{
+        if(watchAlbum && $player.get().playing && $player.get().id===button.dataset.trackId && currentTrack()?.experience==='audiovisual') (await import('./ui-mode')).enterPlayMode();
+      });
     }
   });
   $player.subscribe(syncButtons);
