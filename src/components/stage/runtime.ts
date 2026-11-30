@@ -119,7 +119,7 @@ export interface StageController {
   previewLife(enabled:boolean):void;
   previewFaces(settings:Record<string,string>):void;
   reviewLook(enabled:boolean):void;
-  probePass(kind:'points'|'body'|'post',rain?:number):Promise<number|null>;
+  probePass(kind:'points'|'body'|'post',rain?:number,living?:boolean):Promise<number|null>;
   continuityReference(view:{width:number;height:number;cx:number;cy:number;radius:number}):number[];
   continuityVertex(source:string|null):void;
   continuityFrame(options:{cameraOnly?:boolean;dt:number;uniforms?:Record<string,number|number[]>;quality?:number;render?:boolean;readback?:boolean}):any;
@@ -202,6 +202,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const cameraRig=new CameraRig(renderU.uCenter.value.x,renderU.uCenter.value.y,Math.min(renderU.uRadius.value,.62*Math.min(1,innerWidth/innerHeight)));
   const cameraTarget:CameraTarget={x:0,y:0,r:1,focus:0},cameraContext:CameraContext={item:null,section:'',critical:false,reduced:false,interactive:false,aspect:1};
   const surfaceChoice=new SoftChoice(),atmosphereChoice=new SoftChoice(),heldSynth=renderU.uSynth.value.clone(),heldSynthParams=renderU.uSynthParams.value.clone();let heldAtmosphere=0;
+  let livingClock=0;
   let rimPlan:import("three").Color[][]=[];const rimHSL={h:0,s:0,l:0},previousRimHSL={h:0,s:0,l:0};
   const springPose:Pose={cx:0,cy:0,r:1,calm:1};
   const weatherSecond={...renderU,uOutflow:renderU.uOutflowB,uRainLab:renderU.uRainLabB,uMistLab:renderU.uMistLabB,uLightDir:{value:renderU.uLightDir.value.clone()},uEclipse:{value:renderU.uEclipse.value.clone()}};
@@ -1473,6 +1474,13 @@ async function start(options: StageOptions): Promise<StageController | null> {
       if(surfaceChoice.key===key){heldSynth.copy(synth);heldSynthParams.copy(params);}else{synth.copy(heldSynth);params.copy(heldSynthParams);}synth.z*=surfaceChoice.gain;
       const technique=renderU.uAtmosphere.value.x;atmosphereChoice.step(String(technique),dt);if(atmosphereChoice.key===String(technique))heldAtmosphere=technique;renderU.uAtmosphere.value.x=heldAtmosphere;renderU.uAtmosphereGain.value=atmosphereChoice.gain;
     }
+    {const snap=bridge.getSnapshot(),i=story?storyboardAt(story,snap.positionSec).section:0,section=story?.sections[i],role=story?.particleCues?.[i]?.[4]??0,quiet=!!section?.break;
+      modulationAt(modulationPlan,snap.positionSec,role,0,modulationBus,reduced()||quiet);
+      const depth=reduced()?0:quiet?.12:role===1?.8:.4,speed=quiet?.12:role===1?1.4:.45;
+      if(snap.phase==='playing'&&!reduced())livingClock+=dt*speed;
+      renderU.uLiving.value.set(reduced()?0:1,livingClock,role===1?1:0,depth);
+      renderU.uLivingPulse.value.set(modulationBus.kick,modulationBus.bass,modulationBus.hats,modulationBus.pads);renderU.uLivingDetail.value.set(modulationBus.lead,hitFrame.age,hitFrame.amp,modulationBus.energy);
+    }
     applyCamera(dt);
     if(story?.particleCues&&!mobile)built.setQuality(Math.min(governor.quality,.24));
     if(cameraProbeOnly)built.update(dt);else built.render(dt);
@@ -1848,7 +1856,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     },
     continuityVertex(source){built.probeVertex(source);},
     jumpCapture,
-    async probePass(kind,rain){if(!import.meta.env.DEV)return null;const previous=renderU.uBackdrop.value.x;if(rain!==undefined)renderU.uBackdrop.value.x=rain;try{return await built.probePass(kind);}finally{renderU.uBackdrop.value.x=previous;}},
+    async probePass(kind,rain,living){if(!import.meta.env.DEV)return null;const previousLiving=renderU.uLiving.value.x,previous=renderU.uBackdrop.value.x;if(living!==undefined)renderU.uLiving.value.x=living?1:0;if(rain!==undefined)renderU.uBackdrop.value.x=rain;try{return await built.probePass(kind);}finally{renderU.uBackdrop.value.x=previous;renderU.uLiving.value.x=previousLiving;}},
     continuityFrame(settings){
       if(!import.meta.env.DEV)throw Error('Development-only probe');
       manualContinuity=true;cancelAnimationFrame(frame);frame=0;manualNow+=settings.dt*1000;

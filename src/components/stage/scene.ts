@@ -150,7 +150,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uEvolution:{value:new Vector4(1,0,0,0)},uEvolutionPhase:{value:new Vector3()},uEvolutionModes:{value:new Vector3()},uEvolutionTime:{value:0},uEvolutionCounts:{value:new Vector2(1,1)},uEvolutionOld:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNew:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},uEvolutionNext:{value:[linear(PALETTE.accent),linear(PALETTE.accent2)]},
     uBeauty:{value:new Vector4(1,.5,.1,0)},uBeautyBody:{value:0},
     uDevice: {value:new Vector4(0,0,0,0)},uDeviceRain:{value:new Vector4(1,1,1,0)},uDeviceEnabled:{value:0},
-    uAtmosphereGain:{value:1},uRimColour:{value:new Color("#9cbec5")},uRimColour2:{value:new Color("#b9a4bd")},uFocus:{value:0},uCameraOrbit:{value:new Vector2()},uCursor:{value:new Vector4()},
+    uLiving:{value:new Vector4()},uLivingPulse:{value:new Vector4()},uLivingDetail:{value:new Vector4()},uAtmosphereGain:{value:1},uRimColour:{value:new Color("#9cbec5")},uRimColour2:{value:new Color("#b9a4bd")},uFocus:{value:0},uCameraOrbit:{value:new Vector2()},uCursor:{value:new Vector4()},
     uRainDropSize:{value:1},
     uStarDensity:{value:1},
     uTheme:{value:new Vector4()},uColourMoment:{value:0},
@@ -287,6 +287,7 @@ vec2 earthGeography(vec3 ground) {
 
 const DEVICE_GLSL=/* glsl */ `
 uniform vec4 uTheme;
+uniform vec4 uLiving,uLivingPulse,uLivingDetail;
 uniform vec3 uRimColour,uRimColour2;
 uniform float uFocus,uStarDensity;
 uniform vec2 uCameraOrbit;
@@ -1071,6 +1072,7 @@ ${COMMON}
 ${SURFACE_GLSL}
 ${DEVICE_GLSL}
 uniform float uColourFront,uParticleMode,uMobile;
+uniform vec4 uShock;
 uniform float uLifeTime;
 uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight, uSpin;
 uniform vec3 uSeedPhase;
@@ -1113,6 +1115,12 @@ void main(){
     vec3 ground=n;
     ground.yz=mat2(cos(.38+uCameraOrbit.y),-sin(.38+uCameraOrbit.y),sin(.38+uCameraOrbit.y),cos(.38+uCameraOrbit.y))*ground.yz;
     ground.xz=mat2(cos(uSpin+uCameraOrbit.x),sin(uSpin+uCameraOrbit.x),-sin(uSpin+uCameraOrbit.x),cos(uSpin+uCameraOrbit.x))*ground.xz;
+    if(uLiving.x>.5){
+      float drift=uLiving.y*.028;ground.xz=mat2(cos(drift),-sin(drift),sin(drift),cos(drift))*ground.xz;
+      vec3 warp=sin(ground.yzx*3.+vec3(uLiving.y*.11,-uLiving.y*.07,uLiving.y*.05));
+      ground+=warp*.035*uLiving.w*(1.+.3*uLivingPulse.y);
+      if(uShock.x>=0.&&uShock.x<2.7){float front=uShock.x/2.7;float ring=exp(-pow((length(d)-front)/.14,2.))*sin(front*3.14159)*uShock.y;ground+=vec3(d,0.)*ring*.018;}
+    }
     float h=uFaceNoise>.5 ? .5+.5*simplex3D(ground*5.+uSeedPhase).w : terrainFbm(ground*5.+uSeedPhase+vec3(uModulation.z*.07,uModulation.y*.025,0.));
     vec3 sx=dFdx(n), sy=dFdy(n);
     vec3 rx=cross(sy,n), ry=cross(n,sx);
@@ -1336,13 +1344,22 @@ void main(){
   if(uColourMoment>1.5){body*=1.12;atmo*=1.08;}
   if(uTheme.y>.001)atmo+=uAccent*exp(-pow((r-1.03)/.1,2.))*.1*uTheme.y;
   if(r<1.){
-    vec3 layered=vec3(d,n.z);float clock=uLifeTime*.012;
+    vec3 layered=vec3(d,n.z);float clock=mix(uLifeTime*.012,uLiving.y*.022,uLiving.x);
     float low=synthNoise(layered*2.2+vec3(clock,-clock*.7,0.)),high=synthNoise(layered*7.5+vec3(-clock*.6,0.,clock*.4));
-    float twilight=exp(-pow(dot(n,uLightDir)/.16,2.));float night=1.-smoothstep(-.24,.2,dot(n,uLightDir));
+    float twilight=exp(-pow(dot(n,uLightDir)/(.16+.018*uLiving.x*uLivingPulse.x*uLiving.z),2.));float night=1.-smoothstep(-.24,.2,dot(n,uLightDir));
     vec3 terrainTone=mix(uAccent,uAccent2,clamp(.25+.5*low+.15*layered.y,0.,1.));
     body=body*(.86+.19*low+.08*high);body+=terrainTone*(.012+.035*low)*(.2+.8*lam);
     body*=1.-.12*smoothstep(.48,.76,low+.1*sin(high*5.+clock));
     body+=vec3(.15,.065,.028)*twilight*.22+uRimColour*pow(r,6.)*night*.035;
+    if(uLiving.x>.5){
+      float breath=1.+.08*uLivingPulse.w*uLiving.w;body*=1.-.065*uLivingPulse.w*smoothstep(.44,.74,low*breath);
+      float micro=.5+.5*sin(layered.x*490.+clock)*sin(layered.y*470.-clock*.7),aa=max(.025,fwidth(micro));
+      float glint=smoothstep(.97-aa,.995+aa,micro)*smoothstep(.65,.9,high);
+      body+=uRimColour*glint*.018*uLivingPulse.z*uLiving.w*(.2+.8*lam);
+      body+=mix(uAccent,uAccent2,low)*pow(low,3.)*.025*uLivingDetail.x*uLiving.w;
+      body+=uRimColour*twilight*.018*uLivingPulse.x*uLiving.z;
+    }
+
   }
   body*=sceneVisibility(p);atmo*=sceneVisibility(p);
   body*=1.+.025*uModulation.w;
