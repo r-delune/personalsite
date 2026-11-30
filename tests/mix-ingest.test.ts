@@ -1,8 +1,7 @@
 import {fixture} from './helpers/mix-fixture.ts';
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, mkdir, writeFile, readFile, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import {
   derivativePolicy,

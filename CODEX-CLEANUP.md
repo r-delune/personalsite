@@ -92,3 +92,20 @@ Report only: sibling `rdelune` is 1,617,292 KiB (latest commit 80dbc71, 18 April
 ### C verification checkpoint
 
 Working and clean-checkout portable suites: 401 passed, zero skipped. Local suite: three passed. Astro check: zero errors/warnings (55 hints). Production build, built PWA activation checks and private-note scan all passed. Personal-site GC completed without history rewriting; `.git` is now 1,248,848 KiB (baseline 1,798,484 KiB).
+
+## Part D — renderer checkpoint (runtime split still pending)
+
+Moved shader vocabulary, particle vertex/fragment shaders, body shader and postprocessing shaders into `src/components/stage/shaders/`. `scene.ts` fell from 103,977 to under 32,000 bytes; every new shader module is below 40 KB. Before dead-code removal, all six expanded shader strings matched byte-for-byte in development and both production AV configurations (18 comparisons). Hashes are recorded in [plan50-shader-equivalence.json](docs/history/plan50-shader-equivalence.json).
+
+`scripts/audit-stage-uniforms.mjs` expands generated weather variants and audits all 170 bound uniforms. [stage-uniform-audit.json](docs/history/stage-uniform-audit.json) lists every binding, GLSL declaration/read count and CPU references. Retained `uBandTint`, `uDensity`, `uExcl`, `uExclCount` and `uSpace`: these drive CPU adapters or renderer clear colour even though GLSL does not read them. Retained generated second-weather uniforms, active inscription-phase CSS, layers, analysis, look-review and director-panel modules: current weather/title paths, Cues and linked QA tools still use them. SoftChoice is already absent.
+
+Removed dead paths:
+
+- `uWaveRect`: never read by any expanded shader or CPU consumer; removed its binding, setter and both GLSL declarations. The actual wave-target scissor remains.
+- `historyA/historyB`, history read/write swaps, ready/time/seed bookkeeping, resize/dispose work and conditional render: guarded by literal `false`, so never contributed to a frame.
+- `tHistory/uHistoryMix` and the compositor feedback branch: mix was permanently zero; removes two quarter-resolution RGBA8 buffers.
+- Unused GLSL declarations for CPU-only band tint, density and exclusion snapshot controls; the CPU state remains.
+
+`runtime.ts` remains 138 KB; moving its stateful responsibilities and development-only controls is **not completed**, and the public runtime target below 500 KB is not met. No GPU momentum, worlds or new face behavior was introduced during cleanup.
+
+D renderer checkpoint validation: 401 portable tests passed; production build and PWA checks passed. Browser Outhere playback rendered one globe after the split, with no captured console errors; evidence: `artifacts/plan50/vu-after-shader-cleanup.jpg`. This is a sampled still, not the complete before/after clip matrix. The public runtime is 853,500 bytes raw / 226,794 bytes gzip; the extraction target remains open.

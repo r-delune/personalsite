@@ -1,0 +1,1381 @@
+[
+  {
+    "name": "tBloom",
+    "glslReads": 1,
+    "declarations": [
+      "uniform sampler2D tScene, tBloom;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "tInput",
+    "glslReads": 1,
+    "declarations": [
+      "uniform sampler2D tInput;"
+    ],
+    "cpuReferences": 2
+  },
+  {
+    "name": "tScene",
+    "glslReads": 1,
+    "declarations": [
+      "uniform sampler2D tScene, tBloom;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "tWaveField",
+    "glslReads": 2,
+    "declarations": [
+      "uniform sampler2D tWaveField;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uAccent",
+    "glslReads": 46,
+    "declarations": [
+      "uniform vec3 uLightDir, uAccent, uAccent2, uMoon, uBg;",
+      "uniform vec3 uAccent,uAccent2;",
+      "uniform vec3 uLightDir, uSeedPhase, uAccent, uAccent2, uMoon, uMoonDark;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uAccent2",
+    "glslReads": 45,
+    "declarations": [
+      "uniform vec3 uLightDir, uAccent, uAccent2, uMoon, uBg;",
+      "uniform vec3 uAccent,uAccent2;",
+      "uniform vec3 uLightDir, uSeedPhase, uAccent, uAccent2, uMoon, uMoonDark;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uAspect",
+    "glslReads": 27,
+    "declarations": [
+      "uniform float uAspect, uDpr, uRadius, uCalm, uMotion, uExclPad;",
+      "uniform float uAspect,uRadius,uWeatherMix;"
+    ],
+    "cpuReferences": 2
+  },
+  {
+    "name": "uAtmoIntensity",
+    "glslReads": 5,
+    "declarations": [
+      "uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight, uSpin;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uAtmoThick",
+    "glslReads": 1,
+    "declarations": [
+      "uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight, uSpin;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uAtmosphere",
+    "glslReads": 10,
+    "declarations": [
+      "uniform vec4 uParticleState,uBackdrop,uAtmosphere;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uBackdrop",
+    "glslReads": 11,
+    "declarations": [
+      "uniform vec4 uParticleState,uBackdrop,uAtmosphere;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uBandTint",
+    "glslReads": 0,
+    "declarations": [],
+    "cpuReferences": 1,
+    "retainedFor": "ColourFront adapter"
+  },
+  {
+    "name": "uBands",
+    "glslReads": 18,
+    "declarations": [
+      "uniform vec4 uBeat, uBands, uMarker, uJourney, uInstruments, uLayerTexture;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uBeat",
+    "glslReads": 18,
+    "declarations": [
+      "uniform vec4 uBeat, uBands, uMarker, uJourney, uInstruments, uLayerTexture;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uBeauty",
+    "glslReads": 10,
+    "declarations": [
+      "uniform vec4 uBeauty;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uBeautyBody",
+    "glslReads": 3,
+    "declarations": [
+      "uniform float uDeviceEnabled,uBeautyBody;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uBg",
+    "glslReads": 1,
+    "declarations": [
+      "uniform vec3 uLightDir, uAccent, uAccent2, uMoon, uBg;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uBloom",
+    "glslReads": 2,
+    "declarations": [
+      "uniform float uBloom;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uCalm",
+    "glslReads": 2,
+    "declarations": [
+      "uniform float uAspect, uDpr, uRadius, uCalm, uMotion, uExclPad;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uCameraOrbit",
+    "glslReads": 18,
+    "declarations": [
+      "uniform vec2 uCameraOrbit;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uCenter",
+    "glslReads": 76,
+    "declarations": [
+      "uniform vec2 uViewport, uCenter;",
+      "uniform vec2 uCenter,uParallax;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uCloudGain",
+    "glslReads": 3,
+    "declarations": [
+      "uniform float uPrivateStage,uRainDropSize,uCloudGain;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uColour",
+    "glslReads": 9,
+    "declarations": [
+      "uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight, uSpin;",
+      "uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,\n  uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uColourFront",
+    "glslReads": 1,
+    "declarations": [
+      "uniform float uColourFront,uParticleMode,uMobile;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uColourHistory",
+    "glslReads": 2,
+    "declarations": [
+      "uniform vec4 uColourHistory[16];"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uColourMoment",
+    "glslReads": 2,
+    "declarations": [
+      "uniform float uColourMoment;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uComplement",
+    "glslReads": 2,
+    "declarations": [
+      "uniform vec3 uComplement,uComplement2,uEarthOcean,uEarthLand;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uComplement2",
+    "glslReads": 2,
+    "declarations": [
+      "uniform vec3 uComplement,uComplement2,uEarthOcean,uEarthLand;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uComplementShare",
+    "glslReads": 2,
+    "declarations": [
+      "uniform float uComplementShare;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uCullDensity",
+    "glslReads": 4,
+    "declarations": [
+      "uniform float uCullDensity,uCullDustDensity,uLifeTime,uParticleMode;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uCullDustDensity",
+    "glslReads": 2,
+    "declarations": [
+      "uniform float uCullDensity,uCullDustDensity,uLifeTime,uParticleMode;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uCullExcl",
+    "glslReads": 4,
+    "declarations": [
+      "uniform vec4 uCullExcl[12],uPrevCullExcl[12];"
+    ],
+    "cpuReferences": 3
+  },
+  {
+    "name": "uCullExclBlend",
+    "glslReads": 11,
+    "declarations": [
+      "uniform float uCullExclBlend,uCullExclStable;"
+    ],
+    "cpuReferences": 6
+  },
+  {
+    "name": "uCullExclCount",
+    "glslReads": 8,
+    "declarations": [
+      "uniform int uCullExclCount,uPrevCullExclCount;"
+    ],
+    "cpuReferences": 3
+  },
+  {
+    "name": "uCullExclStable",
+    "glslReads": 12,
+    "declarations": [
+      "uniform float uCullExclBlend,uCullExclStable;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uCurlEnabled",
+    "glslReads": 1,
+    "declarations": [
+      "uniform float uFaceClock,uFaceEnabled,uCurlEnabled,uFaceNoise;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uCursor",
+    "glslReads": 8,
+    "declarations": [
+      "uniform vec4 uCursor;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uDensity",
+    "glslReads": 0,
+    "declarations": [],
+    "cpuReferences": 3,
+    "retainedFor": "CullThreshold/dust density adapter"
+  },
+  {
+    "name": "uDevice",
+    "glslReads": 12,
+    "declarations": [
+      "uniform vec4 uDevice, uDeviceRain;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uDeviceEnabled",
+    "glslReads": 11,
+    "declarations": [
+      "uniform float uDeviceEnabled,uBeautyBody;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uDeviceRain",
+    "glslReads": 10,
+    "declarations": [
+      "uniform vec4 uDevice, uDeviceRain;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uDim",
+    "glslReads": 9,
+    "declarations": [
+      "uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight, uSpin;",
+      "uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,\n  uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uDisturb",
+    "glslReads": 2,
+    "declarations": [
+      "uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,\n  uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uDpr",
+    "glslReads": 8,
+    "declarations": [
+      "uniform float uAspect, uDpr, uRadius, uCalm, uMotion, uExclPad;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uDrift",
+    "glslReads": 8,
+    "declarations": [
+      "uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,\n  uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uDustAlpha",
+    "glslReads": 8,
+    "declarations": [
+      "uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,\n  uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uEarthLand",
+    "glslReads": 6,
+    "declarations": [
+      "uniform vec3 uComplement,uComplement2,uEarthOcean,uEarthLand;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uEarthMap",
+    "glslReads": 3,
+    "declarations": [
+      "uniform sampler2D uEarthMap;"
+    ],
+    "cpuReferences": 3
+  },
+  {
+    "name": "uEarthOcean",
+    "glslReads": 3,
+    "declarations": [
+      "uniform vec3 uComplement,uComplement2,uEarthOcean,uEarthLand;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uEclipse",
+    "glslReads": 5,
+    "declarations": [
+      "uniform vec2 uEclipse;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uEdge",
+    "glslReads": 1,
+    "declarations": [
+      "uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight, uSpin;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uEmber",
+    "glslReads": 18,
+    "declarations": [
+      "uniform vec4 uEmber;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uEmberColour",
+    "glslReads": 6,
+    "declarations": [
+      "uniform vec3 uEmberColour;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uEvolution",
+    "glslReads": 4,
+    "declarations": [
+      "uniform vec4 uEvolution;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uEvolutionCounts",
+    "glslReads": 2,
+    "declarations": [
+      "uniform vec2 uEvolutionCounts;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uEvolutionModes",
+    "glslReads": 3,
+    "declarations": [
+      "uniform vec3 uEvolutionPhase,uEvolutionModes,uEvolutionOld[2],uEvolutionNew[2],uEvolutionNext[2];"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uEvolutionNew",
+    "glslReads": 3,
+    "declarations": [
+      "uniform vec3 uEvolutionPhase,uEvolutionModes,uEvolutionOld[2],uEvolutionNew[2],uEvolutionNext[2];"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uEvolutionNext",
+    "glslReads": 2,
+    "declarations": [
+      "uniform vec3 uEvolutionPhase,uEvolutionModes,uEvolutionOld[2],uEvolutionNew[2],uEvolutionNext[2];"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uEvolutionOld",
+    "glslReads": 2,
+    "declarations": [
+      "uniform vec3 uEvolutionPhase,uEvolutionModes,uEvolutionOld[2],uEvolutionNew[2],uEvolutionNext[2];"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uEvolutionPhase",
+    "glslReads": 3,
+    "declarations": [
+      "uniform vec3 uEvolutionPhase,uEvolutionModes,uEvolutionOld[2],uEvolutionNew[2],uEvolutionNext[2];"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uEvolutionTime",
+    "glslReads": 1,
+    "declarations": [
+      "uniform float uEvolutionTime;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uExcl",
+    "glslReads": 0,
+    "declarations": [],
+    "cpuReferences": 2,
+    "retainedFor": "Exclusion snapshot adapter"
+  },
+  {
+    "name": "uExclCount",
+    "glslReads": 0,
+    "declarations": [],
+    "cpuReferences": 3,
+    "retainedFor": "Exclusion snapshot adapter"
+  },
+  {
+    "name": "uExclPad",
+    "glslReads": 8,
+    "declarations": [
+      "uniform float uAspect, uDpr, uRadius, uCalm, uMotion, uExclPad;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uExposure",
+    "glslReads": 1,
+    "declarations": [
+      "uniform float uTime, uGrain, uVignette, uExposure;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uFace",
+    "glslReads": 95,
+    "declarations": [
+      "uniform vec4 uFace,uFaceMod,uFaceParams;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uFaceClock",
+    "glslReads": 11,
+    "declarations": [
+      "uniform float uFaceClock,uFaceEnabled,uCurlEnabled,uFaceNoise;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uFaceEnabled",
+    "glslReads": 5,
+    "declarations": [
+      "uniform float uFaceClock,uFaceEnabled,uCurlEnabled,uFaceNoise;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uFaceGlow",
+    "glslReads": 8,
+    "declarations": [
+      "uniform vec2 uFaceGlow;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uFaceMod",
+    "glslReads": 25,
+    "declarations": [
+      "uniform vec4 uFace,uFaceMod,uFaceParams;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uFaceNoise",
+    "glslReads": 1,
+    "declarations": [
+      "uniform float uFaceClock,uFaceEnabled,uCurlEnabled,uFaceNoise;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uFaceParams",
+    "glslReads": 17,
+    "declarations": [
+      "uniform vec4 uFace,uFaceMod,uFaceParams;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uFlare",
+    "glslReads": 6,
+    "declarations": [
+      "uniform vec4 uFlare;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uFlareA",
+    "glslReads": 3,
+    "declarations": [
+      "uniform vec4 uFlareA[12];"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uFlareB",
+    "glslReads": 3,
+    "declarations": [
+      "uniform vec4 uFlareB[12];"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uFlow",
+    "glslReads": 35,
+    "declarations": [
+      "uniform float uFlow, uPulse, uWave;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uFlowEnabled",
+    "glslReads": 10,
+    "declarations": [
+      "uniform float uFlowEnabled, uFlowRate, uFlowOctaves;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uFlowNoise",
+    "glslReads": 4,
+    "declarations": [
+      "uniform highp sampler3D uFlowNoise;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uFlowOctaves",
+    "glslReads": 4,
+    "declarations": [
+      "uniform float uFlowEnabled, uFlowRate, uFlowOctaves;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uFlowRate",
+    "glslReads": 2,
+    "declarations": [
+      "uniform float uFlowEnabled, uFlowRate, uFlowOctaves;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uFocus",
+    "glslReads": 4,
+    "declarations": [
+      "uniform float uFocus,uStarDensity;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uGesture",
+    "glslReads": 18,
+    "declarations": [
+      "uniform vec4 uTexture, uGesture, uWeather;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uGrain",
+    "glslReads": 1,
+    "declarations": [
+      "uniform float uTime, uGrain, uVignette, uExposure;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uInscription",
+    "glslReads": 34,
+    "declarations": [
+      "uniform vec4 uInscription, uInscriptionRect;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uInscriptionFade",
+    "glslReads": 2,
+    "declarations": [
+      "uniform float uInscriptionFade, uTextPass;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uInscriptionRect",
+    "glslReads": 4,
+    "declarations": [
+      "uniform vec4 uInscription, uInscriptionRect;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uInscriptionTargets",
+    "glslReads": 2,
+    "declarations": [
+      "uniform sampler2D uInscriptionTargets;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uInscriptionTravel",
+    "glslReads": 8,
+    "declarations": [
+      "uniform vec2 uInscriptionTravel;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uInstruments",
+    "glslReads": 7,
+    "declarations": [
+      "uniform vec4 uBeat, uBands, uMarker, uJourney, uInstruments, uLayerTexture;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uJourney",
+    "glslReads": 8,
+    "declarations": [
+      "uniform vec4 uBeat, uBands, uMarker, uJourney, uInstruments, uLayerTexture;"
+    ],
+    "cpuReferences": 2
+  },
+  {
+    "name": "uLayerTexture",
+    "glslReads": 13,
+    "declarations": [
+      "uniform vec4 uBeat, uBands, uMarker, uJourney, uInstruments, uLayerTexture;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uLifeTime",
+    "glslReads": 7,
+    "declarations": [
+      "uniform float uLifeTime;",
+      "uniform float uCullDensity,uCullDustDensity,uLifeTime,uParticleMode;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uLightDir",
+    "glslReads": 14,
+    "declarations": [
+      "uniform vec3 uLightDir, uAccent, uAccent2, uMoon, uBg;",
+      "uniform vec3 uLightDir, uSeedPhase, uAccent, uAccent2, uMoon, uMoonDark;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uLiving",
+    "glslReads": 15,
+    "declarations": [
+      "uniform vec4 uLiving,uLivingPulse,uLivingDetail;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uLivingDetail",
+    "glslReads": 1,
+    "declarations": [
+      "uniform vec4 uLiving,uLivingPulse,uLivingDetail;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uLivingPulse",
+    "glslReads": 6,
+    "declarations": [
+      "uniform vec4 uLiving,uLivingPulse,uLivingDetail;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uLook",
+    "glslReads": 45,
+    "declarations": [
+      "uniform vec4 uLook;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uLookRoles",
+    "glslReads": 64,
+    "declarations": [
+      "uniform vec3 uLookRoles[4];"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uMarker",
+    "glslReads": 9,
+    "declarations": [
+      "uniform vec4 uBeat, uBands, uMarker, uJourney, uInstruments, uLayerTexture;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uMistLab",
+    "glslReads": 6,
+    "declarations": [
+      "uniform vec4 uOutflow[4],uRainLab[4],uMistLab,uWeatherClock;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uMistLabB",
+    "glslReads": 6,
+    "declarations": [
+      "uniform vec4 uOutflowB[4],uRainLabB[4],uMistLabB;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uMobile",
+    "glslReads": 27,
+    "declarations": [
+      "uniform float uColourFront,uParticleMode,uMobile;",
+      "uniform float uMobile;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uModulation",
+    "glslReads": 22,
+    "declarations": [
+      "uniform vec4 uModulation,uMusicDetail,uMusicScene;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uMoon",
+    "glslReads": 23,
+    "declarations": [
+      "uniform vec3 uLightDir, uAccent, uAccent2, uMoon, uBg;",
+      "uniform vec3 uLightDir, uSeedPhase, uAccent, uAccent2, uMoon, uMoonDark;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uMoonDark",
+    "glslReads": 2,
+    "declarations": [
+      "uniform vec3 uLightDir, uSeedPhase, uAccent, uAccent2, uMoon, uMoonDark;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uMotion",
+    "glslReads": 21,
+    "declarations": [
+      "uniform float uAspect, uDpr, uRadius, uCalm, uMotion, uExclPad;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uMusicDetail",
+    "glslReads": 6,
+    "declarations": [
+      "uniform vec4 uModulation,uMusicDetail,uMusicScene;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uMusicScene",
+    "glslReads": 20,
+    "declarations": [
+      "uniform vec4 uModulation,uMusicDetail,uMusicScene;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uOnsets",
+    "glslReads": 5,
+    "declarations": [
+      "uniform vec4 uOnsets[4];"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uOrbit",
+    "glslReads": 2,
+    "declarations": [
+      "uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,\n  uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uOrganic",
+    "glslReads": 11,
+    "declarations": [
+      "uniform vec2 uOrganic;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uOutflow",
+    "glslReads": 28,
+    "declarations": [
+      "uniform vec4 uOutflow[4],uOutflowB[4],uWeatherClock;",
+      "uniform vec4 uOutflow[4],uRainLab[4],uMistLab,uWeatherClock;"
+    ],
+    "cpuReferences": 2
+  },
+  {
+    "name": "uOutflowB",
+    "glslReads": 28,
+    "declarations": [
+      "uniform vec4 uOutflow[4],uOutflowB[4],uWeatherClock;",
+      "uniform vec4 uOutflowB[4],uRainLabB[4],uMistLabB;"
+    ],
+    "cpuReferences": 2
+  },
+  {
+    "name": "uParallax",
+    "glslReads": 38,
+    "declarations": [
+      "uniform vec2 uParallax;",
+      "uniform vec2 uCenter,uParallax;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uParticleDirection",
+    "glslReads": 4,
+    "declarations": [
+      "uniform float uRainClock, uRainMusic, uParticleDirection;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uParticleMode",
+    "glslReads": 25,
+    "declarations": [
+      "uniform float uColourFront,uParticleMode,uMobile;",
+      "uniform float uCullDensity,uCullDustDensity,uLifeTime,uParticleMode;"
+    ],
+    "cpuReferences": 2
+  },
+  {
+    "name": "uParticlePalette",
+    "glslReads": 2,
+    "declarations": [
+      "uniform vec3 uParticlePalette[5];"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uParticleRain",
+    "glslReads": 16,
+    "declarations": [
+      "uniform vec4 uParticleRain;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uParticleState",
+    "glslReads": 14,
+    "declarations": [
+      "uniform vec4 uParticleState,uBackdrop,uAtmosphere;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uPathFade",
+    "glslReads": 2,
+    "declarations": [
+      "uniform float uPathFade;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uPrevCullExcl",
+    "glslReads": 4,
+    "declarations": [
+      "uniform vec4 uCullExcl[12],uPrevCullExcl[12];"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uPrevCullExclCount",
+    "glslReads": 4,
+    "declarations": [
+      "uniform int uCullExclCount,uPrevCullExclCount;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uPrivateStage",
+    "glslReads": 9,
+    "declarations": [
+      "uniform float uPrivateStage;",
+      "uniform float uPrivateStage,uRainDropSize,uCloudGain;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uProgressionFlip",
+    "glslReads": 4,
+    "declarations": [
+      "uniform float uSolarLight, uProgressionFlip;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uPulse",
+    "glslReads": 4,
+    "declarations": [
+      "uniform float uFlow, uPulse, uWave;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uQualityFade",
+    "glslReads": 9,
+    "declarations": [
+      "uniform vec4 uQualityFade;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uRadius",
+    "glslReads": 62,
+    "declarations": [
+      "uniform float uAspect, uDpr, uRadius, uCalm, uMotion, uExclPad;",
+      "uniform float uAspect,uRadius,uWeatherMix;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uRainClock",
+    "glslReads": 28,
+    "declarations": [
+      "uniform float uRainClock, uRainMusic, uParticleDirection;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uRainDropSize",
+    "glslReads": 1,
+    "declarations": [
+      "uniform float uPrivateStage,uRainDropSize,uCloudGain;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uRainLab",
+    "glslReads": 32,
+    "declarations": [
+      "uniform vec4 uOutflow[4],uRainLab[4],uMistLab,uWeatherClock;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uRainLabB",
+    "glslReads": 32,
+    "declarations": [
+      "uniform vec4 uOutflowB[4],uRainLabB[4],uMistLabB;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uRainMusic",
+    "glslReads": 2,
+    "declarations": [
+      "uniform float uRainClock, uRainMusic, uParticleDirection;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uResolution",
+    "glslReads": 2,
+    "declarations": [
+      "uniform vec2 uResolution;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uRimAlpha",
+    "glslReads": 6,
+    "declarations": [
+      "uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,\n  uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uRimColour",
+    "glslReads": 4,
+    "declarations": [
+      "uniform vec3 uRimColour,uRimColour2;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uRimColour2",
+    "glslReads": 2,
+    "declarations": [
+      "uniform vec3 uRimColour,uRimColour2;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uRimGain",
+    "glslReads": 5,
+    "declarations": [
+      "uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight, uSpin;",
+      "uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,\n  uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uRingAlpha",
+    "glslReads": 4,
+    "declarations": [
+      "uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,\n  uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uRipple",
+    "glslReads": 46,
+    "declarations": [
+      "uniform vec4 uRipple;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uRippleLight",
+    "glslReads": 5,
+    "declarations": [
+      "uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight, uSpin;",
+      "uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,\n  uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uSectionLook",
+    "glslReads": 12,
+    "declarations": [
+      "uniform vec4 uSectionLook;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uSeedPhase",
+    "glslReads": 27,
+    "declarations": [
+      "uniform vec3 uSeedPhase;",
+      "uniform vec3 uLightDir, uSeedPhase, uAccent, uAccent2, uMoon, uMoonDark;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uShock",
+    "glslReads": 12,
+    "declarations": [
+      "uniform vec4 uShock;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uSolar",
+    "glslReads": 14,
+    "declarations": [
+      "uniform vec4 uSolar;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uSolarLight",
+    "glslReads": 3,
+    "declarations": [
+      "uniform float uSolarLight, uProgressionFlip;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uSpace",
+    "glslReads": 0,
+    "declarations": [],
+    "cpuReferences": 1,
+    "retainedFor": "renderer.setClearColor"
+  },
+  {
+    "name": "uSparkle",
+    "glslReads": 2,
+    "declarations": [
+      "uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,\n  uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uSpin",
+    "glslReads": 9,
+    "declarations": [
+      "uniform float uAtmoIntensity, uAtmoThick, uEdge, uColour, uDim, uRimGain, uRippleLight, uSpin;",
+      "uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,\n  uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uStarDensity",
+    "glslReads": 4,
+    "declarations": [
+      "uniform float uFocus,uStarDensity;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uStep",
+    "glslReads": 4,
+    "declarations": [
+      "uniform vec2 uStep;"
+    ],
+    "cpuReferences": 2
+  },
+  {
+    "name": "uStorm",
+    "glslReads": 8,
+    "declarations": [
+      "uniform vec4 uStorm;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uStormTempo",
+    "glslReads": 2,
+    "declarations": [
+      "uniform float uStormTempo;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uSurfaceAlpha",
+    "glslReads": 2,
+    "declarations": [
+      "uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,\n  uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uSurfaceMood",
+    "glslReads": 13,
+    "declarations": [
+      "uniform vec4 uSurfaceMood;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uSurfaceShape",
+    "glslReads": 16,
+    "declarations": [
+      "uniform vec4 uSurfaceShape;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uSynth",
+    "glslReads": 11,
+    "declarations": [
+      "uniform vec4 uSynth,uSynthParams;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uSynthParams",
+    "glslReads": 9,
+    "declarations": [
+      "uniform vec4 uSynth,uSynthParams;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uTextPass",
+    "glslReads": 4,
+    "declarations": [
+      "uniform float uInscriptionFade, uTextPass;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uTexture",
+    "glslReads": 18,
+    "declarations": [
+      "uniform vec4 uTexture, uGesture, uWeather;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uTheme",
+    "glslReads": 27,
+    "declarations": [
+      "uniform vec4 uTheme;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uThreshold",
+    "glslReads": 3,
+    "declarations": [
+      "uniform float uThreshold;"
+    ],
+    "cpuReferences": 2
+  },
+  {
+    "name": "uTime",
+    "glslReads": 4,
+    "declarations": [
+      "uniform float uTime, uGrain, uVignette, uExposure;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uTwinkle",
+    "glslReads": 4,
+    "declarations": [
+      "uniform float uSpin, uDrift, uTwinkle, uDisturb, uSurfaceAlpha, uRimAlpha, uRimGain,\n  uDustAlpha, uSparkle, uColour, uDim, uRingAlpha, uOrbit, uRippleLight;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uViewport",
+    "glslReads": 23,
+    "declarations": [
+      "uniform vec2 uViewport, uCenter;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uVignette",
+    "glslReads": 1,
+    "declarations": [
+      "uniform float uTime, uGrain, uVignette, uExposure;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uWave",
+    "glslReads": 10,
+    "declarations": [
+      "uniform float uFlow, uPulse, uWave;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uWaveCached",
+    "glslReads": 2,
+    "declarations": [
+      "uniform float uWaveCached;"
+    ],
+    "cpuReferences": 1
+  },
+  {
+    "name": "uWeather",
+    "glslReads": 16,
+    "declarations": [
+      "uniform vec4 uTexture, uGesture, uWeather;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uWeatherClock",
+    "glslReads": 23,
+    "declarations": [
+      "uniform vec4 uOutflow[4],uOutflowB[4],uWeatherClock;",
+      "uniform vec4 uOutflow[4],uRainLab[4],uMistLab,uWeatherClock;"
+    ],
+    "cpuReferences": 0
+  },
+  {
+    "name": "uWeatherMix",
+    "glslReads": 19,
+    "declarations": [
+      "uniform float uAspect,uRadius,uWeatherMix;",
+      "uniform float uWeatherMix;"
+    ],
+    "cpuReferences": 1
+  }
+]

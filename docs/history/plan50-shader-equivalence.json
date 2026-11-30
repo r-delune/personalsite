@@ -1,0 +1,128 @@
+[
+  {
+    "dev": true,
+    "av": false,
+    "name": "BLOOM_FRAGMENT",
+    "bytes": 493,
+    "sha256": "f6826e5d92305411b729c43b5502ad20949448d62c5568d52f91a4f0832debd4"
+  },
+  {
+    "dev": true,
+    "av": false,
+    "name": "BODY_FRAGMENT",
+    "bytes": 32282,
+    "sha256": "a84a8dbe88d788080821e5f723da68dcd68ab9c47aa50cef1e0a19f5c5edd73c"
+  },
+  {
+    "dev": true,
+    "av": false,
+    "name": "COMPOSITE_FRAGMENT",
+    "bytes": 17901,
+    "sha256": "296879b1bfc77bc219caf92802564c6f8f6657bbe0e9ae0f429c5ed031c67533"
+  },
+  {
+    "dev": true,
+    "av": false,
+    "name": "POINTS_FRAGMENT",
+    "bytes": 597,
+    "sha256": "1c30fb99a84f12980391090088e76dc8c2f90cb36c9a0aab97247c82c0bd2994"
+  },
+  {
+    "dev": true,
+    "av": false,
+    "name": "POINTS_VERTEX",
+    "bytes": 57986,
+    "sha256": "1fbc626c559d6acb3139d27c34aeb1c186d7a938dff54b649ae0dd12159445e6"
+  },
+  {
+    "dev": true,
+    "av": false,
+    "name": "QUAD_VERTEX",
+    "bytes": 85,
+    "sha256": "8e084cd571bed8465be3169b16f695886c09767c36e090f9b49bee011613c0d5"
+  },
+  {
+    "dev": false,
+    "av": false,
+    "name": "BLOOM_FRAGMENT",
+    "bytes": 493,
+    "sha256": "f6826e5d92305411b729c43b5502ad20949448d62c5568d52f91a4f0832debd4"
+  },
+  {
+    "dev": false,
+    "av": false,
+    "name": "BODY_FRAGMENT",
+    "bytes": 27102,
+    "sha256": "45f6b16ec225f2d3ba4ba38d9a6dcdb3709e3a47eb36fcb6c9557151d336b40e"
+  },
+  {
+    "dev": false,
+    "av": false,
+    "name": "COMPOSITE_FRAGMENT",
+    "bytes": 12721,
+    "sha256": "854fe8a0b231a2ba46f95eb692a241d4d5b9c920553234fd8021d2d5c9baede4"
+  },
+  {
+    "dev": false,
+    "av": false,
+    "name": "POINTS_FRAGMENT",
+    "bytes": 597,
+    "sha256": "1c30fb99a84f12980391090088e76dc8c2f90cb36c9a0aab97247c82c0bd2994"
+  },
+  {
+    "dev": false,
+    "av": false,
+    "name": "POINTS_VERTEX",
+    "bytes": 52806,
+    "sha256": "1806d7500ac0d14563158c5529343c354dad0ee3afa18f0344b541c2a96ae01d"
+  },
+  {
+    "dev": false,
+    "av": false,
+    "name": "QUAD_VERTEX",
+    "bytes": 85,
+    "sha256": "8e084cd571bed8465be3169b16f695886c09767c36e090f9b49bee011613c0d5"
+  },
+  {
+    "dev": false,
+    "av": true,
+    "name": "BLOOM_FRAGMENT",
+    "bytes": 493,
+    "sha256": "f6826e5d92305411b729c43b5502ad20949448d62c5568d52f91a4f0832debd4"
+  },
+  {
+    "dev": false,
+    "av": true,
+    "name": "BODY_FRAGMENT",
+    "bytes": 32282,
+    "sha256": "a84a8dbe88d788080821e5f723da68dcd68ab9c47aa50cef1e0a19f5c5edd73c"
+  },
+  {
+    "dev": false,
+    "av": true,
+    "name": "COMPOSITE_FRAGMENT",
+    "bytes": 17901,
+    "sha256": "296879b1bfc77bc219caf92802564c6f8f6657bbe0e9ae0f429c5ed031c67533"
+  },
+  {
+    "dev": false,
+    "av": true,
+    "name": "POINTS_FRAGMENT",
+    "bytes": 597,
+    "sha256": "1c30fb99a84f12980391090088e76dc8c2f90cb36c9a0aab97247c82c0bd2994"
+  },
+  {
+    "dev": false,
+    "av": true,
+    "name": "POINTS_VERTEX",
+    "bytes": 57986,
+    "sha256": "1fbc626c559d6acb3139d27c34aeb1c186d7a938dff54b649ae0dd12159445e6"
+  },
+  {
+    "dev": false,
+    "av": true,
+    "name": "QUAD_VERTEX",
+    "bytes": 85,
+    "sha256": "8e084cd571bed8465be3169b16f695886c09767c36e090f9b49bee011613c0d5"
+  }
+]

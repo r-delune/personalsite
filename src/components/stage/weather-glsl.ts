@@ -2,7 +2,6 @@
 export const WEATHER_GLSL = /* glsl */ `
 uniform vec4 uOutflow[4],uRainLab[4],uMistLab,uWeatherClock;
 uniform sampler2D tWaveField;
-uniform vec4 uWaveRect;
 uniform float uWaveCached;
 float waveNoise(vec2 d,float channel){
  vec2 uv=((d*uRadius+uCenter+uParallax*.25)/vec2(uAspect,1.)+1.)*.5;

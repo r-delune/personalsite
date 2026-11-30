@@ -4,7 +4,7 @@ import {FACE_NOISE_GLSL} from './face-noise';
 export const WAVE_FIELD_FRAGMENT=/* glsl */`
 precision highp float;
 varying vec2 vUv;
-uniform vec4 uWaveRect,uOutflow[4],uOutflowB[4],uWeatherClock;
+uniform vec4 uOutflow[4],uOutflowB[4],uWeatherClock;
 uniform vec2 uCenter,uParallax;
 uniform float uAspect,uRadius,uWeatherMix;
 ${FACE_NOISE_GLSL}
