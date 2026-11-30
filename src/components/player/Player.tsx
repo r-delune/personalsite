@@ -228,7 +228,7 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
       tabIndex={-1}
       inert={!playMode}
     >
-      {track && (
+      {track && playMode && (
         <OrbitPlayhead onWake={wakeHud} id={track.id} storyboardUrl={track.storyboardUrl} value={shown} max={duration} onPreview={setPreview} onCommit={seek} />
       )}
       {shuffleVisuals&&!sectionData.privateVu&&<button class="play-hud-reroll micro" onClick={()=>document.dispatchEvent(new Event('stage:reroll-public'))}>New visuals</button>}
@@ -251,20 +251,7 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
       >
         <CollapseIcon /> <span>Back to list</span>
       </button>
-      {track && (
-        <div class="play-hud-time micro">
-          {time(shown)} <span>/ {time(duration)}</span>
-        </div>
-      )}
-      {track && (
-        <Progress
-          variant="hud"
-          value={shown}
-          max={duration}
-          onPreview={setPreview}
-          onCommit={seek}
-        />
-      )}
+
     </div>
   );
 

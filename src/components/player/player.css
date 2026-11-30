@@ -1884,3 +1884,18 @@ html[data-inscription-phase="corner"] .play-hud:not(.is-awake) .visual-track-cap
 .play-hud .visual-track-caption { font:400 clamp(15px,1.5vw,20px)/1.35 "Geist Variable",sans-serif;letter-spacing:.02em; }
 html[data-ui="storyboard"] .story-caption { display:none !important; }
 @media(max-width:767px){.play-hud .visual-track-caption { bottom:208px;right:auto; }}
+
+/* Focus seeking belongs to the title column, never to the viewport edge. */
+.play-hud .focus-progress { position:fixed;inset:auto;left:var(--title-left,24px);top:calc(var(--title-top,calc(100vh - 130px)) + var(--title-height,50px) + 10px);width:var(--title-width,200px);height:44px;opacity:0;pointer-events:none;transition:opacity 1.2s ease;font:400 11px/1.35 "Geist Variable",sans-serif;letter-spacing:.02em; }
+.play-hud.is-on.is-awake .focus-progress,.play-hud.is-on .focus-progress:hover,.play-hud.is-on .focus-progress:focus-within { opacity:1;pointer-events:auto;transition-duration:.4s; }
+.play-hud:not(.is-on) .focus-progress { display:none; }
+.focus-progress .focus-progress-track { inset:7px 0 auto;height:2px; }
+.focus-progress .focus-progress-mark { top:4px;bottom:auto; }
+.focus-progress-time { position:absolute;top:20px;left:0;color:#d1d8e0;text-shadow:0 1px 6px #000; }
+.focus-progress-time > span { color:#939fac; }
+.focus-progress-input { position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none; }
+.focus-progress:focus-within { outline:1px solid #a4c0ca55;outline-offset:5px;border-radius:3px; }
+.play-hud .progress-hud,.play-hud .play-hud-time { display:none; }
+@media(min-width:1000px){html:not([data-ui="storyboard"]) .player-dock { max-width:520px; }}
+body main { padding-bottom:calc(var(--player-h,64px) + 64px); }
+@media(max-width:767px){.play-hud .focus-progress { top:calc(var(--title-top,calc(100vh - 260px)) + var(--title-height,50px) + 10px); }}

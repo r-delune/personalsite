@@ -1,3 +1,4 @@
+import {time} from '../../lib/format';
 import {sectionStarts,snapToSection} from '../../lib/section-navigation';
 import { useEffect, useRef, useState } from "preact/hooks";
 
@@ -26,7 +27,7 @@ export default function FocusProgress(props: {
     return Math.max(0, Math.min(1, (event.clientX - bounds.left) / Math.max(1, bounds.width)));
   };
   const cancel = () => { dragging.current = false; setPreview(null); props.onPreview(null); };
-  return <div ref={box} class="focus-progress" aria-hidden="true"
+  return <div ref={box} class="focus-progress"
     onPointerEnter={() => props.onWake?.()}
     onPointerDown={event => {
       if (!props.max || event.button !== 0) return;
@@ -40,6 +41,8 @@ export default function FocusProgress(props: {
     }}
     onPointerUp={event => { if (!dragging.current) return; const t = snapToSection(fraction(event)*props.max,props.max,marks); cancel(); props.onCommit(t); }}
     onPointerCancel={cancel} onLostPointerCapture={cancel}>
+      <input class="focus-progress-input" type="range" aria-label="Playback position" aria-valuetext={`${time(props.value)} of ${time(props.max)}`} min="0" max={props.max||0} step="1" value={preview??props.value} disabled={!props.max} onFocus={()=>props.onWake?.()} onInput={event=>{const value=Number(event.currentTarget.value);setPreview(value);props.onPreview(value);}} onChange={event=>{props.onCommit(Number(event.currentTarget.value));cancel();}} />
+      <span class="focus-progress-time">{time(preview??props.value)} <span>/ {time(props.max)}</span></span>
       <span class="focus-progress-track"><span class="focus-progress-fill" style={{width:`${props.max > 0 ? Math.max(0, Math.min(100, (preview ?? props.value) / props.max * 100)) : 0}%`}} /></span>
       {props.max > 0 && marks.map(at => <i key={at} class="focus-progress-mark" style={{left:`${100 * at / props.max}%`}} />)}
   </div>;

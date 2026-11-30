@@ -59,12 +59,12 @@ export function wakeHud() {
   clearTimeout(sleepTimer);
   sleepTimer = window.setTimeout(() => {
     if (
-      document.activeElement?.closest(".play-hud-controls,.play-hud-exit,.play-hud-sky-title,.progress-hud")
+      document.activeElement?.closest(".play-hud-controls,.play-hud-exit,.play-hud-sky-title,.progress-hud,.focus-progress")
     )
       return wakeHud();
     $hudAwake.set(false);
     document.documentElement.classList.add("hud-asleep");
-  }, 2500);
+  }, 3000);
 }
 export function enterPlayMode() {
   if (
