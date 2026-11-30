@@ -2,6 +2,7 @@ type InstallPrompt = Event & {
   prompt(): Promise<void>;
   userChoice: Promise<{ outcome: string }>;
 };
+import { $player } from "./player";
 let bound = false;
 export function bindPWA() {
   if (bound || !document.querySelector('meta[name="pwa-enabled"]')) return;
@@ -30,7 +31,7 @@ export function bindPWA() {
           : help
             ? "Open Share, then choose Add to Home Screen."
             : waiting
-              ? "Update ready for your next session."
+              ? "Update ready. It loads when nothing is playing."
               : "";
         status.hidden = !message;
         status.textContent = message;
@@ -67,12 +68,30 @@ export function bindPWA() {
     void navigator.serviceWorker
       .register("/sw.js", { scope: "/", updateViaCache: "none" })
       .then((registration) => {
+        // Swap to a new build only when nothing is playing: on load, on the
+        // next page change, or when playback stops. The page reloads once.
+        let reloading = false;
+        const hadController = !!navigator.serviceWorker.controller;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (!hadController || reloading) return;
+          reloading = true;
+          location.reload();
+        });
+        const apply = () => {
+          const player = $player.get();
+          if (registration.waiting && !player.playing && !player.pending)
+            registration.waiting.postMessage({ type: "SKIP_WAITING" });
+        };
+        document.addEventListener("astro:page-load", apply);
+        $player.subscribe((player) => { if (!player.playing && !player.pending) apply(); });
         waiting = !!registration.waiting;
+        apply();
         sync();
         registration.addEventListener("updatefound", () => {
           const worker = registration.installing;
           worker?.addEventListener("statechange", () => {
             waiting = !!registration.waiting;
+            if (worker.state === "installed" && document.visibilityState === "hidden") apply();
             sync();
           });
         });

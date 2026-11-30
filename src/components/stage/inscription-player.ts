@@ -71,8 +71,8 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
   async function prepare(cue:InscriptionCue,next=false) {
     const current=generation,w=u.uViewport.value.x,h=u.uViewport.value.y;
     try {
-      const trackTitle=cue.kind==='title'&&bridge.getSnapshot().itemKind==='track',item=bridge.getItemMeta()?.inscriptionItem,subtitle=[item?.artist,[item?.album,item?.year].filter(Boolean).join(' · ')].filter(Boolean).join('\n');
-      const result=await prepareInscription(cue.text,{x:16,y:40,width:w-32,height:h-120},obstacles(),mobile,quality,Math.round(cue.at*1000)+cue.text.length,cohort,trackTitle?{subtitle,centred:true}:undefined);
+      const trackTitle=cue.kind==='title'&&bridge.getSnapshot().itemKind==='track',subtitle='';
+      const result=await prepareInscription(cue.text,{x:16,y:40,width:w-32,height:h-120},obstacles(),mobile,quality,Math.round(cue.at*1000)+cue.text.length,cohort,trackTitle?{centred:true}:undefined);
       if(current!==generation) {result?.texture.dispose();return;}
       if(next) {nextPrepared?.texture.dispose();nextPrepared=result;}else {if(prepared!==activeResult)prepared?.texture.dispose();prepared=result;}
     } catch { /* Fonts, canvas and vertex textures can fail: caption remains. */ }
@@ -93,7 +93,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
   async function showTitle() {
     const snap=bridge.getSnapshot(),item=bridge.getItemMeta()?.inscriptionItem;
     if(!item||snap.phase!=='playing'||snap.ui!=='storyboard'||activeCue)return;
-    const cue:InscriptionCue={at:snap.positionSec,text:item.title,hold:snap.itemKind==='track'?8:3,kind:'title'};
+    const cue:InscriptionCue={at:snap.positionSec,text:item.title,hold:3,kind:'title'};
     session?.consumeTitle();
     if(snap.reducedMotion||snap.userPausedAnimation||quality<=.25) {fallback(cue);return;}
     const request=++generation,id=snap.itemId;

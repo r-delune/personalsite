@@ -33,7 +33,8 @@ export default function Dock({ item, active, state, inert }: {
   // One mounted title: finish the outgoing fade before swapping its text.
   const chapter = item.kind === 'mix' && active ? chapterAt(item.tracklist || [], state.time) : null;
   const title = chapter ? `${chapter.artist} – ${chapter.title}` : item.title;
-  const secondary = chapter ? item.title : item.artist;
+  // Artist and year sit in the controls; the particle title writes only the name.
+  const secondary = chapter ? item.title : [item.artist, item.kind === 'track' ? item.year : ''].filter(Boolean).join(' · ');
   const [displayed,setDisplayed]=useState({title,secondary});
   const [captionPhase,setCaptionPhase]=useState('');
   const latest=useRef({title,secondary});latest.current={title,secondary};

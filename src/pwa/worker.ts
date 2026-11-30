@@ -13,6 +13,8 @@ declare const self: {
   addEventListener(type: "activate", callback: (event: {
     waitUntil(promise: Promise<unknown>): void;
   }) => void): void;
+  addEventListener(type: "message", callback: (event: { data: unknown }) => void): void;
+  skipWaiting(): Promise<void>;
 };
 declare const __BUILD_ID__: string;
 declare const __HTML_ROUTES__: string[];
@@ -88,8 +90,13 @@ registerRoute(
   }),
 );
 
-// No skipWaiting, clients.claim or controllerchange reload. Listening sessions
-// keep their version until they close. Only this app's obsolete caches expire.
+// A waiting worker only takes over when a page asks, which it does while
+// nothing is playing (see src/lib/pwa.ts). Without this, a deploy never
+// reached anyone who kept a tab of the site open, so old builds lingered.
+self.addEventListener("message", (event) => {
+  if ((event.data as { type?: string } | null)?.type === "SKIP_WAITING") void self.skipWaiting();
+});
+// Only this app's obsolete caches expire.
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches

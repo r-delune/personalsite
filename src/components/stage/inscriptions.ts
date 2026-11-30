@@ -22,7 +22,8 @@ export function inscriptionLines(text:string):string[] | null {
 }
 export function inscriptionCues(story:Storyboard,item:InscriptionItem):InscriptionCue[] {
   const cues:InscriptionCue[]=[];
-  if(item.kind==='track')cues.push({at:2,text:item.title||story.title,hold:8,kind:'title'});
+  // Only the title is written in particles. Artist, album and year stay in the controls.
+  if(item.kind==='track')cues.push({at:2,text:item.title||story.title,hold:3,kind:'title'});
   else for(const chapter of item.tracklist||[]) {
     if(chapter.suggested||/TODO/i.test(`${chapter.artist} ${chapter.title}`)||!chapter.artist?.trim()||!chapter.title?.trim())continue;
     // chapterStarts contains confirmed chapter boundaries only.

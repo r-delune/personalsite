@@ -1443,11 +1443,15 @@ async function start(options: StageOptions): Promise<StageController | null> {
     themeAt(story?.albumArc?story.themes:undefined,story?.sections??emptyThemeSections,snap.positionSec,themeFrame);
     renderU.uTheme.value.set(themeFrame.id,reduced()?0:themeFrame.amount*(.6+.4*(story?.intensity??1)),reduced()?0:snap.positionSec,story?.intensity??1);
     if(themeFrame.id&&themeFrame.amount){const signature=THEME_SIGNATURES[themeFrame.id-1],colours=themeColours[themeFrame.id-1],amount=signature.mix*themeFrame.amount*(.6+.4*(story?.intensity??1));renderU.uAccent.value.lerp(colours[0],amount);renderU.uAccent2.value.lerp(colours[1],amount);for(let i=0;i<4;i++)renderU.uParticlePalette.value[i].lerp(colours[Math.floor(i/2)],amount);renderU.uColourMoment.value=1;}
+    renderU.uCloudGain.value=1;
     if(host?.dataset.publicVisuals==='shuffle'&&!story?.albumArc&&isListeningSurface(snap.ui,snap.route)&&snap.itemId){
       const index=story?storyboardAt(story,snap.positionSec).section:Math.floor(snap.positionSec/45);if(snap.itemId!==publicCueItem)publicReroll=0;if(snap.itemId!==publicCueItem||index!==publicCueIndex||publicReroll!==publicCueRoll){publicCueItem=snap.itemId;publicCueIndex=index;publicCueRoll=publicReroll;publicCueCache=publicVisualCue(snap.itemId,index,publicReroll);}const cue=publicCueCache,r=cue.surface;
       renderU.uSynth.value.set(r[0],r[1],r[5],1);renderU.uSynthParams.value.set(r[2],r[3],r[4],0);if(story){const key=`${snap.itemId}:${publicReroll}`;if(publicParticleKey!==key){publicParticleKey=key;publicParticleRows=story.sections.map((_,i)=>{const c=publicVisualCue(snap.itemId!,i,publicReroll);return[c.state,c.rain,.1,1,sectionRoles[i]??0];});}const f=particleStateAt(story.sections,publicParticleRows,snap.positionSec,publicParticleFrame,reduced());renderU.uParticleState.value.set(f.from,f.to,f.mix,f.age);renderU.uBackdrop.value.set(f.rain,.1,0,reduced()?1:0);}else{renderU.uParticleState.value.set(cue.state,cue.state,1,6);renderU.uBackdrop.value.set(cue.rain,.1,0,reduced()?1:0);}
       // Public subset has no themes, void, embers, rising or off-planet scenes.
-      renderU.uPrivateStage.value=1;renderU.uMusicScene.value.set(0,0,0,0);renderU.uAtmosphere.value.set(1,nativeFeatures.energy,0,snap.positionSec);
+      renderU.uPrivateStage.value=1;renderU.uMusicScene.value.set(0,0,0,0);
+      // The coloured cloud wash is a rare moment, not a tint over the whole song:
+      // about one section in eight swells in and fades within twelve seconds.
+      {const start=story?story.sections[index]?.start??0:index*45,age=snap.positionSec-start,swell=reduced()?0:Math.min(1,Math.max(0,age/4))*(1-Math.min(1,Math.max(0,(age-8)/4)));renderU.uAtmosphere.value.set(cue.haze&&swell>0?1:7,nativeFeatures.energy,0,snap.positionSec);renderU.uCloudGain.value=cue.haze?swell*swell*(3-2*swell):0;}
       modulationAt(modulationPlan,snap.positionSec,0,0,modulationBus,reduced());renderU.uModulation.value.set(modulationBus.kick*.2,modulationBus.bass*.2,modulationBus.pads*.2,modulationBus.hats*.2);
     }
     if(surfacePreview){const r=surfacePreview;renderU.uSynth.value.set(r[0],r[1],r[5],1);renderU.uSynthParams.value.set(r[2],r[3],r[4],0);renderU.uPrivateStage.value=1;renderU.uAtmosphere.value.set(5,.3,0,performance.now()/1000);}
