@@ -276,7 +276,7 @@ export function bindPlayMode() {
     syncMode();
     const context=`${currentTrack()?.href}|${currentTrack()?.experience}`;
     const switched = context!==previousContext;
-    if (switched && $playMode.get() && currentTrack()?.experience === "audio") exitPlayMode(false);
+    // Transport changes preserve an explicitly chosen focus mode across releases.
     previousContext=context;
     // Enter on a fresh start, or when an already-playing player switches into an AV album.
     if (shouldEnterAV(s.playing, started, switched, $playMode.get(), currentTrack()?.experience) && !document.hidden && !document.querySelector(`${FORM_FIELDS},[data-audio-preview]`)) enterPlayMode();
