@@ -17,11 +17,12 @@ _Last updated by Claude, 2026-11-30 16:20. Read this first whenever you are aske
 
 1. `claude-prompt-codex-51-vu-only-visuals.md` (small). Report: `CODEX-VU-ONLY.md`.
 2. `claude-prompt-codex-50-v1-cleanup.md` (no behaviour change). Report: `CODEX-CLEANUP.md`.
-3. `claude-prompt-codex-52-particle-core.md`. Report: `CODEX-PARTICLE-CORE.md`.
+3. `claude-prompt-codex-52-particle-core.md`. Report: `CODEX-PARTICLE-CORE.md`. **Status 30 Nov 18:40:** the isolated GPU core is committed (`f88aaf3`), but it doesn't drive the stage yet. Finish 52 B to D (stage drawing, presets from the particle states, storyboard tuning) before starting 53.
 4. `claude-prompt-codex-53-vu-worlds.md`. Report: `CODEX-VU-WORLDS.md`.
 5. `claude-prompt-codex-54-album-as-a-story.md`. It may run alongside 52 and 53 if they're blocked. Report: `CODEX-ALBUM-STORY.md`.
 6. `claude-prompt-codex-55-living-face.md`. Report: `CODEX-LIVING-FACE.md`.
 7. `claude-prompt-codex-56-cloud-again-snow-and-reveals.md`: the Snow world and Cloud Again's map with its 4/4 pulse, plus reusable late-section reveals (veins, frost, fractal inside and sky). Report: `CODEX-SNOW-AND-REVEALS.md`.
+8. `claude-prompt-codex-57-improv-storyboards.md`: non-Vũ tracks get an automatic "improv" storyboard built from the same worlds, reveals and rules. Vũ stays authored. Report: `CODEX-IMPROV.md`.
 
 If a plan file changed since you last read it, re-read it before starting that plan. Before each plan, re-read this file in case Claude has changed the order.
 
