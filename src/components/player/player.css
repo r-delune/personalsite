@@ -1876,3 +1876,11 @@ html[data-inscription-phase="corner"] .play-hud .visual-track-caption { opacity:
 html[data-inscription-phase="corner"] .play-hud .visual-track-caption > span { color:transparent; text-shadow:0 1px 5px #000; }
 html[data-inscription-phase="corner"] .play-hud:not(.is-awake) .visual-track-caption { opacity:.62; }
 .play-hud .visual-track-caption > span + span { font-size:clamp(9.3px,.93vw,12.4px); }
+
+/* One title column, measured from the inscription's safe corner. */
+.play-hud .visual-track-caption { left:var(--title-left,24px);top:var(--title-top,auto);bottom:80px;width:max-content;max-width:calc(100vw - 48px);gap:2px; }
+.play-hud .visual-track-caption > span { line-height:1.35; }
+.play-hud .visual-track-caption > span + span { font-size:.62em; }
+.play-hud .visual-track-caption { font:400 clamp(15px,1.5vw,20px)/1.35 "Geist Variable",sans-serif;letter-spacing:.02em; }
+html[data-ui="storyboard"] .story-caption { display:none !important; }
+@media(max-width:767px){.play-hud .visual-track-caption { bottom:208px;right:auto; }}

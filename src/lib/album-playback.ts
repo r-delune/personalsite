@@ -1,4 +1,5 @@
 export interface AlbumMembership {
+  title?:string;year?:string;
   experience?: "audio" | "audiovisual";
   href: string;
   artwork: string;
@@ -14,7 +15,7 @@ export function albumVersions<T extends AlbumTrack>(tracks: T[]) {
   const versions = new Map<string, T>();
   for (const track of tracks)
     for (const album of track.albums || [])
-      versions.set(`${track.id}|${album.href}`, { ...track, experience: album.experience ?? "audio", href: album.href, artwork: album.artwork, artist: album.artist });
+      versions.set(`${track.id}|${album.href}`, { ...track, album:album.title,year:album.year,experience: album.experience ?? "audio", href: album.href, artwork: album.artwork, artist: album.artist });
   return versions;
 }
 

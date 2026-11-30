@@ -6,7 +6,7 @@ const idle=()=>new Promise<void>(resolve=>{
   if('requestIdleCallback' in window)window.requestIdleCallback(()=>resolve(),{timeout:500});else setTimeout(resolve,0);
 });
 export async function prepareInscription(text:string,view:SkyRect,obstacles:readonly SkyRect[],mobile:boolean,quality:number,seed:number,cohort?:number,options?:{subtitle?:string;centred?:boolean}):Promise<PreparedInscription|null> {
-  const titleLines=inscriptionLines(text);if(!titleLines)return null;const lines=options?.subtitle?[...titleLines,options.subtitle]:titleLines,factors=lines.map((_,i)=>i<titleLines.length?1:.62),units=factors.reduce((a,b)=>a+b,0);
+  const titleLines=inscriptionLines(text);if(!titleLines)return null;const lines=options?.subtitle?[...titleLines,...options.subtitle.split("\n")]:titleLines,factors=lines.map((_,i)=>i<titleLines.length?1:.62),units=factors.reduce((a,b)=>a+b,0);
   await idle();await document.fonts.load('400 32px "Geist Variable"');
   const minCap=mobile?14:18,minSize=minCap/.72;
   const canvas=typeof OffscreenCanvas==='function'?new OffscreenCanvas(1,1):document.createElement('canvas');

@@ -50,6 +50,7 @@ const releaseList = (source: typeof import("../content/showcase.json"), current:
         src: t.r2_url!,
         duration: t.duration_seconds || 0,
         artist: a.artist_name || "",
+        album:a.name,year:(a.release_date||"").slice(0,4),
         artwork: `/artwork/optimized/${slugify(a.name)}.webp`,
         href: `/music/${slugify(a.name)}`,
         experience: albumExperience(a.name, current, { dev: import.meta.env.DEV }) as "audio" | "audiovisual",
@@ -72,7 +73,7 @@ export async function getReleases() {
   return list.map((r) => r.slug !== "vu" || !preview.length ? r : {
     ...r,
     listing: preview.map((t) => ({ id: t.id, title: t.title, duration: t.duration, nameOnly: false })),
-    tracks: preview.map((t) => ({ id: t.id, title: t.title, src: t.src, duration: t.duration, artist: r.artist, artwork: r.artwork, href: `/music/${r.slug}`, experience: "audiovisual" as const })),
+    tracks: preview.map((t) => ({ id: t.id, title: t.title, src: t.src, duration: t.duration, artist: r.artist, album:r.title,year:r.year.slice(0,4),artwork: r.artwork, href: `/music/${r.slug}`, experience: "audiovisual" as const })),
   });
 }
 export const tracks = releases.flatMap((a) => a.tracks).filter((track, index, all) =>

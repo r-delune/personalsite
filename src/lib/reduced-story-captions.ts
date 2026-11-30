@@ -36,7 +36,7 @@ export function bindReducedStoryCaptions() {
       const entering=!key;
       caption.replaceChildren();
       if(entering) {const title=document.createElement('strong');title.textContent=story.title;caption.append(title,document.createTextNode(story.artist));}
-      else caption.textContent=`${String(section+1).padStart(2,'0')} / ${String(story.sections.length).padStart(2,'0')}`;
+      else caption.textContent=import.meta.env.DEV?`${String(section+1).padStart(2,'0')} / ${String(story.sections.length).padStart(2,'0')}`:"";
       key=next;until=performance.now()+4000;
     }
     caption.classList.toggle('is-visible',performance.now()<until);

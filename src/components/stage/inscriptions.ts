@@ -5,7 +5,7 @@ export interface InscriptionCue {
   at: number; text: string; hold: number; kind: 'title'|'chapter'|'line';
   anchor?: { screen: [number,number] } | { lat: number; lon: number };
 }
-export type InscriptionItem = Pick<MediaItem,'id'|'kind'|'title'|'artist'|'tracklist'>;
+export type InscriptionItem = Pick<MediaItem,'id'|'kind'|'title'|'artist'|'tracklist'|'album'|'year'>;
 export interface SkyRect { x:number; y:number; width:number; height:number }
 /** At most two lines; no truncation or inferred chapter names. */
 export function inscriptionLines(text:string):string[] | null {
@@ -22,7 +22,7 @@ export function inscriptionLines(text:string):string[] | null {
 }
 export function inscriptionCues(story:Storyboard,item:InscriptionItem):InscriptionCue[] {
   const cues:InscriptionCue[]=[];
-  if(item.kind==='track')cues.push({at:2,text:item.title||story.title,hold:3,kind:'title'});
+  if(item.kind==='track')cues.push({at:2,text:item.title||story.title,hold:8,kind:'title'});
   else for(const chapter of item.tracklist||[]) {
     if(chapter.suggested||/TODO/i.test(`${chapter.artist} ${chapter.title}`)||!chapter.artist?.trim()||!chapter.title?.trim())continue;
     // chapterStarts contains confirmed chapter boundaries only.

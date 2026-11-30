@@ -239,6 +239,7 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
       <div class="mobile-focus-caption visual-track-caption" aria-hidden="true">
         <span>{track?.title ?? idleFeatured?.title ?? "rdeluna"}</span>
         <span>{chapter ? `${chapter.artist} — ${chapter.title}` : track?.artist ?? idleFeatured?.artist}</span>
+        {!chapter&&<span class="visual-release-details">{[track?.album??idleFeatured?.album,track?.year??idleFeatured?.year].filter(Boolean).join(" · ")}</span>}
       </div>
       {build && <div class="visual-build-caption"><span>{build.label}</span><progress aria-label="Section build progress" max={1} value={(state.time-build.start)/(build.end-build.start)} /></div>}
       <ParticleTransport active={playMode} awake={hudAwake} playing={state.playing} tracks={track?.kind === "track"}

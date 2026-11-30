@@ -17,7 +17,16 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
   let titleHud:HTMLElement|null=null;
   let titleDocked=false,titlePersistent=false,titleProgress=0;
   const titleCorner={x:24,y:24,width:200,height:40};
-  function measureCorner(){if(!activeResult)return;const w=u.uViewport.value.x,h=u.uViewport.value.y,box=document.querySelector<HTMLElement>('.play-hud.is-on .visual-track-caption'),r=box?.getBoundingClientRect(),origin=host?.getBoundingClientRect();titleHud=box?.closest<HTMLElement>('.play-hud')??null;const size=mobile?15:Math.min(20,Math.max(15,w*.015)),scale=Math.min(size/(activeResult.fontSize??42),(w-48)/activeResult.rect.width);titleCorner.width=activeResult.rect.width*scale;titleCorner.height=activeResult.rect.height*scale;titleCorner.x=r&&r.width>0?r.left-(origin?.left??0):24;titleCorner.y=r&&r.height>0?r.bottom-(origin?.top??0)-titleCorner.height:h-(mobile?176:28)-titleCorner.height;}
+  function measureCorner(){
+    if(!activeResult)return;
+    const w=u.uViewport.value.x,h=u.uViewport.value.y;titleHud=document.querySelector<HTMLElement>('.play-hud.is-on');
+    const size=mobile?15:Math.min(20,Math.max(15,w*.015)),scale=Math.min(size/(activeResult.fontSize??42),(w-48)/activeResult.rect.width);
+    titleCorner.width=activeResult.rect.width*scale;titleCorner.height=activeResult.rect.height*scale;
+    const planetX=(u.uCenter.value.x/u.uAspect.value+1)*w/2;
+    titleCorner.x=!mobile&&planetX<w*.45?w-Math.max(240,titleCorner.width)-24:24;
+    titleCorner.y=h-(mobile?208:80)-titleCorner.height;
+    const root=document.documentElement.style;root.setProperty('--title-left',`${titleCorner.x}px`);root.setProperty('--title-top',`${titleCorner.y}px`);root.setProperty('--title-height',`${titleCorner.height}px`);root.setProperty('--title-width',`${Math.max(160,Math.min(240,titleCorner.width))}px`);
+  }
   addEventListener('resize',measureCorner);
   let displayPhase='';
   let startedAt=0,zeroDrawn=false;
@@ -37,7 +46,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
       const r=element.getBoundingClientRect();if(r.width>0&&r.height>0)list.push({x:r.x-(origin?.left??0)-12,y:r.y-(origin?.top??0)-12,width:r.width+24,height:r.height+24});
     }
     const w=u.uViewport.value.x,h=u.uViewport.value.y,r=u.uRadius.value*h/2+20;
-    if(!title)list.push({x:(u.uCenter.value.x/u.uAspect.value+1)*w/2-r,y:(1-u.uCenter.value.y)*h/2-r,width:r*2,height:r*2});
+    list.push({x:(u.uCenter.value.x/u.uAspect.value+1)*w/2-r,y:(1-u.uCenter.value.y)*h/2-r,width:r*2,height:r*2});
     return list;
   }
   // Menus and fullscreen HUDs can appear after targets were rasterized.
@@ -55,7 +64,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
   async function prepare(cue:InscriptionCue,next=false) {
     const current=generation,w=u.uViewport.value.x,h=u.uViewport.value.y;
     try {
-      const trackTitle=cue.kind==='title'&&bridge.getSnapshot().itemKind==='track',subtitle=bridge.getItemMeta()?.inscriptionItem?.artist??'';
+      const trackTitle=cue.kind==='title'&&bridge.getSnapshot().itemKind==='track',item=bridge.getItemMeta()?.inscriptionItem,subtitle=[item?.artist,[item?.album,item?.year].filter(Boolean).join(' · ')].filter(Boolean).join('\n');
       const result=await prepareInscription(cue.text,{x:16,y:40,width:w-32,height:h-120},obstacles(trackTitle),mobile,quality,Math.round(cue.at*1000)+cue.text.length,cohort,trackTitle?{subtitle,centred:true}:undefined);
       if(current!==generation) {result?.texture.dispose();return;}
       if(next) {nextPrepared?.texture.dispose();nextPrepared=result;}else {if(prepared!==activeResult)prepared?.texture.dispose();prepared=result;}
@@ -77,7 +86,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
   async function showTitle() {
     const snap=bridge.getSnapshot(),item=bridge.getItemMeta()?.inscriptionItem;
     if(!item||snap.phase!=='playing'||snap.ui!=='storyboard'||activeCue)return;
-    const cue:InscriptionCue={at:snap.positionSec,text:item.title,hold:3,kind:'title'};
+    const cue:InscriptionCue={at:snap.positionSec,text:item.title,hold:snap.itemKind==='track'?8:3,kind:'title'};
     session?.consumeTitle();
     if(snap.reducedMotion||snap.userPausedAnimation||quality<=.25) {fallback(cue);return;}
     const request=++generation,id=snap.itemId;

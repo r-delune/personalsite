@@ -8,6 +8,7 @@ import { albumVersions, albumQueue, type AlbumMembership } from "./album-playbac
 import { bindStageBridge, stageWriter } from "./stage-bridge";
 import { pickShuffle, rollFace } from "./shuffle";
 export interface MediaItem {
+  album?:string;year?:string;
   storyboardUrl?:string;
   experience?: "audio" | "audiovisual";
   builds?: { start:number; end:number; label:string }[];
@@ -247,7 +248,7 @@ export async function playTrack(id: string, position?: number, albumHref?: strin
     });
     stageWriter.item(id, item.kind, item.duration || null, {
       releaseKey:item.artwork||item.href||item.id,
-      inscriptionItem: {id:item.id,kind:item.kind,title:item.title,artist:item.artist,tracklist:item.tracklist},
+      inscriptionItem: {id:item.id,kind:item.kind,title:item.title,artist:item.artist,album:item.album,year:item.year,tracklist:item.tracklist},
       itemId: id,
       itemKind: item.kind,
       durationSec: item.duration || null,

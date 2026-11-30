@@ -724,7 +724,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
         if (entering) {
           const title=document.createElement("strong"); title.textContent=story.title;
           caption.append(title, document.createTextNode(story.artist));
-        } else caption.textContent = `${String(currentSection.section+1).padStart(2,"0")} / ${String(story.sections.length).padStart(2,"0")}`;
+        } else caption.textContent = import.meta.env.DEV?`${String(currentSection.section+1).padStart(2,"0")} / ${String(story.sections.length).padStart(2,"0")}`:"";
         captionKey=key; captionUntil=now+4000;
         setTimeout(()=>{ if(captionKey===key) caption.classList.remove("is-visible"); }, 4000);
       }
