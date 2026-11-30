@@ -41,7 +41,6 @@ export function launchStage() {
       // Preferences may change while the deferred chunk downloads.
       if (reduced.matches || paused || (connection?.saveData && !optedIn)) return;
       const controller = await initStage();
-      if(import.meta.env.DEV&&new URLSearchParams(location.search).has("arrival-check"))Object.assign(window,{__arrivalStage:controller});
       activated = !!controller;
       if (!activated) document.addEventListener("click", onToggle, true);
       else {

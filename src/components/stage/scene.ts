@@ -1399,8 +1399,6 @@ ${COMMON}
 ${ATMOSPHERE_GLSL}
 uniform vec3 uAccent,uAccent2;
 uniform sampler2D tScene, tBloom;
-uniform sampler2D tArrival;
-uniform vec2 uArrival;
 uniform sampler2D tHistory;
 uniform float uHistoryMix;
 uniform float uBloom;
@@ -1423,7 +1421,6 @@ void main(){
   float g = (uPrivateStage>.5?mix(hash(floor(gl_FragCoord.xy*.65)+floor(grainTime)*.017),hash(floor(gl_FragCoord.xy*.65)+(floor(grainTime)+1.)*.017),grainMix):hash(gl_FragCoord.xy+fract(uTime*7.31)*113.))-.5;
   float grainGain=uPrivateStage>.5?(1.+.5*uAtmosphere.z+.35*step(1.5,uParticleState.y)*step(uParticleState.y,2.5))*(.85+.15*uAtmosphere.y):1.;
   c += g * uGrain * grainGain * (.015 + dot(c, vec3(.3, .5, .2)));
-  if(uArrival.x<.9999)c=mix(texture2D(tArrival,vUv).rgb,c,uArrival.x);
   gl_FragColor = vec4(max(c, 0.), 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
@@ -1456,8 +1453,6 @@ void main(){
 `;
 
 export interface BuiltScene {
-  captureArrival():void;
-  arrivalProbe():{on:string;off:string;snapshot:string;snapshotInvariant:boolean;size:number[]};
   probePass(kind:'points'|'body'|'post'|'title'):Promise<number|null>;
   probeVertex(source:string|null):void;
   update(dt:number):void;
@@ -1631,7 +1626,6 @@ export function buildScene(
   if(waveTarget){waveTarget.texture.internalFormat="RGBA16F";uniforms.tWaveField.value=waveTarget.texture;}
   let waveWidth=1,waveHeight=1;
   let bloomEnabled = !mobile;
-  const arrivalA=new WebGLRenderTarget(1,1,{type:UnsignedByteType,depthBuffer:false}),arrivalB=arrivalA.clone();let arrivalRead=arrivalA,arrivalWrite=arrivalB,arrivalAge=8;
   const historyA=new WebGLRenderTarget(1,1,{type:UnsignedByteType,depthBuffer:false}),historyB=historyA.clone();
   let historyRead=historyA,historyWrite=historyB,historyReady=false,lastHistoryTime=-1,lastHistorySeed=-1;
   const bloomA = mobile ? null : new WebGLRenderTarget(1,1,{type:UnsignedByteType,depthBuffer:false});
@@ -1645,7 +1639,6 @@ export function buildScene(
   const composite = new ShaderMaterial({
     uniforms: {
       ...uniforms,
-      tArrival:{value:arrivalRead.texture},uArrivalRunning:{value:1},uArrival:{value:new Vector2(1,8)},
       tHistory:{value:historyRead.texture},uHistoryMix:{value:0},
       tScene: { value: target.texture },
       tBloom: { value: bloomB?.texture || target.texture },
@@ -1679,7 +1672,6 @@ export function buildScene(
     return uniforms.uCullExclCount.value===uniforms.uExclCount.value && uniforms.uCullExcl.value.every((r,i)=>i>=uniforms.uExclCount.value||r.equals(uniforms.uExcl.value[i]));
   }
   function organicStep(dt:number) {
-    arrivalAge=Math.min(8,arrivalAge+Math.max(0,dt)*composite.uniforms.uArrivalRunning.value);const q=arrivalAge/8;composite.uniforms.uArrival.value.set(q*q*(3-2*q),arrivalAge);
     qualityFade.step(requestedQuality,dt);
     uniforms.uQualityFade.value.set(qualityFade.low,qualityFade.high,qualityFade.opacity,qualityFade.active?1:0);
     if(qualityFade.draw!==lastQuality) {
@@ -1715,28 +1707,6 @@ export function buildScene(
   let motionProbe:ReturnType<typeof createMotionReadback>|null=null;
   let referenceProbe:ReturnType<typeof createMotionReadback>|null=null;
   return {
-    arrivalProbe(){
-      if(!import.meta.env.DEV)throw Error('Development-only arrival readback');
-      renderer.setRenderTarget(null);renderer.render(post,camera);
-      const off=renderer.domElement.toDataURL();drawTitle();const on=renderer.domElement.toDataURL();
-      const bytes=new Uint8Array(arrivalRead.width*arrivalRead.height*4);
-      renderer.readRenderTargetPixels(arrivalRead,0,0,arrivalRead.width,arrivalRead.height,bytes);
-      const canvas=document.createElement('canvas');canvas.width=arrivalRead.width;canvas.height=arrivalRead.height;
-      const ctx=canvas.getContext('2d')!,pixels=ctx.createImageData(canvas.width,canvas.height);
-      for(let y=0;y<canvas.height;y++)pixels.data.set(bytes.subarray(y*canvas.width*4,(y+1)*canvas.width*4),(canvas.height-y-1)*canvas.width*4);
-      ctx.putImageData(pixels,0,0);
-      // Paired capture of exactly the same scene with the inscription switch off.
-      const read=()=>{renderer.setRenderTarget(arrivalWrite);renderer.render(post,camera);const b=new Uint8Array(bytes.length);renderer.readRenderTargetPixels(arrivalWrite,0,0,arrivalWrite.width,arrivalWrite.height,b);return b;};
-      const a=read(),age=uniforms.uInscription.value.x;uniforms.uInscription.value.x=-1;
-      let b:Uint8Array;try{b=read();}finally{uniforms.uInscription.value.x=age;renderer.setRenderTarget(null);}
-      return {on,off,snapshot:canvas.toDataURL(),snapshotInvariant:a.every((v,i)=>v===b[i]),size:[arrivalRead.width,arrivalRead.height]};
-    },
-    captureArrival(){
-      if(uniforms.uMotion.value<.001)return;
-      const previous=renderer.getRenderTarget();renderer.setRenderTarget(arrivalWrite);renderer.render(post,camera);renderer.setRenderTarget(previous);
-      const swap=arrivalRead;arrivalRead=arrivalWrite;arrivalWrite=swap;composite.uniforms.tArrival.value=arrivalRead.texture;
-      arrivalAge=0;composite.uniforms.uArrival.value.set(0,0);
-    },
     probeVertex(source){if(!import.meta.env.DEV)throw Error('Development-only shader comparison');pointsMaterial.vertexShader=source??POINTS_VERTEX;pointsMaterial.needsUpdate=true;},
     update:organicStep,
     motionReadback(dt,reference=false){
@@ -1764,7 +1734,6 @@ export function buildScene(
       uniforms.uViewport.value.set(width, height);
       uniforms.uDpr.value = dpr;
       composite.uniforms.uResolution.value.set(width, height);
-      arrivalA.setSize(Math.max(1,Math.round(width*dpr/(mobile?2:1))),Math.max(1,Math.round(height*dpr/(mobile?2:1))));arrivalB.setSize(arrivalA.width,arrivalA.height);arrivalAge=8;
       historyA.setSize(Math.max(1,Math.round(width*dpr/4)),Math.max(1,Math.round(height*dpr/4)));historyB.setSize(historyA.width,historyA.height);historyReady=false;
     },
     setBloom(enabled) { bloomEnabled=enabled&&!mobile; uniforms.uBloom.value=bloomEnabled?1:0; },
@@ -1850,7 +1819,7 @@ export function buildScene(
       if(!mobile)await renderer.compileAsync(bloomScene,camera);
     },
     dispose() {
-      arrivalA.dispose();arrivalB.dispose();motionProbe?.dispose();
+      motionProbe?.dispose();
       referenceProbe?.dispose();
       uniforms.uInscriptionTargets.value.dispose();
       uniforms.uFlowNoise.value.dispose();

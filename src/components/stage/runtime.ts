@@ -150,7 +150,6 @@ export interface StageController {
   soloSurface(kind:number,mask?:number,literal?:boolean):void;
   destroy(): void;
   /** Development-only diagnostics read from the actual uniforms and renderer. */
-  arrivalProbe?:()=>ReturnType<BuiltScene["arrivalProbe"]>;
   inspect?: () => { palette: string[]; light: number[]; rim: number; atmosphere: number; geometries: number; textures: number; tempo: ReturnType<typeof tempoProfile>; breath: number; high: number; twinkleRate: number; sparkle: number; rippleSeconds: number; inscription:{age:number;count:number;rect:number[];active:boolean} };
 }
 
@@ -1474,7 +1473,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(import.meta.env.DEV&&atmospherePreview!==null){renderU.uPrivateStage.value=1;renderU.uAtmosphere.value.x=atmospherePreview;}
     renderU.uRainDropSize.value=1;
     if(import.meta.env.DEV&&backdropPreview){renderU.uBackdrop.value.set(backdropPreview.amount,backdropPreview.wind,backdropPreview.snow?1:0,reduced()?1:0);renderU.uRainDropSize.value=backdropPreview.size;renderU.uRainLab.value[0].x=0;renderU.uRainLabB.value[0].x=0;}
-    {const s=bridge.getSnapshot(),target=renderU.uBackdrop.value.x,next=approach(backdropRain,target,dt,3),continuous=s.itemId===rainItem&&s.positionSec>=rainAt&&s.positionSec-rainAt<.5;backdropRain=story?.albumArc?.rising&&continuous?Math.max(backdropRain,next):next;renderU.uBackdrop.value.x=backdropRain;rainAt=s.positionSec;rainItem=s.itemId;built.composite.uniforms.uArrivalRunning.value=s.phase==='playing'?1:0;}
+    {const s=bridge.getSnapshot(),target=renderU.uBackdrop.value.x,next=approach(backdropRain,target,dt,3),continuous=s.itemId===rainItem&&s.positionSec>=rainAt&&s.positionSec-rainAt<.5;backdropRain=story?.albumArc?.rising&&continuous?Math.max(backdropRain,next):next;renderU.uBackdrop.value.x=backdropRain;rainAt=s.positionSec;rainItem=s.itemId;}
     if(!reduced()){
       const face=renderU.uFace.value,faceEnabled=renderU.uFaceEnabled.value,faceKey=`${face.x}:${face.y}:${faceEnabled}`;faceChoice.step(faceKey,dt);
       if(faceChoice.key===faceKey){heldFace.copy(face);heldFaceEnabled=faceEnabled;}else{face.copy(heldFace);renderU.uFaceEnabled.value=heldFaceEnabled;}faceStrength=approach(faceStrength,face.w,dt,3);faceBlend=approach(faceBlend,face.z,dt,3);face.w=faceStrength*faceChoice.gain;face.z=faceBlend;
@@ -1881,7 +1880,6 @@ async function start(options: StageOptions): Promise<StageController | null> {
       const readback=built.motionReadback(settings.render===false?settings.dt:undefined);
       return {ids:readback.ids,pixels:Array.from(readback.pixels),camera:[renderU.uCenter.value.x,renderU.uCenter.value.y,renderU.uRadius.value],time:bridge.getSnapshot().positionSec,quality:built.drawQuality(),hit:hitFrame.age>=0&&hitFrame.age<1.6&&hitFrame.amp>0};
     },
-    arrivalProbe:()=>built.arrivalProbe(),
     inscribe: (text,options)=>inscriptionsEnabled?inscriptions.test(text,options):Promise.resolve(),
     setDirector(enabled) {if(import.meta.env.DEV){requestHandoff();const exit=startSurfaceExit();surfaceFadeAt=surfaceClock+exit;directorEnabled=enabled;}},
     directorInfo:()=>({plan:directorPlan,frame:directorFrame,preview:import.meta.env.DEV?(soloCharacter??(soloAt>=0&&performance.now()-soloAt<(previewSeconds(soloKind)+.7)*1000?GESTURES[soloKind]??null:null)):null}),
@@ -1949,7 +1947,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     inspect: import.meta.env.DEV ? () => {const u=renderU;return ({
       look:{enabled:lookEnabled,rings:ringVariant,roles:rolePlan?.map(p=>({start:p.start,end:p.end,authored:p.authored,roles:p.roles})),lightDirection:renderU.uLightDir.value.toArray()},
       uniforms:debugReaders?Object.fromEntries(Object.entries(debugReaders).map(([key,read])=>[key,read()])):null,
-      camera:{fixed:fixedCamera,center:renderU.uCenter.value.toArray(),radius:renderU.uRadius.value,arrival:built.composite.uniforms.uArrival.value.toArray(),orbit:renderU.uCameraOrbit.value.toArray(),cursor:renderU.uCursor.value.toArray()},
+      camera:{fixed:fixedCamera,center:renderU.uCenter.value.toArray(),radius:renderU.uRadius.value,orbit:renderU.uCameraOrbit.value.toArray(),cursor:renderU.uCursor.value.toArray()},
       inscription:{age:u.uInscription.value.x,count:u.uInscription.value.w,rect:u.uInscriptionRect.value.toArray(),active:inscriptions.active},
       tempo: { ...tempo },
       breath, high,
