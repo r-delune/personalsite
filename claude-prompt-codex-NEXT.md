@@ -18,7 +18,7 @@ _Last updated by Claude, 2026-11-30 16:20. Read this first whenever you are aske
 1. `claude-prompt-codex-51-vu-only-visuals.md` (small). Report: `CODEX-VU-ONLY.md`.
 2. `claude-prompt-codex-50-v1-cleanup.md` (no behaviour change). Report: `CODEX-CLEANUP.md`.
 3. `claude-prompt-codex-52-particle-core.md`. Report: `CODEX-PARTICLE-CORE.md`. **Done 30 Nov 19:30** (Claude finished it): the GPU core drives the Vũ stage, the storyboard has per-section tuning, saves keep only non-default values, and an 8 KiB guard is in place. Codex's temporary worktrees `../personalsite-particle-core` and `../personalsite-album-story` and their branches are already merged, so leave them for Brian to delete.
-4. `claude-prompt-codex-53-vu-worlds.md`. Report: `CODEX-VU-WORLDS.md`.
+4. `claude-prompt-codex-53-vu-worlds.md`. Report: `CODEX-VU-WORLDS.md`. **Mostly done 30 Nov 20:00** (Claude): worlds, presets, default spread, picker and variety check are in. Part D (retire the old Vũ sky techniques) is still open, so do it only after Brian has watched the worlds. Read the report.
 5. `claude-prompt-codex-54-album-as-a-story.md`. UI and preloading are done (`edf8452`, `bc0c5bc`). Openings and endings (B, C) and the arc tuning (D) are still open: do them after 53. Report: `CODEX-ALBUM-STORY.md`.
 6. `claude-prompt-codex-55-living-face.md`. Report: `CODEX-LIVING-FACE.md`.
 7. `claude-prompt-codex-56-cloud-again-snow-and-reveals.md`: the Snow world and Cloud Again's map with its 4/4 pulse, plus reusable late-section reveals (veins, frost, fractal inside and sky). Report: `CODEX-SNOW-AND-REVEALS.md`.
