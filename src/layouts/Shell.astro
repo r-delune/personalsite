@@ -40,7 +40,7 @@ const descriptions: Record<string, string> = {
   projects: "Things Brían Diolún is building and exploring across software, privacy and music.",
   about: "About Brían Diolún: musician, DJ as Roam, and software consultant at rdelune.",
 };
-const { title = "Brían Diolún · rdeluna", section = "home", description = descriptions[section] || descriptions.home, image = "/social/default.png", noindex = false, article, redirectTo, hidePlayer = false } = Astro.props;
+const { title = "Brían Diolún · rdeluna", section = "home", description = descriptions[section] || descriptions.home, image = "/social/music-sphere-v1.jpg", noindex = false, article, redirectTo, hidePlayer = false } = Astro.props;
 // Astro.site can come through empty (e.g. a dev server started before the
 // config changed); fall back to the same production origin the config uses.
 const siteBase = Astro.site ?? new URL(siteOrigin(import.meta.env.PUBLIC_SITE_URL || undefined));
@@ -136,7 +136,12 @@ if (import.meta.env.DEV) {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
     <meta property="og:image" content={socialImage.href} />
-    <meta property="og:image:alt" content={image === "/social/default.png" ? "Brían Diolún: music, mixes and software" : title} />
+    <meta property="og:image:alt" content={image === "/social/music-sphere-v1.jpg" ? "Brían Diolún: music, mixes and visuals, with a luminous particle sphere" : title} />
+    {image === "/social/music-sphere-v1.jpg" && <>
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="627" />
+      <meta property="og:image:type" content="image/jpeg" />
+    </>}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
