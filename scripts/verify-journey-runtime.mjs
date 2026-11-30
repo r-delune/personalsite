@@ -1,3 +1,4 @@
+// Verifies journey runtime.
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';
 import {writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';

@@ -1,3 +1,4 @@
+// Verifies ui controls.
 import {launchVisualBrowser} from './visual-browser.mjs';
 import {writeFile,mkdir} from 'node:fs/promises';
 import assert from 'node:assert/strict';

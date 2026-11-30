@@ -1,3 +1,4 @@
+// Provides visuals variety tooling.
 import {readFileSync,readdirSync,writeFileSync,mkdirSync} from 'node:fs';
 import {prepareDirector,GESTURES,directorAt,createDirectorFrame} from '../src/components/stage/director.ts';
 const reports=[];

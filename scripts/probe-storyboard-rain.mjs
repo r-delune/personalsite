@@ -1,3 +1,4 @@
+// Measures storyboard rain.
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import {
   loadAlbumBoard,

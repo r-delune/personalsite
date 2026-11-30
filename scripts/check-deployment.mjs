@@ -1,3 +1,4 @@
+// Checks deployment.
 import assert from "node:assert/strict";
 const origin = new URL(process.argv[2] || "https://me.rdelune.dev").origin;
 const observations = [];

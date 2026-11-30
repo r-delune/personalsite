@@ -1,3 +1,4 @@
+// Verifies section markers.
 import { launchVisualBrowser, labUrl } from './visual-browser.mjs';
 import { mkdir, writeFile, readdir, stat } from 'node:fs/promises';
 import assert from 'node:assert/strict';

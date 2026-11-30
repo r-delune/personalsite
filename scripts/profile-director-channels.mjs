@@ -1,3 +1,4 @@
+// Provides profile director channels tooling.
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';import {readFileSync,writeFileSync}from'node:fs';
 const b=await launchVisualBrowser(),p=await b.newPage({viewport:{width:1527,height:851},deviceScaleFactor:2}),results=[];
 try {

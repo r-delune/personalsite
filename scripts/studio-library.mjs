@@ -1,3 +1,4 @@
+// Provides studio library tooling.
 import { readFile, writeFile, rename, mkdir, stat } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { join } from 'node:path';

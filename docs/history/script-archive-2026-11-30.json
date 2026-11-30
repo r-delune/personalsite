@@ -1,0 +1,112 @@
+[
+  {
+    "from": "scripts/capture-atmospheres.mjs",
+    "to": "scripts/archive/capture-atmospheres.mjs",
+    "bytes": 1934
+  },
+  {
+    "from": "scripts/capture-colour-evolution.mjs",
+    "to": "scripts/archive/capture-colour-evolution.mjs",
+    "bytes": 2491
+  },
+  {
+    "from": "scripts/capture-continuity-stills.mjs",
+    "to": "scripts/archive/capture-continuity-stills.mjs",
+    "bytes": 3131
+  },
+  {
+    "from": "scripts/capture-devices.mjs",
+    "to": "scripts/archive/capture-devices.mjs",
+    "bytes": 1915
+  },
+  {
+    "from": "scripts/capture-framing.mjs",
+    "to": "scripts/archive/capture-framing.mjs",
+    "bytes": 2824
+  },
+  {
+    "from": "scripts/capture-home-journeys.mjs",
+    "to": "scripts/archive/capture-home-journeys.mjs",
+    "bytes": 3318
+  },
+  {
+    "from": "scripts/capture-particle-states.mjs",
+    "to": "scripts/archive/capture-particle-states.mjs",
+    "bytes": 2905
+  },
+  {
+    "from": "scripts/capture-particle-weather.mjs",
+    "to": "scripts/archive/capture-particle-weather.mjs",
+    "bytes": 5393
+  },
+  {
+    "from": "scripts/capture-smooth-evidence.mjs",
+    "to": "scripts/archive/capture-smooth-evidence.mjs",
+    "bytes": 3236
+  },
+  {
+    "from": "scripts/capture-soft-surfaces.mjs",
+    "to": "scripts/archive/capture-soft-surfaces.mjs",
+    "bytes": 3932
+  },
+  {
+    "from": "scripts/capture-stage-clips.mjs",
+    "to": "scripts/archive/capture-stage-clips.mjs",
+    "bytes": 2912
+  },
+  {
+    "from": "scripts/capture-themes.mjs",
+    "to": "scripts/archive/capture-themes.mjs",
+    "bytes": 1611
+  },
+  {
+    "from": "scripts/capture-visual-routes.mjs",
+    "to": "scripts/archive/capture-visual-routes.mjs",
+    "bytes": 1375
+  },
+  {
+    "from": "scripts/check-beauty.mjs",
+    "to": "scripts/archive/check-beauty.mjs",
+    "bytes": 2016
+  },
+  {
+    "from": "scripts/check-framing-brightness.mjs",
+    "to": "scripts/archive/check-framing-brightness.mjs",
+    "bytes": 2380
+  },
+  {
+    "from": "scripts/check-framing-transitions.mjs",
+    "to": "scripts/archive/check-framing-transitions.mjs",
+    "bytes": 4045
+  },
+  {
+    "from": "scripts/review-plan28-safety.mjs",
+    "to": "scripts/archive/review-plan28-safety.mjs",
+    "bytes": 4837
+  },
+  {
+    "from": "scripts/review-plan28-ui.mjs",
+    "to": "scripts/archive/review-plan28-ui.mjs",
+    "bytes": 4733
+  },
+  {
+    "from": "scripts/review-plan28.mjs",
+    "to": "scripts/archive/review-plan28.mjs",
+    "bytes": 5478
+  },
+  {
+    "from": "scripts/review-plan29-boundaries.mjs",
+    "to": "scripts/archive/review-plan29-boundaries.mjs",
+    "bytes": 2841
+  },
+  {
+    "from": "scripts/review-plan29-scrub.mjs",
+    "to": "scripts/archive/review-plan29-scrub.mjs",
+    "bytes": 5171
+  },
+  {
+    "from": "scripts/review-plan29.mjs",
+    "to": "scripts/archive/review-plan29.mjs",
+    "bytes": 5685
+  }
+]

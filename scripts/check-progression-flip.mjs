@@ -1,3 +1,4 @@
+// Checks progression flip.
 import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
 import {loadAlbumBoard} from './album-storyboard.mjs';

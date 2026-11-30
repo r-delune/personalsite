@@ -1,3 +1,4 @@
+// Provides arc ladder tooling.
 import {inferMinors} from './infer-minors.mjs';
 import {parseLocators,validateStructure} from './locators.mjs';
 export function resolveStructure(item,options) {

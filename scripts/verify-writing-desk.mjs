@@ -1,3 +1,4 @@
+// Verifies writing desk.
 import assert from "node:assert/strict";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { launchVisualBrowser } from "./visual-browser.mjs";

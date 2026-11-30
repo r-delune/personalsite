@@ -1,3 +1,4 @@
+// Provides variety metrics tooling.
 import {readFile} from 'node:fs/promises';
 import {sharp} from './look-metrics.mjs';
 /** Fixed 320×200 linear-light signatures: frame mean, mean RGB, spatial edge map. */

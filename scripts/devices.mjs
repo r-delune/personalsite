@@ -1,3 +1,4 @@
+// Provides devices tooling.
 import {Color} from 'three';
 import {DEVICE_NAMES,DEVICE_POOLS,COLOUR_MODES,defaultColourMode,prepareDevices,integrateRate} from '../src/components/stage/devices.ts';
 import {prepareAlbumCurve,sampleAlbumCurve} from '../src/components/stage/album-weather.ts';

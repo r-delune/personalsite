@@ -1,3 +1,4 @@
+// Verifies trial authoring.
 import {readFile,writeFile,mkdtemp,mkdir,cp,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';

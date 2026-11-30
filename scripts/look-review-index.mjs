@@ -1,3 +1,4 @@
+// Provides look review index tooling.
 import{readFile,readdir,writeFile}from'node:fs/promises';
 const root='artifacts/look/review',dirs=await readdir(root),clipsDir=dirs.filter(d=>d.startsWith('review-final-')).sort().at(-1),comparisonDir=dirs.filter(d=>d.startsWith('comparison-')).sort().at(-1),r=JSON.parse(await readFile(`${root}/${clipsDir}/summary.json`,'utf8'));
 const clips=r.clips.map(c=>({...c,file:`${clipsDir}/${c.file}`,still:`${clipsDir}/${c.still}`}));

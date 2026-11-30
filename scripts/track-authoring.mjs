@@ -1,3 +1,4 @@
+// Provides track authoring tooling.
 import {stripStoryboardNotes} from './storyboard-privacy.mjs';
 import { validateCard } from './album-storyboard.mjs';
 import {validPalette} from './section-visuals.mjs';

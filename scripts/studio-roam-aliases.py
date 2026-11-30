@@ -1,3 +1,4 @@
+# Provides studio roam aliases tooling.
 """Read-only song/render aliases; never imports the Roam application."""
 import json, sqlite3, sys
 from pathlib import Path

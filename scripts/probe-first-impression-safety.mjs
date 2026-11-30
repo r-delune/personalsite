@@ -1,3 +1,4 @@
+// Measures first impression safety.
 import {firstImpressionReferences} from './first-impression-references.mjs';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';import {launchVisualBrowser} from './visual-browser.mjs';import {openReference} from './look-support.mjs';import {loadAlbumBoard} from './album-storyboard.mjs';
 const out=`artifacts/first-impression/safety-${new Date().toISOString().replace(/[:.]/g,'-')}`;await mkdir(out,{recursive:true});const report={method:'12s native playback at 30Hz around Outhere peak; final canvas linear Rec.709, compare each frame to the previous ten frames; report fraction of disc pixels changing by >.10. Sampled screen, not an exhaustive photosensitivity certificate.',rows:[],ambient:[],errors:[]},browser=await launchVisualBrowser();

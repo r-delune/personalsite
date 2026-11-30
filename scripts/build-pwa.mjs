@@ -1,3 +1,4 @@
+// Builds pwa.
 import { readFile, writeFile, readdir, stat, rm } from "node:fs/promises";
 import { join, resolve, relative } from "node:path";
 import { createHash } from "node:crypto";

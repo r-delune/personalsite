@@ -1,3 +1,4 @@
+// Provides arc references tooling.
 import {readFile} from 'node:fs/promises';
 const read=async path=>JSON.parse(await readFile(path,'utf8'));
 export async function arcReferences(){

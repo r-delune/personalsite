@@ -1,3 +1,4 @@
+// Provides quiet skies tooling.
 import {allowsLateLines,lateLineGate} from '../src/components/stage/quiet-skies.ts';
 import {cardPlacements} from './album-storyboard.mjs';
 /** Draft-only migration. Reviewed/redo cards and source documents stay intact. */

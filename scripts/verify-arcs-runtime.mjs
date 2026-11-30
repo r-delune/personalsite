@@ -1,3 +1,4 @@
+// Verifies arcs runtime.
 import{readFile,writeFile,mkdir}from'node:fs/promises';
 import{launchVisualBrowser,labUrl}from'./visual-browser.mjs';
 const story=JSON.parse(await readFile('public/data/storyboards/188470585.json','utf8'));

@@ -1,3 +1,4 @@
+// Provides record organic tooling.
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';

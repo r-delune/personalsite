@@ -1,3 +1,4 @@
+# Provides pipeline tooling.
 """Local photo preparation. Requires Pillow >= 12 (pip install -r requirements.txt)."""
 import argparse
 from datetime import datetime, timedelta, timezone

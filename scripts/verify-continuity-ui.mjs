@@ -1,3 +1,4 @@
+// Verifies continuity ui.
 import{readFile,writeFile}from'node:fs/promises';
 import{launchVisualBrowser,labUrl}from'./visual-browser.mjs';
 let browser;const result={};

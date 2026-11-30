@@ -1,3 +1,4 @@
+// Provides progression sheets tooling.
 import {createHash} from 'node:crypto';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {join} from 'node:path';

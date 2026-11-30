@@ -1,3 +1,4 @@
+// Reviews vu orchestration.
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {loadAlbumBoard} from './album-storyboard.mjs';

@@ -1,3 +1,4 @@
+// Checks site.
 import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
 import { join, relative } from "node:path";

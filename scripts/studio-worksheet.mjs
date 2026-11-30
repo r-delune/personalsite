@@ -1,3 +1,4 @@
+// Provides studio worksheet tooling.
 import {locatorHygiene} from './locator-hygiene.mjs';
 import { withStoryboardWrite } from './album-storyboard.mjs';
 import { basename } from 'node:path';

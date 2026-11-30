@@ -1,3 +1,4 @@
+// Provides profile listening tooling.
 import { launchVisualBrowser,labUrl } from './visual-browser.mjs';
 import { writeFile } from 'node:fs/promises';
 const browser=await launchVisualBrowser(),page=await browser.newPage({viewport:{width:1440,height:900}});

@@ -1,3 +1,4 @@
+// Verifies rhythm.
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';

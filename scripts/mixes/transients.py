@@ -1,3 +1,4 @@
+# Provides transients tooling.
 """Exact-source spectral-flux accents at 10 ms resolution (no tempo guessing)."""
 import numpy as np
 from scipy.ndimage import median_filter

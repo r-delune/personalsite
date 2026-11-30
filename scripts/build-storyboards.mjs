@@ -1,3 +1,4 @@
+// Builds storyboards.
 import {stripStoryboardNotes} from './storyboard-privacy.mjs';
 import {stripWeather} from '../src/components/stage/weather-cards.ts';
 import { applyShotCards, cardPlacements } from './album-storyboard.mjs';

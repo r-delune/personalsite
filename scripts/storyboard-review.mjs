@@ -1,3 +1,4 @@
+// Provides storyboard review tooling.
 import {DEVICE_NAMES,COLOUR_MODES} from '../src/components/stage/devices.ts';
 import {cardPlacements,storyboardDigest} from './album-storyboard.mjs';
 import {planProgression} from './progressions.mjs';

@@ -1,3 +1,4 @@
+# Detects cues.
 """Offline long-mix transitions. No cue is a confirmed chapter.
 
 Multiscale spectral/level novelty locates the centre of blends. Known track

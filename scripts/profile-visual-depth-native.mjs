@@ -1,3 +1,4 @@
+// Provides profile visual depth native tooling.
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';
 import {writeFile,readFile} from 'node:fs/promises';
 const browser=await launchVisualBrowser();

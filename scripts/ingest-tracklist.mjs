@@ -1,3 +1,4 @@
+// Provides ingest tracklist tooling.
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseTracklist } from "../src/lib/tracklist.mjs";
 const [slug, file] = process.argv.slice(2);

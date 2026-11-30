@@ -1,3 +1,4 @@
+// Verifies inscriptions.
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';

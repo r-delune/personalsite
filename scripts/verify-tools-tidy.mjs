@@ -1,3 +1,4 @@
+// Verifies tools tidy.
 import assert from 'node:assert/strict';
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';

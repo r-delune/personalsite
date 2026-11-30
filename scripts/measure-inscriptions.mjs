@@ -1,3 +1,4 @@
+// Measures inscriptions.
 import {mkdir,writeFile} from 'node:fs/promises';
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';
 const browser=await launchVisualBrowser();const samples=[];

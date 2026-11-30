@@ -1,3 +1,4 @@
+// Verifies instrument layers.
 import {launchVisualBrowser} from './visual-browser.mjs';
 import {writeFile,readFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';

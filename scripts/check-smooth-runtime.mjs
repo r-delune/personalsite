@@ -1,3 +1,4 @@
+// Checks smooth runtime.
 import assert from 'node:assert/strict';import {mkdir,writeFile} from 'node:fs/promises';import {loadAlbumBoard} from './album-storyboard.mjs';import {privateWeatherStory} from './weather-workbench.mjs';import {unpackPrivateStory} from '../src/components/stage/orchestration.ts';import {launchVisualBrowser} from './visual-browser.mjs';import {openReference} from './look-support.mjs';
 const board=await loadAlbumBoard(),row=board.rows.find(r=>r.title==='Kohnut Charm'),story=unpackPrivateStory(privateWeatherStory(row)),browser=await launchVisualBrowser(),report=[];await mkdir('.cache/smooth/after',{recursive:true});
 try{for(const phone of [false,true]){const h=await openReference(browser,{id:row.selected.localId,title:row.title,duration:row.duration,story,score:row.score},{width:phone?390:960,height:phone?844:600,look:1,rings:'',privatePayload:story,inscriptions:1});try{

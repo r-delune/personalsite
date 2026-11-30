@@ -1,3 +1,4 @@
+// Provides photo pipeline tooling.
 import { spawnSync } from 'node:child_process';
 import { homedir } from 'node:os';
 import { join } from 'node:path';

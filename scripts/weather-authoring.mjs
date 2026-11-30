@@ -1,3 +1,4 @@
+// Provides weather authoring tooling.
 import {readFile,readdir,mkdir} from 'node:fs/promises';
 import {join} from 'node:path';
 import {atomicStoryboardWrite,withStoryboardWrite,storyboardDigest,cardPlacements,validateCard} from './album-storyboard.mjs';

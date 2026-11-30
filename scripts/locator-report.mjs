@@ -1,3 +1,4 @@
+// Provides locator report tooling.
 import { readFile,writeFile } from 'node:fs/promises';
 import { loadAlbumBoard } from './album-storyboard.mjs';
 import {reconcileCards} from './shot-cards.mjs';

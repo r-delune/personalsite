@@ -1,3 +1,4 @@
+// Checks locator privacy.
 import { readdir,readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import assert from 'node:assert/strict';

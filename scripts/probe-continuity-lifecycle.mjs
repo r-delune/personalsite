@@ -1,3 +1,4 @@
+// Measures continuity lifecycle.
 import{readFile,writeFile,mkdir}from'node:fs/promises';
 import{launchVisualBrowser,labUrl}from'./visual-browser.mjs';
 import{detectMotion}from'./continuity-detector.mjs';

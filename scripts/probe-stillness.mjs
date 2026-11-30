@@ -1,3 +1,4 @@
+// Measures stillness.
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {launchVisualBrowser} from './visual-browser.mjs';
 import {openReference} from './look-support.mjs';

@@ -1,3 +1,4 @@
+# Provides studio projects tooling.
 """Associate worksheet tunes with existing Ableton sets; never modifies sets."""
 import argparse, gzip, hashlib, json, os, re, sqlite3, sys
 from pathlib import Path

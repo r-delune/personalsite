@@ -1,3 +1,4 @@
+// Generates social.
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 const require = createRequire(import.meta.url);

@@ -1,3 +1,4 @@
+// Checks coming soon.
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {join,basename} from 'node:path';

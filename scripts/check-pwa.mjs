@@ -1,3 +1,4 @@
+// Checks pwa.
 import assert from "node:assert/strict";
 import { readFile, stat } from "node:fs/promises";
 import { loadEnv } from "vite";

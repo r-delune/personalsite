@@ -1,3 +1,4 @@
+// Provides plan31 quiet skies tooling.
 import {readFile,mkdir,copyFile,writeFile} from 'node:fs/promises';
 import {constants} from 'node:fs';
 import {join,basename} from 'node:path';

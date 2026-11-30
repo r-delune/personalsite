@@ -1,2 +1,3 @@
+// Provides surface synth tooling.
 import {surfaceRecipe,surfaceSeed} from '../src/components/stage/surface-synth.ts';
 export function planSurfaces(row,presets={}){const used=new Map();let previous=-1;return row.story.sections.map((s,i)=>{const card=row.cards.find(c=>Math.abs(c.anchor.fallbackT-s.start)<.011),recipe=[...(presets[card?.surfacePreset]??surfaceRecipe(row.id,i,card?.surfaceSeed??surfaceSeed(row.id,i)))];if(!card?.surfacePreset){let main=recipe[0];for(let j=0;j<8&&(main===previous||(used.get(main)??0)+(s.end-s.start)>row.duration*.4);j++)main=(main+1)%8;recipe[0]=main;}used.set(recipe[0],(used.get(recipe[0])??0)+s.end-s.start);previous=recipe[0];return recipe;});}

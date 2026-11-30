@@ -1,3 +1,4 @@
+// Provides summarize arcs tooling.
 import{readFile,readdir,writeFile}from'node:fs/promises';
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
 const review=await read('artifacts/arcs/review.json'),runtime=await read('artifacts/arcs/runtime.json');

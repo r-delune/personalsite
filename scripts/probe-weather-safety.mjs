@@ -1,3 +1,4 @@
+// Measures weather safety.
 import {mkdir,writeFile} from 'node:fs/promises';
 import {launchVisualBrowser} from './visual-browser.mjs';
 import {openReference} from './look-support.mjs';

@@ -1,3 +1,4 @@
+// Provides look sheet tooling.
 import {mkdir,writeFile} from 'node:fs/promises';
 import {lookReferences,reviewTimes,openReference} from './look-support.mjs';
 import {lookMetrics,contactSheet} from './look-metrics.mjs';

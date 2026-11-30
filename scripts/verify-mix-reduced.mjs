@@ -1,3 +1,4 @@
+// Verifies mix reduced.
 import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';

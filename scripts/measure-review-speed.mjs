@@ -1,3 +1,4 @@
+// Measures review speed.
 import {mkdir,writeFile} from 'node:fs/promises';
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';
 const out='artifacts/review-screen';await mkdir(out,{recursive:true});const label=process.argv.find(a=>a.startsWith('--label='))?.slice(8)??'after',browser=await launchVisualBrowser();

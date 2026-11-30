@@ -1,3 +1,4 @@
+// Provides report look tooling.
 import{readFile,readdir,writeFile}from'node:fs/promises';
 const read=async p=>JSON.parse(await readFile(p,'utf8')),latest=async(prefix,root='artifacts/look')=>root+'/'+(await readdir(root)).filter(d=>d.startsWith(prefix)).sort().at(-1);
 const comp=await latest('comparison-','artifacts/look/review'),rung=await latest('final-rungs-','artifacts/look/review'),clips=await latest('review-final-','artifacts/look/review'),cost=await latest('cost-'),c=await read(comp+'/summary.json'),r=await read(rung+'/summary.json'),v=await read(clips+'/summary.json'),gpu=await read(cost+'/summary.json');

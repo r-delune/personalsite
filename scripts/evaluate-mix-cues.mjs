@@ -1,3 +1,4 @@
+// Evaluates mix cues.
 import { readFile, writeFile, mkdir, stat } from "node:fs/promises";
 import { resolve, join } from "node:path";
 import { tmpdir } from "node:os";

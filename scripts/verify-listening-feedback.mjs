@@ -1,3 +1,4 @@
+// Verifies listening feedback.
 import assert from 'node:assert/strict';
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';

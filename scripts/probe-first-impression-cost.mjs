@@ -1,3 +1,4 @@
+// Measures first impression cost.
 import {mkdir,writeFile} from 'node:fs/promises';
 import {launchVisualBrowser} from './visual-browser.mjs';import {openReference} from './look-support.mjs';import {loadAlbumBoard} from './album-storyboard.mjs';
 const out=`artifacts/first-impression/cost-${new Date().toISOString().replace(/[:.]/g,'-')}`;await mkdir(out,{recursive:true});

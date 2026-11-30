@@ -1,3 +1,4 @@
+// Provides studio quality tooling.
 export const SONG_STAGES = ['Sketch', 'Shaped', 'Nearly there', 'Done'];
 export const VISUAL_STAGES = ['None', 'Default visuals', 'Locators in', 'Looks right'];
 export function worksheetVisual(track) {

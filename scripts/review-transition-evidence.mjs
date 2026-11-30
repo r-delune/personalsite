@@ -1,3 +1,4 @@
+// Reviews transition evidence.
 import {readFile,readdir,writeFile,access} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {detectPlanetLimbs,imageBrightness,brightnessDip} from './transition-pixels.mjs';

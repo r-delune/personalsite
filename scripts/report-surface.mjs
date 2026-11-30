@@ -1,3 +1,4 @@
+// Provides report surface tooling.
 import {readFile,writeFile} from 'node:fs/promises';
 const root='artifacts/surface-moments',read=async name=>JSON.parse(await readFile(`${root}/${name}.json`,'utf8'));
 const before=await read('probe-before'),after=await read('probe-after'),worlds=await read('worlds');

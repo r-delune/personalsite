@@ -1,3 +1,4 @@
+// Measures particle weather safety.
 import {mkdir,writeFile} from 'node:fs/promises';
 import {loadAlbumBoard} from './album-storyboard.mjs';
 import {privateWeatherStory} from './weather-workbench.mjs';

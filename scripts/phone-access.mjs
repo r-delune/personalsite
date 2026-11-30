@@ -1,3 +1,4 @@
+// Provides phone access tooling.
 import { createServer, request } from 'node:http';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { networkInterfaces } from 'node:os';

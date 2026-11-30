@@ -1,3 +1,4 @@
+// Measures look framing.
 import{mkdir,writeFile}from'node:fs/promises';import{gzipSync}from'node:zlib';
 import{lookReferences,openReference}from'./look-support.mjs';import{launchVisualBrowser}from'./visual-browser.mjs';import{detectMotion}from'./continuity-detector.mjs';
 const out=`artifacts/look/framing-${new Date().toISOString().replace(/[:.]/g,'-')}`;await mkdir(out,{recursive:true});const b=await launchVisualBrowser(),report={method:'Production shader; real track identity; 2000 GPU IDs, 30/60Hz, first major and peak windows, actual camera plus camera-compensated reference positions. Repeated held-time canvas seeks are byte-compared separately.',scenarios:[],repeated:[],errors:[]};

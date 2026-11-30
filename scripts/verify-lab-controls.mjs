@@ -1,3 +1,4 @@
+// Verifies lab controls.
 import {launchVisualBrowser} from './visual-browser.mjs';
 import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';

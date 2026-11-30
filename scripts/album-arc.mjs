@@ -1,3 +1,4 @@
+// Provides album arc tooling.
 import {Color,SRGBColorSpace} from 'three';
 import {prepareAlbumCurve,sampleAlbumCurve} from '../src/components/stage/album-weather.ts';
 export function albumOrder(rows,library,edits){

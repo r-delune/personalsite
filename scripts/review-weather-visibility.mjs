@@ -1,3 +1,4 @@
+// Reviews weather visibility.
 import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {launchVisualBrowser} from './visual-browser.mjs';

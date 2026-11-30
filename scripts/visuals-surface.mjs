@@ -1,3 +1,4 @@
+// Provides visuals surface tooling.
 import {prepareSignature} from '../src/components/stage/signatures.ts';
 import {prepareDirector} from '../src/components/stage/director.ts';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';

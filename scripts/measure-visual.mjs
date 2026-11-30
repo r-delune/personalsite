@@ -1,3 +1,4 @@
+// Measures visual.
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 const out=process.env.VISUAL_OUTPUT||'artifacts/visual-verification';await mkdir(out,{recursive:true});

@@ -1,3 +1,4 @@
+// Generates posters.
 import { createRequire } from "node:module";
 import { mkdirSync, writeFileSync } from "node:fs";
 const require = createRequire(import.meta.url);

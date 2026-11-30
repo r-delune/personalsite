@@ -1,3 +1,4 @@
+// Provides album storyboard tooling.
 import {planSurfaces} from './surface-synth.mjs';
 import {planMusicCues} from './music-cues.mjs';
 import {PARTICLE_STATES} from '../src/components/stage/particle-states.ts';

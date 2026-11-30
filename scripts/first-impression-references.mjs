@@ -1,3 +1,4 @@
+// Provides first impression references tooling.
 import {readFile} from 'node:fs/promises';
 import {loadAlbumBoard} from './album-storyboard.mjs';
 const read=async path=>JSON.parse(await readFile(path,'utf8'));

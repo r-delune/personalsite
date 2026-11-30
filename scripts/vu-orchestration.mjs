@@ -1,3 +1,4 @@
+// Provides vu orchestration tooling.
 import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';

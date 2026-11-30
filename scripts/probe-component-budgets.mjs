@@ -1,3 +1,4 @@
+// Measures component budgets.
 import assert from 'node:assert/strict';import {mkdir,writeFile} from 'node:fs/promises';import {loadAlbumBoard} from './album-storyboard.mjs';import {privateWeatherStory} from './weather-workbench.mjs';import {unpackPrivateStory} from '../src/components/stage/orchestration.ts';import {launchVisualBrowser} from './visual-browser.mjs';import {openReference} from './look-support.mjs';
 const board=await loadAlbumBoard(),row=board.rows.find(r=>r.title==='Cloud Again'),browser=await launchVisualBrowser(),report=[];await mkdir('.cache/particle-states',{recursive:true});
 const median=a=>a.length?[...a].sort((x,y)=>x-y)[Math.floor(a.length/2)]:null;

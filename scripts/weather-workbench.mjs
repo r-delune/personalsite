@@ -1,3 +1,4 @@
+// Provides weather workbench tooling.
 import {applyCatalogueEdits,albumExperience} from './catalogue-apply.mjs';
 import {privateFeed} from './studio-library.mjs';
 import {albumSlug} from './showcase.mjs';

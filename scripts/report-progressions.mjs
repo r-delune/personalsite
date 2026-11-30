@@ -1,3 +1,4 @@
+// Provides report progressions tooling.
 import {readFile,writeFile} from 'node:fs/promises';
 import {rebuildProgressions,progressionTable} from './progressions.mjs';
 import {loadAlbumBoard} from './album-storyboard.mjs';

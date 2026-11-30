@@ -1,3 +1,4 @@
+// Provides visual browser tooling.
 import { chromium } from 'playwright';
 import { existsSync } from 'node:fs';
 export const labUrl = process.env.LAB_URL || 'http://127.0.0.1:4357';

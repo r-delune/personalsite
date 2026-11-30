@@ -1,3 +1,4 @@
+// Provides director contact sheet tooling.
 import {createRequire}from'node:module';import{readdirSync,readFileSync,writeFileSync}from'node:fs';
 const require=createRequire(import.meta.url),sharp=createRequire(require.resolve('astro/package.json'))('sharp'),dir='artifacts/director';
 const files=readdirSync(dir).filter(f=>/^\d+-(still|flowing|driving|bright|deep)\.png$/.test(f)),w=420,h=270,columns=3;

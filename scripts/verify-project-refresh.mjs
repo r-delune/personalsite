@@ -1,3 +1,4 @@
+// Verifies project refresh.
 import { launchVisualBrowser, labUrl } from './visual-browser.mjs';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';

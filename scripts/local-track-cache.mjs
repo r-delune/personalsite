@@ -1,3 +1,4 @@
+// Provides local track cache tooling.
 export function readyLocalAnalysis(entry, source) {
   return !!entry && /^[a-f0-9]{64}$/.test(entry.key || "") &&
     /^[a-f0-9]{64}$/.test(entry.sourceSha256 || "") &&

@@ -1,3 +1,4 @@
+// Provides handovers tooling.
 import {mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {loadAlbumBoard,atomicStoryboardWrite} from './album-storyboard.mjs';

@@ -1,3 +1,4 @@
+// Provides surface worlds tooling.
 import {toLab,deltaE,companions} from '../src/components/stage/surface-colour.ts';
 // Offline evidence only. Never write scores/z-values into the compact storyboard.
 export const WORLD_NAMES=['none','complement','amber','earth'];

@@ -1,3 +1,4 @@
+// Checks listening.
 import { launchVisualBrowser, labUrl } from './visual-browser.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 const out='artifacts/listening-room';await mkdir(out,{recursive:true});

@@ -1,3 +1,4 @@
+# Analyzes local track.
 """Reuse the audio score, with song-scale section detection for local demos."""
 import argparse
 import json

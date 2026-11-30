@@ -1,3 +1,4 @@
+// Provides studio manage tooling.
 import { readFile, writeFile, stat, mkdir, realpath } from 'node:fs/promises';
 import { basename, extname } from 'node:path';
 import { createHash } from 'node:crypto';

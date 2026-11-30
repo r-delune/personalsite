@@ -1,3 +1,4 @@
+// Provides showcase tooling.
 import {validateStructure} from './locators.mjs';
 import assert from "node:assert/strict";
 

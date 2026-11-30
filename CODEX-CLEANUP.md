@@ -109,3 +109,27 @@ Removed dead paths:
 `runtime.ts` remains 138 KB; moving its stateful responsibilities and development-only controls is **not completed**, and the public runtime target below 500 KB is not met. No GPU momentum, worlds or new face behavior was introduced during cleanup.
 
 D renderer checkpoint validation: 401 portable tests passed; production build and PWA checks passed. Browser Outhere playback rendered one globe after the split, with no captured console errors; evidence: `artifacts/plan50/vu-after-shader-cleanup.jpg`. This is a sampled still, not the complete before/after clip matrix. The public runtime is 853,500 bytes raw / 226,794 bytes gzip; the extraction target remains open.
+
+## Part E — scripts and live lab dependencies
+
+Archived 22 one-off capture/finished-plan commands after conservative reachability checks from current source, tests, workflows, package commands and retained scripts. [script-archive-2026-11-30.json](docs/history/script-archive-2026-11-30.json) records every move and byte size. Archived commands are historical source, not runnable at their relocated paths. Added one-line purpose headers to 188 retained scripts that lacked them. TypeScript excludes archived scripts.
+
+No lab route was removed: Sky/Faces/Stage lab remain in DevBar, `/sky` is exercised by `check-album-browser.mjs`, `/lab` is used by `measure-inscriptions.mjs` and `measure-visual.mjs`, and look-review is imported by shared look-support. Layers is imported by Cues; Sky imports analysis and director-panel. Sky last changed 29 November (`d9c3a85`), so these are live dependencies, not safely dead files. Removing those routes requires migrating the retained calibration tools first. The storyboard and its listening notes remain the single authoring review surface.
+
+## Current size checkpoint
+
+| Measure | Before | Current |
+| --- | ---: | ---: |
+| Repo folder (KiB) | 26,770,800 | 2,351,572 |
+| .git (KiB) | 1,798,484 | 1,249,104 |
+| src files | 205 | 210 |
+| scripts files including archive | 279 | 281 |
+| Root files | 72 | 32 |
+
+Current active script count (excluding archive): 258. Shader extraction adds five small source modules. No file-size improvement is claimed for shader text itself; its duplication was avoided and generated text was verified before dead-path removal.
+
+## Resume point
+
+Plan 51 is implemented. Plan 50 remains **in progress** at the runtime responsibility split/dev-only extraction and full visual evidence matrix. Active-lab route retirement also needs replacement of the verified calibration dependencies. Do not start plans 52–55 until this cleanup is finished or NEXT is explicitly revised. No GPU performance certification or complete no-visible-change matrix has been claimed. Business GC remains awaiting approval after automatic review rejected it; it does not block the personal-site work.
+
+Final checkpoint gates: 401 portable tests passed (zero skips), three local integration tests passed, clean-checkout portable tests passed, Astro check zero errors/warnings (47 hints), production build passed, private-note scan passed. Logs are retained under ignored `artifacts/plan50/`. All implemented parts are local commits authored Brian Diolún <bdillon@live.ie>; concurrent catalogue/fixture edits remain unstaged. Nothing was pushed or deployed.

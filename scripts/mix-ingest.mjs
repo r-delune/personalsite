@@ -1,3 +1,4 @@
+// Provides mix ingest tooling.
 import { ingestMix, ingestAll } from "./mixes/ingest.mjs";
 const args = process.argv.slice(2).filter((v) => v !== "--"),
   dryRun = args.includes("--dry-run"),

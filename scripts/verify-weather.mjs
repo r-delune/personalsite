@@ -1,3 +1,4 @@
+// Verifies weather.
 import {readFile,writeFile,unlink,mkdir} from 'node:fs/promises';
 import {existsSync} from 'node:fs';
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';

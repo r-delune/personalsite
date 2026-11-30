@@ -1,3 +1,4 @@
+// Provides writing desk tooling.
 import {
   readFileSync,
   writeFileSync,

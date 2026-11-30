@@ -1,3 +1,4 @@
+// Checks album browser.
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {loadAlbumBoard} from './album-storyboard.mjs';

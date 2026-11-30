@@ -1,3 +1,4 @@
+// Provides storyboard journey tooling.
 import { deflateSync } from 'node:zlib';
 const clamp=n=>Math.max(0,Math.min(1,n));
 const smooth=n=>{const x=clamp(n);return x*x*(3-2*x);};

@@ -1,3 +1,4 @@
+// Runs the Astro CLI through the local process wrapper.
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";

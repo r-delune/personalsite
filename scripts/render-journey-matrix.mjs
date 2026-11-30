@@ -1,3 +1,4 @@
+// Renders journey matrix.
 import {createRequire} from 'node:module';
 import {readFile,writeFile} from 'node:fs/promises';
 const require=createRequire(import.meta.url),sharp=createRequire(require.resolve('astro/package.json'))('sharp');

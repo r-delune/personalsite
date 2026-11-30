@@ -1,3 +1,4 @@
+// Provides visual contact sheet tooling.
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url), sharp=createRequire(require.resolve('astro/package.json'))('sharp');
 const dir=process.env.VISUAL_OUTPUT||'artifacts/visual-verification';

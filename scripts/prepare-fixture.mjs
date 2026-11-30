@@ -1,3 +1,4 @@
+// Prepares fixture.
 import { prepareMixes } from "./prepare-mixes.mjs";
 prepareMixes();
 import { existsSync, readFileSync, writeFileSync } from "node:fs";

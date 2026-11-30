@@ -1,3 +1,4 @@
+// Measures look cost.
 import{mkdir,writeFile}from'node:fs/promises';
 import{launchVisualBrowser}from'./visual-browser.mjs';import{lookReferences,openReference}from'./look-support.mjs';
 const out=`artifacts/look/cost-${new Date().toISOString().replace(/[:.]/g,'-')}`;await mkdir(out,{recursive:true});

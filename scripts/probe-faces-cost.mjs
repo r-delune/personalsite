@@ -1,3 +1,4 @@
+// Measures faces cost.
 import {mkdir,writeFile} from 'node:fs/promises';
 import {launchVisualBrowser} from './visual-browser.mjs';
 import {lookReferences,openReference} from './look-support.mjs';

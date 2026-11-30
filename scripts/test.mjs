@@ -1,3 +1,4 @@
+// Runs portable or opt-in local regression tests.
 import { spawnSync } from "node:child_process";
 const local=process.argv.includes("--local");
 if(local)console.log("Local suite requires private Vũ studio data, FFmpeg/ffprobe and MIX_PYTHON with NumPy/SciPy. Missing prerequisites fail explicitly.");

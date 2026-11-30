@@ -1,3 +1,4 @@
+// Provides summarize continuity tooling.
 import{readFile,writeFile,readdir}from'node:fs/promises';
 import{gunzipSync}from'node:zlib';
 import{createHash}from'node:crypto';

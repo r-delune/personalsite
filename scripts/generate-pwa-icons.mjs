@@ -1,3 +1,4 @@
+// Generates pwa icons.
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 const require = createRequire(import.meta.url);

@@ -1,3 +1,4 @@
+// Measures home eager.
 import { readFile, stat } from 'node:fs/promises';
 import { init, parse } from 'es-module-lexer';
 import { pathToFileURL } from 'node:url';

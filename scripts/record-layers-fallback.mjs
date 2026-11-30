@@ -1,3 +1,4 @@
+// Provides record layers fallback tooling.
 import {launchVisualBrowser} from './visual-browser.mjs';
 import {writeFile} from 'node:fs/promises';
 const browser=await launchVisualBrowser();

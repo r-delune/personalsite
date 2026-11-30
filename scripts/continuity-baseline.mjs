@@ -1,3 +1,4 @@
+// Provides continuity baseline tooling.
 import{readFile}from'node:fs/promises';
 import{MAX_EXCLUSIONS}from'../src/components/stage/params.ts';
 import{COLOUR_HISTORY,CULL_BAND,LIFE_PHASE,LIFE_PERIOD}from'../src/components/stage/coupling.ts';

@@ -1,3 +1,4 @@
+// Verifies minimal home.
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import assert from 'node:assert/strict';

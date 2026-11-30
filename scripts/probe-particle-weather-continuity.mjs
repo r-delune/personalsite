@@ -1,3 +1,4 @@
+// Measures particle weather continuity.
 import {mkdir,writeFile} from 'node:fs/promises';
 import {gzipSync} from 'node:zlib';
 import {loadAlbumBoard} from './album-storyboard.mjs';

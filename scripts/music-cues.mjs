@@ -1,3 +1,4 @@
+// Provides music cues tooling.
 export const BEHAVIOURS=['flow','rising','breath','wall of noise','ash','long exposure','suggested shapes'];
 export const SCENES=['planet','deep field','inside the cloud','horizon','distant planet'];
 export function planMusicCues(row,index){let rises=0,away=0;return row.story.sections.map((s,i)=>{const flags=row.deviceAudit?.flags[i]??{},hint=row.particlePlan?.hints[i]??[],progress=i/Math.max(1,row.story.sections.length-1);let behaviour=flags.build?2:flags.beauty&&rises<2?1:s.act==='outro'?4:i%3===0?5:i%4===0?6:0;

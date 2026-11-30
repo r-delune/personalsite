@@ -1,3 +1,4 @@
+// Provides arcs report tooling.
 import {readdir,readFile} from 'node:fs/promises';
 import {arcWarnings} from './arc-ladder.mjs';
 import {parseLocators,validateStructure} from './locators.mjs';

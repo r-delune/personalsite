@@ -1,3 +1,4 @@
+// Provides vu update tooling.
 import {readFile,readdir,mkdir,rm} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';

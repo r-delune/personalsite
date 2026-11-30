@@ -1,3 +1,4 @@
+// Provides local mix plugin tooling.
 import { createReadStream, readFileSync, statSync } from "node:fs";
 import { Transform } from "node:stream";
 import { join } from "node:path";

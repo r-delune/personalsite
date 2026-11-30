@@ -1,3 +1,4 @@
+// Provides particle states tooling.
 import {PARTICLE_STATES} from '../src/components/stage/particle-states.ts';
 export function editDistance(a,b){const row=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let prev=row[0];row[0]=i;for(let j=1;j<=b.length;j++){const old=row[j];row[j]=Math.min(row[j]+1,row[j-1]+1,prev+(a[i-1]!==b[j-1]));prev=old;}}return row[b.length];}
 const VOCAB={rain:['rain','raining','drizzle','storm','wet'],still:['still','sparse','empty','alone','quiet'],smoke:['noise','texture','grit'],void:['void','black hole','dark','gone'],swarm:['swirl','spin'],pulse:['pulse','throb']};

@@ -1,3 +1,4 @@
+// Measures workbench section.
 import {mkdir,writeFile} from 'node:fs/promises';
 import {launchVisualBrowser,labUrl} from './visual-browser.mjs';
 const phase=process.argv[2]??'before',out=`artifacts/plan29/workbench-regression/${phase}`;await mkdir(out,{recursive:true});

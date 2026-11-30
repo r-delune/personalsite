@@ -1,3 +1,4 @@
+# Analyzes mix.
 """Analyse exact delivered audio, without copying source media into the repo."""
 import argparse
 import hashlib

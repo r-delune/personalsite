@@ -1,3 +1,4 @@
+// Synchronizes showcase.
 import { createRequire } from "node:module";
 import { mkdtemp, writeFile, mkdir, copyFile, rename, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";

@@ -1,3 +1,4 @@
+// Provides shot cards tooling.
 import { parseLocator, MARKERS } from './locators.mjs';
 
 export const locatorAnchorName=m=>m.name||m.label||MARKERS.filter(k=>m[k]).join(' ').toUpperCase();

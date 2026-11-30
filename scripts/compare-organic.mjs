@@ -1,3 +1,4 @@
+// Provides compare organic tooling.
 import {readFile,writeFile} from 'node:fs/promises';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';

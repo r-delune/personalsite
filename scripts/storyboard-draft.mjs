@@ -1,3 +1,4 @@
+// Provides storyboard draft tooling.
 import {stripStoryboardNotes} from './storyboard-privacy.mjs';
 import { pathToFileURL } from "node:url";
 import { join } from "node:path";

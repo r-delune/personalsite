@@ -1,3 +1,4 @@
+# Provides inspect audio tooling.
 """Count all decoded full-rate float samples, including overs, in bounded memory."""
 import json
 import subprocess

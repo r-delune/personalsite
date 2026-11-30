@@ -1,3 +1,4 @@
+// Provides summarize look tooling.
 import{mkdir,readFile,writeFile,readdir}from'node:fs/promises';
 import{lookReferences}from'./look-support.mjs';import{contactSheet}from'./look-metrics.mjs';import{colourRoles}from'../src/components/stage/look-pass.ts';import{labRGB}from'../src/components/stage/surface-colour.ts';
 const read=async p=>JSON.parse(await readFile(p,'utf8'));

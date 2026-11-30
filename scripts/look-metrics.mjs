@@ -1,3 +1,4 @@
+// Provides look metrics tooling.
 import {createRequire} from 'node:module';
 import {toLab,deltaE} from '../src/components/stage/surface-colour.ts';
 const req=createRequire(import.meta.url);export const sharp=createRequire(req.resolve('astro/package.json'))('sharp');

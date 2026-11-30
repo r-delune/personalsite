@@ -1,3 +1,4 @@
+// Provides local tracks tooling.
 import { readdir, realpath, stat, readFile } from "node:fs/promises";
 import { createReadStream } from "node:fs";
 import { join, relative, extname, sep } from "node:path";

@@ -1,3 +1,4 @@
+// Measures look playhead.
 import{mkdir,writeFile}from'node:fs/promises';import{launchVisualBrowser,labUrl}from'./visual-browser.mjs';
 const out=`artifacts/look/playhead-${new Date().toISOString().replace(/[:.]/g,'-')}`;await mkdir(out,{recursive:true});const b=await launchVisualBrowser(),p=await b.newPage({viewport:{width:1280,height:720}});try{
  await p.goto(labUrl+'/unreleased?look=1&debug=1');await p.locator('[data-track-id="local:eeb750dab338fee5a8bb3da9"]').first().click();

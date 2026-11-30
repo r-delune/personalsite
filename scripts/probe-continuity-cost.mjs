@@ -1,3 +1,4 @@
+// Measures continuity cost.
 import{readFile,writeFile,mkdir}from'node:fs/promises';
 import{launchVisualBrowser,labUrl}from'./visual-browser.mjs';
 import{MAX_EXCLUSIONS}from'../src/components/stage/params.ts';

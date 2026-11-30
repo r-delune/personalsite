@@ -1,3 +1,4 @@
+// Analyzes local tracks.
 import { readFile, writeFile, mkdir, stat, rename, mkdtemp, rm } from "node:fs/promises";
 import { createReadStream } from "node:fs";
 import { createHash } from "node:crypto";
