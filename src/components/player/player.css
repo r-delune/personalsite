@@ -1596,8 +1596,8 @@ html[data-ui="storyboard"] .toast-host {
 .dock-scrub .dock-hairline { bottom: 12px; }
 .dock-scrub input { position: absolute; inset: 0; width: 100%; height: 24px; margin: 0; opacity: 0; cursor: pointer; }
 .dock-scrub:focus-within { outline: 1px solid var(--accent); outline-offset: 2px; }
-.dock-incoming { animation: dock-in 300ms ease-out; }
-.dock-outgoing { animation: dock-out 300ms ease-out forwards; }
+.dock-incoming { animation: dock-in 350ms ease-out both; }
+.dock-outgoing { animation: dock-out 250ms ease-out forwards; }
 @keyframes dock-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes dock-out { from { opacity: 1; } to { opacity: 0; } }
 .player-dock.is-pending .dock-glyph { opacity: .45; }

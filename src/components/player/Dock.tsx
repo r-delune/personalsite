@@ -30,18 +30,22 @@ export default function Dock({ item, active, state, inert }: {
     return ()=>{document.removeEventListener('pointerdown',dismiss,true);controls.dispose();};
   }, [controls]);
   useEffect(() => setPreview(null), [item.id]);
-  // Keep both text layers for the full crossfade, including rapid seeks.
+  // One mounted title: finish the outgoing fade before swapping its text.
   const chapter = item.kind === 'mix' && active ? chapterAt(item.tracklist || [], state.time) : null;
   const title = chapter ? `${chapter.artist} – ${chapter.title}` : item.title;
   const secondary = chapter ? item.title : item.artist;
-  const [previous, setPrevious] = useState<{ title: string; secondary: string } | null>(null);
-  const last = useRef({ title, secondary });
-  useEffect(() => {
-    if (last.current.title === title && last.current.secondary === secondary) return;
-    setPrevious(last.current); last.current = { title, secondary };
-    const timeout = setTimeout(() => setPrevious(null), 300);
-    return () => clearTimeout(timeout);
-  }, [title, secondary]);
+  const [displayed,setDisplayed]=useState({title,secondary});
+  const [captionPhase,setCaptionPhase]=useState('');
+  const latest=useRef({title,secondary});latest.current={title,secondary};
+  const swapTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  useEffect(()=>{
+    if(displayed.title===title&&displayed.secondary===secondary||swapTimer.current!==null)return;
+    setCaptionPhase('dock-outgoing');
+    swapTimer.current=setTimeout(()=>{
+      setDisplayed(latest.current);setCaptionPhase('dock-incoming');swapTimer.current=null;
+    },250);
+  },[title,secondary,displayed]);
+  useEffect(()=>()=>{if(swapTimer.current!==null)clearTimeout(swapTimer.current);},[]);
   const duration = active ? state.duration || item.duration : item.duration;
   const shown = preview ?? (active ? state.time : 0);
   const transport = () => active ? toggle() : void playTrack(item.id);
@@ -65,13 +69,12 @@ export default function Dock({ item, active, state, inert }: {
       <button class="dock-play" onClick={transport} aria-label={`${active && state.pending ? 'Cancel playback of' : active && state.playing ? 'Pause' : 'Play'} ${item.title} by ${item.artist}`}>
         <svg class="dock-glyph" width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">{active && state.playing ? <path d="M2 1h3v10H2zm5 0h3v10H7z"/> : <path d="M2 1v10l9-5z"/>}</svg>
         <span class="dock-title" aria-live="polite" aria-atomic="true">
-          {previous && <span class="dock-outgoing" aria-hidden="true">{previous.title}</span>}
-          <span class={previous ? 'dock-incoming' : ''}>{title}</span>
-          <span class="dock-mobile-secondary" aria-hidden="true">{active && state.error ? "Couldn't load · tap to retry" : active && state.pending ? 'Loading audio…' : secondary}</span>
+          <span key={displayed.title+displayed.secondary} class={captionPhase} data-dock-caption onAnimationEnd={()=>{if(captionPhase==='dock-incoming')setCaptionPhase('');}}>{displayed.title}</span>
+          <span class="dock-mobile-secondary" aria-hidden="true">{active && state.error ? "Couldn't load · tap to retry" : active && state.pending ? 'Loading audio…' : displayed.secondary}</span>
         </span>
       </button>
       <span class="dock-context" aria-live="polite" aria-atomic="true">{active && state.error ? <button class="dock-secondary dock-retry" onClick={toggle}>couldn't load · retry</button> :
-        <span class="dock-secondary"><span aria-hidden="true">· </span><span class={previous ? 'dock-incoming' : ''}>{secondary}</span></span>}</span>
+        <span class="dock-secondary"><span aria-hidden="true">· </span><span class={captionPhase}>{displayed.secondary}</span></span>}</span>
       {active && <span class="dock-elapsed">{time(shown)}</span>}
       {active && <button class="dock-shuffle dock-visuals" onClick={() => void import('../../lib/ui-mode').then(m => m.enterPlayMode())}
         aria-label="Show the visuals full screen" title="Visuals · F">
