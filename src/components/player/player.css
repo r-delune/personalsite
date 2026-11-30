@@ -1878,7 +1878,7 @@ html[data-inscription-phase="corner"] .play-hud:not(.is-awake) .visual-track-cap
 .play-hud .visual-track-caption > span + span { font-size:clamp(9.3px,.93vw,12.4px); }
 
 /* One title column, measured from the inscription's safe corner. */
-.play-hud .visual-track-caption { left:var(--title-left,24px);top:var(--title-top,auto);bottom:80px;width:max-content;max-width:calc(100vw - 48px);gap:2px; }
+.play-hud .visual-track-caption { left:var(--title-left,24px);top:var(--title-top,auto);bottom:96px;width:max-content;max-width:calc(100vw - 48px);gap:2px; }
 .play-hud .visual-track-caption > span { line-height:1.35; }
 .play-hud .visual-track-caption > span + span { font-size:.62em; }
 .play-hud .visual-track-caption { font:400 clamp(15px,1.5vw,20px)/1.35 "Geist Variable",sans-serif;letter-spacing:.02em; }
@@ -1886,7 +1886,7 @@ html[data-ui="storyboard"] .story-caption { display:none !important; }
 @media(max-width:767px){.play-hud .visual-track-caption { bottom:208px;right:auto; }}
 
 /* Focus seeking belongs to the title column, never to the viewport edge. */
-.play-hud .focus-progress { position:fixed;inset:auto;left:var(--title-left,24px);top:calc(var(--title-top,calc(100vh - 130px)) + var(--title-height,50px) + 10px);width:var(--title-width,200px);height:44px;opacity:0;pointer-events:none;transition:opacity 1.2s ease;font:400 11px/1.35 "Geist Variable",sans-serif;letter-spacing:.02em; }
+.play-hud .focus-progress { position:fixed;inset:auto;left:var(--title-left,24px);top:calc(var(--title-top,calc(100vh - 146px)) + var(--title-height,50px) + 10px);width:var(--title-width,200px);height:44px;opacity:0;pointer-events:none;transition:opacity 1.2s ease;font:400 11px/1.35 "Geist Variable",sans-serif;letter-spacing:.02em; }
 .play-hud.is-on.is-awake .focus-progress,.play-hud.is-on .focus-progress:hover,.play-hud.is-on .focus-progress:focus-within { opacity:1;pointer-events:auto;transition-duration:.4s; }
 .play-hud:not(.is-on) .focus-progress { display:none; }
 .focus-progress .focus-progress-track { inset:7px 0 auto;height:2px; }

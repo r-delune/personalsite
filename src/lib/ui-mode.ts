@@ -101,7 +101,7 @@ export function enterPlayMode() {
 }
 export function exitPlayMode(manual=true) {
   if (!$playMode.get()) return;
-  if(manual)rememberManualExit();automaticFocus=false;
+  if(manual)rememberManualExit();automaticFocus=false;document.documentElement.classList.remove('visuals-drifting');
   clearTimeout(sleepTimer);
   document.documentElement.classList.remove("hud-asleep");
   $playMode.set(false);

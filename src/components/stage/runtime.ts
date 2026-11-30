@@ -201,7 +201,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const renderU=built.uniforms;
   const cameraRig=new CameraRig(renderU.uCenter.value.x,renderU.uCenter.value.y,Math.min(renderU.uRadius.value,.62*Math.min(1,innerWidth/innerHeight)));
   const cameraTarget:CameraTarget={x:0,y:0,r:1,focus:0},cameraContext:CameraContext={item:null,section:'',critical:false,reduced:false,interactive:false,aspect:1};
-  const surfaceChoice=new SoftChoice(),atmosphereChoice=new SoftChoice(),heldSynth=renderU.uSynth.value.clone(),heldSynthParams=renderU.uSynthParams.value.clone();let heldAtmosphere=0;
+  const surfaceChoice=new SoftChoice(),atmosphereChoice=new SoftChoice(),heldSynth=renderU.uSynth.value.clone(),heldSynthParams=renderU.uSynthParams.value.clone();let heldAtmosphere=0,backdropRain=0,rainAt=-1,rainItem:string|null=null;
   let livingClock=0;
   let rimPlan:import("three").Color[][]=[];const rimHSL={h:0,s:0,l:0},previousRimHSL={h:0,s:0,l:0};
   const springPose:Pose={cx:0,cy:0,r:1,calm:1};
@@ -228,6 +228,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
   const nativePhases={spin:0,drift:0,twinkle:0,flow:0,pulse:0,life:0,orbit:0};
   let atmospherePreview:number|null=null,backdropPreview:{amount:number;wind:number;size:number;snow:boolean}|null=null;
   const emptyThemeSections:readonly {start:number;end:number}[]=[];
+  let publicParticleKey='',publicParticleRows:import('./particle-states.ts').ParticleCue[]=[];const publicParticleFrame=createParticleFrame();
   let surfacePreview:SurfaceRecipe|null=null,publicReroll=0,publicCueItem='',publicCueIndex=-1,publicCueRoll=-1,publicCueCache=publicVisualCue('',0);
   const themeFrame={id:0,amount:0};
   const modulationBus=createModulationBus();let modulationPlan:ModulationPlan|null=null;
@@ -462,7 +463,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     releaseAzimuth=.65+releaseSeed*1.85;
     releaseLight=Math.cos((20+30*releaseSeed)*Math.PI/180);
     sectionLookColours=sectionLooks?.map(s=>({previous:s.previous.palette.map(c=>new Color(c)),current:s.look.palette.map(c=>new Color(c))}))??[];
-    rimPlan=sectionLookColours.map((row,i)=>{const a=row.current[0].clone().lerp(row.current[1],.25),b=row.current[1].clone();a.getHSL(rimHSL);if(i&&!story?.colourMoments?.[i]){const prev=sectionLookColours[i-1].current[0];prev.getHSL(previousRimHSL);let delta=((rimHSL.h-previousRimHSL.h+1.5)%1)-.5;if(Math.abs(delta)<25/360)a.setHSL((previousRimHSL.h+(i%2?1:-1)*30/360+1)%1,Math.max(.28,Math.min(.55,rimHSL.s)),rimHSL.l);}return[a,b];});
+    rimPlan=[];for(const [i,row]of sectionLookColours.entries()){const a=row.current[0].clone().lerp(row.current[1],.25),b=row.current[1].clone();a.getHSL(rimHSL);if(i&&!story?.colourMoments?.[i]){rimPlan[i-1][0].getHSL(previousRimHSL);const delta=((rimHSL.h-previousRimHSL.h+1.5)%1)-.5;if(Math.abs(delta)<25/360)a.setHSL((previousRimHSL.h+(i%2?1:-1)*30/360+1)%1,Math.max(.28,Math.min(.55,rimHSL.s)),rimHSL.l);}rimPlan.push([a,b]);}
     signaturePlan=story?prepareSignature(story,ladderEnabled):null;
     signatureBuild=!!story&&!!signaturePlan&&(journeyAt(story,signaturePlan.at-signaturePlan.lead)?.amount??1)>=.5;
     inscriptions.load(story,bridge.getSnapshot().positionSec,presentTitle&&inscriptionsEnabled);
@@ -1381,7 +1382,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
 
       renderU.uBackdrop.value.set(Math.min(1,frame.rain*(.925+.15*Math.min(1,nativeFeatures.energy))),frame.wind,0,reduced()?1:0);
       const forcedVoid=(config.row[5]??0)&1?currentDeviceLevel(3):0;
-      if(forcedVoid>.001){renderU.uParticleState.value.y=4;renderU.uParticleState.value.z=Math.max(frame.mix,forcedVoid);}
+      // Device void already fades through device/atmosphere gain; never replace a state ID at nonzero light.
       renderU.uAtmosphere.value.set(frame.texture,nativeFeatures.energy,Math.max(frame.void,forcedVoid),t);
       renderU.uParticleRain.value.x=0;renderU.uStorm.value.x=0;renderU.uSolar.value.set(0,0,0,0);
       // Legacy overrides remain aliases; no duplicate rain/void particle paths.
@@ -1459,7 +1460,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(themeFrame.id&&themeFrame.amount){const signature=THEME_SIGNATURES[themeFrame.id-1],colours=themeColours[themeFrame.id-1],amount=signature.mix*themeFrame.amount*(.6+.4*(story?.intensity??1));renderU.uAccent.value.lerp(colours[0],amount);renderU.uAccent2.value.lerp(colours[1],amount);for(let i=0;i<4;i++)renderU.uParticlePalette.value[i].lerp(colours[Math.floor(i/2)],amount);renderU.uColourMoment.value=1;}
     if(host?.dataset.publicVisuals==='shuffle'&&!story?.albumArc&&isListeningSurface(snap.ui,snap.route)&&snap.itemId){
       const index=story?storyboardAt(story,snap.positionSec).section:Math.floor(snap.positionSec/45);if(snap.itemId!==publicCueItem)publicReroll=0;if(snap.itemId!==publicCueItem||index!==publicCueIndex||publicReroll!==publicCueRoll){publicCueItem=snap.itemId;publicCueIndex=index;publicCueRoll=publicReroll;publicCueCache=publicVisualCue(snap.itemId,index,publicReroll);}const cue=publicCueCache,r=cue.surface;
-      renderU.uSynth.value.set(r[0],r[1],r[5],1);renderU.uSynthParams.value.set(r[2],r[3],r[4],0);renderU.uParticleState.value.set(cue.state,cue.state,1,6);renderU.uBackdrop.value.set(cue.rain,.1,0,reduced()?1:0);
+      renderU.uSynth.value.set(r[0],r[1],r[5],1);renderU.uSynthParams.value.set(r[2],r[3],r[4],0);if(story){const key=`${snap.itemId}:${publicReroll}`;if(publicParticleKey!==key){publicParticleKey=key;publicParticleRows=story.sections.map((_,i)=>{const c=publicVisualCue(snap.itemId!,i,publicReroll);return[c.state,c.rain,.1,1,0];});}const f=particleStateAt(story.sections,publicParticleRows,snap.positionSec,publicParticleFrame,reduced());renderU.uParticleState.value.set(f.from,f.to,f.mix,f.age);renderU.uBackdrop.value.set(f.rain,.1,0,reduced()?1:0);}else{renderU.uParticleState.value.set(cue.state,cue.state,1,6);renderU.uBackdrop.value.set(cue.rain,.1,0,reduced()?1:0);}
       // Public subset has no themes, void, embers, rising or off-planet scenes.
       renderU.uPrivateStage.value=1;renderU.uMusicScene.value.set(0,0,0,0);renderU.uAtmosphere.value.set(1,nativeFeatures.energy,0,snap.positionSec);
       modulationAt(modulationPlan,snap.positionSec,0,0,modulationBus,reduced());renderU.uModulation.value.set(modulationBus.kick*.2,modulationBus.bass*.2,modulationBus.pads*.2,modulationBus.hats*.2);
@@ -1469,6 +1470,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
     if(import.meta.env.DEV&&atmospherePreview!==null){renderU.uPrivateStage.value=1;renderU.uAtmosphere.value.x=atmospherePreview;}
     renderU.uRainDropSize.value=1;
     if(import.meta.env.DEV&&backdropPreview){renderU.uBackdrop.value.set(backdropPreview.amount,backdropPreview.wind,backdropPreview.snow?1:0,reduced()?1:0);renderU.uRainDropSize.value=backdropPreview.size;renderU.uRainLab.value[0].x=0;renderU.uRainLabB.value[0].x=0;}
+    {const s=bridge.getSnapshot(),target=renderU.uBackdrop.value.x,next=approach(backdropRain,target,dt,3),continuous=s.itemId===rainItem&&s.positionSec>=rainAt&&s.positionSec-rainAt<.5;backdropRain=story?.albumArc?.rising&&continuous?Math.max(backdropRain,next):next;renderU.uBackdrop.value.x=backdropRain;rainAt=s.positionSec;rainItem=s.itemId;built.composite.uniforms.uArrivalRunning.value=s.phase==='playing'?1:0;}
     if(!reduced()){
       const synth=renderU.uSynth.value,params=renderU.uSynthParams.value,key=`${synth.x}:${synth.y}`;surfaceChoice.step(key,dt);
       if(surfaceChoice.key===key){heldSynth.copy(synth);heldSynthParams.copy(params);}else{synth.copy(heldSynth);params.copy(heldSynthParams);}synth.z*=surfaceChoice.gain;

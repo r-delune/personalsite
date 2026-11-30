@@ -1633,7 +1633,7 @@ export function buildScene(
   const composite = new ShaderMaterial({
     uniforms: {
       ...uniforms,
-      tArrival:{value:arrivalRead.texture},uArrival:{value:new Vector2(1,8)},uArrivalRect:{value:new Vector4()},
+      tArrival:{value:arrivalRead.texture},uArrivalRunning:{value:1},uArrival:{value:new Vector2(1,8)},uArrivalRect:{value:new Vector4()},
       tHistory:{value:historyRead.texture},uHistoryMix:{value:0},
       tScene: { value: target.texture },
       tBloom: { value: bloomB?.texture || target.texture },
@@ -1667,7 +1667,7 @@ export function buildScene(
     return uniforms.uCullExclCount.value===uniforms.uExclCount.value && uniforms.uCullExcl.value.every((r,i)=>i>=uniforms.uExclCount.value||r.equals(uniforms.uExcl.value[i]));
   }
   function organicStep(dt:number) {
-    arrivalAge=Math.min(8,arrivalAge+Math.max(0,dt));const q=arrivalAge/8;composite.uniforms.uArrival.value.set(q*q*(3-2*q),arrivalAge);
+    arrivalAge=Math.min(8,arrivalAge+Math.max(0,dt)*composite.uniforms.uArrivalRunning.value);const q=arrivalAge/8;composite.uniforms.uArrival.value.set(q*q*(3-2*q),arrivalAge);
     qualityFade.step(requestedQuality,dt);
     uniforms.uQualityFade.value.set(qualityFade.low,qualityFade.high,qualityFade.opacity,qualityFade.active?1:0);
     if(qualityFade.draw!==lastQuality) {

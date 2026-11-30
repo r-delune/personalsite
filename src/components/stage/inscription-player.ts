@@ -24,7 +24,7 @@ export function createInscriptionPlayer(bridge:StageBridge,u:StageUniforms,mobil
     titleCorner.width=activeResult.rect.width*scale;titleCorner.height=activeResult.rect.height*scale;
     const planetX=(u.uCenter.value.x/u.uAspect.value+1)*w/2;
     titleCorner.x=!mobile&&planetX<w*.45?w-Math.max(240,titleCorner.width)-24:24;
-    titleCorner.y=h-(mobile?208:80)-titleCorner.height;
+    titleCorner.y=h-(mobile?208:96)-titleCorner.height;
     const root=document.documentElement.style;root.setProperty('--title-left',`${titleCorner.x}px`);root.setProperty('--title-top',`${titleCorner.y}px`);root.setProperty('--title-height',`${titleCorner.height}px`);root.setProperty('--title-width',`${Math.max(160,Math.min(240,titleCorner.width))}px`);
   }
   addEventListener('resize',measureCorner);

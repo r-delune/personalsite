@@ -7,13 +7,15 @@ export type ParticleCue=[number,number,number,number,number];
 export const smooth=(x:number)=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
 export const createParticleFrame=()=>({index:0,from:0,to:0,mix:1,rain:0,wind:0,texture:0,void:0,age:0});
 export function particleStateAt(sections:readonly {start:number;end:number}[],cues:readonly ParticleCue[],time:number,out=createParticleFrame(),settle=false){
- let i=0;while(i+1<sections.length&&time>=sections[i+1].start-(settle?0:.5))i++;
+ let i=0;while(i+1<sections.length&&time>=sections[i+1].start)i++;
  const cue=cues[i],prev=cues[Math.max(0,i-1)],age=time-sections[i].start;
  // Lead-ins finish most of the motion on the locator; quiet states retain a soft tail.
- const duration=cue[4]===1?2:cue[0]===4?3.5:cue[0]===1?5:3;
- const blend=settle||i===0?1:cue[0]===1?smooth((age+.5)/5):cue[0]===4?smooth((age+.5)/3.5):smooth(Math.max(0,age)/duration);
- out.index=i;out.from=prev[0];out.to=cue[0];out.mix=blend;out.age=age;out.texture=cue[3];
- out.void=(prev[0]===4?1:0)*(1-blend)+(cue[0]===4?1:0)*blend;
+ let fromState=cues[0][0],toState=fromState;
+ for(let j=1;j<=i;j++){fromState=toState;if(sections[j].end-sections[j].start>=2)toState=cues[j][0];}
+ const duration=Math.max(2,Math.min(sections[i].end-sections[i].start,cue[4]===1?2:toState===4?3.5:toState===1?5:3));
+ const blend=settle||i===0?1:smooth(Math.max(0,age)/duration);
+ out.index=i;out.from=fromState;out.to=toState;out.mix=blend;out.age=age;out.texture=cue[3];
+ out.void=(fromState===4?1:0)*(1-blend)+(toState===4?1:0)*blend;
  const r=settle||i===0?1:smooth(age/(cue[4]===1?2:3));
  out.rain=prev[1]+(cue[1]-prev[1])*r;out.wind=prev[2]+(cue[2]-prev[2])*r;
  return out;
