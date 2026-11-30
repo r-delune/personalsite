@@ -1,3 +1,4 @@
+import { createAlbumPreloader, albumPreloadTarget, nextStoryURL } from "./album-story-preload";
 import { chapterAt, type Chapter } from "./tracklist.mjs";
 import { bindArtworkPreload, preloadArtwork } from "./artwork";
 import { toast } from "./toast";
@@ -57,6 +58,29 @@ let listeners: AbortController | undefined,
   bound = false;
 let lastSaved = 0;
 export const currentTrack = () => resolveMedia($player.get().id);
+export const activeReleaseQueue = () => {
+  const item = currentTrack();
+  return item?.kind === 'track' ? albumQueue(item, media, versions) : [];
+};
+const albumPreloader = createAlbumPreloader((item, signal) => {
+  const preparedAudio = new Audio();
+  preparedAudio.preload = 'auto';
+  preparedAudio.src = item.src;
+  preparedAudio.load(); // Never call play() on this speculative element.
+  const story = fetch(nextStoryURL(item, import.meta.env.DEV), {signal, cache:import.meta.env.DEV?'no-store':'default'})
+    .then(response => response.ok ? response.json() : null);
+  return {story, cancel:()=>{preparedAudio.pause();preparedAudio.removeAttribute('src');preparedAudio.load();}};
+}, value => document.dispatchEvent(new CustomEvent('album-story:prepared', {detail:value})));
+/** Stage integration may consume this release-specific raw story after validation. */
+export const preparedAlbumStory = () => albumPreloader.prepared();
+function syncAlbumPreload() {
+  const connection = (navigator as Navigator & {connection?:{saveData?:boolean;effectiveType?:string}}).connection;
+  const s = $player.get(), item = currentTrack();
+  const target = albumPreloadTarget(activeReleaseQueue(), item, s.time, s.duration, s.playing, {
+    online:navigator.onLine !== false, hidden:document.hidden, ...connection && {saveData:connection.saveData,effectiveType:connection.effectiveType},
+  });
+  albumPreloader.update(target, `${generation}|${item?.href}|${item?.id}`);
+}
 let initialTrackId: string | undefined;
 /** One random public song per visit, shared by the idle player and shortcuts. */
 export function getInitialTrackId() {
@@ -111,6 +135,7 @@ function publish(phase = $player.get().phase, error = "") {
   });
   stageWriter.transport(phase, clock(), d || null);
   syncMediaMetadata();
+  syncAlbumPreload();
 }
 function saveMix() {
   const item = currentTrack();
@@ -209,6 +234,7 @@ function installMediaEvents(item: MediaItem, token: number) {
 export async function playTrack(id: string, position?: number, albumHref?: string, options:{preloadOnly?:boolean}={}) {
   const item = resolveMedia(id, albumHref ?? activeAlbumHref);
   if (!item?.src) return;
+  const changedItem = $player.get().id !== id || currentTrack()?.href !== item.href || currentTrack()?.src !== item.src;
   activeAlbumHref = item.href;
   if (!options.preloadOnly && item.kind === "track" && heard[heard.length - 1] !== item.id) {
     if (!retracing) heard.push(item.id);
@@ -218,13 +244,13 @@ export async function playTrack(id: string, position?: number, albumHref?: strin
   const a = ensureAudio();
   preloadQueue(item);
   if (
-    $player.get().id === id &&
+    !changedItem && $player.get().id === id &&
     $player.get().phase === "ended" &&
     position === undefined
   )
     position = 0;
   if (
-    $player.get().id === id &&
+    !changedItem && $player.get().id === id &&
     (intent || $player.get().playing) &&
     $player.get().phase !== "error" &&
     position === undefined
@@ -232,7 +258,8 @@ export async function playTrack(id: string, position?: number, albumHref?: strin
     pause();
     return;
   }
-  if ($player.get().id !== id) {
+  if (changedItem) {
+    albumPreloader.clear();
     saveMix();
     intent = false;
     a.pause();
@@ -313,7 +340,7 @@ function syncMediaMetadata() {
     return;
   const chapter =
     item.kind === "mix" ? chapterAt(item.tracklist || [], clock()) : null;
-  const key = `${item.id}:${chapter?.at ?? ""}`;
+  const key = `${item.href}:${item.id}:${chapter?.at ?? ""}`;
   if (key === metadataKey) return;
   metadataKey = key;
   navigator.mediaSession.metadata = new MediaMetadata({
@@ -396,6 +423,7 @@ function registerPageMedia() {
     try {
       for (const item of JSON.parse(element.textContent || "[]") as MediaItem[]) {
         media.set(item.id, item);
+        for (const [key, version] of albumVersions([item])) versions.set(key, version);
         if (import.meta.env.DEV) registerDevMedia(item);
       }
     } catch {
@@ -490,6 +518,10 @@ export function bindPlayback() {
   if (readShuffle()) $shuffle.set({ ...$shuffle.get(), on: true });
   bindStageBridge();
   bindArtworkPreload();
+  document.addEventListener("visibilitychange", syncAlbumPreload);
+  addEventListener("offline", syncAlbumPreload);
+  addEventListener("online", syncAlbumPreload);
+  (navigator as Navigator & {connection?:EventTarget}).connection?.addEventListener("change", syncAlbumPreload);
   const fine = matchMedia("(hover:hover) and (pointer:fine)");
   const reduce = matchMedia("(prefers-reduced-motion:reduce)");
   document.addEventListener(
@@ -659,12 +691,13 @@ export function bindPlayback() {
   document.addEventListener("astro:page-load", registerPageMedia);
   document.addEventListener("keydown", (event) => {
     if (
+      event.defaultPrevented || document.documentElement.dataset.ui === "storyboard" ||
       event.altKey ||
       event.ctrlKey ||
       event.metaKey ||
       event.repeat ||
       (event.target as Element).closest(
-        "input,textarea,select,button,a,[role=slider],[contenteditable=true]",
+        "input,textarea,select,button,a,[role=slider],[contenteditable]:not([contenteditable=false])",
       )
     )
       return;

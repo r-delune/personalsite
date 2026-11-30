@@ -12,9 +12,12 @@ import {
   getInitialTrackId,
   seek,
   next,
+  activeReleaseQueue,
+  playTrack,
 } from "../../lib/player";
 import Dock from "./Dock";
 import OrbitPlayhead from "./OrbitPlayhead";
+import AlbumProgress from "./AlbumProgress";
 import ParticleTransport from "./ParticleTransport";
 import ToastHost from "./ToastHost";
 import { toast, dismissToast } from "../../lib/toast";
@@ -144,6 +147,10 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
   const playMode = useStore($playMode);
   const hudAwake = useStore($hudAwake);
   const track = currentTrack();
+  const queue = activeReleaseQueue();
+  const albumIndex = queue.findIndex(item => item.id === track?.id);
+  const albumStory = track?.experience === "audiovisual" && albumIndex >= 0;
+  const following = queue[albumIndex + 1];
   const sectionData=useSections(track);
   // "New visuals" reroll button removed (Brian, 30 Nov): visuals change with the music, not on demand.
   const [sectionAnnouncement,setSectionAnnouncement]=useState('');
@@ -196,7 +203,7 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
     if (!state.id) return;
     try {
       if (matchMedia("(hover: hover) and (pointer: fine)").matches && !localStorage.getItem("player-keyboard-hint")) {
-        toast("Space: play/pause · ←/→: seek · M: mute", {
+        toast(playMode ? "Space: play/pause · ←/→: tracks · Esc: back to list" : "Space: play/pause · ←/→: seek · M: mute", {
           id: "keyboard-hint",
         });
         localStorage.setItem("player-keyboard-hint", "true");
@@ -233,16 +240,18 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
       inert={!playMode}
     >
       {track && playMode && (
-        <OrbitPlayhead onWake={wakeHud} id={track.id} storyboardUrl={track.storyboardUrl} value={shown} max={duration} onPreview={setPreview} onCommit={seek} />
+        albumStory ? <AlbumProgress queue={queue} id={track.id} value={state.time} max={duration} onWake={wakeHud} onSeek={seek} onActivate={(id,position,href)=>void playTrack(id,position,href)} />
+        : <OrbitPlayhead onWake={wakeHud} id={track.id} storyboardUrl={track.storyboardUrl} value={shown} max={duration} onPreview={setPreview} onCommit={seek} />
       )}
       <p class="focus-track-announcement sr-only" aria-live="polite">
         {track?.title ?? idleFeatured?.title ?? "rdeluna"}{sectionAnnouncement?` · ${sectionAnnouncement}`:""}
-        {chapter ? ` · ${chapter.artist} — ${chapter.title}` : track ? ` · ${track.artist}` : ""}
+        {albumStory ? ` · ${track?.album} · ${albumIndex+1} of ${queue.length}${following ? ` · Next: ${following.title}` : " · End of album"}` : chapter ? ` · ${chapter.artist} — ${chapter.title}` : track ? ` · ${track.artist}` : ""}
       </p>
       <div class="mobile-focus-caption visual-track-caption" aria-hidden="true">
         <span>{track?.title ?? idleFeatured?.title ?? "rdeluna"}</span>
-        <span>{chapter ? `${chapter.artist} — ${chapter.title}` : track?.artist ?? idleFeatured?.artist}</span>
-        {!chapter&&<span class="visual-release-details">{[track?.album??idleFeatured?.album,track?.year??idleFeatured?.year].filter(Boolean).join(" · ")}</span>}
+        <span>{albumStory ? `${track?.album} · ${albumIndex+1} of ${queue.length}` : chapter ? `${chapter.artist} — ${chapter.title}` : track?.artist ?? idleFeatured?.artist}</span>
+        {albumStory && hudAwake && <span class="album-next">{following ? `Next: ${following.title}` : "End of album"}</span>}
+        {!albumStory&&!chapter&&<span class="visual-release-details">{[track?.album??idleFeatured?.album,track?.year??idleFeatured?.year].filter(Boolean).join(" · ")}</span>}
       </div>
       {build && <div class="visual-build-caption"><span>{build.label}</span><progress aria-label="Section build progress" max={1} value={(state.time-build.start)/(build.end-build.start)} /></div>}
       <ParticleTransport active={playMode} awake={hudAwake} playing={state.playing} tracks={track?.kind === "track"}

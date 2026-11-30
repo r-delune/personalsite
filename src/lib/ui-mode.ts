@@ -8,7 +8,8 @@ import {
   refreshExclusions,
   type UIMode,
 } from "./stage-bridge";
-import { $player, currentTrack, toggle } from "./player";
+import { albumFocusKey } from "./album-story";
+import { $player, currentTrack, toggle, next } from "./player";
 import initialTracks from "../fixtures/playable-tracks.json";
 import {
   SKY_EXCLUSIONS,
@@ -62,7 +63,7 @@ export function wakeHud() {
   clearTimeout(sleepTimer);
   sleepTimer = window.setTimeout(() => {
     if (
-      document.activeElement?.closest(".play-hud-controls,.play-hud-exit,.play-hud-sky-title,.progress-hud,.focus-progress")
+      document.activeElement?.closest(".play-hud-controls,.play-hud-exit,.play-hud-sky-title,.progress-hud,.focus-progress,.album-progress")
     )
       return wakeHud();
     $hudAwake.set(false);
@@ -220,10 +221,11 @@ export function bindPlayMode() {
   });
   document.addEventListener("keydown", (e) => {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    if ((e.target as Element)?.closest?.("textarea,select,input:not([type=range]),[contenteditable]:not([contenteditable=false])")) return;
     if (e.key === "Escape") {
       e.preventDefault();
       if(closeOverlay())return;
-      if($playMode.get())exitPlayMode();
+      if($playMode.get())backToTrackList();
       else if(parentRoute(location.pathname))goUp();
       return;
     }
@@ -232,6 +234,14 @@ export function bindPlayMode() {
     )
       return;
     if ($playMode.get()) {
+      const action = albumFocusKey(e, !!(e.target as Element)?.closest?.('input,textarea,select,button,a,[role=slider],[contenteditable]:not([contenteditable=false])') || !!document.querySelector('dialog[open]'));
+      if (action) {
+        e.preventDefault();
+        if (action === 'toggle') toggle();
+        else next(action === 'previous' ? -1 : 1);
+        wakeHud();
+        return;
+      }
       if (FOCUS_MODE_ENABLED && e.key.toLowerCase() === "f" && !e.repeat) {
         e.preventDefault();
         exitPlayMode();
