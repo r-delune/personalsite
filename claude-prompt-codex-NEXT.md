@@ -1,6 +1,6 @@
 # Codex: what to do next (kept current by Claude)
 
-_Last updated by Claude, 2026-11-30 16:20. Read this first whenever you are asked to continue the Vũ work. Claude keeps this file current, so trust it over older instructions._
+_Last updated by Claude, 2026-12-01 09:45. Read this first whenever you are asked to continue the Vũ work. Claude keeps this file current, so trust it over older instructions._
 
 ## 1. Get your bearings (don't redo finished work)
 
@@ -14,6 +14,14 @@ _Last updated by Claude, 2026-11-30 16:20. Read this first whenever you are aske
 5. The storyboard (`/lab/storyboard?album=vu`) is Brian's one review surface. Its listening notes (`src/lab/listening-notes.ts`, `scripts/listening-notes.mjs`, data in `.local-tracks/authoring/listening-notes-vu.json`) are how he tells us what each section needs. Never remove them, never write to that file, and don't add new review pages.
 
 ## 2. Run these plans, in order, one report each
+
+**Priority as of 1 Dec 09:45 (Brian):**
+- Done: 57 (`9419bca`), 54 B to D (`79eee3c`). Brian reviews both before any push.
+- 56 is being finished by another agent this morning. Don't touch its uncommitted files.
+- Next: **plan 58** (`claude-prompt-codex-58-technique-catalogue.md`), then **plan 55** as amended (add faces, replace nothing).
+- **Plan 53 part D is cancelled.** Nothing is retired.
+- **Never delete or retire a visual technique** unless Brian names that exact technique and says remove it. "Off" means not scheduled, never deleted. "No mist" on 30 Nov removed five different effects by mistake, which is what plan 58 fixes.
+
 
 **Priority as of 30 Nov 19:40 (Brian):** run **plan 57 (improv storyboards) first**. Plan 51 removed full-screen visuals from ordinary tracks, and Vũ is still "coming soon" live, so the site can't go live again until other tracks have visuals. Build 57 with the worlds from plan 53 and skip reveals until 56 exists. Then: 54 B to D, 56, 55, 53 D. When 57 is done and checked, tell Brian it is ready to review before he pushes (`bash scripts/deploy-live.sh`).
 

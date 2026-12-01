@@ -44,7 +44,7 @@ Brian approved the look of five worlds in the demo, with notes: rain heavier beh
 
 ## D. Retire what the worlds replace (Vũ)
 
-Remove the per-section random surface recipes, sky techniques 1 to 6, theme washes, the `uOrganic` background field and the history feedback for Vũ, once each track has a world. Check each one with a clip before deleting it.
+**Cancelled 1 Dec (Brian): nothing is retired.** Plan 58 puts every technique in one catalogue with a status instead, so Brian chooses in the storyboard what plays.
 
 ## F. Default spread across the album (Brian, 30 Nov)
 

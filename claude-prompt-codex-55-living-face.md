@@ -6,6 +6,10 @@ _Written by Claude, 2026-11-30. Runs after plan 53 (worlds). Report: `CODEX-LIVI
 
 "The globe looks static without texture. Its face is not moving much at all." He wants fuzzy, warm, organic, generative textures, never crisp lines or grids. `cf861a8` made the synth pattern turn with the sphere and removed the contour lines. This plan replaces the face with per-world families built for movement.
 
+## Amendment, 1 Dec (Brian): add, don't replace
+
+The five families are **added** to the plan 58 catalogue as face techniques. The existing faces stay and stay selectable. A world suggests its family as the default only after Brian has chosen it in the storyboard. Until then each track keeps its current face. Run this plan after plan 58.
+
 ## A. One face shader, five families
 
 In `BODY_FRAGMENT`, for Vũ tracks with a world, the face is:
