@@ -15,6 +15,8 @@ _Last updated by Claude, 2026-12-01 09:45. Read this first whenever you are aske
 
 ## 2. Run these plans, in order, one report each
 
+**Priority as of 1 Dec 09:55 (Brian): run `claude-prompt-codex-59-one-pass.md`.** It covers finishing 56, the tidy-up, 58 and 55 in one pass. The notes below are the background.
+
 **Priority as of 1 Dec 09:45 (Brian):**
 - Done: 57 (`9419bca`), 54 B to D (`79eee3c`). Brian reviews both before any push.
 - 56 is being finished by another agent this morning. Don't touch its uncommitted files.
