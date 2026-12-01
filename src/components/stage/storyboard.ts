@@ -1,3 +1,4 @@
+import {validTechniqueScore,type TechniqueScore} from './technique-plan.ts';
 import {techniqueByCode} from './techniques.ts';
 import {validSurfaceRecipe,type SurfaceRecipe} from './surface-synth.ts';
 import {validMusicCues,type MusicCue} from './modulation.ts';
@@ -31,7 +32,8 @@ export interface Marker {
   /** Seconds of build-up before `at`; visuals swell across it. */
   lead?: number;
 }
-export interface Storyboard {
+export interface Storyboard extends TechniqueScore {
+  worldSignatureAt?:number;
   techniqueRows?:[number,number[]][];
   snowOnset?:[number,number];farGlobe?:boolean;
   improv?:boolean;
@@ -84,6 +86,8 @@ export const validHits = (h: unknown, duration: number) => h===undefined || (Arr
 export function validStoryboard(value: unknown): value is Storyboard {
   try{if((import.meta.env?.DEV !== false || import.meta.env.PUBLIC_AV_RELEASE_ENABLED))value=unpackPrivateStory(value);}catch{return false;}
   const s=value as Storyboard;
+  if(!validTechniqueScore(s,s?.sections?.at(-1)?.end??0))return false;
+  if(s?.worldSignatureAt!==undefined&&(!Number.isFinite(s.worldSignatureAt)||s.worldSignatureAt<0||s.worldSignatureAt>=(s.sections?.at(-1)?.end??0)))return false;
   if(s?.techniqueRows!==undefined&&(!Array.isArray(s.techniqueRows)||s.techniqueRows.length>64||s.techniqueRows.some(r=>!Array.isArray(r)||r.length!==2||!Number.isInteger(r[0])||r[0]<0||r[0]>=s.sections?.length||!Array.isArray(r[1])||r[1].length>12||r[1].some(c=>!techniqueByCode(c)))))return false;
   if(s?.improv!==undefined&&typeof s.improv!=='boolean')return false;
   if(s?.improvPulse!==undefined&&(!Number.isFinite(s.improvPulse.start)||!Number.isFinite(s.improvPulse.end)||s.improvPulse.start<0||s.improvPulse.end<=s.improvPulse.start||!Number.isFinite(s.improvPulse.bpm)||s.improvPulse.bpm<60||s.improvPulse.bpm>160||!Number.isFinite(s.improvPulse.confidence)||s.improvPulse.confidence<0||s.improvPulse.confidence>1))return false;

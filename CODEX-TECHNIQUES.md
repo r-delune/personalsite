@@ -109,3 +109,11 @@ The existing Vũ storyboard now contains the grouped catalogue in Tools, with se
 Notes suggestions read the current listening-note draft and offer an ID chip. Clicking a chip edits only the textarea. This implementation never posts to the notes endpoint or changes its existing save handlers.
 
 The catalogue contact-sheet button captures every Solo from the existing real canvas, with particles and palette, and downloads one labelled sheet. It does not create another review page. **The button and the final Solo/Save flows have not been exercised in a browser** because computer-use tools are unavailable. No catalogue sheet is claimed as captured. Full checks pass with 454 portable tests. All nine current private stories remain under 8 KiB (largest 8000 bytes). This checkpoint adds persistence and preview, while automatic catalogue scheduling is the next part.
+
+## Automatic scheduling (plan 58 D)
+
+Public improvs load only the catalogue policy, never Vũ selections or notes. The public index carries known technique IDs, statuses and improv booleans. Changing policy rebuilds that index for the next preview. Plans use only ticked entries whose status is on, moment or peak. A stable track-ID seed chooses at most two nonoverlapping 8–12 second sky moments and one late device/camera moment. The first third has no extra moments. Peak-only candidates must fit a peak. Mist is capped at two occurrences. Native seeks sample smooth envelopes directly. Short tracks omit moments that cannot fit. The GPU signature now has a separate native-time position in the final third, regardless of an earlier musical peak.
+
+Vũ also uses the starting sky/camera policy while preserving authored faces and devices. Available choices add no automatic driver. Off burst/contours/rings remain in source and Solo-able. Catalogue metadata is appended after the existing compiler compaction so its overhead cannot discard any older visual data. Save checks reject over-budget additions instead.
+
+Verification: 456 portable tests pass, check has no errors or warnings, build and privacy scan pass. Seeded policy tests cover 100 track IDs, eligibility, first-third silence, peak gating and moment caps. Browser playback, the contact-sheet download and GPU costs of restored effects remain unchecked.

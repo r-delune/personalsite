@@ -1,3 +1,5 @@
+import {planTechniques} from './technique-plan.ts';
+import type {TechniqueChoice} from './techniques.ts';
 import type {Storyboard,StorySection} from './storyboard.ts';
 import {WORLDS,validWorld,type World} from './worlds.ts';
 
@@ -69,7 +71,7 @@ export function rememberImprov(history:readonly ImprovHistory[],entry:ImprovHist
   return [...history,entry].slice(-2);
 }
 /** Only generated fullscreen improvs use this; authored Vũ stories are returned untouched. */
-export function makeImprov(base:Storyboard,world:World,choice:ImprovChoice):Storyboard{
+export function makeImprov(base:Storyboard,world:World,choice:ImprovChoice,id=base.title,policy:Record<string,TechniqueChoice>={}):Storyboard{
   if(base.albumArc)return base;
   const duration=base.sections.at(-1)!.end,fade=Math.min(8,duration*.15),opening=Math.min(15,duration*.2),epsilon=Math.min(.01,duration*.001);
   const peakSource=base.sections[Math.min(choice.peak,base.sections.length-1)];
@@ -82,7 +84,7 @@ export function makeImprov(base:Storyboard,world:World,choice:ImprovChoice):Stor
     const quiet=!peak&&source.energy<Math.max(.18,choice.metrics.energy*.55),build=!peak&&!quiet&&source.energy-previous.energy>.09;
     return {start,end:points[i+1],energy:source.energy,dominant:source.dominant,act:start>=fadeAt?'outro':peak?'peak':quiet?'release':build?'rise':i?'release':'intro',...(quiet?{break:true}:{}),look:{palette:base.palette,flow:1,stream:0,glow:.12,background:0}};
   });
-  return {version:1,title:base.title,artist:base.artist,bpm:base.bpm,palette:base.palette,beatStartAtSec:base.beatStartAtSec,sections,shots:sections.map(s=>({at:s.start,pose:0})),signature:'none',worldKind:world,reveal:'none',improv:true,improvPulse:choice.pulse??undefined,particleCues:sections.map(s=>[0,0,.5,0,s.act==='peak'?1:s.break||s.act==='outro'?2:0])};
+  return {...planTechniques(id,duration,sections,policy,true),worldSignatureAt:Math.max(duration*2/3,Math.min(peakAt,duration-fade-4)),version:1,title:base.title,artist:base.artist,bpm:base.bpm,palette:base.palette,beatStartAtSec:base.beatStartAtSec,sections,shots:sections.map(s=>({at:s.start,pose:0})),signature:'none',worldKind:world,reveal:'none',improv:true,improvPulse:choice.pulse??undefined,particleCues:sections.map(s=>[0,0,.5,0,s.act==='peak'?1:s.break||s.act==='outro'?2:0])};
 }
 export function improvEnvelope(time:number,duration:number){return smooth(time/Math.min(15,duration*.2))*smooth((duration-time)/Math.min(8,duration*.15));}
 export function improvPulseAt(story:Storyboard,time:number){

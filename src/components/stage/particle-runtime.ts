@@ -86,9 +86,9 @@ export function createParticleRuntime(input:RuntimeContext){
       const colour=own?.ramp?hexRamp(own.ramp):world?worldRamp(world,palette?[palette[0],palette[1]]:null):ramp(palette[0],palette[1]);
       events.push({t:section.start,order:0,apply:()=>{target.setPreset(preset,section.start,i===0&&s.albumArc?albumOpening(s):3);target.setTuning(tuning,section.start,i===0&&s.albumArc?albumOpening(s):1);target.setRamp(colour,section.start,i===0&&s.albumArc?albumOpening(s):3);}});
       // The signature moment: once per track, at the first peak, unless Brian tuned that section himself.
-      if(world&&peak&&signatureAt<0&&!own){
-        signatureAt=section.start;const end=Math.min(section.end,section.start+SIGNATURE_SECONDS),back={...tuning};
-        events.push({t:section.start+.01,order:1,apply:()=>target.setTuning(signatureTuning(world),section.start+.01)});
+      if(world&&(s.worldSignatureAt!==undefined?s.worldSignatureAt>=section.start&&s.worldSignatureAt<section.end:peak)&&signatureAt<0&&!own){
+        signatureAt=s.worldSignatureAt??section.start;const end=Math.min(section.end,signatureAt+SIGNATURE_SECONDS),back={...tuning};
+        events.push({t:signatureAt+.01,order:1,apply:()=>target.setTuning(signatureTuning(world),signatureAt+.01)});
         events.push({t:end,order:1,apply:()=>target.setTuning(back,end)});
       }
     }

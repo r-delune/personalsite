@@ -179,7 +179,7 @@ export function localTracks({ directory }) {
               if(req.method!=='POST'){res.statusCode=405;return res.end('{}');}
               if(!req.headers.origin||new URL(req.headers.origin).host!==req.headers.host||req.headers['x-studio-token']!==studioToken||!req.headers['content-type']?.startsWith('application/json')){res.statusCode=403;return res.end('{}');}
               let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>8192){res.statusCode=413;return res.end('{}');}}
-              const input=JSON.parse(body),board=input.op==='section'?await(await import('./album-storyboard.mjs')).loadAlbumBoard(process.cwd(),'vu'):null;
+              const input=JSON.parse(body),board=await(await import('./album-storyboard.mjs')).loadAlbumBoard(process.cwd(),'vu');
               return res.end(JSON.stringify(await saveTechniques(input,board)));
             }catch(error){res.statusCode=error.status||500;return res.end(JSON.stringify({error:error.message}));}
           }

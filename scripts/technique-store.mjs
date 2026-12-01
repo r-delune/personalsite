@@ -11,7 +11,10 @@ export function saveTechniques(input,board,root=process.cwd()){
   const fail=m=>{throw Object.assign(Error(m),{status:400});},data=await readTechniques(root);
   if(input?.op==='policy'){
    if(Object.keys(input).some(k=>!['op','id','status','improv'].includes(k))||!techniqueById(input.id)||!TECHNIQUE_STATUSES.includes(input.status)||typeof input.improv!=='boolean')fail('Choose a known technique and status');
-   const own=await read(root,'technique-status',{});own[input.id]={status:input.status,improv:input.improv};await atomic(root,'technique-status',own);
+   const own=await read(root,'technique-status',{});own[input.id]={status:input.status,improv:input.improv};
+   if(board){const {planTechniques}=await import('../src/components/stage/technique-plan.ts'),{privateWeatherStory}=await import('./weather-workbench.mjs');for(const row of board.rows)if(Buffer.byteLength(JSON.stringify(privateWeatherStory({...row,techniqueScore:planTechniques(row.id,row.duration,row.story.sections,{...data.policy,...own})})))>8192)fail('This status choice exceeds the 8 KiB story budget');}
+   await atomic(root,'technique-status',own);
+   if(root===process.cwd()){const {buildImprovs}=await import('./build-improvs.mjs');await buildImprovs(root);}
   }else if(input?.op==='section'){
    const row=board?.rows.find(r=>r.id===input.trackId),section=row?.story.sections.find(s=>Math.abs(s.start-input.at)<.001);
    if(Object.keys(input).some(k=>!['op','trackId','at','ids'].includes(k))||!section||!Array.isArray(input.ids)||input.ids.length>12||new Set(input.ids).size!==input.ids.length||input.ids.some(id=>!techniqueById(id)))fail('Choose up to 12 known techniques at a current locator');

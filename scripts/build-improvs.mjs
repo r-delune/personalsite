@@ -1,3 +1,4 @@
+import {readTechniques} from './technique-store.mjs';
 // Builds public analysis summaries and album world assignments; never modifies authored Vũ inputs.
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
@@ -20,6 +21,7 @@ export async function buildImprovs(root=process.cwd()){
     if(item.href&&!albums.has(item.href))albums.set(item.href,media.filter(t=>t.href===item.href).map(t=>String(t.id)));
   }
   for(const [href,ids] of albums){let history=[];for(const id of ids){const choice=tracks[id];if(!choice)continue;const world=selectImprov(id,href,choice,history);choice.albums={...choice.albums,[href]:world};history=[...history,{id,href,world}].slice(-2);}}
-  const output={version:1,tracks};await mkdir(join(root,'public/data'),{recursive:true});
+  const {policy}=await readTechniques(root);
+  const output={version:1,tracks,techniques:policy};await mkdir(join(root,'public/data'),{recursive:true});
   await writeFile(join(root,'public/data/improvs.json'),JSON.stringify(output)+'\n');return output;
 }
