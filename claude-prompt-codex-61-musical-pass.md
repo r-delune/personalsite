@@ -43,6 +43,11 @@ Brian wants a back-and-forth on each note. He marks things done. We say what cha
    - a reply box for Brian (saved as `brian`)
 4. The strip marker of an open note (no reply, or `check`/`question` without a Brian answer) is brighter than a resolved one.
 5. **Every agent that acts on a note writes a reply for it.** Plain words, one line, with the commit hash.
+6. **Notes that go out of date (Brian, 1 Dec):** a note is about the visuals at one time, and they keep changing.
+   - When an agent changes the section a note is on, the reply is `check`, so Brian sees that it needs another look.
+   - In the notes list, a **Show: open / all** toggle defaults to open, so resolved notes stay out of the way but are never deleted.
+   - A **Review open notes** button steps through the open notes of the track in time order. For each one it plays from the note's time and shows the note, its picture and the reply, with **Resolved** and **Still wrong** buttons. Still wrong reopens it with Brian's answer.
+   - The note's original picture stays as the "before". If useful, a new picture taken when Brian resolves it becomes the "after".
 
 ## B. As sharp as the landing page
 
