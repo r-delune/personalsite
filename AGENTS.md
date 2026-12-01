@@ -34,3 +34,7 @@ Keep every stage TypeScript source below 40 KB and private storyboards below 8 K
 Use atmospheric, soft, organic visuals. No large-area luminance change faster than 3 Hz and no full-frame flashes. Existing effects remain in code when they are not scheduled.
 
 Keep commits authored as Brian Diolún <bdillon@live.ie>. Record implementation decisions with the next unused D-number and keep the checkpoint report current.
+
+## Brian's ideas
+
+Read `VISUAL-IDEAS.md` before proposing, removing or reworking a visual technique. Add every new idea Brian offers there with its date and status.
