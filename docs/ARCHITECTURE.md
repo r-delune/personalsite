@@ -47,3 +47,5 @@ The build prepares public fixtures and generated public content, verifies media 
 - The live handoff no longer relies on frozen arrivals or snapshot blending. Current instructions require retaining visual techniques and treating off as not scheduled.
 - A separately implemented visual system, unfinished phase-2 milestones and old editor routes in the roadmap are historical context. Current runtime and explicit decisions take precedence.
 - GPU momentum, worlds, narrative boundaries and reveals are implemented locally. The additive face families await plan 59 E and Brian's selection.
+
+Plan 59 adds `techniques.ts` as the stable catalogue and executable driver registry, `technique-plan.ts` for seeded native-time moments and `technique-runtime.ts` for explicit section/Solo overlays. The existing storyboard owns the catalogue and export controls. Only `technique-status.json` and `techniques-vu.json` store its choices. `living-face.ts` and `living-face-glsl.ts` add five optional face families without changing existing defaults. Off techniques stay selectable. Full browser/cost certification is recorded separately in `CODEX-ONE-PASS.md`.

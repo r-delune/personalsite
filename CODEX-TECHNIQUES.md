@@ -117,3 +117,7 @@ Public improvs load only the catalogue policy, never Vũ selections or notes. Th
 Vũ also uses the starting sky/camera policy while preserving authored faces and devices. Available choices add no automatic driver. Off burst/contours/rings remain in source and Solo-able. Catalogue metadata is appended after the existing compiler compaction so its overhead cannot discard any older visual data. Save checks reject over-budget additions instead.
 
 Verification: 456 portable tests pass, check has no errors or warnings, build and privacy scan pass. Seeded policy tests cover 100 track IDs, eligibility, first-third silence, peak gating and moment caps. Browser playback, the contact-sheet download and GPU costs of restored effects remain unchecked.
+
+## Additive living-face entries (plan 55)
+
+Codes 200–204 add `face-soft-cloud`, `face-wet`, `face-living-bands`, `face-deep-glass` and `face-cracks`. Their driver is `living-face-glsl.ts / uWorldFace` 1–5. All are in Faces, status available, improv false. The existing face entries and short codes are unchanged. See `CODEX-LIVING-FACE.md` for the shader, native-time tests and unverified GPU/capture requirements.

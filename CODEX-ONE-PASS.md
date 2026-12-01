@@ -24,11 +24,11 @@ The four gates pass with 451 tests. Before references from the real Vũ renderer
 
 ## D. Technique catalogue
 
-Registry committed as `82274b1`. Plan 58 C adds the grouped catalogue, Solo, policy controls, per-section picker, ID chips and a real-canvas contact-sheet download to the existing Vũ storyboard. Four gates pass with 454 tests. Current stories remain at most 8000 bytes. Browser Solo/Save/capture verification is pending. Controls committed as `219c490`. Automatic catalogue scheduling is implemented with 456 passing tests, and current private stories stay below 8 KiB. The public index carries only policy, never Vũ selections. See `CODEX-TECHNIQUES.md`.
+Registry committed as `82274b1`. Plan 58 C adds the grouped catalogue, Solo, policy controls, per-section picker, ID chips and a real-canvas contact-sheet download to the existing Vũ storyboard. Four gates pass with 454 tests. Current stories remain at most 8000 bytes. Browser Solo/Save/capture verification is pending. Controls committed as `219c490`. Scheduling committed as `216cf51`, with 456 passing tests, and current private stories stay below 8 KiB. The public index carries only policy, never Vũ selections. See `CODEX-TECHNIQUES.md`.
 
 ## E. Add living faces
 
-Not started. Existing faces will stay selectable and remain the default until Brian chooses a family.
+Five optional living face families are implemented alongside the existing faces. All start available and require explicit section selection. Native clocks, three-second world-ramp transitions, a once-track signature and reduced motion are covered by tests. Four gates pass with 459 tests. Full-resolution M1 cost, family clips, terminator sheet and browser appearance remain unverified. See `CODEX-LIVING-FACE.md`.
 
 ## F. Handoff and limits
 

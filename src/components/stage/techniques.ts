@@ -1,3 +1,4 @@
+import {LIVING_FACES} from './living-face.ts';
 import {PARTICLE_STATES,TEXTURES} from './particle-states.ts';
 import {SURFACE_LAYERS} from './surface-synth.ts';
 import {FACES} from './faces.ts';
@@ -44,6 +45,7 @@ REVEALS.slice(1).forEach((name,j)=>add(160+j,'reveal-'+name,name,'Reveals','A sl
 add(180,'ring-shockwave','Shockwave ring','Off for good reason','The old ring pulse, retained for explicit preview.','body.ts and points-main.ts / uShock',f=>{f.u.uShock.value.set(f.age%2.7,.3*f.amount,0,0);},'off');
 add(181,'ring-debris','Debris rings','Off for good reason','The original tilted debris orbit, retained for preview.','points-main.ts / uRingAlpha',f=>{f.u.uRingAlpha.value=.3*f.amount;},'off');
 add(182,'history-feedback','History feedback','Off for good reason','A faint trail in the sky, with the globe and title protected.','history-feedback.ts / uTechniqueHistory',f=>{f.u.uTechniqueHistory.value=.28*f.amount;},'off');
+LIVING_FACES.forEach((face,i)=>add(200+i,face.id,face.name,'Faces',face.description+' Suggested for '+face.world+'.','living-face-glsl.ts / uWorldFace '+(i+1),f=>{f.u.uWorldFace.value.set(i+1,f.amount,f.time,0);}));
 /** Codes are explicit, append-only disk IDs. Array order is presentation only. */
 export const TECHNIQUES:readonly Technique[]=rows;
 export const techniqueById=(id:string)=>TECHNIQUES.find(t=>t.id===id);

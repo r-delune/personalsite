@@ -1,3 +1,4 @@
+import {bindLivingFaceExports} from './living-face-review';
 import {TECHNIQUES,TECHNIQUE_STATUSES,techniqueByCode,type TechniqueChoice} from '../components/stage/techniques.ts';
 import type {StageController} from '../components/stage/runtime-types.ts';
 interface Track {id:string;sections:{start:number}[];techniqueRows?:[number,number[]][]}
@@ -10,6 +11,7 @@ export function bindTechniqueControls(o:{selected:()=>Track|null;section:()=>num
  const stop=document.createElement('button');stop.textContent='Stop Solo';stop.onclick=()=>{solo=null;o.controller()?.soloTechnique(null);for(const r of controls.values())r.solo.setAttribute('aria-pressed','false');};
  const capture=document.createElement('button');capture.textContent='Download catalogue contact sheet';
  const search=document.createElement('input');search.type='search';search.placeholder='Find a technique';search.setAttribute('aria-label','Find a technique');panel.append(search,stop,capture);
+ bindLivingFaceExports(panel,()=>solo,o.controller,o.fail);
  const groups=new Map<string,HTMLDetailsElement>();
  async function post(input:unknown){const response=await fetch('/__local-tracks/techniques',{method:'POST',headers:{'Content-Type':'application/json','X-Studio-Token':await o.token},body:JSON.stringify(input)}),data=await response.json();if(!response.ok)throw Error(data.error??'Could not save techniques');return data;}
  for(const t of TECHNIQUES){

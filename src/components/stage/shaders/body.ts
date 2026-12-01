@@ -1,3 +1,4 @@
+import {LIVING_FACE_GLSL} from '../living-face-glsl.ts';
 import {RIM_COLOUR_GLSL} from '../rim-colour.ts';
 import {REVEAL_GLSL} from '../reveal-glsl.ts';
 // The opaque planet and its atmosphere share this fragment shader.
@@ -34,6 +35,7 @@ float terrainFbm(vec3 p){
   for(int j=0;j<5;j++){if(uSynth.w>.5&&j>=3)break; h+=a*terrainNoise(p); p=p*2.13+vec3(7.1,3.7,11.3); a*=.48; }
   return h;
 }
+${LIVING_FACE_GLSL}
 void main(){
   vec2 ndc = vUv * 2. - 1.;
   vec2 p = vec2(ndc.x * uAspect, ndc.y);
@@ -84,7 +86,7 @@ void main(){
       relief=max(0.,dot(normal,uLightDir))*day;
       maria=clamp((maria-.5)*1.5+.5,0.,1.);
     }
-    // Contour lines on the face are retired (Brian: no crisp lines or rhythmic contours).
+    // The base terrain has no contour overlay. Catalogue contours remain explicitly selectable.
     if(uLook.x>.5){
     float shape=maria;
     // The diffuse subject stays readable at the opening rung. The arc already
@@ -162,6 +164,11 @@ void main(){
       earthBody+=uMoon*smoothstep(.58,.78,h)*.018*day;
       body=mix(body,surfaceTone(body,earthBody),earth*(1.-excl));
     }
+  }
+  if(r<1.&&uWorldFace.y>.001){
+    float familyDay=smoothstep(-.16,.22,dot(n,uLightDir));
+    vec3 paint=livingFacePaint(n,uLightDir)*(1.-.58*excl);
+    body=mix(body,body*.22*mix(.06,1.,familyDay)+paint,uWorldFace.y);
   }
   body*=1.-.12*clamp(uSolarLight,0.,1.);
   // atmosphere: view-angle scattering just inside and a thin shell outside

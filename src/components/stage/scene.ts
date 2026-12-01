@@ -160,7 +160,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uTheme:{value:new Vector4()},uColourMoment:{value:0},
     uSynth:{value:new Vector4()},uSynthParams:{value:new Vector4(2,.5,.04,0)},
     uModulation:{value:new Vector4()},uMusicDetail:{value:new Vector4()},uMusicScene:{value:new Vector4()},
-    uCatalogueSky:{value:new Vector4()},uTechniqueHistory:{value:0},uFarMain:{value:new Vector3()},uFarPlanet:{value:0},uSnowWorld:{value:0},uReveal:{value:new Vector4()},uRevealTrail:{value:null as Texture|null},uRevealLow:{value:new Color()},uRevealMain:{value:new Color()},uRevealHigh:{value:new Color()},uBodyFormation:{value:1},uPrivateStage:{value:0},uParticleState:{value:new Vector4()},uBackdrop:{value:new Vector4()},uAtmosphere:{value:new Vector4()},
+    uWorldFace:{value:new Vector4()},uWorldFaceBass:{value:.5},uWorldFaceLow:{value:new Color()},uWorldFaceMain:{value:new Color()},uWorldFaceHigh:{value:new Color()},uCatalogueSky:{value:new Vector4()},uTechniqueHistory:{value:0},uFarMain:{value:new Vector3()},uFarPlanet:{value:0},uSnowWorld:{value:0},uReveal:{value:new Vector4()},uRevealTrail:{value:null as Texture|null},uRevealLow:{value:new Color()},uRevealMain:{value:new Color()},uRevealHigh:{value:new Color()},uBodyFormation:{value:1},uPrivateStage:{value:0},uParticleState:{value:new Vector4()},uBackdrop:{value:new Vector4()},uAtmosphere:{value:new Vector4()},
     uParticleDirection: {value:1},
     uParticleRain: { value: new Vector4(0,0,0,-1) },
     uRainClock: { value: 0 },

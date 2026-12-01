@@ -1,10 +1,11 @@
+import {livingFaceFrame} from './living-face.ts';
 import {techniqueMomentAmount} from './technique-plan.ts';
 import {techniqueByCode,techniqueById,type TechniqueFrame} from './techniques.ts';
 import type {RuntimeContext} from './runtime-context.ts';
 /** The authored contributions run first. Explicit catalogue choices are layered last. */
 export function applyTechniques(input:RuntimeContext){
  const u=input.renderU,snap=input.bridge.getSnapshot(),story=input.story,t=snap.positionSec;
- u.uCatalogueSky.value.set(0,0,0,0);u.uTechniqueHistory.value=0;
+ u.uWorldFace.value.set(0,0,0,0);u.uCatalogueSky.value.set(0,0,0,0);u.uTechniqueHistory.value=0;
  input.techniqueWorld=undefined;input.techniqueLegacy=false;input.techniqueReveal=undefined;
  if(!story||!(snap.ui==='storyboard'||snap.route==='listen'))return;
  const index=story.sections.findLastIndex(s=>s.start<=t),section=story.sections[index];if(!section)return;
@@ -35,6 +36,16 @@ export function applyTechniques(input:RuntimeContext){
  }
  if(selected.some(t=>t?.family==='Sky')){u.uAtmosphere.value.x=7;u.uCloudGain.value=0;}
  for(const technique of selected)technique!.drive(f);
+ if(u.uWorldFace.value.y>.001){
+  const face=livingFaceFrame(story,t,f.world??story.worldKind??'drift',input.reduced());
+  u.uWorldFace.value.z=face.clock;u.uWorldFace.value.w=face.signature;
+  u.uWorldFaceBass.value=input.reduced()?.5:input.modulationBus.bass;
+  u.uWorldFaceLow.value.fromArray(face.ramp[0]);u.uWorldFaceMain.value.fromArray(face.ramp[1]);u.uWorldFaceHigh.value.fromArray(face.ramp[2]);
+  const light=u.uLightDir.value,angle=face.lightAngle*u.uWorldFace.value.y,x=light.x,z=light.z;
+  light.x=x*Math.cos(angle)-z*Math.sin(angle);light.z=x*Math.sin(angle)+z*Math.cos(angle);light.normalize();
+  input.host.dataset.worldFace=`${u.uWorldFace.value.x},${face.clock.toFixed(3)},${face.signature.toFixed(3)}`;
+ }else delete input.host.dataset.worldFace;
+ if(f.world)u.uSnowWorld.value=f.world==='snow'&&story.farGlobe!==false?1:0;
  input.techniqueWorld=f.world;input.techniqueLegacy=f.legacy;
  if(f.reveal)input.techniqueReveal={id:f.reveal,amount:f.amount,growth:solo?1:smooth(f.age/12),age:f.age};
  input.host.dataset.techniqueSolo=solo??'';input.host.dataset.techniques=selected.map(t=>t!.id).join(',');
