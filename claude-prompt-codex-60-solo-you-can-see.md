@@ -38,6 +38,11 @@ Do these in a real browser and record what you saw (screenshots in `artifacts/pl
 
 If browser tools are unavailable, stop and say so. Don't mark anything as checked without seeing it.
 
+## C2. Two things Claude saw on the main site
+
+- On True Blue (an ordinary track, playing), pressing **F** did not open the visuals. The "Show the visuals full screen" button did. Make F work whenever a track is playing and focus is not in a text field.
+- On True Blue's improv visuals, a faint **second globe** sat in the top right. That looks like the plan 56 distant globe leaking outside Cloud Again's Snow story. It should only appear where its narrative asks for it.
+
 ## D. Finish
 
 Run `npm test`, `npm run check`, `npm run build`, `node scripts/check-locator-privacy.mjs`. Commit each part by name. No push, no deploy. Report what you saw, with the contact sheet path, and tell Brian it's ready to review.
