@@ -41,6 +41,8 @@ export interface StageStats {
   frames: number;
 }
 export interface StageController {
+  soloTechnique(id:string|null):void;
+  previewTechniques(section:number,codes:number[]|null):void;
   measureReveal():Promise<unknown>;
   previewImprovWorld(world:import('./worlds.ts').World):void;
   previewParticleTuning(value:import('./particle-tuning.ts').ParticleTuning|null):void;

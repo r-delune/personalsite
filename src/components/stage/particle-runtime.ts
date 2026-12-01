@@ -13,6 +13,7 @@ import {worldSection,worldRamp,signatureTuning,SIGNATURE_SECONDS,type SectionRol
 export function createParticleRuntime(input:RuntimeContext){
   let core:ParticleCore|null=null,story:Storyboard|null=null,item:string|null=null,last=-1,failed=false;
   let size='',tier='';
+  let overrideSource:Storyboard|null=null,overrideKind:string|undefined,overrideStory:Storyboard|null=null;
   let previewing=false;
   const music=createModulationBus();
   let frame:Frame={time:0,planet:{x:0,y:0,radius:.62},audiovisual:true};
@@ -43,11 +44,13 @@ export function createParticleRuntime(input:RuntimeContext){
     return [[low.r,low.g,low.b],[main.r,main.g,main.b],[high.r,high.g,high.b]];
   }
   function update(){
-    const snap=input.bridge.getSnapshot(),enabled=!!(input.story?.albumArc||input.story?.improv&&snap.ui==='storyboard')&&isListeningSurface(snap.ui,snap.route)&&!input.reduced()&&!input.cameraProbeOnly;
+    const snap=input.bridge.getSnapshot();
+    if(overrideSource!==input.story||overrideKind!==input.techniqueWorld){overrideSource=input.story;overrideKind=input.techniqueWorld;overrideStory=input.techniqueWorld&&input.story?{...input.story,worldKind:input.techniqueWorld}:input.story;}
+    const candidate=overrideStory,enabled=!input.techniqueLegacy&&!!(input.story?.albumArc||input.story?.improv&&snap.ui==='storyboard')&&isListeningSurface(snap.ui,snap.route)&&!input.reduced()&&!input.cameraProbeOnly;
     if(!enabled){if(!input.story&&core&&input.bridge.getItemMeta()?.experience==='audiovisual')return;if(core)dispose();input.host.dataset.particleCore='off';return;}
     const nextTier=input.mobile||input.governor.quality<.5?'phone':'desktop';
-    if(story!==input.story||item!==snap.itemId||tier!==nextTier){
-      const next=input.story!,carry=core&&story?.albumArc&&next.albumArc&&Math.abs(story.albumArc.range[1]-next.albumArc.range[0])<1e-6&&last>=story.sections.at(-1)!.end-albumEnding(story)&&snap.positionSec<1&&tier===nextTier;
+    if(story!==candidate||item!==snap.itemId||tier!==nextTier){
+      const next=candidate!,carry=core&&story?.albumArc&&next.albumArc&&Math.abs(story.albumArc.range[1]-next.albumArc.range[0])<1e-6&&last>=story.sections.at(-1)!.end-albumEnding(story)&&snap.positionSec<1&&tier===nextTier;
       if(carry){core!.carry(0);story=next;item=snap.itemId;last=0;scheduleSections(core!,next);input.host.dataset.particleCarry='yes';}
       else{dispose();story=next;item=snap.itemId;tier=nextTier;failed=false;input.host.dataset.particleCarry='no';
       try{

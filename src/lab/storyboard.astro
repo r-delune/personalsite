@@ -23,6 +23,7 @@ const lanes=ALBUM_FIELDS.map(field=>({field,path:Array.from({length:101},(_,i)=>
 <main id="review" data-selected={selected??''} data-audio-preview>
   <header class="review-heading"><div><p class="eyebrow">VŨ · VISUAL REVIEW</p><h1>Vũ</h1></div>    <label class="track-picker">Track<select id="review-track" aria-label="Review track"><option value="" disabled selected={!selected}>Choose a recording…</option>{tracks.map(t=><option value={t.id} selected={selected===t.id} disabled={t.missing}>{t.settings.progression} · {t.title}{t.short?' · ● SHORT RENDER':''}{t.missing?' · MISSING':''}</option>)}</select></label><div class="track-nav"><button id="review-prev-track" title="Select the previous available track; saves any pending note.">Previous track</button><button id="review-next-track" title="Select the next available track; saves any pending note.">Next track</button></div>  <details id="review-tools" class="review-tools"><summary>Tools ▾</summary>
     <div class="tool-content">
+<section><h2>Technique catalogue</h2><p class="muted">Solo previews any technique. Available and off choices stay in the catalogue.</p><div id="technique-catalogue"></div></section>
       <section><h2>Track settings</h2><div class="settings-grid">
         <label>Progression<select id="progression-id" data-progression="progression">{Object.entries(input.progressions).map(([id,p]:[string,any])=><option value={id}>{id} · {p.label}</option>)}</select></label>
         <label>Start stage<select id="progression-start" data-progression="startStage">{[1,2,3,4,5].map(n=><option>{n}</option>)}</select></label>
@@ -73,6 +74,7 @@ const lanes=ALBUM_FIELDS.map(field=>({field,path:Array.from({length:101},(_,i)=>
         <label>Section reveal<select id="section-reveal"></select></label><p id="narrative-automatic" class="muted"></p>
         <details id="snow-settings" hidden><summary>Snow opening</summary><label>First flake at (seconds)<input id="snow-start" type="number" min="0" step=".5" /></label><label>Seconds to full snow<input id="snow-length" type="number" min="12" step="1" /></label><label><input id="snow-far" type="checkbox" /> Distant globe</label><button id="save-snow">Save snow opening</button></details><p id="narrative-status" role="status"></p>
       </section>
+      <details><summary>Section techniques</summary><div id="section-techniques"></div><button id="save-section-techniques">Save section techniques</button></details><p id="technique-status" role="status"></p>
       <details id="review-orphans" hidden><summary>Needs a home · <span id="orphan-count"></span></summary><div id="orphan-list"></div></details>
       <p class="eyebrow" id="section-time"></p><h2 id="section-title">Select a section</h2><p id="section-role" class="role-copy"></p>
       <label>Look override<select id="section-override"><option value="">Automatic</option>{[1,2,3,4,5,'break','beauty','peak'].map(v=><option value={v}>{typeof v==='number'?`Stage ${v}`:v}</option>)}</select></label>

@@ -101,3 +101,11 @@ Starting policy keeps rings, history, burst and contours off but previewable. Ex
 ## Verification
 
 Catalogue UI, picker, automatic scheduling and real-renderer contact sheet are the next checkpoints. Browser control is unavailable, so no new effects or history feedback have been visually certified. Four portable gates are run for this checkpoint.
+
+## Storyboard controls (plan 58 C)
+
+The existing Vũ storyboard now contains the grouped catalogue in Tools, with search, Solo, statuses and improv checkboxes. Section techniques are in the selected-section card. Checkbox changes preview immediately. Save section techniques writes only `techniques-vu.json`. Status saves write only `technique-status.json`. Saves are serialized, validate IDs and current locator times, reject conflicting exclusive families and enforce the compiled 8 KiB limit before writing. A world selection is applied as a track foundation. Original authored face/device settings remain unchanged until explicitly overlaid.
+
+Notes suggestions read the current listening-note draft and offer an ID chip. Clicking a chip edits only the textarea. This implementation never posts to the notes endpoint or changes its existing save handlers.
+
+The catalogue contact-sheet button captures every Solo from the existing real canvas, with particles and palette, and downloads one labelled sheet. It does not create another review page. **The button and the final Solo/Save flows have not been exercised in a browser** because computer-use tools are unavailable. No catalogue sheet is claimed as captured. Full checks pass with 454 portable tests. All nine current private stories remain under 8 KiB (largest 8000 bytes). This checkpoint adds persistence and preview, while automatic catalogue scheduling is the next part.

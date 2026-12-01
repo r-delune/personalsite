@@ -53,6 +53,10 @@ import type { HitFrame } from './section-hits.ts';
 import type { SignatureFrame } from './signatures.ts';
 import type { WeatherSettings } from './weather.ts';
 export class RuntimeContext {
+  techniqueSolo?:string|null;techniqueSoloAt?:number;
+  techniquePreview?:{track:string|null;section:number;codes:number[]}|null;
+  techniqueWorld?:import('./worlds.ts').World;techniqueLegacy?:boolean;
+  techniqueReveal?:{id:number;amount:number;growth:number;age:number};
   measureRevealSim?:()=>Promise<number[]>;
   disposeParticles!:()=>void;
   previewParticleTuning!:(value:import('./particle-tuning.ts').ParticleTuning|null)=>void;

@@ -6,7 +6,7 @@ export function createRevealRuntime(input:RuntimeContext){
  return {update(){
   const s=input.bridge.getSnapshot(),u=input.renderU,enabled=s.ui==='storyboard'||s.route==='listen';
   if(story!==input.story){sim?.dispose();sim=null;story=input.story;plan=story?revealPlan(story):[];active=0;input.measureRevealSim=undefined;delete input.host.dataset.revealSimMedian;delete input.host.dataset.revealSimP95;delete input.host.dataset.revealSimSamples;}
-  const r=story&&enabled&&!input.reduced()?revealAt(plan,s.positionSec):{id:0,amount:0,growth:0,age:0};
+  const r=story&&enabled&&!input.reduced()?(input.techniqueReveal??revealAt(plan,s.positionSec)):{id:0,amount:0,growth:0,age:0};
   u.uReveal.value.set(r.id,r.amount,r.growth,r.age);input.host.dataset.reveal=String(r.id);
   if(!story||!r.id||r.amount<=0)return;
   const section=story.sections.find(x=>s.positionSec>=x.start&&s.positionSec<x.end),palette=section?.look?.palette??story.palette,ramp=worldRamp(story.worldKind??'drift',[palette[0],palette[1]]);

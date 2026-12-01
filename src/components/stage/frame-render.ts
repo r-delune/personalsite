@@ -1,3 +1,4 @@
+import {applyTechniques} from './technique-runtime.ts';
 import { applyCalmStage } from './calm-stage.ts';
 import { composeControls } from './compositor.ts';
 import {
@@ -134,6 +135,7 @@ export function createFrameRender(input:RuntimeContext) {
     const pulse=input.story&&!input.reduced()&&narrativeActive?sectionPulse(input.story,snap.positionSec):0;
     input.renderU.uRadius.value*=1+.006*pulse;input.renderU.uRimGain.value*=1+.07*pulse;
     input.host.dataset.sectionPulse=pulse.toFixed(4);
+    applyTechniques(input);
     reveals.update();
     particles.update();
     if(input.story?.particleCues&&!input.mobile)input.built.setQuality(Math.min(input.governor.quality,.24));

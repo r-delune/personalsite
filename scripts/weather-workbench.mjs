@@ -96,6 +96,7 @@ export function privateWeatherStory(row){
  if(row.albumArc){const {index,range,curve,entry,exit,opening,closing,rising}=row.albumArc;story.albumArc={index,range,curve,entry,exit,opening,closing,rising};}
  if(row.particlePlan)story.particleCues=row.particlePlan.cues;
  if(row.worldKind){story.worldKind=row.worldKind.world;story.reveal=row.worldKind.reveal;}
+ if(row.techniques?.length)story.techniqueRows=row.techniques;
  if(row.narrative){const n=row.narrative;story.sections.forEach((s,i)=>{const c=n.sections[i];s.pulse=c.pulse;if(c.snowStill)s.snowStill=true;if(c.reveal!=='none')s.reveal=c.reveal;});if(n.snowOnset)story.snowOnset=n.snowOnset;if(n.farGlobe!==undefined)story.farGlobe=n.farGlobe;if(n.bpm)story.bpm=n.bpm;}
  const tuningPlacements=cardPlacements(row.cards,row.majors,row.duration??story.sections.at(-1).end);
  const particleTuning=story.sections.map(section=>tuningPlacements.find(p=>p.active&&Math.abs(p.t-section.start)<.05)?.card.particleTuning??null);

@@ -41,6 +41,8 @@ interface ControllerBindings {
 /** Public controller and teardown for the existing stage session. */
 export function createRuntimeController(context:RuntimeContext,local:ControllerBindings):StageController {
   return {
+    soloTechnique(id){if(import.meta.env.DEV){context.techniqueSolo=id;context.techniqueSoloAt=context.bridge.getSnapshot().positionSec;context.renderNow();context.schedule();}},
+    previewTechniques(section,codes){if(import.meta.env.DEV){context.techniquePreview=codes?{track:context.bridge.getSnapshot().itemId,section,codes}:null;context.renderNow();context.schedule();}},
     async measureReveal(){if(import.meta.env.DEV)return (await import('./reveal-cost.ts')).measureReveal(context);},
     previewImprovWorld(world){if(import.meta.env.DEV&&context.story?.improv){context.story={...context.story,worldKind:world};context.reduced()?context.renderNow():context.schedule();}},
     previewParticleTuning(value){if(import.meta.env.DEV)context.previewParticleTuning(value);},

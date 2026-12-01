@@ -24,7 +24,7 @@ The four gates pass with 451 tests. Before references from the real Vũ renderer
 
 ## D. Technique catalogue
 
-Registry checkpoint implemented. Plan 58 A defines stable IDs and executable drivers, restores explicit sky branches and retains opt-in sky history. The portable gates pass with 452 tests. The catalogue UI, section persistence, improv scheduling and real-renderer contact sheet remain next. See `CODEX-TECHNIQUES.md`.
+Registry committed as `82274b1`. Plan 58 C adds the grouped catalogue, Solo, policy controls, per-section picker, ID chips and a real-canvas contact-sheet download to the existing Vũ storyboard. Four gates pass with 454 tests. Current stories remain at most 8000 bytes. Browser Solo/Save/capture verification is pending. Automatic improv scheduling is next. See `CODEX-TECHNIQUES.md`.
 
 ## E. Add living faces
 
