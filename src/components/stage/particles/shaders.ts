@@ -59,7 +59,8 @@ void main() {
 `;
 export const pointsVertex = `
 uniform sampler2D uPosition,uVelocity,uStatic,uRampA,uRampB;
-uniform float uAspect,uSize,uSpread,uRampMix,uLife,uPixelRatio,uTime,uAsh,uStreak;
+uniform float uAspect,uSize,uSpread,uRampMix,uLife,uPixelRatio,uTime,uAsh,uStreak,uAssembly;
+uniform vec3 uPlanet;
 attribute vec2 particleUv;
 varying vec4 vColour;
 varying vec3 vSky;
@@ -73,6 +74,12 @@ void main() {
  float fade=smoothstep(0.,.12,life)*(1.-smoothstep(.82,1.,life));
  // Brian (30 Nov): grains were too faint and small to see. Near grains carry most of the light.
  vColour=vec4(colour,v.z*fade*(.2+.45*p.z)*(.94+.06*sin(s.x*23.+uTime*.8)));
+ if(uAssembly>=0. && s.w<.35){
+   float a=s.x*6.2831853, r=sqrt(s.y)*uPlanet.z;
+   vec2 target=uPlanet.xy+vec2(cos(a),sin(a))*r;
+   p.xy=mix(p.xy,target,uAssembly);p.z=.8;
+   vColour.a*=mix(1.,.05,smoothstep(.75,1.,uAssembly));
+ }
  vSky=p.xyz;
  vMotion=length(v.xy)>.001?normalize(v.xy):vec2(0.,-1.);
  gl_Position=vec4(p.x/uAspect,p.y,0.,1.);

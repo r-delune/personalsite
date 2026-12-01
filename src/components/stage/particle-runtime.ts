@@ -1,4 +1,5 @@
 import {Color} from 'three';
+import {albumOpening,albumEnding,albumIntensity} from './album-narrative.ts';
 import {createParticleCore,type ParticleCore,type Frame,type Ramp} from './particles/index.ts';
 import {PARTICLE_STATES} from './particle-states.ts';
 import {createModulationBus,modulationAt} from './modulation.ts';
@@ -33,7 +34,7 @@ export function createParticleRuntime(input:RuntimeContext){
     modulationAt(input.modulationPlan,time,story?.particleCues?.[index]?.[4]??0,section?(time-section.start)/(section.end-section.start):0,music,false);
     // Historical music is sampled at every reconstruction step. The short reconstruction
     // window uses the reconstructed target disc; it does not replay spring/gesture history.
-    return {time,planet:frame.planet,exclusions:frame.exclusions,audiovisual:true,music:{kick:music.kick,bass:music.bass,pads:music.pads,hats:music.hats}};
+    return {time,assembly:frame.assembly,planet:frame.planet,exclusions:frame.exclusions,audiovisual:true,music:{kick:music.kick,bass:music.bass,pads:music.pads,hats:music.hats}};
   }
   function ramp(a:string,b:string):Ramp{
     const low=new Color(a).multiplyScalar(.16),main=new Color(a).multiplyScalar(.65),high=new Color(b);
@@ -41,18 +42,20 @@ export function createParticleRuntime(input:RuntimeContext){
   }
   function update(){
     const snap=input.bridge.getSnapshot(),enabled=!!(input.story?.albumArc||input.story?.improv&&snap.ui==='storyboard')&&isListeningSurface(snap.ui,snap.route)&&!input.reduced()&&!input.cameraProbeOnly;
-    if(!enabled){if(core)dispose();input.host.dataset.particleCore='off';return;}
+    if(!enabled){if(!input.story&&core&&input.bridge.getItemMeta()?.experience==='audiovisual')return;if(core)dispose();input.host.dataset.particleCore='off';return;}
     const nextTier=input.mobile||input.governor.quality<.5?'phone':'desktop';
     if(story!==input.story||item!==snap.itemId||tier!==nextTier){
-      dispose();story=input.story;item=snap.itemId;tier=nextTier;failed=false;
+      const next=input.story!,carry=core&&story?.albumArc&&next.albumArc&&Math.abs(story.albumArc.range[1]-next.albumArc.range[0])<1e-6&&last>=story.sections.at(-1)!.end-albumEnding(story)&&snap.positionSec<1&&tier===nextTier;
+      if(carry){core!.carry(0);story=next;item=snap.itemId;last=0;scheduleSections(core!,next);input.host.dataset.particleCarry='yes';}
+      else{dispose();story=next;item=snap.itemId;tier=nextTier;failed=false;input.host.dataset.particleCarry='no';
       try{
         core=createParticleCore(input.renderer,{quality:nextTier,width:input.width,height:input.height,pixelRatio:input.dpr,seed:19});
         if(core&&story)scheduleSections(core,story);
-      }catch(error){core?.dispose();core=null;failed=true;console.warn('Vũ particles retained the stateless fallback.',error);}
+      }catch(error){core?.dispose();core=null;failed=true;console.warn('Vũ particles retained the stateless fallback.',error);}}
     }
     if(!core){input.host.dataset.particleCore=failed?'fallback-error':'fallback-unsupported';return;}
     const u=input.renderU,parallax=u.uParallax.value;
-    frame={time:snap.positionSec,planet:{x:u.uCenter.value.x+parallax.x*.25,y:u.uCenter.value.y+parallax.y*.25,radius:u.uRadius.value},exclusions:u.uExcl.value.slice(0,u.uExclCount.value).map(r=>[r.x,r.y,r.z,r.w] as const),audiovisual:true};
+    frame={time:snap.positionSec,assembly:Number(input.host.dataset.albumAssembly??-1),planet:{x:u.uCenter.value.x+parallax.x*.25,y:u.uCenter.value.y+parallax.y*.25,radius:u.uRadius.value},exclusions:u.uExcl.value.slice(0,u.uExclCount.value).map(r=>[r.x,r.y,r.z,r.w] as const),audiovisual:true};
     frame=sample(snap.positionSec);
     const nextSize=`${input.width}|${input.height}|${input.dpr}`;
     if(size!==nextSize){core.setSize(input.width,input.height,input.dpr);size=nextSize;}
@@ -73,14 +76,19 @@ export function createParticleRuntime(input:RuntimeContext){
       const shape=world?worldSection(world,role):null;
       const preset=shape?shape.preset:PARTICLE_STATES[cue?.[0]??0];
       const tuning={...PARTICLE_TUNING_DEFAULTS,...shape?.tuning,...own};
+      if(s.albumArc&&!own){const intensity=albumIntensity(s);tuning.density*=.65+.35*intensity;tuning.flowSpeed*=.6+.4*intensity;}
       const colour=own?.ramp?hexRamp(own.ramp):world?worldRamp(world,palette?[palette[0],palette[1]]:null):ramp(palette[0],palette[1]);
-      events.push({t:section.start,order:0,apply:()=>{target.setPreset(preset,section.start,3);target.setTuning(tuning,section.start);target.setRamp(colour,section.start,3);}});
+      events.push({t:section.start,order:0,apply:()=>{target.setPreset(preset,section.start,i===0&&s.albumArc?albumOpening(s):3);target.setTuning(tuning,section.start,i===0&&s.albumArc?albumOpening(s):1);target.setRamp(colour,section.start,i===0&&s.albumArc?albumOpening(s):3);}});
       // The signature moment: once per track, at the first peak, unless Brian tuned that section himself.
       if(world&&peak&&signatureAt<0&&!own){
         signatureAt=section.start;const end=Math.min(section.end,section.start+SIGNATURE_SECONDS),back={...tuning};
         events.push({t:section.start+.01,order:1,apply:()=>target.setTuning(signatureTuning(world),section.start+.01)});
         events.push({t:end,order:1,apply:()=>target.setTuning(back,end)});
       }
+    }
+    if(s.albumArc){const end=s.sections.at(-1)!.end,seconds=albumEnding(s),at=end-seconds;
+      const lastOwn=s.particleTuning?.at(-1)??{},base=worldSection(world??'drift','fadeout').tuning;
+      events.push({t:at,order:2,apply:()=>target.setTuning({...base,...lastOwn,density:(lastOwn.density??base.density??1)*.65,flowSpeed:(lastOwn.flowSpeed??base.flowSpeed??1)*.5},at,seconds)});
     }
     events.sort((a,b)=>a.t-b.t||a.order-b.order);
     for(const e of events)e.apply();

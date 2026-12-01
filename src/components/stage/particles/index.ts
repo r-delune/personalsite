@@ -219,10 +219,12 @@ export interface ParticleOutputs {
 }
 export interface ParticleCore {
   update(frame: Frame): void;
+  /** Retain GPU position/velocity textures, rebase only the native-time event schedule. */
+  carry(time?:number):void;
   /** Historical native-time bus/analysis sampling is required: no present-frame music replay. */
   seek(frame: Frame, sample: (nativeTime: number) => Frame): void;
   setPreset(state: ParticleState, time: number, blendSeconds?: number): void;
-  setTuning(tuning: Partial<Tuning>, time: number): void;
+  setTuning(tuning: Partial<Tuning>, time: number, blendSeconds?:number): void;
   setRamp(ramp: Ramp, time: number, blendSeconds?: number): void;
   preview(tuning:Partial<Tuning>|null,ramp?:Ramp):void;
   setSize(width: number, height: number, pixelRatio?: number): void;
@@ -291,6 +293,7 @@ export function createParticleCore(
     uResolution: { value: new Vector2(side, side) },
     uDt: { value: 0 },
     uTime: { value: 0 },
+    uAssembly:{value:-1},
     uInit: { value: 0 },
     uAspect: { value: 1 },
     uFlow: { value: 0 },
@@ -428,6 +431,7 @@ export function createParticleCore(
       t = previewTuning??at(tuning, frame.time, mixRecord),
       m = musicInputs(frame);
     u.uTime.value = frame.time;
+    u.uAssembly.value=frame.assembly??-1;
     u.uPlanet.value.set(frame.planet.x, frame.planet.y, frame.planet.radius);
     u.uMusic.value.set(m.kick, m.bass, m.pads, m.hats);
     u.uFlow.value = f.flow * t.flowSpeed;
@@ -519,6 +523,14 @@ export function createParticleCore(
   return {
     behind,
     front,
+    carry(next=0){
+      alive();nativeTime(next);
+      const f=at(forces,time,mixRecord),t=at(tuning,time,mixRecord),r=at(ramps,time,mixRamp);
+      forces.splice(0,forces.length,{start:next,duration:1,from:f,to:f});
+      tuning.splice(0,tuning.length,{start:next,duration:1,from:t,to:t});
+      ramps.splice(0,ramps.length,{start:next,duration:1,from:r,to:r});
+      previewTuning=null;previewRamp=null;uploadedRamp=undefined;time=next;
+    },
     update(frame) {
       alive();
       nativeTime(frame.time);
@@ -552,23 +564,23 @@ export function createParticleCore(
     setPreset(next, t, duration = 3) {
       alive();
       if (!PRESETS[next]) throw new RangeError("Unknown particle preset");
-      add(forces, { ...PRESETS[next] }, t, clamp(duration, 2, 4), mixRecord);
+      add(forces, { ...PRESETS[next] }, t, clamp(duration, 2, 20), mixRecord);
       add(
         ramps,
         next === "void" ? VOID_RAMP : DEFAULT_RAMP,
         t,
-        clamp(duration, 2, 4),
+        clamp(duration, 2, 20),
         mixRamp,
       );
     },
-    setTuning(next, t) {
+    setTuning(next, t, duration=1) {
       alive();
       const merged = validateTuning({ ...at(tuning, t, mixRecord), ...next });
-      add(tuning, merged, t, 1, mixRecord);
+      add(tuning, merged, t, clamp(duration,1,20), mixRecord);
     },
     setRamp(next, t, duration = 3) {
       alive();
-      add(ramps, validateRamp(next), t, clamp(duration, 2, 4), mixRamp);
+      add(ramps, validateRamp(next), t, clamp(duration, 2, 20), mixRamp);
     },
     setSize,
     preview(value,ramp){

@@ -93,7 +93,7 @@ export function privateWeatherStory(row){
  if(weather.length)story.weatherPacked=packWeather(weather);if(faces.length)story.faceScore=faces;
  // Diagnostic provenance and raw locator text stay in authoring/the board.
  if(story.arc)delete story.arc.minorSources;
- if(row.albumArc){const {range,curve,entry,exit,opening,closing,rising}=row.albumArc;story.albumArc={range,curve,entry,exit,opening,closing,rising};}
+ if(row.albumArc){const {index,range,curve,entry,exit,opening,closing,rising}=row.albumArc;story.albumArc={index,range,curve,entry,exit,opening,closing,rising};}
  if(row.particlePlan)story.particleCues=row.particlePlan.cues;
  if(row.worldKind){story.worldKind=row.worldKind.world;story.reveal=row.worldKind.reveal;}
  const tuningPlacements=cardPlacements(row.cards,row.majors,row.duration??story.sections.at(-1).end);

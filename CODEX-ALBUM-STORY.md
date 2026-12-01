@@ -1,3 +1,45 @@
+# Plan 54 B–D — narrative integration, 1 December 2026
+
+**Visual openings, endings, carried GPU particles and the album intensity arc are implemented. Plan 54 is not fully complete:** exact gapless audio and the full-album 8×/all-seams pixel certification remain open. No push or deployment.
+
+## Changes
+
+- Vũ openings fade from near-black. A seeded subset of the existing GPU grains converges onto the same projected globe; the opaque body gradually takes over. No second globe, snapshot texture, simulation readback or extra pass is introduced. Other openings take 18 seconds (bounded for short sources). Outhere completes at the actual first section change, currently **8 seconds** in its selected 1:44 recording. The older prompt's 2:08 duration is not the selected source. Its existing three-second title hold/dissolve remains unchanged.
+- The final 12 seconds reduce flow and density, with a 30% picture darkening for ordinary endings or near-black for an authored outro. Incoming adjacent tracks start from the last rendered outgoing brightness, including an early lab crossfade; they retain their formed globe. Seeking directly to a track gets its own opening.
+- The particle core now rebases its native-time schedule while retaining both GPU position and velocity textures. Its new world/ramp/tuning blends over the opening. The existing camera rig persists, and adjacent Vũ playback retains the globe seed. Loading holds the outgoing particle layer and picture level until the new story is ready. Explicit seeks and unsupported hardware retain reconstruction/fallback behavior.
+- The existing Vũ review route now registers a shared, ordered album membership instead of one isolated release href per song. This enables its existing 80% preloader and native ordered advance. Its URL still records the selected track. Listening-note handlers/data, world choices and catalogue inputs are untouched.
+- Native-time narrative fading is gated to listening/storyboard views; browse exposure remains normal. Reduced motion skips assembly and picture fades.
+
+## Intensity curve
+
+The existing `albumArc.index` selects the following bounded particle density/flow envelope. Per-section Brian tuning still wins. This changes presentation only; it does not rewrite his saved Vũ progression or world files.
+
+```text
+Outhere          0.42  ████
+Kohnut Charm     0.54  █████
+Sometimes Rain++ 0.61  ██████
+Cloud Again      0.68  ███████
+Roundy DN        0.78  ████████
+Eve              0.96  ██████████
+Atlya            1.00  ██████████
+AiMB             0.70  ███████
+Sa Pa            0.38  ████
+```
+
+## Evidence and limits
+
+- `npm test`: **441 passed**, no skips. New tests cover seek-pure assembly, adjacent carry, early-crossfade brightness, explicit fadeout, the ordinal arc and preservation of GPU texture identity without initialization passes.
+- `npm run check`: zero errors/warnings, 47 existing hints. `npm run build`, privacy scan and `git diff --check` pass. Stage sources remain below 40 KB.
+- Existing lab, native 1× playback: Outhere was captured from 0 to 40.64 seconds. [Opening contact sheet](artifacts/plan54/opening-sheet.png); [timed screenshot video](artifacts/plan54/outhere-opening.mp4). The video uses the actual capture timestamps and sparse screenshot cadence, not a smooth 30/60-fps recording. Some opening sheet frames were scrolled partly offscreen; subsequent seam captures include the full stage.
+- [Outhere → Kohnut Charm strip](artifacts/plan54/handover-strip.png): outgoing exposure 0.1854, incoming held exposure 0.1854, rising to 0.1887 with the Ember core marked carried. [Sometimes Rain++ → Cloud Again strip](artifacts/plan54/rain-snow-strip.png): native ordered ending carries 0.025 into Snow. No captured browser errors. The prompt's reverse Cloud Again → Sometimes Rain++ pair conflicts with the current album order, which was preserved.
+- Existing limb detector reported no duplicate rims in the six dark seam samples, but detected **zero** rims at their low brightness. Those samples are inconclusive for positive single-globe certification. One-body ownership and synthetic positive/ghost controls remain covered by tests. The full album at 8×, every seam's three-frame strip, physical-phone performance and the complete pixel gate are **not claimed**.
+- The existing preloader is connected and retained. The native media element still changes its source at an ended event; this does **not** establish sample-accurate gapless playback. The lab's existing four-second audio crossfade is a review aid, not proof of production gaplessness. This requires a separately verified audio boundary implementation and codec-padding measurements; no playback-rate or audio-source edits were made here.
+- Content hashes, sizes and nanosecond modification times of all three protected files match the plan-57 baseline. Existing catalogue/fixture/deployment changes remain outside the commit.
+
+Next in Brian's requested order: plan 56, then 55; 53 D retirement remains conditional on Brian watching the worlds. Earlier UI/preload reports follow for provenance.
+
+---
+
 # Plan 54 — Window B: album-story UI and playback boundary
 
 Status: bounded UI/playback portion implemented. **Plan 54 as a whole is not complete.** The coordinating window owns stage integration. No push, merge, deployment, dependency installation, catalogue changes, or private-authoring writes.

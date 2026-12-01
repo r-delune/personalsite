@@ -5,6 +5,7 @@ export const BODY_FRAGMENT = /* glsl */ `
 ${COMMON}
 ${SURFACE_GLSL}
 ${DEVICE_GLSL}
+uniform float uBodyFormation;
 uniform float uColourFront,uParticleMode,uMobile;
 uniform vec4 uShock;
 uniform float uLifeTime;
@@ -318,6 +319,7 @@ void main(){
     float field=.5+.25*sin(ndc.x*1.3+sin(ndc.y*1.7+uOrganic.y*.025))+.25*cos(ndc.y*.9-ndc.x*.7-uOrganic.y*.01);
     col+=uLookRoles[0]*(.01+.015*uLook.w)*field*(1.-inside);opacity=1.;
   }
+  col*=uBodyFormation;
   gl_FragColor = vec4(col, opacity);
 }
 `;

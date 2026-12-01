@@ -225,3 +225,11 @@ test("seek requires matching historical timestamps and startup requires history"
   );
   core.dispose();
 });
+
+test('album carry retains GPU textures and velocities without an initialization or reconstruction pass',()=>{
+  const {renderer,passes}=fakeRenderer(),core=createParticleCore(renderer,{width:800,height:600})!;
+  core.seek(frame(100),frame);const before=core.outputs(),count=passes.length;
+  core.carry(0);assert.equal(core.outputs().position,before.position);assert.equal(core.outputs().velocity,before.velocity);assert.equal(passes.length,count);
+  core.setPreset('rain',0,18);core.setTuning({density:1.5},0,18);core.update(frame(.05));
+  assert(passes.length>count);assert(passes.slice(count).every(p=>p.init===0));assert.equal(core.outputs().capacity,before.capacity);core.dispose();
+});

@@ -17,11 +17,11 @@ export function sampleAlbumCurve(plan:ReturnType<typeof prepareAlbumCurve>,p:num
  for(let k=1;k<=4;k++)out[ALBUM_FIELDS[k-1]]=(2*u3-3*u2+1)*a[k]+(u3-2*u2+u)*h*slopes[i][k-1]+(-2*u3+3*u2)*b[k]+(u3-u2)*h*slopes[i+1][k-1];return out;
 }
 export type HandoverState=[number,number,number,number,number,string,string,number];
-export interface AlbumArc {range:[number,number];curve:number[][];entry:HandoverState;exit:HandoverState;opening:number;closing:number;rising:boolean}
+export interface AlbumArc {index?:number;range:[number,number];curve:number[][];entry:HandoverState;exit:HandoverState;opening:number;closing:number;rising:boolean}
 export const smoothAlbum=(v:number)=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
 export function albumBoundaryAt(arc:AlbumArc,time:number,duration:number,reduced=false,out={opening:0,closing:0}){
  out.opening=reduced?0:1-smoothAlbum(time/Math.max(.001,arc.opening));out.closing=reduced?Number(time>=duration):smoothAlbum((time-duration+arc.closing)/Math.max(.001,arc.closing));return out;
 }
-export const validAlbumArc=(x:any):x is AlbumArc=>!!x&&Array.isArray(x.range)&&x.range.length===2&&x.range[0]>=0&&x.range[1]<=1&&x.range[1]>x.range[0]&&typeof x.rising==='boolean'&&[x.opening,x.closing].every(n=>Number.isFinite(n)&&n>=0&&n<=8)&&[x.entry,x.exit].every(s=>Array.isArray(s)&&s.length===8&&s.slice(0,5).every(Number.isFinite)&&s.slice(5,7).every(c=>typeof c==='string'&&/^#[\da-f]{6}$/i.test(c))&&Number.isFinite(s[7]))&&(()=>{try{prepareAlbumCurve(x.curve);return true;}catch{return false;}})();
+export const validAlbumArc=(x:any):x is AlbumArc=>!!x&&(x.index===undefined||Number.isInteger(x.index)&&x.index>=0&&x.index<64)&&Array.isArray(x.range)&&x.range.length===2&&x.range[0]>=0&&x.range[1]<=1&&x.range[1]>x.range[0]&&typeof x.rising==='boolean'&&[x.opening,x.closing].every(n=>Number.isFinite(n)&&n>=0&&n<=8)&&[x.entry,x.exit].every(s=>Array.isArray(s)&&s.length===8&&s.slice(0,5).every(Number.isFinite)&&s.slice(5,7).every(c=>typeof c==='string'&&/^#[\da-f]{6}$/i.test(c))&&Number.isFinite(s[7]))&&(()=>{try{prepareAlbumCurve(x.curve);return true;}catch{return false;}})();
 
 export const albumRainFloor=(amount:number,wetness:number,protectedSection=false,rising=false)=>protectedSection||rising?amount:Math.max(amount,.3*wetness);

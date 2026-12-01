@@ -612,7 +612,7 @@ async function start(options: StageOptions): Promise<StageController | null> {
       context.instrumentLayers=null;
       context.tempo = tempoProfile(context.bridge.getItemMeta()?.bpm);
       context.u.uRipple.value.w = context.params.rippleSeconds * context.tempo.rippleScale;
-      context.applySeed(s.itemId);
+      if(!context.story?.albumArc||context.bridge.getItemMeta()?.experience!=='audiovisual')context.applySeed(s.itemId);
       context.macroFor = null;
       context.markerHit=null; context.snapStoryPose=true; context.peakFired=false;context.peakEventAt=-1;
       context.lastPos = s.positionSec;

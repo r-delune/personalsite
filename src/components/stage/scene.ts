@@ -158,7 +158,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uTheme:{value:new Vector4()},uColourMoment:{value:0},
     uSynth:{value:new Vector4()},uSynthParams:{value:new Vector4(2,.5,.04,0)},
     uModulation:{value:new Vector4()},uMusicDetail:{value:new Vector4()},uMusicScene:{value:new Vector4()},
-    uPrivateStage:{value:0},uParticleState:{value:new Vector4()},uBackdrop:{value:new Vector4()},uAtmosphere:{value:new Vector4()},
+    uBodyFormation:{value:1},uPrivateStage:{value:0},uParticleState:{value:new Vector4()},uBackdrop:{value:new Vector4()},uAtmosphere:{value:new Vector4()},
     uParticleDirection: {value:1},
     uParticleRain: { value: new Vector4(0,0,0,-1) },
     uRainClock: { value: 0 },
@@ -328,7 +328,7 @@ export function buildScene(
   const bodyMaterial = new ShaderMaterial({
     uniforms,
     vertexShader: QUAD_VERTEX,
-    fragmentShader: opts.weather ? BODY_FRAGMENT.replace("void main(){", weatherGLSL+"\nvoid main(){").replace("  gl_FragColor = vec4(col, opacity);", WEATHER_BODY+"\n  gl_FragColor = vec4(col, opacity);") : BODY_FRAGMENT,
+    fragmentShader: opts.weather ? BODY_FRAGMENT.replace("void main(){", weatherGLSL+"\nvoid main(){").replace("  col*=uBodyFormation;", WEATHER_BODY+"\n  col*=uBodyFormation;") : BODY_FRAGMENT,
     transparent: true,
     depthTest: false,
     depthWrite: false,
