@@ -1,3 +1,4 @@
+import {RIM_COLOUR_GLSL} from '../rim-colour.ts';
 import {REVEAL_GLSL} from '../reveal-glsl.ts';
 // The opaque planet and its atmosphere share this fragment shader.
 import {COMMON,SURFACE_GLSL,DEVICE_GLSL} from './common.ts';
@@ -7,6 +8,7 @@ ${COMMON}
 ${SURFACE_GLSL}
 ${DEVICE_GLSL}
 ${REVEAL_GLSL}
+${RIM_COLOUR_GLSL}
 uniform float uBodyFormation,uFarPlanet;
 uniform vec3 uFarMain;
 uniform float uColourFront,uParticleMode,uMobile;
@@ -188,7 +190,10 @@ void main(){
   vec3 near = mix(uMoon * .9, mix(uAccent,temperature,temperatureMix), frontShade);
   vec3 far = mix(uMoon * .55, mix(uAccent2,temperature,temperatureMix), frontShade);
   vec3 atmo = mix(near, far, depth) * glow * mix(1., .58, excl);
-  near=mix(uRimColour,uRimColour2,.25);far=uRimColour2;atmo=mix(near,far,depth*.65)*glow*(.65+.35*(1.-litSide))*mix(1.,.58,excl);
+  vec3 sectionAtmo=atmo;
+  near=mix(uRimColour,uRimColour2,.25);far=uRimColour2;
+  vec3 rimAtmo=mix(near,far,depth*.65)*glow*(.65+.35*(1.-litSide))*mix(1.,.58,excl);
+  atmo=blendRimColour(rimAtmo,sectionAtmo);
   if(uEclipse.x>.001){
     // Backlit atmosphere: a thin bright ring all the way round, strongest toward the hidden
     // sun, with a soft outer halo. The bead flares where the sun last touched the limb.

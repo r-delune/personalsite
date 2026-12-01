@@ -10,7 +10,7 @@ Implemented and checked. Commit: `40f2715`. [Detailed report](CODEX-SNOW-AND-REV
 
 ## B. Repo tidy-up
 
-Implemented. Commit: this documentation checkpoint (hash recorded at the next checkpoint).
+Implemented. Commit: `2242e83`.
 
 `AGENTS.md` has 35 lines and the exact hard rules from plan 59. `CLAUDE.md` is a relative symlink to it. Six finished plan/report files are archived under `docs/history/`. All 155 historical rows for D-001 through D-150 are preserved, including repeated rows. The active index points into the archive. Seven verified zero-byte temporary files were removed. `.rgignore` excludes the requested historical/private/generated trees. Architecture and active archived-plan links are updated. No source folders or Git history were reorganized.
 
@@ -18,7 +18,9 @@ Validation: the four portable gates pass with 450 tests. Protected files remain 
 
 ## C. Rim colour
 
-Not started.
+The overwrite was confirmed in `BODY_FRAGMENT`. The new rim blends the section/world contribution with the existing rim contribution, then normalizes to the previous rim's linear luminance. No effect or brightness envelope is removed. Numerical tests cover different world colours, black and neutral inputs.
+
+The four gates pass with 451 tests. Before references from the real Vũ renderer are saved under `artifacts/plan59/rim/` for Kohnut Charm and Cloud Again. They are references from the earlier reveal check, not a controlled paired capture. After screenshots and browser colour review remain unchecked because browser control is unavailable. Commit: this rim checkpoint (hash recorded at the next checkpoint).
 
 ## D. Technique catalogue
 
