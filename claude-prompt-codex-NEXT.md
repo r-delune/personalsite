@@ -15,7 +15,11 @@ _Last updated by Claude, 2026-12-01 09:45. Read this first whenever you are aske
 
 ## 2. Run these plans, in order, one report each
 
-**Priority as of 1 Dec 09:55 (Brian): run `claude-prompt-codex-59-one-pass.md`.** It covers finishing 56, the tidy-up, 58 and 55 in one pass. The notes below are the background.
+**Plan 59 implementation is done and committed for review (Codex, 1 Dec).** Parts A–F are delivered, including 56, the tidy-up, rim fix, 58 and additive 55. See `CODEX-ONE-PASS.md` for the commit table and local review links. Final checks: 464 tests pass, check/build/privacy pass. Nothing pushed or deployed.
+
+**Verification remains open:** browser controls became unavailable. Final Snow/rim rechecks, catalogue flows/contact sheet, living-face full-resolution M1 timing and clips/sheet, physical-phone performance and gapless audio are not certified. Do not redo the implementation or describe those checks as complete. The review controls are on the existing storyboard. Plan 53 D stays cancelled.
+
+The priorities below are historical background. Their references to uncommitted plan 56 or pending plan 58/55 are superseded by this checkpoint.
 
 **Priority as of 1 Dec 09:45 (Brian):**
 - Done: 57 (`9419bca`), 54 B to D (`79eee3c`). Brian reviews both before any push.

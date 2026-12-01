@@ -1,6 +1,6 @@
 # Technique catalogue
 
-Plan 59 D, plan 58 A checkpoint. The registry restores explicit sky branches without making them permanent. Actual drivers are recorded below. IDs and numeric codes are append-only. Nothing is retired.
+Plan 59 D, plan 58 implementation complete. Browser certification pending. The registry restores explicit sky branches without making them permanent. Actual drivers are recorded below. IDs and numeric codes are append-only. Nothing is retired.
 
 Historical comparison: cf861a8 removed the permanent nebula and shafts and disabled horizon/deep branches. The new catalogue restores these as explicit selections. History feedback was removed in 85f450f after it had already been globally disabled. Its new optional sky-only render targets allocate only when selected, reset on native seeks and exclude the main globe and title. Surface feedback remains a separate procedural technique.
 
@@ -39,12 +39,12 @@ Starting policy keeps rings, history, burst and contours off but previewable. Ex
 | 45 | texture-film | Particle textures | available | false | points-main.ts / uAtmosphere.x 5 |
 | 46 | texture-warp | Particle textures | available | false | points-main.ts / uAtmosphere.x 6 |
 | 50 | dust-depths | Legacy dust | on | false | points-main.ts / uCullDustDensity |
-| 60 | world-drift | GPU worlds | available | false | particle-runtime.ts / worldSection drift |
-| 61 | world-rain | GPU worlds | available | false | particle-runtime.ts / worldSection rain |
-| 62 | world-storm | GPU worlds | available | false | particle-runtime.ts / worldSection storm |
-| 63 | world-ocean | GPU worlds | available | false | particle-runtime.ts / worldSection ocean |
-| 64 | world-ember | GPU worlds | available | false | particle-runtime.ts / worldSection ember |
-| 65 | world-snow | GPU worlds | available | false | particle-runtime.ts / worldSection snow |
+| 60 | world-drift | GPU worlds | on | true | particle-runtime.ts / worldSection drift |
+| 61 | world-rain | GPU worlds | on | true | particle-runtime.ts / worldSection rain |
+| 62 | world-storm | GPU worlds | on | true | particle-runtime.ts / worldSection storm |
+| 63 | world-ocean | GPU worlds | on | true | particle-runtime.ts / worldSection ocean |
+| 64 | world-ember | GPU worlds | on | true | particle-runtime.ts / worldSection ember |
+| 65 | world-snow | GPU worlds | on | true | particle-runtime.ts / worldSection snow |
 | 70 | surface-nebula | Surface layers | available | false | surface-synth.ts / uSynth 0 |
 | 71 | surface-feedback | Surface layers | available | false | surface-synth.ts / uSynth 1 |
 | 72 | surface-warm-digital | Surface layers | available | false | surface-synth.ts / uSynth 2 |
@@ -97,10 +97,15 @@ Starting policy keeps rings, history, burst and contours off but previewable. Ex
 | 180 | ring-shockwave | Off for good reason | off | false | body.ts and points-main.ts / uShock |
 | 181 | ring-debris | Off for good reason | off | false | points-main.ts / uRingAlpha |
 | 182 | history-feedback | Off for good reason | off | false | history-feedback.ts / uTechniqueHistory |
+| 200 | face-soft-cloud | Faces | available | false | living-face-glsl.ts / uWorldFace 1 |
+| 201 | face-wet | Faces | available | false | living-face-glsl.ts / uWorldFace 2 |
+| 202 | face-living-bands | Faces | available | false | living-face-glsl.ts / uWorldFace 3 |
+| 203 | face-deep-glass | Faces | available | false | living-face-glsl.ts / uWorldFace 4 |
+| 204 | face-cracks | Faces | available | false | living-face-glsl.ts / uWorldFace 5 |
 
 ## Verification
 
-Catalogue UI, picker, automatic scheduling and real-renderer contact sheet are the next checkpoints. Browser control is unavailable, so no new effects or history feedback have been visually certified. Four portable gates are run for this checkpoint.
+Registry checkpoint validation preceded the controls and scheduling described below. Browser control is unavailable, so no new effects or history feedback have been visually certified. Four portable gates are run for this checkpoint.
 
 ## Storyboard controls (plan 58 C)
 
@@ -121,3 +126,9 @@ Verification: 456 portable tests pass, check has no errors or warnings, build an
 ## Additive living-face entries (plan 55)
 
 Codes 200–204 add `face-soft-cloud`, `face-wet`, `face-living-bands`, `face-deep-glass` and `face-cracks`. Their driver is `living-face-glsl.ts / uWorldFace` 1–5. All are in Faces, status available, improv false. The existing face entries and short codes are unchanged. See `CODEX-LIVING-FACE.md` for the shader, native-time tests and unverified GPU/capture requirements.
+
+## Final audit
+
+`99ac6a0` closes policy gaps: worlds use the same checkbox/status eligibility as extra techniques, disabled session choices and world locks are filtered, and disabling all worlds retains the calm stage. The six world foundations start on with improv checked, one chosen per track. This preserves plan 57 while allowing Brian to disable individual worlds. Their on status does not schedule six worlds. Weather backdrops follow Rain/Snow, while indexed authored contributions and automatic reveals respect off status. Explicit section picks and Solo can still preview off effects. Catalogue reveal saves share late-section, peak and album caps with narrative controls. Status/section saves preserve the last valid file on validation failure.
+
+The final four gates pass with 464 tests. The largest current private story is 8136 bytes. Real-browser Solo, status/section saving, contact-sheet export and restored-effect performance remain unchecked.
