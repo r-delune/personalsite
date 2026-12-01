@@ -220,6 +220,32 @@ export function localTracks({ directory }) {
             } catch (error) { res.statusCode = error.status || 500; return res.end(JSON.stringify({ error: error.message })); }
           }
           // Brian's listening notes: their own file, no storyboard revision, never a reload.
+          // Brian (1 Dec): a picture of the stage with a note. Stored beside the notes, never inside the notes file.
+          if (url.pathname === '/__local-tracks/note-shot' || url.pathname.startsWith('/__local-tracks/note-shot/')) {
+            try {
+              const { mkdir, writeFile } = await import('node:fs/promises');
+              const dir = join(process.cwd(), '.local-tracks', 'authoring', 'note-shots');
+              if (req.method === 'GET') {
+                const id = url.pathname.split('/').pop()?.replace(/\.jpg$/, '') ?? '';
+                if (!/^[a-z0-9-]{4,80}$/i.test(id)) { res.statusCode = 404; return res.end(); }
+                const file = join(dir, `${id}.jpg`);
+                try { await stat(file); } catch { res.statusCode = 404; return res.end(); }
+                res.setHeader('Content-Type', 'image/jpeg'); res.setHeader('Cache-Control', 'no-store');
+                return createReadStream(file).pipe(res);
+              }
+              const origin = req.headers.origin;
+              if (req.method !== 'POST' || !origin || new URL(origin).host !== req.headers.host || req.headers['x-studio-token'] !== studioToken || !req.headers['content-type']?.startsWith('application/json')) { res.statusCode = 403; return res.end('{}'); }
+              let body = '';
+              for await (const chunk of req) { body += chunk; if (Buffer.byteLength(body) > 3_000_000) { res.statusCode = 413; return res.end('{}'); } }
+              const { id, image } = JSON.parse(body);
+              const match = typeof image === 'string' && image.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
+              if (typeof id !== 'string' || !/^[a-z0-9-]{4,80}$/i.test(id) || !match) { res.statusCode = 400; return res.end(JSON.stringify({ error: 'Invalid picture' })); }
+              await mkdir(dir, { recursive: true });
+              await writeFile(join(dir, `${id}.jpg`), Buffer.from(match[1], 'base64'));
+              res.setHeader('Content-Type', 'application/json');
+              return res.end(JSON.stringify({ ok: true, path: `.local-tracks/authoring/note-shots/${id}.jpg` }));
+            } catch (error) { res.statusCode = 500; return res.end(JSON.stringify({ error: error.message })); }
+          }
           if (url.pathname === '/__local-tracks/notes') {
             res.setHeader('Content-Type', 'application/json');
             try {
