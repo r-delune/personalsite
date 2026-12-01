@@ -9,5 +9,9 @@ test('one live PathHandoff owns transitions without frozen frame targets',async(
  const runtime=await readFile('src/components/stage/runtime.ts','utf8')+await readFile('src/components/stage/handoff.ts','utf8'),scene=await readFile('src/components/stage/scene.ts','utf8')+await readFile('src/components/stage/shaders/post.ts','utf8');
  assert.equal((runtime.match(/new PathHandoff\(/g)||[]).length,1);
  assert.match(runtime,/function requestHandoff\(/);
- assert.doesNotMatch(runtime+scene,/uArrival(?:Mix|Texture)|captureArrival|arrivalTarget|snapshotTarget|new SoftChoice\(|tHistory|uHistoryMix/);
+ // History is a selectable sky technique, never a transition owner or a globe snapshot.
+ assert.doesNotMatch(runtime,/tHistory|uHistoryMix/);
+ assert.match(scene,/uTechniqueHistory:\{value:0\}/);
+ assert.match(scene,/smoothstep\(1\.08,1\.3,length\(d\)\)/);
+ assert.doesNotMatch(runtime+scene,/uArrival(?:Mix|Texture)|captureArrival|arrivalTarget|snapshotTarget|new SoftChoice\(/);
 });

@@ -10,7 +10,7 @@ Current status and order: see `claude-prompt-codex-NEXT.md`.
 - `particle-runtime.ts`, `particles/*` and `worlds.ts` own GPU momentum and track worlds.
 - `improv*.ts` builds explicit full-screen stories for ordinary songs.
 - `reveal-*.ts`, `physarum.ts`, `snow-story.ts` and `far-globe.ts` add late reveals and Snow choreography.
-- `techniques.ts` will be the catalogue after plan 59 D. Existing effects must stay selectable.
+- `techniques.ts` owns the catalogue and its executable drivers. Existing effects must stay selectable.
 - `src/lib/player.ts` owns native audio intent and time. The stage must not change playback rate.
 - `/lab/storyboard?album=vu` is the Vũ review surface. `/lab/storyboard?improv=1` previews ordinary songs.
 

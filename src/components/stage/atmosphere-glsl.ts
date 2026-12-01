@@ -1,7 +1,7 @@
 /** Full-frame rain and soft atmospheric techniques share the existing compositor.
  * Two fixed depth layers; every drop is behind the disc, including mobile. */
 export const ATMOSPHERE_GLSL=/*glsl*/`
-uniform vec4 uTheme;
+uniform vec4 uTheme,uCatalogueSky;
 uniform vec4 uModulation,uMusicDetail,uMusicScene;
 uniform vec4 uParticleState,uBackdrop,uAtmosphere;
 uniform float uPrivateStage,uRainDropSize,uCloudGain;
@@ -47,6 +47,20 @@ vec3 atmospheric(vec2 uv,vec2 centre,float radius,float aspect,vec3 accent,vec3 
   float hole=uAtmosphere.z;if(hole>.001){float angle=atan(d.y,d.x);float spiral=.5+.5*sin(angle*3.+r*17.-clock*.2+cloud*4.);c+=mix(accent,light,.25)*hole*(spiral*.022*exp(-r*2.)+.035*exp(-r*r*80.)*(.8+.2*energy));}
  }
  if(uTheme.x>2.5&&uTheme.y>.001&&amount<.01){vec2 q=p*vec2(35.,4.);q.y+=time*.18;vec2 id=floor(q);float glow=exp(-length(fract(q)-.5)*14.);c+=vec3(.5,.3,.08)*glow*step(.9,fieldHash(id))*uTheme.y*.3;}
+ float selected=uCatalogueSky.x,gain=uCatalogueSky.y;
+ if(gain>.001){
+  float cloud=fieldNoise(p*2.+vec2(clock*.016,0.));cloud=fieldNoise(p*3.+cloud*2.+vec2(0.,clock*.012));
+  float nebula=fieldNoise(p*1.5+vec2(cloud*1.5,clock*.01));vec3 extra=vec3(0.);
+  if(selected<1.5)extra=mix(accent,light,nebula)*pow(nebula,3.)*.035;
+  else if(selected<2.5)extra=mix(accent,light,cloud)*pow(cloud,2.)*.055;
+  else if(selected<3.5)extra=accent*pow(cloud,3.)*.09;
+  else if(selected<4.5){float curtain=exp(-pow((p.y-.35-.25*sin(p.x*2.+cloud+clock*.05))/.17,2.));extra=mix(vec3(.13,.42,.25),vec3(.3,.12,.45),cloud)*curtain*.12;}
+  else if(selected<5.5){float angle=atan(p.y,p.x);float shaft=pow(fieldNoise(vec2(angle*3.,clock*.02)),8.);extra=mix(accent,light,.4)*shaft*exp(-length(p)*.7)*.035;}
+  else if(selected<6.5)extra=accent*pow(max(0.,sin(p.x*.5+clock*.025)),12.)*.012;
+  else extra=accent*pow(cloud,5.)*.08;
+  c+=extra*behind*gain;
+ }
+ if(uCatalogueSky.z>.001){vec2 b=p*8.;vec2 id=floor(b);float glow=exp(-length(fract(b)-.5)*10.);c+=light*glow*step(.92,fieldHash(id))*behind*.08*uCatalogueSky.z;}
  return c;
 }
 `;

@@ -1,3 +1,4 @@
+import {createHistoryFeedback} from './history-feedback.ts';
 import {createFarGlobe} from './far-globe.ts';
 import {POINTS_VERTEX,POINTS_FRAGMENT} from './shaders/points.ts';
 import {BODY_FRAGMENT} from './shaders/body.ts';
@@ -159,7 +160,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uTheme:{value:new Vector4()},uColourMoment:{value:0},
     uSynth:{value:new Vector4()},uSynthParams:{value:new Vector4(2,.5,.04,0)},
     uModulation:{value:new Vector4()},uMusicDetail:{value:new Vector4()},uMusicScene:{value:new Vector4()},
-    uFarMain:{value:new Vector3()},uFarPlanet:{value:0},uSnowWorld:{value:0},uReveal:{value:new Vector4()},uRevealTrail:{value:null as Texture|null},uRevealLow:{value:new Color()},uRevealMain:{value:new Color()},uRevealHigh:{value:new Color()},uBodyFormation:{value:1},uPrivateStage:{value:0},uParticleState:{value:new Vector4()},uBackdrop:{value:new Vector4()},uAtmosphere:{value:new Vector4()},
+    uCatalogueSky:{value:new Vector4()},uTechniqueHistory:{value:0},uFarMain:{value:new Vector3()},uFarPlanet:{value:0},uSnowWorld:{value:0},uReveal:{value:new Vector4()},uRevealTrail:{value:null as Texture|null},uRevealLow:{value:new Color()},uRevealMain:{value:new Color()},uRevealHigh:{value:new Color()},uBodyFormation:{value:1},uPrivateStage:{value:0},uParticleState:{value:new Vector4()},uBackdrop:{value:new Vector4()},uAtmosphere:{value:new Vector4()},
     uParticleDirection: {value:1},
     uParticleRain: { value: new Vector4(0,0,0,-1) },
     uRainClock: { value: 0 },
@@ -389,6 +390,7 @@ export function buildScene(
   const composite = new ShaderMaterial({
     uniforms: {
       ...uniforms,
+      tHistory:{value:target.texture},uHistoryMix:{value:0},
       tScene: { value: target.texture },
       tBloom: { value: bloomB?.texture || target.texture },
       uResolution: { value: new Vector2(1, 1) },
@@ -408,6 +410,7 @@ export function buildScene(
   const postMesh = new Mesh(quad, composite);
   postMesh.frustumCulled = false;
   post.add(postMesh);
+  const history=createHistoryFeedback(renderer,post,camera,composite);
 
   const qualityFade=new QualityFade(),density=new CullThreshold(),dustDensity=new CullThreshold(.72),front=new ColourFront();
   let requestedQuality=1,snapFront=false,exclusionsReady=false,lastParticleMode=0;
@@ -555,6 +558,7 @@ export function buildScene(
         bloomMaterial.uniforms.uStep.value.set(0,2/bloomA.height);
         renderer.setRenderTarget(bloomB);renderer.render(bloomScene,camera);
       }
+      history.draw(uniforms.uTechniqueHistory.value,uniforms.uAtmosphere.value.w,uniforms.uSeedPhase.value.x, target.width,target.height);
       renderer.setRenderTarget(null);renderer.render(post,camera);
       drawTitle();
       if(measuring)gl.endQuery(timer.TIME_ELAPSED_EXT);
@@ -578,7 +582,7 @@ export function buildScene(
       quad.dispose();
       pointsMaterial.dispose();titleMaterial.dispose();titleGeometry.dispose();
       farGlobe.dispose();bodyMaterial.dispose();
-      composite.dispose();
+      history.dispose();composite.dispose();
       target.dispose();waveTarget?.dispose();waveMaterial?.dispose();
       bloomA?.dispose();bloomB?.dispose();bloomMaterial.dispose();
       if(pending)gl.deleteQuery(pending);

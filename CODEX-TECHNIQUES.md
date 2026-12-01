@@ -1,0 +1,103 @@
+# Technique catalogue
+
+Plan 59 D, plan 58 A checkpoint. The registry restores explicit sky branches without making them permanent. Actual drivers are recorded below. IDs and numeric codes are append-only. Nothing is retired.
+
+Historical comparison: cf861a8 removed the permanent nebula and shafts and disabled horizon/deep branches. The new catalogue restores these as explicit selections. History feedback was removed in 85f450f after it had already been globally disabled. Its new optional sky-only render targets allocate only when selected, reset on native seeks and exclude the main globe and title. Surface feedback remains a separate procedural technique.
+
+Starting policy keeps rings, history, burst and contours off but previewable. Existing authored devices and faces remain intact. Registry world entries are available choices, not six simultaneous default worlds.
+
+## Registry
+
+| Code | ID | Family | Status | Improv | Driver |
+|---|---|---|---|---|---|
+| 1 | sky-nebula | Sky | available | false | atmosphere-glsl.ts / catalogue sky 1 |
+| 2 | sky-mist | Sky | moment | true | atmosphere-glsl.ts / catalogue sky 2 |
+| 3 | sky-glow | Sky | moment | true | atmosphere-glsl.ts / catalogue sky 3 |
+| 4 | sky-aurora | Sky | peak | true | atmosphere-glsl.ts / catalogue sky 4 |
+| 5 | sky-shafts | Sky | available | false | atmosphere-glsl.ts / catalogue sky 5 |
+| 6 | sky-glints | Sky | on | true | atmosphere-glsl.ts / catalogue glints |
+| 7 | sky-horizon | Sky | available | false | atmosphere-glsl.ts / catalogue sky 6 |
+| 8 | sky-deep | Sky | available | false | atmosphere-glsl.ts / catalogue sky 7 |
+| 9 | sky-organic | Sky | available | false | body.ts / uOrganic |
+| 10 | sky-void | Sky | available | false | atmosphere-glsl.ts / uAtmosphere.z |
+| 20 | weather-rain | Weather | on | true | atmosphere-glsl.ts / uBackdrop |
+| 21 | weather-snow | Weather | on | true | atmosphere-glsl.ts / uBackdrop |
+| 22 | weather-downpour | Weather | available | false | atmosphere-glsl.ts / uBackdrop |
+| 30 | particle-halo | Particle states | available | false | points-main.ts / uParticleState 0 |
+| 31 | particle-rain | Particle states | available | false | points-main.ts / uParticleState 1 |
+| 32 | particle-still | Particle states | available | false | points-main.ts / uParticleState 2 |
+| 33 | particle-smoke | Particle states | available | false | points-main.ts / uParticleState 3 |
+| 34 | particle-void | Particle states | available | false | points-main.ts / uParticleState 4 |
+| 35 | particle-swarm | Particle states | available | false | points-main.ts / uParticleState 5 |
+| 36 | particle-burst | Particle states | off | false | points-main.ts / uParticleState 6 |
+| 37 | particle-embers | Particle states | available | false | points-main.ts / uParticleState 7 |
+| 40 | texture-shafts | Particle textures | available | false | points-main.ts / uAtmosphere.x 0 |
+| 41 | texture-fog | Particle textures | available | false | points-main.ts / uAtmosphere.x 1 |
+| 42 | texture-aurora | Particle textures | available | false | points-main.ts / uAtmosphere.x 2 |
+| 43 | texture-ink | Particle textures | available | false | points-main.ts / uAtmosphere.x 3 |
+| 44 | texture-bokeh | Particle textures | available | false | points-main.ts / uAtmosphere.x 4 |
+| 45 | texture-film | Particle textures | available | false | points-main.ts / uAtmosphere.x 5 |
+| 46 | texture-warp | Particle textures | available | false | points-main.ts / uAtmosphere.x 6 |
+| 50 | dust-depths | Legacy dust | on | false | points-main.ts / uCullDustDensity |
+| 60 | world-drift | GPU worlds | available | false | particle-runtime.ts / worldSection drift |
+| 61 | world-rain | GPU worlds | available | false | particle-runtime.ts / worldSection rain |
+| 62 | world-storm | GPU worlds | available | false | particle-runtime.ts / worldSection storm |
+| 63 | world-ocean | GPU worlds | available | false | particle-runtime.ts / worldSection ocean |
+| 64 | world-ember | GPU worlds | available | false | particle-runtime.ts / worldSection ember |
+| 65 | world-snow | GPU worlds | available | false | particle-runtime.ts / worldSection snow |
+| 70 | surface-nebula | Surface layers | available | false | surface-synth.ts / uSynth 0 |
+| 71 | surface-feedback | Surface layers | available | false | surface-synth.ts / uSynth 1 |
+| 72 | surface-warm-digital | Surface layers | available | false | surface-synth.ts / uSynth 2 |
+| 73 | surface-ink | Surface layers | available | false | surface-synth.ts / uSynth 3 |
+| 74 | surface-heat | Surface layers | available | false | surface-synth.ts / uSynth 4 |
+| 75 | surface-cloud | Surface layers | available | false | surface-synth.ts / uSynth 5 |
+| 76 | surface-growth | Surface layers | available | false | surface-synth.ts / uSynth 6 |
+| 77 | surface-marble | Surface layers | available | false | surface-synth.ts / uSynth 7 |
+| 90 | face-terrain | Faces | available | false | faces.ts / uFace 0 |
+| 91 | face-veins | Faces | available | false | faces.ts / uFace 1 |
+| 92 | face-night-lights | Faces | available | false | faces.ts / uFace 2 |
+| 93 | face-bands | Faces | available | false | faces.ts / uFace 3 |
+| 94 | face-contours | Faces | off | false | faces.ts / uFace 4 |
+| 95 | face-cells | Faces | available | false | faces.ts / uFace 5 |
+| 96 | face-ripples | Faces | available | false | faces.ts / uFace 6 |
+| 97 | face-vortex | Faces | available | false | faces.ts / uFace 7 |
+| 98 | face-iridescence | Faces | available | false | faces.ts / uFace 8 |
+| 99 | face-x-ray | Faces | available | false | faces.ts / uFace 9 |
+| 100 | face-digital | Faces | available | false | faces.ts / uFace 10 |
+| 110 | device-rising | Devices | available | false | devices.ts / uDevice 1 |
+| 111 | device-downpour | Devices | available | false | devices.ts / uDevice 2 |
+| 112 | device-void | Devices | available | false | devices.ts / uDevice 3 |
+| 113 | device-snowfall | Devices | available | false | devices.ts / uDevice 4 |
+| 114 | device-orbit | Devices | available | false | devices.ts / uDevice 5 |
+| 115 | device-vortex | Devices | available | false | devices.ts / uDevice 6 |
+| 116 | device-backlight | Devices | available | false | devices.ts / uDevice 7 |
+| 117 | device-flip | Devices | available | false | devices.ts / uDevice 8 |
+| 118 | device-closeup | Devices | available | false | devices.ts / uDevice 9 |
+| 119 | device-tiny | Devices | available | false | devices.ts / uDevice 10 |
+| 120 | device-digital | Devices | available | false | devices.ts / uDevice 11 |
+| 121 | device-particles | Devices | available | false | devices.ts / uDevice 12 |
+| 130 | theme-ember | Theme washes | available | false | themes.ts / uTheme 1 |
+| 131 | theme-aurora | Theme washes | available | false | themes.ts / uTheme 2 |
+| 132 | theme-gold-rain | Theme washes | available | false | themes.ts / uTheme 3 |
+| 140 | light-flares | Globe and light | on | false | body.ts / uFlareA |
+| 141 | light-eclipse | Globe and light | on | false | body.ts / uEclipse |
+| 142 | light-ember | Globe and light | on | false | body.ts / uEmber |
+| 143 | light-moon | Globe and light | on | false | body.ts / uSurfaceMood |
+| 144 | light-rim | Globe and light | on | false | body.ts / blendRimColour |
+| 145 | light-colour | Globe and light | on | false | points-main.ts / uColourMoment |
+| 150 | motion-camera | Motion | moment | true | technique-runtime.ts / uCenter and uRadius |
+| 151 | motion-rare | Motion | moment | true | technique-runtime.ts / uRadius |
+| 152 | motion-outflow | Motion | available | false | weather-glsl.ts / uOutflow |
+| 160 | reveal-veins-inside | Reveals | available | false | reveal-runtime.ts / uReveal 1 |
+| 161 | reveal-veins-sky | Reveals | available | false | reveal-runtime.ts / uReveal 2 |
+| 162 | reveal-frost-inside | Reveals | available | false | reveal-runtime.ts / uReveal 3 |
+| 163 | reveal-branches-sky | Reveals | available | false | reveal-runtime.ts / uReveal 4 |
+| 164 | reveal-fractal-inside | Reveals | available | false | reveal-runtime.ts / uReveal 5 |
+| 165 | reveal-fractal-sky | Reveals | available | false | reveal-runtime.ts / uReveal 6 |
+| 180 | ring-shockwave | Off for good reason | off | false | body.ts and points-main.ts / uShock |
+| 181 | ring-debris | Off for good reason | off | false | points-main.ts / uRingAlpha |
+| 182 | history-feedback | Off for good reason | off | false | history-feedback.ts / uTechniqueHistory |
+
+## Verification
+
+Catalogue UI, picker, automatic scheduling and real-renderer contact sheet are the next checkpoints. Browser control is unavailable, so no new effects or history feedback have been visually certified. Four portable gates are run for this checkpoint.

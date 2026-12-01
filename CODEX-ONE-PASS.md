@@ -20,11 +20,11 @@ Validation: the four portable gates pass with 450 tests. Protected files remain 
 
 The overwrite was confirmed in `BODY_FRAGMENT`. The new rim blends the section/world contribution with the existing rim contribution, then normalizes to the previous rim's linear luminance. No effect or brightness envelope is removed. Numerical tests cover different world colours, black and neutral inputs.
 
-The four gates pass with 451 tests. Before references from the real Vũ renderer are saved under `artifacts/plan59/rim/` for Kohnut Charm and Cloud Again. They are references from the earlier reveal check, not a controlled paired capture. After screenshots and browser colour review remain unchecked because browser control is unavailable. Commit: this rim checkpoint (hash recorded at the next checkpoint).
+The four gates pass with 451 tests. Before references from the real Vũ renderer are saved under `artifacts/plan59/rim/` for Kohnut Charm and Cloud Again. They are references from the earlier reveal check, not a controlled paired capture. After screenshots and browser colour review remain unchecked because browser control is unavailable. Commit: `ee9b234`.
 
 ## D. Technique catalogue
 
-Not started. Plan 58 remains active.
+Registry checkpoint implemented. Plan 58 A defines stable IDs and executable drivers, restores explicit sky branches and retains opt-in sky history. The portable gates pass with 452 tests. The catalogue UI, section persistence, improv scheduling and real-renderer contact sheet remain next. See `CODEX-TECHNIQUES.md`.
 
 ## E. Add living faces
 

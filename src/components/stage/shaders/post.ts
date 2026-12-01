@@ -11,7 +11,8 @@ ${COMMON}
 ${ATMOSPHERE_GLSL}
 ${REVEAL_GLSL}
 uniform vec3 uAccent,uAccent2;
-uniform sampler2D tScene, tBloom;
+uniform sampler2D tScene, tBloom,tHistory;
+uniform float uHistoryMix;
 uniform float uBloom;
 uniform vec2 uParallax;
 uniform vec2 uResolution;
@@ -29,6 +30,11 @@ void main(){
     float outside=smoothstep(.98,1.08,length(sky));
     float ink=uReveal.x==6.?revealFractal(sky*.6,0.,0.,uMobile):revealInk(sky/3.+.5);
     c=mix(c,c*.65+revealRamp(.3+ink*.55)*ink*.035,uReveal.y*outside);
+  }
+  if(uHistoryMix>.001){
+    vec2 d=((vUv*2.-1.)*vec2(uAspect,1.)-uCenter-uParallax*.25)/max(.001,uRadius);
+    vec2 shift=vec2(sin(vUv.y*9.+uTime*.07),cos(vUv.x*8.-uTime*.04))*.0025;
+    c=mix(c,texture2D(tHistory,clamp(vUv+shift,vec2(.001),vec2(.999))).rgb,uHistoryMix*smoothstep(1.08,1.3,length(d)));
   }
   c*=uExposure;
   vec2 v = vUv - .5;
