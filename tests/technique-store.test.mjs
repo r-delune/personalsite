@@ -21,3 +21,14 @@ test('new catalogue bytes cannot trigger thinning of existing authored visuals',
  const base=privateWeatherStory(row),withPicks=privateWeatherStory({...row,techniques:[[1,[3,91]]],techniqueScore:{techniqueOn:[6],techniquePlan:[[3,90,100]]}});
  const {techniqueRows,techniqueOn,techniquePlan,...unchanged}=withPicks;assert.deepEqual(unchanged,base);assert.deepEqual(techniqueRows,[[1,[3,91]]]);assert.deepEqual(techniqueOn,[6]);assert.deepEqual(techniquePlan,[[3,90,100]]);
 });
+
+test('valid section picks round-trip separately, budget failures preserve the last save and reveals retain late-section rules',async()=>{
+ const root=await mkdtemp(join(tmpdir(),'technique-roundtrip-'));try{
+  const row={id:'a',doc:{},cards:[],majors:[],duration:100,narrative:{sections:[{reveal:'none'},{reveal:'none'}]},story:{version:1,title:'A',artist:'Test',palette:['#112244','#aabbcc'],sections:[{start:0,end:50,energy:.4,dominant:'low'},{start:50,end:100,energy:.7,dominant:'mid'}],shots:[{at:0,pose:0}]}};
+  await saveTechniques({op:'section',trackId:'a',at:50,ids:['sky-glow','face-soft-cloud']},{rows:[row]},root);
+  assert.deepEqual((await readTechniques(root)).tracks.a['50.000'],['sky-glow','face-soft-cloud']);const before=await readFile(join(root,'.local-tracks/authoring/techniques-vu.json'),'utf8');
+  await assert.rejects(saveTechniques({op:'section',trackId:'a',at:0,ids:['reveal-frost-inside']},{rows:[row]},root),/later section/);
+  await assert.rejects(saveTechniques({op:'section',trackId:'a',at:50,ids:['reveal-fractal-inside']},{rows:[row]},root),/peak/);
+  const large={...row,story:{...row.story,title:'x'.repeat(10000)}};await assert.rejects(saveTechniques({op:'section',trackId:'a',at:50,ids:['sky-mist']},{rows:[large]},root),/8 KiB/);assert.equal(await readFile(join(root,'.local-tracks/authoring/techniques-vu.json'),'utf8'),before);
+ }finally{await rm(root,{recursive:true,force:true});}
+});

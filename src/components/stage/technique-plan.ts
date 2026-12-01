@@ -4,9 +4,9 @@ export interface TechniqueScore {techniquePlan?:TechniqueMoment[];techniqueOn?:n
 const hash=(id:string)=>{let n=2166136261;for(const c of id)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
 const round=(n:number)=>Math.round(n*1000)/1000;
 /** Policy affects new automatic scheduling. Explicit authored selections and Solo bypass it. */
-export function planTechniques(id:string,duration:number,sections:readonly {start:number;end:number;act?:string;break?:boolean}[],overrides:Record<string,TechniqueChoice>={},improv=false):TechniqueScore{
+export function planTechniques(id:string,duration:number,sections:readonly {start:number;end:number;act?:string;break?:boolean}[],overrides:Record<string,TechniqueChoice>={},improv=false,world?:import('./worlds.ts').World):TechniqueScore{
  const policy={...defaultTechniquePolicy(),...overrides},eligible=TECHNIQUES.filter(t=>{const p=policy[t.id];return (!improv||p.improv)&&['on','moment','peak'].includes(p.status);});
- const techniqueOn=eligible.filter(t=>t.id==='sky-glints').map(t=>t.code);
+ const techniqueOn=eligible.filter(t=>t.id==='sky-glints'||world==='rain'&&t.id==='weather-rain'||world==='snow'&&t.id==='weather-snow').map(t=>t.code);
  const techniqueOff=TECHNIQUES.filter(t=>policy[t.id].status==='off').map(t=>t.code);
  const plan:TechniqueMoment[]=[],used=new Map<number,number>();
  const isSky=(t:typeof TECHNIQUES[number])=>t.family==='Sky'&&t.id!=='sky-glints'||t.family==='Theme washes';
@@ -24,5 +24,10 @@ export function planTechniques(id:string,duration:number,sections:readonly {star
  return {...(techniqueOn.length?{techniqueOn}:{}),...(techniqueOff.length?{techniqueOff}:{}),...(plan.length?{techniquePlan:plan}:{})};
 }
 export function techniqueMomentAmount(row:TechniqueMoment,time:number){const smooth=(n:number)=>{n=Math.max(0,Math.min(1,n));return n*n*(3-2*n);};return smooth((time-row[1])/3)*smooth((row[2]-time)/3);}
-export function validTechniqueScore(s:TechniqueScore,duration:number){return (s.techniqueOn===undefined||Array.isArray(s.techniqueOn)&&s.techniqueOn.length<=120&&s.techniqueOn.every(c=>!!techniqueByCode(c)))&&(s.techniqueOff===undefined||Array.isArray(s.techniqueOff)&&s.techniqueOff.length<=120&&s.techniqueOff.every(c=>!!techniqueByCode(c)))&&(s.techniquePlan===undefined||Array.isArray(s.techniquePlan)&&s.techniquePlan.length<=3&&s.techniquePlan.every(r=>Array.isArray(r)&&r.length===3&&!!techniqueByCode(r[0])&&Number.isFinite(r[1])&&Number.isFinite(r[2])&&r[1]>=0&&r[2]>r[1]&&r[2]<=duration));}
+export function validTechniqueScore(s:TechniqueScore,duration:number){if(!s||typeof s!=='object'||Array.isArray(s))return false;return (s.techniqueOn===undefined||Array.isArray(s.techniqueOn)&&s.techniqueOn.length<=120&&s.techniqueOn.every(c=>!!techniqueByCode(c)))&&(s.techniqueOff===undefined||Array.isArray(s.techniqueOff)&&s.techniqueOff.length<=120&&s.techniqueOff.every(c=>!!techniqueByCode(c)))&&(s.techniquePlan===undefined||Array.isArray(s.techniquePlan)&&s.techniquePlan.length<=3&&s.techniquePlan.every(r=>Array.isArray(r)&&r.length===3&&!!techniqueByCode(r[0])&&Number.isFinite(r[1])&&Number.isFinite(r[2])&&r[1]>=0&&r[2]>r[1]&&r[2]<=duration));}
 export const techniqueStatusCode=(p:TechniqueChoice)=>TECHNIQUE_STATUSES.indexOf(p.status);
+
+/** Foundation worlds are eligible one at a time, never six simultaneous drivers. */
+export function improvWorlds(overrides:Record<string,TechniqueChoice>={}){
+ const p={...defaultTechniquePolicy(),...overrides};return TECHNIQUES.filter(t=>t.family==='GPU worlds'&&p[t.id].improv&&['on','moment','peak'].includes(p[t.id].status)).map(t=>t.id.slice(6) as import('./worlds.ts').World);
+}

@@ -59,12 +59,12 @@ export function analyzeImprov(id:string,story:Storyboard,score:Analysis|null):Im
   return {ranks,metrics,reason,peak,pulse:valid?steadyKick(score?.data?.low??[],story.bpm,duration):null};
 }
 /** A reload of the current selection does not consume another session choice. */
-export function selectImprov(id:string,href:string,choice:ImprovChoice,history:readonly ImprovHistory[]):World{
-  if(validWorld(choice.world))return choice.world;
-  const last=history.at(-1);if(last?.id===id&&last.href===href)return last.world;
+export function selectImprov(id:string,href:string,choice:ImprovChoice,history:readonly ImprovHistory[],allowed:readonly World[]=WORLDS):World{
+  if(validWorld(choice.world)&&allowed.includes(choice.world))return choice.world;
+  const last=history.at(-1);if(last?.id===id&&last.href===href&&allowed.includes(last.world))return last.world;
   const previous=new Set(history.slice(-2).map(h=>h.world));
-  const ranked=[choice.albums?.[href],...choice.ranks].filter(validWorld);
-  return ranked.find(world=>!previous.has(world))??ranked[0]??'drift';
+  const ranked=[choice.albums?.[href],...choice.ranks].filter((w):w is World=>validWorld(w)&&allowed.includes(w));
+  return ranked.find(world=>!previous.has(world))??ranked[0]??allowed[0]??'drift';
 }
 export function rememberImprov(history:readonly ImprovHistory[],entry:ImprovHistory):ImprovHistory[]{
   if(history.at(-1)?.id===entry.id&&history.at(-1)?.href===entry.href)return [...history.slice(0,-1),entry].slice(-2);
@@ -84,7 +84,7 @@ export function makeImprov(base:Storyboard,world:World,choice:ImprovChoice,id=ba
     const quiet=!peak&&source.energy<Math.max(.18,choice.metrics.energy*.55),build=!peak&&!quiet&&source.energy-previous.energy>.09;
     return {start,end:points[i+1],energy:source.energy,dominant:source.dominant,act:start>=fadeAt?'outro':peak?'peak':quiet?'release':build?'rise':i?'release':'intro',...(quiet?{break:true}:{}),look:{palette:base.palette,flow:1,stream:0,glow:.12,background:0}};
   });
-  return {...planTechniques(id,duration,sections,policy,true),worldSignatureAt:Math.max(duration*2/3,Math.min(peakAt,duration-fade-4)),version:1,title:base.title,artist:base.artist,bpm:base.bpm,palette:base.palette,beatStartAtSec:base.beatStartAtSec,sections,shots:sections.map(s=>({at:s.start,pose:0})),signature:'none',worldKind:world,reveal:'none',improv:true,improvPulse:choice.pulse??undefined,particleCues:sections.map(s=>[0,0,.5,0,s.act==='peak'?1:s.break||s.act==='outro'?2:0])};
+  return {...planTechniques(id,duration,sections,policy,true,world),worldSignatureAt:Math.max(duration*2/3,Math.min(peakAt,duration-fade-4)),version:1,title:base.title,artist:base.artist,bpm:base.bpm,palette:base.palette,beatStartAtSec:base.beatStartAtSec,sections,shots:sections.map(s=>({at:s.start,pose:0})),signature:'none',worldKind:world,reveal:'none',improv:true,improvPulse:choice.pulse??undefined,particleCues:sections.map(s=>[0,0,.5,0,s.act==='peak'?1:s.break||s.act==='outro'?2:0])};
 }
 export function improvEnvelope(time:number,duration:number){return smooth(time/Math.min(15,duration*.2))*smooth((duration-time)/Math.min(8,duration*.15));}
 export function improvPulseAt(story:Storyboard,time:number){

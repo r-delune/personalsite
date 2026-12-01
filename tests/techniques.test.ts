@@ -23,3 +23,24 @@ test('improvs use only ticked enabled entries, leave the first third clear and c
  const none=Object.fromEntries(TECHNIQUES.map(t=>[t.id,{status:'off' as const,improv:true}]));assert.equal(planTechniques('silent',300,sections,none,true).techniquePlan,undefined);
  policy['sky-aurora']={status:'peak',improv:true};const quiet=planTechniques('quiet',300,[{start:0,end:300,act:'release'}],policy,true);assert(!quiet.techniquePlan?.some(r=>r[0]===4));
 });
+
+import {improvWorlds} from '../src/components/stage/technique-plan.ts';
+import {selectImprov,type ImprovChoice} from '../src/components/stage/improv.ts';
+test('world eligibility follows the same checkbox/status rule, including old session choices and world locks',()=>{
+ const p=defaultTechniquePolicy();assert.equal(improvWorlds(p).length,6);p['world-rain']={status:'off',improv:true};p['world-storm']={status:'on',improv:false};const allowed=improvWorlds(p);assert(!allowed.includes('rain'));assert(!allowed.includes('storm'));
+ const choice={world:'rain',ranks:['rain','storm','drift','ocean','ember','snow']} as ImprovChoice;
+ assert.equal(selectImprov('a','/a',choice,[{id:'a',href:'/a',world:'rain'}],allowed),'drift');
+ for(const id of Object.keys(p).filter(id=>id.startsWith('world-')))p[id]={status:'off',improv:true};assert.deepEqual(improvWorlds(p),[]);
+});
+
+test('backdrop defaults follow the track world and do not schedule weather when available or off',()=>{
+ const p=defaultTechniquePolicy(),sections=[{start:0,end:200}];
+ assert.deepEqual(planTechniques('rain',200,sections,p,true,'rain').techniqueOn,[6,20]);assert.deepEqual(planTechniques('snow',200,sections,p,true,'snow').techniqueOn,[6,21]);assert.deepEqual(planTechniques('drift',200,sections,p,true,'drift').techniqueOn,[6]);
+ p['weather-snow'].status='available';assert.deepEqual(planTechniques('snow',200,sections,p,true,'snow').techniqueOn,[6]);
+});
+
+import {validStoryboard} from '../src/components/stage/storyboard.ts';
+test('story validation rejects missing or malformed technique data without throwing',()=>{for(const value of [null,undefined,{},[],{techniquePlan:[[999,0,10]]}])assert.equal(validStoryboard(value),false);});
+
+import {revealAt} from '../src/components/stage/reveal-plan.ts';
+test('off reveal policy suppresses an automatic narrative reveal without deleting its plan',()=>{const plan=[{kind:'frost-inside' as const,start:50,end:90}];assert.equal(revealAt(plan,65).id,3);assert.equal(revealAt(plan,65,[162]).id,0);assert.equal(revealAt(plan,65).id,3);});

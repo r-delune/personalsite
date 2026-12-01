@@ -1,3 +1,4 @@
+import {improvWorlds} from './technique-plan.ts';
 import {analyzeImprov,makeImprov,rememberImprov,selectImprov,validImprovChoice,type ImprovChoice,type ImprovHistory} from './improv.ts';
 import {validWorld} from './worlds.ts';
 import type {Storyboard} from './storyboard.ts';
@@ -10,10 +11,11 @@ export async function improvFor(id:string,href:string,base:Storyboard,refresh=fa
   const choice=validImprovChoice(records[id])?records[id]:analyzeImprov(id,base,null);
   let history:ImprovHistory[]=[];
   try{const saved=JSON.parse(sessionStorage.getItem('improv-history-v1')??'[]');if(Array.isArray(saved))history=saved.filter(h=>typeof h?.id==='string'&&typeof h.href==='string'&&validWorld(h.world)).slice(-2);}catch{}
-  const world=selectImprov(id,href,choice,history);
+  const allowed=improvWorlds(data.techniques);if(!allowed.length)return base;
+  const world=selectImprov(id,href,choice,history,allowed);
   try{sessionStorage.setItem('improv-history-v1',JSON.stringify(rememberImprov(history,{id,href,world})));}catch{}
   const story=makeImprov(base,world,choice,id,data.techniques);
-  const reason=choice.world?'fixed world':choice.reason+(world!==choice.ranks[0]?' · contrast with neighbouring worlds':'');
+  const reason=choice.world===world?'fixed world':choice.reason+(world!==choice.ranks[0]?' · contrast with neighbouring worlds':'');
   document.dispatchEvent(new CustomEvent('stage:improv-ready',{detail:{id,href,world,reveal:'none',metrics:choice.metrics,reason,pulse:choice.pulse,peak:choice.peak}}));
   return story;
 }
