@@ -1,3 +1,4 @@
+import {REVEAL_GLSL} from '../reveal-glsl.ts';
 // Lens/compositing, full-screen vertex and separable bloom shaders.
 import {COMMON} from './common.ts';
 import {ATMOSPHERE_GLSL} from '../atmosphere-glsl.ts';
@@ -8,11 +9,13 @@ void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }
 export const COMPOSITE_FRAGMENT = /* glsl */ `
 ${COMMON}
 ${ATMOSPHERE_GLSL}
+${REVEAL_GLSL}
 uniform vec3 uAccent,uAccent2;
 uniform sampler2D tScene, tBloom;
 uniform float uBloom;
 uniform vec2 uParallax;
 uniform vec2 uResolution;
+uniform float uMobile;
 uniform float uTime, uGrain, uVignette, uExposure, uStoryFade;
 varying vec2 vUv;
 float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
@@ -21,6 +24,12 @@ void main(){
   vec3 c = texture2D(tScene, lensUV(vUv,uCenter,uRadius,uAspect,uTime)).rgb;
   if(uBloom>0.) c+=texture2D(tBloom,vUv).rgb*uBloom*.22;
   c+=atmospheric(vUv,uCenter+uParallax*.25,uRadius,uAspect,uAccent,uAccent2,uTime);
+  if(uReveal.y>.001&&(uReveal.x==2.||uReveal.x==4.||uReveal.x==6.)){
+    vec2 sky=(vec2((vUv.x*2.-1.)*uAspect,vUv.y*2.-1.)-uCenter-uParallax*.25)/max(.01,uRadius);
+    float outside=smoothstep(.98,1.08,length(sky));
+    float ink=uReveal.x==6.?revealFractal(sky*.6,0.,0.,uMobile):revealInk(sky/3.+.5);
+    c=mix(c,c*.65+revealRamp(.3+ink*.55)*ink*.035,uReveal.y*outside);
+  }
   c*=uExposure;
   vec2 v = vUv - .5;
   v.x *= uResolution.x / uResolution.y;

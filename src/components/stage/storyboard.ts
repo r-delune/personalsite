@@ -18,7 +18,7 @@ export type Character = 'still'|'flowing'|'driving'|'bright'|'deep';
 export type Act = 'intro'|'rise'|'peak'|'release'|'outro';
 export type SurfaceWorld = [number,number,number,number,number];
 export const validSurface = (x:unknown):x is SurfaceWorld => Array.isArray(x)&&x.length===5&&x.every(Number.isFinite)&&Number.isInteger(x[0])&&x[0]>=0&&x[0]<=3&&x[1]>=0&&x[1]<=1&&x.slice(2).every(v=>v>=0)&&x[2]<=10&&x[4]<=10;
-export interface StorySection extends ParticleLight { signature?:boolean; rain?:'auto'|'off'|ParticleRain; paletteEmphasis?:{key?:number;air?:number}; rung?:number; break?:boolean; look?:SectionLook; surface?:SurfaceWorld; start:number; end:number; energy:number; dominant:string; character?:Character; texture?:number[]; act?:Act; pulse?:boolean }
+export interface StorySection extends ParticleLight {reveal?:Reveal;snowStill?:boolean; signature?:boolean; rain?:'auto'|'off'|ParticleRain; paletteEmphasis?:{key?:number;air?:number}; rung?:number; break?:boolean; look?:SectionLook; surface?:SurfaceWorld; start:number; end:number; energy:number; dominant:string; character?:Character; texture?:number[]; act?:Act; pulse?:boolean }
 export interface Marker {
   confidence?: number;
   time: number; at: number;
@@ -31,6 +31,7 @@ export interface Marker {
   lead?: number;
 }
 export interface Storyboard {
+  snowOnset?:[number,number];farGlobe?:boolean;
   improv?:boolean;
   improvPulse?:import('./improv.ts').ImprovPulse;
   particleTuning?:(ParticleTuning|null)[];
@@ -93,6 +94,8 @@ export function validStoryboard(value: unknown): value is Storyboard {
   if(s?.evolution!==undefined&&(!Number.isInteger(s.evolution.start)||s.evolution.start<0||!Array.isArray(s.evolution.end)||s.evolution.end.length!==2||s.evolution.end.some(c=>!/^#[a-f0-9]{6}$/i.test(c))||s.evolution.m!==undefined&&(!Array.isArray(s.evolution.m)||s.evolution.m.length!==2||s.evolution.m.some(n=>!Number.isInteger(n)||n<0||n>3))))return false;
   if(s?.deviceColours!==undefined&&(!Array.isArray(s.deviceColours)||s.deviceColours.length!==2||s.deviceColours.some(c=>!/^#[a-f0-9]{6}$/i.test(c))))return false;
   if(s?.world!==undefined&&(!Array.isArray(s.world)||s.world.length!==2||s.world.some(c=>!/^#[a-f0-9]{6}$/i.test(String(c)))))return false;
+  if(s?.snowOnset!==undefined&&(!Array.isArray(s.snowOnset)||s.snowOnset.length!==2||!s.snowOnset.every(Number.isFinite)||s.snowOnset[0]<0||s.snowOnset[1]<12))return false;
+  if(s?.farGlobe!==undefined&&typeof s.farGlobe!=='boolean')return false;
   if(s?.intensity!==undefined&&(!Number.isFinite(s.intensity)||s.intensity<0||s.intensity>1))return false;
   if(s?.moments!==undefined&&(!Array.isArray(s.moments)||s.moments.length>64||s.moments.some((m:any)=>!Array.isArray(m)||m.length!==3||!m.every(Number.isFinite)||m[0]<0||m[1]<0||m[1]>1||![0,1,2,3].includes(m[2]))))return false;
   if(s?.colourMoments!==undefined&&(!Array.isArray(s.colourMoments)||s.colourMoments.length!==s.sections?.length||s.colourMoments.some(n=>![0,1,2].includes(n))))return false;
@@ -111,7 +114,7 @@ export function validStoryboard(value: unknown): value is Storyboard {
   return s?.version===1 && (s.inscription===undefined||(typeof s.inscription==='string'&&s.inscription.length<=24)) && (s.mood===undefined||isMixMood(s.mood)) && typeof s.title==='string' && typeof s.artist==='string'
     && Array.isArray(s.palette) && s.palette.length===2 && s.palette.every(c=>/^#[a-f0-9]{6}$/i.test(c))
     && (s.paletteShares===undefined||(Array.isArray(s.paletteShares)&&s.paletteShares.length===2&&s.paletteShares.every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&Math.abs(s.paletteShares[0]+s.paletteShares[1]-1)<.02))
-    && Array.isArray(s.sections) && s.sections.length>0 && s.sections.every(x=>(x.surface===undefined||validSurface(x.surface))&&Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.end>x.start&&x.energy>=0&&x.energy<=1&&(x.character===undefined||['still','flowing','driving','bright','deep'].includes(x.character))&&(x.texture===undefined||(Array.isArray(x.texture)&&x.texture.length===5&&x.texture.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))&&(x.act===undefined||['intro','rise','peak','release','outro'].includes(x.act))&&(x.pulse===undefined||typeof x.pulse==='boolean'))
+    && Array.isArray(s.sections) && s.sections.length>0 && s.sections.every(x=>(x.surface===undefined||validSurface(x.surface))&&Number.isFinite(x.start)&&Number.isFinite(x.end)&&x.end>x.start&&x.energy>=0&&x.energy<=1&&(x.character===undefined||['still','flowing','driving','bright','deep'].includes(x.character))&&(x.texture===undefined||(Array.isArray(x.texture)&&x.texture.length===5&&x.texture.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))&&(x.act===undefined||['intro','rise','peak','release','outro'].includes(x.act))&&(x.pulse===undefined||typeof x.pulse==='boolean')&&(x.reveal===undefined||validReveal(x.reveal))&&(x.snowStill===undefined||typeof x.snowStill==='boolean'))
     && (s.markers === undefined || (Array.isArray(s.markers) && s.markers.every(m=>Number.isFinite(m.time)&&Number.isFinite(m.at)&&['manual','feed','score','chapter','suggested','auto','edited'].includes(m.source)&&['arrival','drop','shift','turn','peak'].includes(m.kind)&&m.strength>=0&&m.strength<=1&&(m.confidence===undefined||(Number.isFinite(m.confidence)&&m.confidence>=0&&m.confidence<=1))&&typeof m.minor==='boolean'&&['low','mid','high'].includes(m.band)&&['low','mid','high'].includes(m.from)&&(m.lead===undefined||(Number.isFinite(m.lead)&&m.lead>0&&m.lead<=40))&&(m.moment===undefined||['entry','build','breakdown'].includes(m.moment)))))
     && (s.journey===undefined || (typeof s.journey==='string' && s.journeyHz===1 && Number.isFinite(s.peakAt) && Number.isFinite(s.resolveAt)))
     && (s.chapterStarts===undefined || (Array.isArray(s.chapterStarts)&&s.chapterStarts.every((n,i,a)=>Number.isFinite(n)&&n>=0&&(i===0||n>a[i-1]))))

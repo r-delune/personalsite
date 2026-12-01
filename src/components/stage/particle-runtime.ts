@@ -1,5 +1,6 @@
 import {Color} from 'three';
 import {albumOpening,albumEnding,albumIntensity} from './album-narrative.ts';
+import {snowFrame,sectionPulse} from './snow-story.ts';
 import {createParticleCore,type ParticleCore,type Frame,type Ramp} from './particles/index.ts';
 import {PARTICLE_STATES} from './particle-states.ts';
 import {createModulationBus,modulationAt} from './modulation.ts';
@@ -34,7 +35,8 @@ export function createParticleRuntime(input:RuntimeContext){
     modulationAt(input.modulationPlan,time,story?.particleCues?.[index]?.[4]??0,section?(time-section.start)/(section.end-section.start):0,music,false);
     // Historical music is sampled at every reconstruction step. The short reconstruction
     // window uses the reconstructed target disc; it does not replay spring/gesture history.
-    return {time,assembly:frame.assembly,planet:frame.planet,exclusions:frame.exclusions,audiovisual:true,music:{kick:music.kick,bass:music.bass,pads:music.pads,hats:music.hats}};
+    const snow=story?.worldKind==='snow'?{...snowFrame(story,time,core?.outputs().capacity??65536),pulse:sectionPulse(story,time),onset:story.snowOnset??[4,27] as const}:undefined;
+    return {time,snow,assembly:frame.assembly,planet:frame.planet,exclusions:frame.exclusions,audiovisual:true,music:{kick:snow?snow.pulse*.35:music.kick,bass:music.bass,pads:music.pads,hats:music.hats}};
   }
   function ramp(a:string,b:string):Ramp{
     const low=new Color(a).multiplyScalar(.16),main=new Color(a).multiplyScalar(.65),high=new Color(b);
@@ -57,6 +59,7 @@ export function createParticleRuntime(input:RuntimeContext){
     const u=input.renderU,parallax=u.uParallax.value;
     frame={time:snap.positionSec,assembly:Number(input.host.dataset.albumAssembly??-1),planet:{x:u.uCenter.value.x+parallax.x*.25,y:u.uCenter.value.y+parallax.y*.25,radius:u.uRadius.value},exclusions:u.uExcl.value.slice(0,u.uExclCount.value).map(r=>[r.x,r.y,r.z,r.w] as const),audiovisual:true};
     frame=sample(snap.positionSec);
+    if(frame.snow){input.host.dataset.snowCount=String(frame.snow.count);input.host.dataset.snowStill=frame.snow.still.toFixed(3);}
     const nextSize=`${input.width}|${input.height}|${input.dpr}`;
     if(size!==nextSize){core.setSize(input.width,input.height,input.dpr);size=nextSize;}
     input.built.setParticleLayer({prepare,draw:pass=>{try{core?.draw(pass);}catch(error){fallback(error);}}});

@@ -172,6 +172,17 @@ export function localTracks({ directory }) {
             } catch { res.statusCode = 503; return res.end('Studio history unavailable.'); }
           }
           // Plan 53: each track's world and reveal, in their own file.
+          if(url.pathname==='/__local-tracks/narrative'){
+            res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');
+            try{const {readNarrative,saveNarrative}=await import('./narrative-store.mjs');
+              if(req.method==='GET')return res.end(JSON.stringify({tracks:await readNarrative()}));
+              if(req.method!=='POST'){res.statusCode=405;return res.end('{}');}
+              if(!req.headers.origin||new URL(req.headers.origin).host!==req.headers.host||req.headers['x-studio-token']!==studioToken||!req.headers['content-type']?.startsWith('application/json')){res.statusCode=403;return res.end('{}');}
+              let body='';for await(const chunk of req){body+=chunk;if(Buffer.byteLength(body)>4096){res.statusCode=413;return res.end('{}');}}
+              const input=JSON.parse(body),{loadAlbumBoard}=await import('./album-storyboard.mjs'),board=await loadAlbumBoard(process.cwd(),'vu'),result=await saveNarrative(input,board),{narrativeFor}=await import('./narrative-vu.mjs');
+              return res.end(JSON.stringify({...result,effective:narrativeFor(board.rows.find(r=>r.id===input.trackId),result.tracks[input.trackId])}));
+            }catch(error){res.statusCode=error.status||500;return res.end(JSON.stringify({error:error.message}));}
+          }
           if(url.pathname==='/__local-tracks/improv'){
             res.setHeader('Content-Type','application/json');res.setHeader('Cache-Control','no-store');
             try{

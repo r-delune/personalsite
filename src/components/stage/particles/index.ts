@@ -294,6 +294,7 @@ export function createParticleCore(
     uDt: { value: 0 },
     uTime: { value: 0 },
     uAssembly:{value:-1},
+    uSnow:{value:new Vector4()},uSnowOnset:{value:new Vector2(4,27)},uCapacity:{value:side*side},
     uInit: { value: 0 },
     uAspect: { value: 1 },
     uFlow: { value: 0 },
@@ -432,6 +433,9 @@ export function createParticleCore(
       m = musicInputs(frame);
     u.uTime.value = frame.time;
     u.uAssembly.value=frame.assembly??-1;
+    u.uSnow.value.set(frame.snow?.count??0,frame.snow?.still??0,frame.snow?.pulse??0,frame.snow?1:0);
+    if(frame.snow)u.uSnowOnset.value.fromArray(frame.snow.onset);
+    u.uCapacity.value=side*side;
     u.uPlanet.value.set(frame.planet.x, frame.planet.y, frame.planet.radius);
     u.uMusic.value.set(m.kick, m.bass, m.pads, m.hats);
     u.uFlow.value = f.flow * t.flowSpeed;

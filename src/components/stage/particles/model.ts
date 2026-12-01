@@ -39,6 +39,7 @@ export interface Music {
 export interface Frame {
   /** Dust assembly progress, -1 disables it. Same projected globe, no second body. */
   assembly?:number;
+  snow?:{count:number;still:number;pulse:number;onset:readonly [number,number]};
   /** Existing stage exclusion rectangles in canvas CSS pixels. */
   exclusions?:readonly (readonly [number,number,number,number])[];
   /** Native media currentTime in seconds, never performance.now(). */

@@ -604,6 +604,7 @@ export async function loadAlbumBoard(root = process.cwd(), slug = "vu", options 
   {const {defaultWorld,validWorld,validReveal}=await import('../src/components/stage/worlds.ts');let chosen={};
    try{chosen=(await readJSON(join(cache,'authoring',`worlds-${slug}.json`))).tracks??{};}catch(error){if(error.code!=='ENOENT')throw error;}
    for(const row of ordered){const d=defaultWorld(row.title),c=chosen[row.id]??{};row.worldKind={world:validWorld(c.world)?c.world:d.world,reveal:validReveal(c.reveal)?c.reveal:d.reveal,chosen:validWorld(c.world)||validReveal(c.reveal)};}}
+  {const {readNarrative}=await import('./narrative-store.mjs'),{narrativeFor}=await import('./narrative-vu.mjs'),chosen=await readNarrative(root);for(const row of ordered)row.narrative=narrativeFor(row,chosen[row.id]);}
   return {
     album:{...album,runningOrder:ordered.map(r=>r.id)},
     library,

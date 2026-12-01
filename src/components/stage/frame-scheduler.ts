@@ -25,6 +25,7 @@ export function createFrameScheduler(input:RuntimeContext) {
         return;
       }
     }
+    if(!input.reduced())input.step(performance.now(),0);
     input.draw();
     input.options.onFrame?.(input.stats);
   }

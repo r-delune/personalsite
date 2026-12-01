@@ -40,7 +40,7 @@ const lanes=ALBUM_FIELDS.map(field=>({field,path:Array.from({length:101},(_,i)=>
         <button id="score-preview" title="Preview the legacy album score without saving; applying replaces generated draft looks only.">Album score dry run</button>
         <button id="contact-sheet" data-progression-sheet title="Render this track's section midpoint frames; replaces its generated contact sheet only.">Contact sheet</button>
         <button id="watch-album" title="Play the current album order with handovers; changes no authoring data.">Watch the album</button>
-        <button id="watch-handovers" title="Play short windows around all joins; changes no authoring data.">Watch the handovers</button>
+        <button id="measure-reveal">Measure reveal cost</button><output id="reveal-cost"></output><button id="watch-handovers" title="Play short windows around all joins; changes no authoring data.">Watch the handovers</button>
         <button id="stop-album" title="Stop the album preview; changes no saved data.">Stop album</button>
       </div><a id="fine-tune" href="/lab/weather">Fine tune this track in Weather ↗</a></section>
       <section class="album-lanes"><h2>Album weather</h2><div class="album-track-labels">{tracks.map(t=><span style={`flex:${t.duration}`}>{t.settings.progression} · {t.title}<small>{t.settings.shape??input.progressions[t.settings.progression].shape}</small></span>)}</div>{lanes.map(l=><div class="album-lane"><span>{l.field}</span><svg viewBox="0 0 1000 40" preserveAspectRatio="none" role="img" aria-label={`Album ${l.field}`}><path d={l.path}/>{tracks.slice(1).map(t=><line x1={(t.album?.range[0]??0)*1000} x2={(t.album?.range[0]??0)*1000} y1="0" y2="40"/>)}</svg></div>)}</section>
@@ -59,7 +59,7 @@ const lanes=ALBUM_FIELDS.map(field=>({field,path:Array.from({length:101},(_,i)=>
 
     <button id="review-play" class="primary" title="Play or pause the selected recording; no authoring changes.">Play</button>
     <label class="tick-control"><input id="review-ticks" type="checkbox"/> Tick at locators</label>
-    <output id="review-clock">0:00 / 0:00</output>
+    <input id="review-seek" type="range" min="0" max="100" step=".1" value="0" aria-label="Review playback position" /><output id="review-clock">0:00 / 0:00</output>
   </div>
       <div id="section-strip" class="section-strip" aria-label="Locator sections"><div id="review-blocks"></div><div id="review-minors" aria-hidden="true"></div><b id="review-playhead" aria-hidden="true"></b></div>
       <p class="keyboard-hint">Space play/pause · ← → sections · ↑ ↓ tracks · N note</p>
@@ -68,6 +68,11 @@ const lanes=ALBUM_FIELDS.map(field=>({field,path:Array.from({length:101},(_,i)=>
     </section>
     <aside class="review-card" aria-label="Selected section">
       <div class="track-world"><label>World<select id="track-world"></select></label><label>Late reveal<select id="track-reveal"></select></label><p id="track-world-note" class="muted"></p></div>
+      <section class="narrative-controls" aria-label="Section narrative">
+        <label>Section pulse<select id="section-pulse"><option value="">Automatic</option><option value="true">On</option><option value="false">Off</option></select></label>
+        <label>Section reveal<select id="section-reveal"></select></label><p id="narrative-automatic" class="muted"></p>
+        <details id="snow-settings" hidden><summary>Snow opening</summary><label>First flake at (seconds)<input id="snow-start" type="number" min="0" step=".5" /></label><label>Seconds to full snow<input id="snow-length" type="number" min="12" step="1" /></label><label><input id="snow-far" type="checkbox" /> Distant globe</label><button id="save-snow">Save snow opening</button></details><p id="narrative-status" role="status"></p>
+      </section>
       <details id="review-orphans" hidden><summary>Needs a home · <span id="orphan-count"></span></summary><div id="orphan-list"></div></details>
       <p class="eyebrow" id="section-time"></p><h2 id="section-title">Select a section</h2><p id="section-role" class="role-copy"></p>
       <label>Look override<select id="section-override"><option value="">Automatic</option>{[1,2,3,4,5,'break','beauty','peak'].map(v=><option value={v}>{typeof v==='number'?`Stage ${v}`:v}</option>)}</select></label>

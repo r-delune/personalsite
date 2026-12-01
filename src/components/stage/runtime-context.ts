@@ -53,6 +53,7 @@ import type { HitFrame } from './section-hits.ts';
 import type { SignatureFrame } from './signatures.ts';
 import type { WeatherSettings } from './weather.ts';
 export class RuntimeContext {
+  measureRevealSim?:()=>Promise<number[]>;
   disposeParticles!:()=>void;
   previewParticleTuning!:(value:import('./particle-tuning.ts').ParticleTuning|null)=>void;
   manualNow!:number;

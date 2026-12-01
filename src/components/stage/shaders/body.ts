@@ -1,3 +1,4 @@
+import {REVEAL_GLSL} from '../reveal-glsl.ts';
 // The opaque planet and its atmosphere share this fragment shader.
 import {COMMON,SURFACE_GLSL,DEVICE_GLSL} from './common.ts';
 export const BODY_FRAGMENT = /* glsl */ `
@@ -5,7 +6,9 @@ export const BODY_FRAGMENT = /* glsl */ `
 ${COMMON}
 ${SURFACE_GLSL}
 ${DEVICE_GLSL}
-uniform float uBodyFormation;
+${REVEAL_GLSL}
+uniform float uBodyFormation,uFarPlanet;
+uniform vec3 uFarMain;
 uniform float uColourFront,uParticleMode,uMobile;
 uniform vec4 uShock;
 uniform float uLifeTime;
@@ -34,6 +37,13 @@ void main(){
   vec2 p = vec2(ndc.x * uAspect, ndc.y);
   vec2 d = (p - uCenter - uParallax * .25) / uRadius;
   float r = length(d);
+  if(uFarPlanet>.5){
+    if(r>1.03||distance(p,uFarMain.xy)<uFarMain.z)discard;
+    vec3 n=vec3(d,sqrt(max(0.,1.-r*r))),g=n;g.xz=mat2(cos(uSpin*.3),-sin(uSpin*.3),sin(uSpin*.3),cos(uSpin*.3))*g.xz;
+    float noise=terrainNoise(g*3.+vec3(uLifeTime*.008));float lit=max(0.,dot(n,normalize(vec3(-.6,.35,.7))));
+    vec3 cold=mix(vec3(.015,.025,.04),vec3(.11,.15,.2),noise)*(.06+.7*lit)+vec3(.025,.035,.055)*pow(r,12.);
+    gl_FragColor=vec4(cold*.28,1.-smoothstep(.99,1.03,r));return;
+  }
   vec2 css = vec2(vUv.x * uViewport.x, (1. - vUv.y) * uViewport.y);
   float excl = exclusion(css);
   float px = 2. / (uViewport.y * uRadius);
@@ -293,6 +303,11 @@ void main(){
       body+=uRimColour*twilight*.018*uLivingPulse.x*uLiving.z;
     }
 
+  }
+  if(r<1.&&uReveal.y>.001&&(uReveal.x==1.||uReveal.x==3.||uReveal.x==5.)){
+    vec2 uv=spun.xy*.5+.5;float ink=uReveal.x==5.?revealFractal(spun.xy,uModulation.z,uModulation.y,uMobile):revealInk(uv+sin(spun.yx*3.+uReveal.w*.01)*uModulation.y*.008);
+    vec3 pattern=revealRamp(clamp(.25+ink*.65,0.,1.))*(.012+.085*ink)*(.12+.88*lam);
+    body=mix(body,body*.4+pattern,uReveal.y);
   }
   body*=sceneVisibility(p);atmo*=sceneVisibility(p);
   body*=1.+.025*uModulation.w;

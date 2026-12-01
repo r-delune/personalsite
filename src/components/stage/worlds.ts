@@ -59,7 +59,7 @@ export const SIGNATURE_SECONDS=8;
 export function signatureTuning(world:World):Partial<Tuning>{
   const peak=worldSection(world,'peak').tuning;
   if(world==='rain')return {...peak,density:Math.min(2.5,(peak.density??1)*1.6),flowSpeed:Math.min(3,(peak.flowSpeed??1)*1.5)};
-  if(world==='snow')return {...peak,density:Math.min(2.5,(peak.density??1)*1.5),flowSpeed:Math.min(3,(peak.flowSpeed??1)*2.4),curlScale:2.2};
+  if(world==='snow')return {...peak,density:Math.min(2.5,(peak.density??1)*1.8),flowSpeed:Math.min(3,(peak.flowSpeed??1)*2.4),curlScale:3};
   if(world==='storm')return {...peak,flowSpeed:Math.min(3,(peak.flowSpeed??1)*1.6)};
   if(world==='ocean')return {...peak,density:Math.min(2.5,(peak.density??1)*1.3),size:1.25};
   if(world==='ember')return {...peak,density:Math.min(2.5,(peak.density??1)*1.5),flowSpeed:Math.min(3,(peak.flowSpeed??1)*1.6)};

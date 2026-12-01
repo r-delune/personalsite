@@ -16,13 +16,16 @@ import { sampleWeatherTimeline } from './weather-timeline.ts';
 import type { RuntimeContext } from './runtime-context.ts';
 import {createParticleRuntime} from './particle-runtime.ts';
 import {improvEnvelope,improvPulseAt} from './improv.ts';
+import {createRevealRuntime} from './reveal-runtime.ts';
+import {sectionPulse} from './snow-story.ts';
 import {createAlbumNarrative} from './album-narrative.ts';
 
 /** frame render for one persistent stage session. */
 export function createFrameRender(input:RuntimeContext) {
   const narrative=createAlbumNarrative();
   const particles=createParticleRuntime(input);
-  input.disposeParticles=particles.dispose;
+  const reveals=createRevealRuntime(input);
+  input.disposeParticles=()=>{particles.dispose();reveals.dispose();};
   input.previewParticleTuning=particles.preview;
   function commitControls(dt:number){
     const scoreFace=import.meta.env.DEV&&(input.watchWeather||input.weatherLab)?sampleFaces(input.savedFaces,input.bridge.getSnapshot().positionSec,input.reduced()):null;
@@ -121,12 +124,17 @@ export function createFrameRender(input:RuntimeContext) {
     input.applyCamera(dt);
     const narrativeActive=snap.ui==='storyboard'||snap.route==='listen';
     const album=narrative.sample(narrativeActive?input.story:null,snap.positionSec,input.reduced(),narrativeActive&&input.bridge.getItemMeta()?.experience==='audiovisual');
+    input.renderU.uSnowWorld.value=narrativeActive&&input.story?.worldKind==='snow'&&input.story.farGlobe!==false?1:0;
     input.renderU.uBodyFormation.value=album.body;
     input.host.dataset.albumAssembly=String(album.assembly);input.host.dataset.albumFade=album.fade.toFixed(4);
     input.host.dataset.albumCarry=String(album.carried);
     const improv=input.story?.improv&&snap.ui==='storyboard';
     input.built.composite.uniforms.uStoryFade.value=improv&&!input.reduced()?improvEnvelope(snap.positionSec,input.story!.sections.at(-1)!.end):album.fade;
     if(improv&&!input.reduced())input.renderU.uRadius.value*=1+.004*improvPulseAt(input.story!,snap.positionSec);
+    const pulse=input.story&&!input.reduced()&&narrativeActive?sectionPulse(input.story,snap.positionSec):0;
+    input.renderU.uRadius.value*=1+.006*pulse;input.renderU.uRimGain.value*=1+.07*pulse;
+    input.host.dataset.sectionPulse=pulse.toFixed(4);
+    reveals.update();
     particles.update();
     if(input.story?.particleCues&&!input.mobile)input.built.setQuality(Math.min(input.governor.quality,.24));
     if(input.cameraProbeOnly)input.built.update(dt);else input.built.render(dt);

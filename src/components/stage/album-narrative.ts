@@ -8,6 +8,7 @@ export function albumIntensity(story:Storyboard){
 }
 export function albumOpening(story:Storyboard){
   const duration=story.sections.at(-1)!.end;
+  if(story.worldKind==='snow')return Math.max(1,Math.min(4,story.snowOnset?.[0]??4));
   // Outhere's assembly completes at its first actual section change.
   return story.albumArc?.range[0]===0?Math.max(.1,story.sections[0].end):Math.min(18,duration*.2);
 }
@@ -27,8 +28,8 @@ export function createAlbumNarrative(){
     const duration=story.sections.at(-1)!.end,opening=smooth(time/albumOpening(story)),ending=smooth((time-duration+albumEnding(story))/albumEnding(story));
     lastTime=time;
     value.fade=reduced?1:(start+(1-start)*opening)*(1-(1-albumEndLevel(story))*ending);
-    value.body=reduced||carried?1:smooth((opening-.15)/.85);
-    value.assembly=reduced||carried||opening>=1?-1:opening;
+    value.body=reduced||carried||story.worldKind==='snow'?1:smooth((opening-.15)/.85);
+    value.assembly=reduced||carried||story.worldKind==='snow'||opening>=1?-1:opening;
     value.intensity=albumIntensity(story);value.carried=carried;
     return value;
   }};

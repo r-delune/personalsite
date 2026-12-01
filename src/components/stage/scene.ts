@@ -1,3 +1,4 @@
+import {createFarGlobe} from './far-globe.ts';
 import {POINTS_VERTEX,POINTS_FRAGMENT} from './shaders/points.ts';
 import {BODY_FRAGMENT} from './shaders/body.ts';
 import {QUAD_VERTEX,COMPOSITE_FRAGMENT,BLOOM_FRAGMENT} from './shaders/post.ts';
@@ -158,7 +159,7 @@ function makeUniforms(mobile: boolean, flow = false) {
     uTheme:{value:new Vector4()},uColourMoment:{value:0},
     uSynth:{value:new Vector4()},uSynthParams:{value:new Vector4(2,.5,.04,0)},
     uModulation:{value:new Vector4()},uMusicDetail:{value:new Vector4()},uMusicScene:{value:new Vector4()},
-    uBodyFormation:{value:1},uPrivateStage:{value:0},uParticleState:{value:new Vector4()},uBackdrop:{value:new Vector4()},uAtmosphere:{value:new Vector4()},
+    uFarMain:{value:new Vector3()},uFarPlanet:{value:0},uSnowWorld:{value:0},uReveal:{value:new Vector4()},uRevealTrail:{value:null as Texture|null},uRevealLow:{value:new Color()},uRevealMain:{value:new Color()},uRevealHigh:{value:new Color()},uBodyFormation:{value:1},uPrivateStage:{value:0},uParticleState:{value:new Vector4()},uBackdrop:{value:new Vector4()},uAtmosphere:{value:new Vector4()},
     uParticleDirection: {value:1},
     uParticleRain: { value: new Vector4(0,0,0,-1) },
     uRainClock: { value: 0 },
@@ -202,7 +203,7 @@ export type StageUniforms = ReturnType<typeof makeUniforms>;
 
 export interface BuiltScene {
   setParticleLayer(layer:{prepare:()=>void;draw:(pass:'behind'|'front')=>void}|null):void;
-  probePass(kind:'points'|'body'|'post'|'title'):Promise<number|null>;
+  probePass(kind:'points'|'body'|'post'|'title',count?:number):Promise<number|null>;
   probeVertex(source:string|null):void;
   update(dt:number):void;
   motionReadback(dt?:number,reference?:boolean): {ids:ReturnType<typeof createMotionReadback>['ids'];pixels:Float32Array};
@@ -349,6 +350,7 @@ export function buildScene(
   main.frustumCulled = false;
   main.renderOrder = 2;
   scene.add(far, body, main);
+  const farGlobe=createFarGlobe(scene,quad,bodyMaterial);
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   // Share immutable attributes; submit only the reserved glyph cohort after post.
   const titleGeometry=new BufferGeometry();
@@ -486,16 +488,16 @@ export function buildScene(
     },
     setBloom(enabled) { bloomEnabled=enabled&&!mobile; uniforms.uBloom.value=bloomEnabled?1:0; },
     ensureEarth,releaseEarth,
-    async probePass(kind){
+    async probePass(kind,count=1){
       if(!import.meta.env.DEV||!timer)return null;
       if(pending){gl.deleteQuery(pending);pending=null;}
       const query=gl.createQuery();if(!query)return null;
       const bodyWas=body.visible,farWas=far.visible,mainWas=main.visible;
       gl.beginQuery(timer.TIME_ELAPSED_EXT,query);
-      try{if(kind==='title'){renderer.setRenderTarget(null);drawTitle();}else if(kind==='post'){renderer.setRenderTarget(null);renderer.render(post,camera);}else{body.visible=kind==='body';far.visible=main.visible=kind==='points';renderer.setRenderTarget(target);renderer.render(scene,camera);}}
+      try{for(let batch=0;batch<count;batch++){if(kind==='title'){renderer.setRenderTarget(null);drawTitle();}else if(kind==='post'){renderer.setRenderTarget(null);renderer.render(post,camera);}else{body.visible=kind==='body';far.visible=main.visible=kind==='points';renderer.setRenderTarget(target);renderer.render(scene,camera);}}}
       finally{gl.endQuery(timer.TIME_ELAPSED_EXT);body.visible=bodyWas;far.visible=farWas;main.visible=mainWas;renderer.setRenderTarget(null);}
       gl.flush();const started=performance.now();while(!gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE)&&performance.now()-started<2000)await new Promise(r=>setTimeout(r,16));
-      const result=gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE)&&!gl.getParameter(timer.GPU_DISJOINT_EXT)?gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6:null;gl.deleteQuery(query);return result;
+      const result=gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE)&&!gl.getParameter(timer.GPU_DISJOINT_EXT)?gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6/count:null;gl.deleteQuery(query);return result;
     },
     gpuMs: () => gpu,
     probeStats:()=>({gpu:rawGpu,serial:querySerial,cpu:cpuMs,calls:renderer.info.render.calls,submitted:renderer.info.render.points,visible:null}),
@@ -534,6 +536,7 @@ export function buildScene(
         waveTarget.scissorTest=true;
         renderer.setRenderTarget(waveTarget);renderer.render(waveScene,camera);
       }
+      farGlobe.update();
       renderer.setRenderTarget(target);
       renderer.setClearColor(uniforms.uSpace.value, 1);
       renderer.clear();
@@ -574,7 +577,7 @@ export function buildScene(
       farGeometry.dispose();
       quad.dispose();
       pointsMaterial.dispose();titleMaterial.dispose();titleGeometry.dispose();
-      bodyMaterial.dispose();
+      farGlobe.dispose();bodyMaterial.dispose();
       composite.dispose();
       target.dispose();waveTarget?.dispose();waveMaterial?.dispose();
       bloomA?.dispose();bloomB?.dispose();bloomMaterial.dispose();
