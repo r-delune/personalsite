@@ -1,4 +1,5 @@
 import {canAutoVisuals} from './visuals-idle';
+import {canManualVisuals} from './manual-visuals';
 import { atom } from "nanostores";
 import { bindReducedStoryCaptions } from "./reduced-story-captions";
 import { navigate } from "astro:transitions/client";
@@ -73,7 +74,7 @@ export function wakeHud() {
 export function enterPlayMode() {
   if (
     !FOCUS_MODE_ENABLED ||
-    currentTrack()?.experience !== "audiovisual" ||
+    !canManualVisuals(currentTrack()) ||
     $playMode.get() ||
     document.querySelector("dialog[open]")
   )
@@ -286,7 +287,7 @@ export function bindPlayMode() {
   $player.subscribe((s) => {
     const started = s.playing && !wasPlaying;
     wasPlaying = s.playing;
-    if ($playMode.get() && currentTrack()?.experience !== "audiovisual") exitPlayMode(false);
+    if ($playMode.get() && !canManualVisuals(currentTrack())) exitPlayMode(false);
     syncMode();
     const context=`${currentTrack()?.href}|${currentTrack()?.experience}`;
     const switched = context!==previousContext;

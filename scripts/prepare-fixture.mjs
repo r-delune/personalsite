@@ -129,3 +129,4 @@ console.log(
 
 // Scores and covers are local; this never fetches media.
 await (await import("./build-storyboards.mjs")).buildStoryboards();
+await (await import('./build-improvs.mjs')).buildImprovs();

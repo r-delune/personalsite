@@ -41,6 +41,7 @@ interface ControllerBindings {
 /** Public controller and teardown for the existing stage session. */
 export function createRuntimeController(context:RuntimeContext,local:ControllerBindings):StageController {
   return {
+    previewImprovWorld(world){if(import.meta.env.DEV&&context.story?.improv){context.story={...context.story,worldKind:world};context.reduced()?context.renderNow():context.schedule();}},
     previewParticleTuning(value){if(import.meta.env.DEV)context.previewParticleTuning(value);},
     previewWeather(settings){if(context.weatherDrive){context.weatherDrive.configure(settings);if(context.reduced())context.renderNow();else context.schedule();}},
     previewParticles:()=>{},

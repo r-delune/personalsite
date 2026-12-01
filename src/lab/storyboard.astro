@@ -9,6 +9,7 @@ import {chooseReviewTrack} from './storyboard-review-model.mjs';
 import {sampleAlbumCurve,prepareAlbumCurve,ALBUM_FIELDS} from '../components/stage/album-weather';
 import '@fontsource-variable/geist';
 const slug=Astro.url.searchParams.get('album')??'vu';
+if(Astro.url.searchParams.get('improv')==='1')return new Response(await (await import('./improv-page.mjs')).improvPage(),{headers:{'Content-Type':'text/html;charset=utf-8','Cache-Control':'no-store'}});
 if(slug!=='vu')return new Response('Unknown album',{status:404});
 Astro.response.headers.set('Cache-Control','no-store');
 const input=JSON.parse(await readFile('inputs/vu-progressions.json','utf8')),board=await loadAlbumBoard(process.cwd(),'vu',{allowUnavailable:true}),tracks:any[]=reviewTracks(board,input),selected=chooseReviewTrack(tracks,Astro.url.searchParams.get('track'));

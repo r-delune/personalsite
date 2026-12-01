@@ -31,6 +31,8 @@ export interface Marker {
   lead?: number;
 }
 export interface Storyboard {
+  improv?:boolean;
+  improvPulse?:import('./improv.ts').ImprovPulse;
   particleTuning?:(ParticleTuning|null)[];
   /** Plan 53: one world per Vũ track and at most one late reveal. */
   worldKind?:World;reveal?:Reveal;
@@ -79,6 +81,8 @@ export const validHits = (h: unknown, duration: number) => h===undefined || (Arr
 export function validStoryboard(value: unknown): value is Storyboard {
   try{if((import.meta.env?.DEV !== false || import.meta.env.PUBLIC_AV_RELEASE_ENABLED))value=unpackPrivateStory(value);}catch{return false;}
   const s=value as Storyboard;
+  if(s?.improv!==undefined&&typeof s.improv!=='boolean')return false;
+  if(s?.improvPulse!==undefined&&(!Number.isFinite(s.improvPulse.start)||!Number.isFinite(s.improvPulse.end)||s.improvPulse.start<0||s.improvPulse.end<=s.improvPulse.start||!Number.isFinite(s.improvPulse.bpm)||s.improvPulse.bpm<60||s.improvPulse.bpm>160||!Number.isFinite(s.improvPulse.confidence)||s.improvPulse.confidence<0||s.improvPulse.confidence>1))return false;
   if(s?.worldKind!==undefined&&!validWorld(s.worldKind))return false;
   if(s?.reveal!==undefined&&!validReveal(s.reveal))return false;
   if(s?.particleTuning!==undefined&&(!Array.isArray(s.particleTuning)||s.particleTuning.length!==s.sections?.length||s.particleTuning.some(t=>t!==null&&!validParticleTuning(t))))return false;

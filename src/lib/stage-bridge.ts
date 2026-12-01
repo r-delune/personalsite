@@ -53,6 +53,7 @@ export interface StageBridge {
   subscribe(event: StageEvent, cb: (s: StageSnapshot) => void): () => void;
 }
 export interface StageItemMeta {
+  experience?:'audio'|'audiovisual';
   /** Selected release and source, including alternate versions of a stable track ID. */
   releaseHref?:string;
   mediaSource?:string;
@@ -196,8 +197,8 @@ export function createStageBridge(
       meta?: StageItemMeta,
     ) {
       if (snapshot.itemId === id && snapshot.itemKind === kind && snapshot.durationSec === duration &&
-        (!meta || JSON.stringify([meta.releaseHref,meta.mediaSource,meta.releaseKey,meta.storyboardUrl,meta.scoreUrl,meta.peaksUrl,meta.bpm,meta.beatStartAtSec,meta.boundariesSec,meta.inscriptionItem]) ===
-          JSON.stringify([itemMeta?.releaseHref,itemMeta?.mediaSource,itemMeta?.releaseKey,itemMeta?.storyboardUrl,itemMeta?.scoreUrl,itemMeta?.peaksUrl,itemMeta?.bpm,itemMeta?.beatStartAtSec,itemMeta?.boundariesSec,itemMeta?.inscriptionItem]))) return;
+        (!meta || JSON.stringify([meta.experience,meta.releaseHref,meta.mediaSource,meta.releaseKey,meta.storyboardUrl,meta.scoreUrl,meta.peaksUrl,meta.bpm,meta.beatStartAtSec,meta.boundariesSec,meta.inscriptionItem]) ===
+          JSON.stringify([itemMeta?.experience,itemMeta?.releaseHref,itemMeta?.mediaSource,itemMeta?.releaseKey,itemMeta?.storyboardUrl,itemMeta?.scoreUrl,itemMeta?.peaksUrl,itemMeta?.bpm,itemMeta?.beatStartAtSec,itemMeta?.boundariesSec,itemMeta?.inscriptionItem]))) return;
       itemMeta = meta || {
         itemKind: kind,
         itemId: id,

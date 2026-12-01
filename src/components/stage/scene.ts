@@ -394,6 +394,7 @@ export function buildScene(
       uGrain: { value: 0.012 },
       uVignette: { value: 0.22 },
       uExposure: { value: 1.15 },
+      uStoryFade:{value:1},
     },
     vertexShader: QUAD_VERTEX,
     fragmentShader: opts.weather ? COMPOSITE_FRAGMENT.replace("void main(){", weatherGLSL+"\nvoid main(){"+WEATHER_COMPOSITE).replace("lensUV(vUv,", "lensUV(clamp(weatherUV,vec2(.001),vec2(.999)),").replace("  c*=uExposure;",WEATHER_FRONT+"\n  c*=uExposure;") : COMPOSITE_FRAGMENT,

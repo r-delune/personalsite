@@ -40,7 +40,7 @@ export function createParticleRuntime(input:RuntimeContext){
     return [[low.r,low.g,low.b],[main.r,main.g,main.b],[high.r,high.g,high.b]];
   }
   function update(){
-    const snap=input.bridge.getSnapshot(),enabled=!!input.story?.albumArc&&isListeningSurface(snap.ui,snap.route)&&!input.reduced()&&!input.cameraProbeOnly;
+    const snap=input.bridge.getSnapshot(),enabled=!!(input.story?.albumArc||input.story?.improv&&snap.ui==='storyboard')&&isListeningSurface(snap.ui,snap.route)&&!input.reduced()&&!input.cameraProbeOnly;
     if(!enabled){if(core)dispose();input.host.dataset.particleCore='off';return;}
     const nextTier=input.mobile||input.governor.quality<.5?'phone':'desktop';
     if(story!==input.story||item!==snap.itemId||tier!==nextTier){

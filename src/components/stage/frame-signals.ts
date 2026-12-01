@@ -40,7 +40,7 @@ export function createFrameSignals(input:RuntimeContext) {
     const sim = dt * (input.seekBoost > 0 ? 1 : Math.max(1, input.timeScale()));
     input.ensureMacro(snap);
     const listening = isListeningSurface(snap.ui,snap.route);
-    const storyMode = listening && !!input.story?.albumArc;
+    const storyMode = listening && !!(input.story?.albumArc||input.story?.improv&&snap.ui==='storyboard');
     if (listening && snap.itemId !== input.storyItem) void input.loadStory(snap.itemId,false,snap.ui==='storyboard');
     arcAt(storyMode?input.story:null,snap.positionSec,input.arcFrame,input.ladderEnabled,input.reduced());
     const settledSection=input.story?storyboardAt(input.story,snap.positionSec).section:-1;

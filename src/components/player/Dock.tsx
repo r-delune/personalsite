@@ -75,7 +75,7 @@ export default function Dock({ item, active, state, inert }: {
       <span class="dock-context" aria-live="polite" aria-atomic="true">{active && state.error ? <button class="dock-secondary dock-retry" onClick={toggle}>couldn't load · retry</button> :
         <span class="dock-secondary"><span aria-hidden="true">· </span><span class={captionPhase}>{displayed.secondary}</span></span>}</span>
       {active && <span class="dock-elapsed">{time(shown)}</span>}
-      {active && item.experience === 'audiovisual' && <button class="dock-shuffle dock-visuals" onClick={() => void import('../../lib/ui-mode').then(m => m.enterPlayMode())}
+      {active && canManualVisuals(item) && <button class="dock-shuffle dock-visuals" onClick={() => void import('../../lib/ui-mode').then(m => m.enterPlayMode())}
         aria-label="Show the visuals full screen" title="Visuals · F">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
         <span class="dock-visuals-label">Visuals</span>
@@ -113,3 +113,4 @@ export default function Dock({ item, active, state, inert }: {
       </div>}
   </div>;
 }
+import {canManualVisuals} from '../../lib/manual-visuals';

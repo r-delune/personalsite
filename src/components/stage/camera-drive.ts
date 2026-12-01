@@ -31,7 +31,7 @@ export function createCameraDrive(renderU:StageUniforms,input:CameraDriveInput,i
   function step(dt:number){
     const {fixedCamera,bridge,story,deviceCameraTo,devicePlan,sectionRoles,rimPlan,albumEntryPose,albumExitPose,albumBoundary,reduced,focusSteering}=input;
     if(fixedCamera)return; // Explicit development-only calibration, not a playback view.
-    const snap=bridge.getSnapshot(),listening=isListeningSurface(snap.ui,snap.route);
+    const snap=bridge.getSnapshot(),listening=isListeningSurface(snap.ui,snap.route)&&(!story?.improv||snap.ui==='storyboard');
     let index=0;if(story)while(index+1<story.sections.length&&snap.positionSec>=story.sections[index+1].start)index++;
     cameraTarget.x=renderU.uCenter.value.x;cameraTarget.y=renderU.uCenter.value.y;cameraTarget.r=renderU.uRadius.value;cameraTarget.focus=renderU.uBeauty.value.w;
     if(listening&&story){

@@ -13,7 +13,7 @@ uniform sampler2D tScene, tBloom;
 uniform float uBloom;
 uniform vec2 uParallax;
 uniform vec2 uResolution;
-uniform float uTime, uGrain, uVignette, uExposure;
+uniform float uTime, uGrain, uVignette, uExposure, uStoryFade;
 varying vec2 vUv;
 float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(.06711056, .00583715)))); }
 float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -39,6 +39,7 @@ void main(){
   float peak = max(gl_FragColor.r, max(gl_FragColor.g, gl_FragColor.b));
   gl_FragColor.rgb *= mix(1., min(1., .14 / max(peak, .14)), e);
   gl_FragColor.rgb += (ign(gl_FragCoord.xy) - .5) / 255.;
+  gl_FragColor.rgb *= uStoryFade;
 }
 `;
 export const BLOOM_FRAGMENT = /* glsl */ `

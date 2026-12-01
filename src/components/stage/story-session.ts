@@ -32,6 +32,7 @@ import { unpackWeather } from './weather-cards.ts';
 import { prepareWeatherTimeline } from './weather-timeline.ts';
 
 import type { RuntimeContext } from './runtime-context.ts';
+import {improvFor} from './improv-selection.ts';
 import {cachePreparedStory,storyCacheKey} from './story-cache.ts';
 import type {PreparedAlbumStory} from '../../lib/album-story-preload.ts';
 
@@ -49,6 +50,7 @@ export function createStorySession(input:RuntimeContext) {
     const identity=storyCacheKey(id,input.bridge.getItemMeta(),import.meta.env.DEV);
     if(refresh) {input.storyCache.delete(identity.key);input.layerCache.delete(id);}
     const itemDuration=input.bridge.getSnapshot().durationSec ?? undefined;
+    const meta=input.bridge.getItemMeta(),improv=input.bridge.getSnapshot().ui==='storyboard'&&meta?.experience!=='audiovisual'&&meta?.itemKind==='track';
     const loadLayers = async () => {
       if(input.layerCache.has(id))return input.layerCache.get(id)!;
       let data: InstrumentLayers | null=null;
@@ -73,9 +75,10 @@ export function createStorySession(input:RuntimeContext) {
     }
     if(data&&itemDuration&&Math.abs(data.sections.at(-1)!.end-itemDuration)>.05)data=null;
     if(data&&input.lifeEnabled)data=structuredClone(data);
-    if(import.meta.env.DEV&&input.weatherDrive&&!id.startsWith('mix:')){
+    if(import.meta.env.DEV&&input.weatherDrive&&!id.startsWith('mix:')&&(!improv||data?.albumArc)){
       try{const r=await fetch(`/__lab/weather-workbench?id=${encodeURIComponent(id)}&story=1`,{cache:'no-store'});const json=r.ok?unpackPrivateStory(await r.json()):null;if(request===input.storyRequest){const valid=validStoryboard(json)&&(!itemDuration||Math.abs(json.sections.at(-1)!.end-itemDuration)<.05);input.savedWeather=prepareWeatherTimeline(valid?(json.weatherPacked?unpackWeather(json.weatherPacked):json.weather??[]):[]);input.savedFaces=valid?json.faceScore??[]:[];if(valid)data=json;}}catch{if(request===input.storyRequest){input.savedWeather=[];input.savedFaces=[];}}
     }
+    if(improv&&data&&!data.albumArc)data=await improvFor(id,meta?.releaseHref??'',data,refresh,()=>!input.destroyed&&request===input.storyRequest&&input.bridge.getSnapshot().ui==='storyboard');
     data=openerStory(data,input.query.get('opener')==='1');
     if(data) { try { await prepareJourney(data); } catch { data=null; } }
     const layers=await pendingLayers;
@@ -84,7 +87,7 @@ export function createStorySession(input:RuntimeContext) {
     if(input.bridge.getSnapshot().positionSec>0){if(data?.albumArc)input.handoff.cut();else input.requestHandoff();}
     input.layerEnvelopes.seek(input.bridge.getSnapshot().positionSec);
     // Only authored Vũ album stories drive stage events; ordinary audio stays calm.
-    input.story = data?.albumArc ? data : null;
+    input.story = data?.albumArc||data?.improv ? data : null;
     const desiredDpr=input.story?.particleCues&&!input.mobile?Math.min(input.baseDpr,.65):input.governor.dpr(input.baseDpr);if(desiredDpr!==input.dpr){input.dpr=desiredDpr;input.built.setSize(input.width,input.height,input.dpr);}
     // Saved development looks must play on the normal home URL too.
     // Keep explicit comparison overrides and production review gating intact.
@@ -117,12 +120,12 @@ export function createStorySession(input:RuntimeContext) {
     input.sectionLookColours=input.sectionLooks?.map(s=>({previous:s.previous.palette.map(c=>new input.Color(c)),current:s.look.palette.map(c=>new input.Color(c))}))??[];
     input.sectionRoles=input.story?.sections.map((section,i)=>input.story!.particleCues?.[i]?.[4]??(section.act==='peak'||input.story!.markers?.some(m=>!m.minor&&Math.abs(m.at-section.start)<.5&&(m.kind==='drop'||m.kind==='peak'))?1:0))??[];
     input.rimPlan=[];for(const [i,row]of input.sectionLookColours.entries()){const a=row.current[0].clone().lerp(row.current[1],.25),b=row.current[1].clone();a.getHSL(input.rimHSL);if(i&&!input.story?.colourMoments?.[i]){input.rimPlan[i-1][0].getHSL(input.previousRimHSL);const delta=((input.rimHSL.h-input.previousRimHSL.h+1.5)%1)-.5;if(Math.abs(delta)<25/360)a.setHSL((input.previousRimHSL.h+(i%2?1:-1)*30/360+1)%1,Math.max(.28,Math.min(.55,input.rimHSL.s)),input.rimHSL.l);}input.rimPlan.push([a,b]);}
-    input.signaturePlan=input.story?prepareSignature(input.story,input.ladderEnabled):null;
+    input.signaturePlan=input.story&&!input.story.improv?prepareSignature(input.story,input.ladderEnabled):null;
     input.signatureBuild=!!input.story&&!!input.signaturePlan&&(journeyAt(input.story,input.signaturePlan.at-input.signaturePlan.lead)?.amount??1)>=.5;
     if(!sameItem||refresh)input.inscriptions.load(input.story,input.bridge.getSnapshot().positionSec,presentTitle&&input.inscriptionsEnabled);
     else if(presentTitle&&input.inscriptionsEnabled)void input.inscriptions.showTitle();
     const directedStory=input.story?.arc&&input.ladderEnabled?{...input.story,markers:input.story.markers?.filter(m=>!m.moment&&!m.minor),hits:input.story.hits?.filter(h=>h[5]===1)}:input.story;
-    input.directorPlan=directedStory?prepareDirector(input.hitsEnabled?directedStory:{...directedStory,hits:undefined}):null;
+    input.directorPlan=directedStory&&!directedStory.improv?prepareDirector(input.hitsEnabled?directedStory:{...directedStory,hits:undefined}):null;
     const lateWorld=input.directorPlan?.worlds.find(w=>input.bridge.getSnapshot().positionSec>w.start&&input.bridge.getSnapshot().positionSec<w.end);
     const continuing=sameItem&&(lateWorld?.kind??0)===input.directorFrame.surface[0];
     if(!continuing){

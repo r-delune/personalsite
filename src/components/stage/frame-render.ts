@@ -15,6 +15,7 @@ import { sampleWeatherTimeline } from './weather-timeline.ts';
 
 import type { RuntimeContext } from './runtime-context.ts';
 import {createParticleRuntime} from './particle-runtime.ts';
+import {improvEnvelope,improvPulseAt} from './improv.ts';
 
 /** frame render for one persistent stage session. */
 export function createFrameRender(input:RuntimeContext) {
@@ -110,12 +111,15 @@ export function createFrameRender(input:RuntimeContext) {
       input.renderU.uLiving.value.set(input.reduced()?0:1,input.livingClock,role===1?1:0,depth);
       input.renderU.uLivingPulse.value.set(input.modulationBus.kick,input.modulationBus.bass,input.modulationBus.hats,input.modulationBus.pads);input.renderU.uLivingDetail.value.set(input.modulationBus.lead,input.hitFrame.age,input.hitFrame.amp,input.modulationBus.energy);
     }
-    if(!input.story?.albumArc && !(import.meta.env.DEV&&(input.surfacePreview||input.atmospherePreview!==null||input.backdropPreview||input.particlePreview))){
+    if(!input.story?.albumArc && !(input.story?.improv&&snap.ui==='storyboard') && !(import.meta.env.DEV&&(input.surfacePreview||input.atmospherePreview!==null||input.backdropPreview||input.particlePreview))){
       applyCalmStage(input.renderU);
       modulationAt(input.modulationPlan,snap.positionSec,0,0,input.modulationBus,input.reduced());
       input.renderU.uModulation.value.set(input.modulationBus.kick*.2,input.modulationBus.bass*.2,input.modulationBus.pads*.2,input.modulationBus.hats*.2);
     }
     input.applyCamera(dt);
+    const improv=input.story?.improv&&snap.ui==='storyboard';
+    input.built.composite.uniforms.uStoryFade.value=improv&&!input.reduced()?improvEnvelope(snap.positionSec,input.story!.sections.at(-1)!.end):1;
+    if(improv&&!input.reduced())input.renderU.uRadius.value*=1+.004*improvPulseAt(input.story!,snap.positionSec);
     particles.update();
     if(input.story?.particleCues&&!input.mobile)input.built.setQuality(Math.min(input.governor.quality,.24));
     if(input.cameraProbeOnly)input.built.update(dt);else input.built.render(dt);
