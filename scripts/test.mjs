@@ -19,6 +19,7 @@ const result = spawnSync(
     "tests/improv.test.ts",
     "tests/improv-store.test.mjs",
     "tests/worlds.test.ts",
+    "tests/phrase.test.ts",
     "tests/listening-notes.test.mjs",
     "tests/themes-navigation.test.ts",
     "tests/surface-synth.test.ts",

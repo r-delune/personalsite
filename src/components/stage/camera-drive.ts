@@ -2,6 +2,7 @@ import {CameraRig,type CameraTarget,type CameraContext} from './camera.ts';
 import {boundedFraming} from './framing.ts';
 import {poseFor,easeInOut,type Pose} from './coupling.ts';
 import {isListeningSurface,type Storyboard} from './storyboard.ts';
+import {phraseFrame} from './phrase.ts';
 import type {StageBridge} from '../../lib/stage-bridge.ts';
 import type {StageUniforms} from './scene.ts';
 import type {Color} from 'three';
@@ -45,7 +46,11 @@ export function createCameraDrive(renderU:StageUniforms,input:CameraDriveInput,i
     const bounded=boundedFraming(cameraTarget.r,cameraTarget.x,cameraTarget.y,renderU.uAspect.value,listening);cameraTarget.r=bounded.r;cameraTarget.x=bounded.x;cameraTarget.y=bounded.y;
     cameraContext.item=listening?snap.itemId:null;cameraContext.section=listening&&story?index:snap.route;cameraContext.critical=!!(listening&&story&&(sectionRoles[index]===1||story.sections[index]?.act==='peak'));
     cameraContext.interactive=focusSteering();cameraContext.reduced=reduced();cameraContext.aspect=renderU.uAspect.value;
-    const c=cameraRig.step(cameraTarget,dt,cameraContext);renderU.uCenter.value.set(c.x,c.y);renderU.uRadius.value=c.r;renderU.uFocus.value=c.focus;
+    const c=cameraRig.step(cameraTarget,dt,cameraContext);
+    // Phrase perspective (Brian, 1 Dec): rise over the top of the globe mid-song and come back, in time with the bars.
+    const ph=listening&&story&&!reduced()?phraseFrame(story,snap.positionSec):null,k=ph?.persp??0;
+    if(k>0){const r=c.r*(1+2*k);renderU.uCenter.value.set(c.x,c.y+(-.3-r*.97-c.y)*k);renderU.uRadius.value=r;}else{renderU.uCenter.value.set(c.x,c.y);renderU.uRadius.value=c.r;}
+    renderU.uFocus.value=c.focus;
     renderU.uCameraOrbit.value.set(c.orbitX,c.orbitY);
     if(cameraContext.interactive)renderU.uParallax.value.set(c.parallaxX,c.parallaxY);
     renderU.uCursor.value.set(c.steerX*renderU.uAspect.value,-c.steerY,.24,cameraContext.interactive?Math.min(1,Math.hypot(c.steerX,c.steerY)*3):0);

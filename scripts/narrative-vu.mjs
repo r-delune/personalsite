@@ -18,5 +18,7 @@ export function narrativeFor(row,own={}){
   if(reveal!=='none')used++;
   return {pulse,snowStill:still,reveal};
  });
- return {sections:mapped,...(world==='snow'?{snowOnset:own.snowOnset??[4,27],farGlobe:own.farGlobe??false}:{}),...(cloud?{bpm:122}:{} )};
+ // Brian (1 Dec): Sometimes Rain++ runs at 79 BPM, then 110 from the time change (project beat 128).
+ const tempo=row.title.trim().toLowerCase()==='sometimes rain++'?[[0,79],[82.0106,110]]:undefined;
+ return {sections:mapped,...(tempo?{tempo}:{}),...(world==='snow'?{snowOnset:own.snowOnset??[4,27],farGlobe:own.farGlobe??false}:{}),...(cloud?{bpm:122}:{} )};
 }

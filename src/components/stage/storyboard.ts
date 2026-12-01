@@ -36,6 +36,8 @@ export interface Storyboard extends TechniqueScore {
   worldSignatureAt?:number;
   techniqueRows?:[number,number[]][];
   snowOnset?:[number,number];farGlobe?:boolean;
+  /** Tempo map: [start seconds, bpm], each start on a downbeat. Drives the phrase clock (Brian, 1 Dec). */
+  tempo?:[number,number][];
   improv?:boolean;
   improvPulse?:import('./improv.ts').ImprovPulse;
   particleTuning?:(ParticleTuning|null)[];
@@ -103,6 +105,7 @@ export function validStoryboard(value: unknown): value is Storyboard {
   if(s?.world!==undefined&&(!Array.isArray(s.world)||s.world.length!==2||s.world.some(c=>!/^#[a-f0-9]{6}$/i.test(String(c)))))return false;
   if(s?.snowOnset!==undefined&&(!Array.isArray(s.snowOnset)||s.snowOnset.length!==2||!s.snowOnset.every(Number.isFinite)||s.snowOnset[0]<0||s.snowOnset[1]<12))return false;
   if(s?.farGlobe!==undefined&&typeof s.farGlobe!=='boolean')return false;
+  if(s?.tempo!==undefined&&!(Array.isArray(s.tempo)&&s.tempo.length>0&&s.tempo.length<=8&&s.tempo.every((r:unknown)=>Array.isArray(r)&&r.length===2&&r.every(Number.isFinite)&&r[0]>=0&&r[1]>=40&&r[1]<=220)))return false;
   if(s?.intensity!==undefined&&(!Number.isFinite(s.intensity)||s.intensity<0||s.intensity>1))return false;
   if(s?.moments!==undefined&&(!Array.isArray(s.moments)||s.moments.length>64||s.moments.some((m:any)=>!Array.isArray(m)||m.length!==3||!m.every(Number.isFinite)||m[0]<0||m[1]<0||m[1]>1||![0,1,2,3].includes(m[2]))))return false;
   if(s?.colourMoments!==undefined&&(!Array.isArray(s.colourMoments)||s.colourMoments.length!==s.sections?.length||s.colourMoments.some(n=>![0,1,2].includes(n))))return false;

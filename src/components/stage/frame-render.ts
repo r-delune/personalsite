@@ -1,4 +1,5 @@
 import {applyTechniques} from './technique-runtime.ts';
+import {phraseFrame,type PhraseFrame} from './phrase.ts';
 import { applyCalmStage } from './calm-stage.ts';
 import { composeControls } from './compositor.ts';
 import {
@@ -24,6 +25,7 @@ import {createAlbumNarrative} from './album-narrative.ts';
 /** frame render for one persistent stage session. */
 export function createFrameRender(input:RuntimeContext) {
   const narrative=createAlbumNarrative();
+  const phrase:PhraseFrame={beat:0,beatPhase:0,barPhase:0,pulse:0,accent:0,eclipse:0,rim:1,persp:0,beams:0,hole:0,texture:0};
   const particles=createParticleRuntime(input);
   const reveals=createRevealRuntime(input);
   input.disposeParticles=()=>{particles.dispose();reveals.dispose();};
@@ -136,6 +138,12 @@ export function createFrameRender(input:RuntimeContext) {
     input.renderU.uRadius.value*=1+.006*pulse;input.renderU.uRimGain.value*=1+.07*pulse;
     input.host.dataset.sectionPulse=pulse.toFixed(4);
     applyTechniques(input);
+    // Phrase clock (Brian, 1 Dec): bar-grid light phases, the beat arc, beams and the black hole.
+    {const ph=narrativeActive&&!input.reduced()?phraseFrame(input.story,snap.positionSec,phrase):null,u=input.renderU;
+      if(ph){u.uBeat.value.set(ph.barPhase,ph.beatPhase,ph.pulse,ph.accent);u.uEclipse.value.x=Math.max(u.uEclipse.value.x,ph.eclipse);u.uRimGain.value*=ph.rim;
+        u.uBeams.value.set(ph.beams,ph.beat,ph.texture,0);if(ph.hole>0){u.uPrivateStage.value=1;u.uAtmosphere.value.z=Math.max(u.uAtmosphere.value.z,ph.hole);}
+        input.host.dataset.phrase=`${ph.beat.toFixed(2)},${ph.eclipse.toFixed(2)},${ph.rim.toFixed(2)},${ph.persp.toFixed(2)},${ph.hole.toFixed(2)},${ph.texture.toFixed(2)}`;}
+      else u.uBeams.value.set(0,0,0,0);}
     reveals.update();
     particles.update();
     if(input.story?.particleCues&&!input.mobile)input.built.setQuality(Math.min(input.governor.quality,.24));

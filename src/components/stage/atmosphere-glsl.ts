@@ -1,7 +1,7 @@
 /** Full-frame rain and soft atmospheric techniques share the existing compositor.
  * Two fixed depth layers; every drop is behind the disc, including mobile. */
 export const ATMOSPHERE_GLSL=/*glsl*/`
-uniform vec4 uTheme,uCatalogueSky;
+uniform vec4 uTheme,uCatalogueSky,uBeams;
 uniform vec4 uModulation,uMusicDetail,uMusicScene;
 uniform vec4 uParticleState,uBackdrop,uAtmosphere;
 uniform float uPrivateStage,uRainDropSize,uCloudGain;
@@ -59,6 +59,23 @@ vec3 atmospheric(vec2 uv,vec2 centre,float radius,float aspect,vec3 accent,vec3 
   else if(selected<6.5)extra=accent*pow(max(0.,sin(p.x*.5+clock*.025)),12.)*.012;
   else extra=accent*pow(cloud,5.)*.08;
   c+=extra*behind*gain;
+ }
+ // Beams from the top of the globe (Brian, 1 Dec): a fresh fan fires on every beat and fades within it.
+ if(uBeams.x>.001){
+  float angle=atan(d.x,d.y),beat=floor(uBeams.y),fade=pow(1.-fract(uBeams.y),1.6),rays=0.;
+  for(int k=0;k<6;k++){float fk=float(k);float a0=(fieldHash(vec2(fk*7.1,beat))-.5)*1.5;float width=.018+.035*fieldHash(vec2(fk,beat+3.));rays+=exp(-pow((angle-a0)/width,2.))*(.35+.65*fieldHash(vec2(beat,fk+11.)));}
+  float off=smoothstep(1.,1.06,r)*exp(-(r-1.)*.45),up=smoothstep(-.2,.5,d.y/max(r,.001));
+  c+=mix(accent,light,.65)*rays*off*up*(.35+.65*fade)*uBeams.x*.55;
+ }
+ // Texture takeover (Brian, 1 Dec): a domain-warped organic noise fills the sky behind the globe for a while.
+ if(uBeams.z>.001){
+  vec2 q=p*1.15;float t=time*.025;
+  float wa=fieldNoise(q*1.6+vec2(t,-t*.7)),wb=fieldNoise(q*1.6+vec2(4.1,1.3)-t*.8);
+  vec2 w=q+1.9*vec2(wa,wb);float n=0.,amp=.55,fr=1.;
+  for(int o=0;o<5;o++){n+=amp*fieldNoise(w*fr+vec2(t*.6*fr,-t*.4*fr));fr*=2.03;amp*=.5;}
+  float grain=fieldHash(uv*vec2(1733.,977.)+fract(time*.37)*91.)-.5;
+  vec3 tex=mix(accent*.18,mix(accent,light,.55),smoothstep(.28,.9,n))*(.55+.45*n)+grain*.025;
+  c=mix(c,tex*.6,uBeams.z*behind);
  }
  if(uCatalogueSky.z>.001){vec2 b=p*8.;vec2 id=floor(b);float glow=exp(-length(fract(b)-.5)*10.);c+=light*glow*step(.92,fieldHash(id))*behind*.08*uCatalogueSky.z;}
  return c;

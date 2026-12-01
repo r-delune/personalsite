@@ -58,7 +58,8 @@ export function worldSection(world:World,role:SectionRole):{preset:ParticleState
 export const SIGNATURE_SECONDS=8;
 export function signatureTuning(world:World):Partial<Tuning>{
   const peak=worldSection(world,'peak').tuning;
-  if(world==='rain')return {...peak,density:Math.min(2.5,(peak.density??1)*1.6),flowSpeed:Math.min(3,(peak.flowSpeed??1)*1.5)};
+  // Brian (1 Dec): the extra rain grains read as out-of-place dots, so the rain signature adds speed only.
+  if(world==='rain')return {...peak,flowSpeed:Math.min(3,(peak.flowSpeed??1)*1.35)};
   if(world==='snow')return {...peak,density:Math.min(2.5,(peak.density??1)*1.8),flowSpeed:Math.min(3,(peak.flowSpeed??1)*2.4),curlScale:3};
   if(world==='storm')return {...peak,flowSpeed:Math.min(3,(peak.flowSpeed??1)*1.6)};
   if(world==='ocean')return {...peak,density:Math.min(2.5,(peak.density??1)*1.3),size:1.25};

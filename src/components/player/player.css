@@ -1965,3 +1965,27 @@ html.sky-inscription-active .play-hud.is-awake:has(.album-progress) .visual-trac
 .line-transport .grain-button svg { filter:drop-shadow(0 1px 4px rgba(0,0,0,.8)); }
 .play-hud .visual-track-title { color:#f1ede6;font-weight:500;letter-spacing:.01em; }
 .play-hud:has(.album-progress) .play-hud-controls.line-transport { bottom:calc(232px + env(safe-area-inset-bottom)); }
+
+/* Brian (1 Dec): compact player. Controls sit on the title row, the album bar and seek sit tight underneath. */
+.play-hud:has(.album-progress) .play-hud-controls.line-transport { left:14px;bottom:calc(86px + env(safe-area-inset-bottom)); }
+.play-hud:has(.album-progress) .visual-track-caption { left:168px;bottom:calc(88px + env(safe-area-inset-bottom));width:min(320px,calc(100vw - 190px)); }
+.play-hud .album-progress { bottom:calc(20px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 48px));display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center; }
+.play-hud .album-segments { grid-column:1 / -1; }
+.play-hud .album-segment { height:26px; }
+.play-hud .album-segment-tip { position:absolute;bottom:100%;left:0;min-height:0; }
+.play-hud .album-track-seek input[type="range"] { height:22px;min-height:22px; }
+.play-hud .album-track-time { font-size:11px;white-space:nowrap; }
+@media(max-width:767px){
+  .play-hud:has(.album-progress) .visual-track-caption { left:24px;bottom:calc(132px + env(safe-area-inset-bottom)); }
+  .play-hud:has(.album-progress) .play-hud-controls.line-transport { bottom:calc(84px + env(safe-area-inset-bottom)); }
+}
+
+/* Brian (1 Dec): same compact layout for every track. Two-line caption beside the controls, progress underneath. */
+.play-hud .play-hud-controls.line-transport { left:14px;bottom:calc(86px + env(safe-area-inset-bottom)); }
+.play-hud .visual-track-caption { left:168px;bottom:calc(88px + env(safe-area-inset-bottom));width:min(320px,calc(100vw - 190px)); }
+.play-hud .focus-progress { left:24px;bottom:calc(24px + env(safe-area-inset-bottom));width:min(420px,calc(100vw - 48px)); }
+@media(max-width:767px){
+  .play-hud .visual-track-caption { left:24px;bottom:calc(132px + env(safe-area-inset-bottom)); }
+  .play-hud .play-hud-controls.line-transport { bottom:calc(84px + env(safe-area-inset-bottom)); }
+  .play-hud .focus-progress { bottom:calc(24px + env(safe-area-inset-bottom)); }
+}
