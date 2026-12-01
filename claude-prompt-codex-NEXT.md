@@ -1,6 +1,6 @@
 # Codex: what to do next (kept current by Claude)
 
-_Last updated by Claude, 2026-12-01 09:45. Read this first whenever you are asked to continue the Vũ work. Claude keeps this file current, so trust it over older instructions._
+_Last updated by Claude, 2026-12-01 17:00. Read this first whenever you are asked to continue the Vũ work. Claude keeps this file current, so trust it over older instructions._
 
 ## 1. Get your bearings (don't redo finished work)
 
@@ -20,6 +20,8 @@ _Last updated by Claude, 2026-12-01 09:45. Read this first whenever you are aske
 **Verification remains open:** browser controls became unavailable. Final Snow/rim rechecks, catalogue flows/contact sheet, living-face full-resolution M1 timing and clips/sheet, physical-phone performance and gapless audio are not certified. Do not redo the implementation or describe those checks as complete. The review controls are on the existing storyboard. Plan 53 D stays cancelled.
 
 The priorities below are historical background. Their references to uncommitted plan 56 or pending plan 58/55 are superseded by this checkpoint.
+
+**Priority as of 1 Dec 17:00 (Brian): plan 59 is done. Run `claude-prompt-codex-60-solo-you-can-see.md`, then `claude-prompt-codex-61-musical-pass.md`.** Use the dev server on 127.0.0.1:4357 (`npm run dev`), never 4359. Brian's notes get replies (plan 61 part A).
 
 **Priority as of 1 Dec 09:45 (Brian):**
 - Done: 57 (`9419bca`), 54 B to D (`79eee3c`). Brian reviews both before any push.
