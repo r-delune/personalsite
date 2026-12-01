@@ -4,13 +4,17 @@ In progress. Nothing pushed or deployed. Brian's protected files and existing ca
 
 ## A. Finish plan 56
 
-Implemented and checked. Commit: the plan-56 checkpoint containing this report (hash recorded at the next checkpoint). [Detailed report](CODEX-SNOW-AND-REVEALS.md).
+Implemented and checked. Commit: `40f2715`. [Detailed report](CODEX-SNOW-AND-REVEALS.md).
 
 450 tests pass. Type check, production build, privacy scan, 8 KiB private-story limits and whitespace checks pass. Six reveals were measured on M1 below 2 ms in the documented rendering configuration, with raw samples, clips and a contact sheet. No visual effect was deleted or retired. The save-control redraw and distant-globe painter fixes have CPU regression coverage but need a final browser recheck after browser-control tools became unavailable.
 
 ## B. Repo tidy-up
 
-Next. Not started.
+Implemented. Commit: this documentation checkpoint (hash recorded at the next checkpoint).
+
+`AGENTS.md` has 35 lines and the exact hard rules from plan 59. `CLAUDE.md` is a relative symlink to it. Six finished plan/report files are archived under `docs/history/`. All 155 historical rows for D-001 through D-150 are preserved, including repeated rows. The active index points into the archive. Seven verified zero-byte temporary files were removed. `.rgignore` excludes the requested historical/private/generated trees. Architecture and active archived-plan links are updated. No source folders or Git history were reorganized.
+
+Validation: the four portable gates pass with 450 tests. Protected files remain unchanged.
 
 ## C. Rim colour
 

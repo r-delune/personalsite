@@ -28,9 +28,9 @@ _Last updated by Claude, 2026-12-01 09:45. Read this first whenever you are aske
 **Priority as of 30 Nov 19:40 (Brian):** run **plan 57 (improv storyboards) first**. Plan 51 removed full-screen visuals from ordinary tracks, and Vũ is still "coming soon" live, so the site can't go live again until other tracks have visuals. Build 57 with the worlds from plan 53 and skip reveals until 56 exists. Then: 54 B to D, 56, 55, 53 D. When 57 is done and checked, tell Brian it is ready to review before he pushes (`bash scripts/deploy-live.sh`).
 
 
-1. `claude-prompt-codex-51-vu-only-visuals.md` (small). Report: `CODEX-VU-ONLY.md`.
-2. `claude-prompt-codex-50-v1-cleanup.md` (no behaviour change). Report: `CODEX-CLEANUP.md`.
-3. `claude-prompt-codex-52-particle-core.md`. Report: `CODEX-PARTICLE-CORE.md`. **Done 30 Nov 19:30** (Claude finished it): the GPU core drives the Vũ stage, the storyboard has per-section tuning, saves keep only non-default values, and an 8 KiB guard is in place. Codex's temporary worktrees `../personalsite-particle-core` and `../personalsite-album-story` and their branches are already merged, so leave them for Brian to delete.
+1. `docs/history/claude-prompt-codex-51-vu-only-visuals.md` (small). Report: `docs/history/CODEX-VU-ONLY.md`.
+2. `docs/history/claude-prompt-codex-50-v1-cleanup.md` (no behaviour change). Report: `docs/history/CODEX-CLEANUP.md`.
+3. `docs/history/claude-prompt-codex-52-particle-core.md`. Report: `docs/history/CODEX-PARTICLE-CORE.md`. **Done 30 Nov 19:30** (Claude finished it): the GPU core drives the Vũ stage, the storyboard has per-section tuning, saves keep only non-default values, and an 8 KiB guard is in place. Codex's temporary worktrees `../personalsite-particle-core` and `../personalsite-album-story` and their branches are already merged, so leave them for Brian to delete.
 4. `claude-prompt-codex-53-vu-worlds.md`. Report: `CODEX-VU-WORLDS.md`. **Mostly done 30 Nov 20:00** (Claude): worlds, presets, default spread, picker and variety check are in. Part D (retire the old Vũ sky techniques) is still open, so do it only after Brian has watched the worlds. Read the report.
 5. `claude-prompt-codex-54-album-as-a-story.md`. UI and preloading are done (`edf8452`, `bc0c5bc`). Openings and endings (B, C) and the arc tuning (D) are still open: do them after 53. Report: `CODEX-ALBUM-STORY.md`.
 6. `claude-prompt-codex-55-living-face.md`. Report: `CODEX-LIVING-FACE.md`.
