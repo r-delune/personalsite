@@ -58,7 +58,7 @@ void main() {
  field.x+=sin(uTime*(.45+s.y*.6)+s.x*6.283)*uSway*(.5+p.z)*(uSnow.w>.5?1.-uSnow.y*.94:1.);
  // Most grains sit low; fewer reach the top, and the horizon waves slowly, so it never reads as a line.
  float band=-.3-pow(s.y,.7)*.66+.07*sin(p.x*1.3+uTime*.07+s.x*1.5);
- field.y+=(cos(p.x*2.6+uTime*.55+p.z*5.)*.6+cos(p.x*5.3-uTime*.8)*.25)*uSwell+(band-p.y)*.35*step(.001,uSwell);
+ field.y+=(cos(p.x*2.6+uTime*.55+p.z*5.)*.6+cos(p.x*5.3-uTime*.8)*.25)*uSwell+(band-p.y)*.1*step(.001,uSwell); // softer pull: a drifting sea, not a box (Brian, 1 Dec)
  v.xy+=(field-v.xy)*min(1.,uDt*2.5);
  // A short kick envelope is supplied by the native-time modulation bus.
  v.xy+=delta/max(.05,r)*uMusic.x*.06*uDt;
@@ -103,7 +103,8 @@ void main() {
  vSky=p.xyz;
  vMotion=length(v.xy)>.001?normalize(v.xy):vec2(0.,-1.);
  gl_Position=vec4(p.x/uAspect,p.y,0.,1.);
- gl_PointSize=clamp((uSnow.w>.5?.35+3.*pow(s.y,8.):1.)*uSize*(.9+1.9*p.z)*uPixelRatio*mix(1.,3.,uStreak),1.,28.);
+ // Rain streaks keep a thinner size, so drops read as streaks, not blobs (Brian, 1 Dec).
+ gl_PointSize=clamp((uSnow.w>.5?.35+3.*pow(s.y,8.):1.)*uSize*mix(.9+1.9*p.z,.5+1.1*p.z,uStreak)*uPixelRatio*mix(1.,2.2,uStreak),1.,28.);
 }
 `;
 export const pointsFragment = `

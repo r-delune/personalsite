@@ -84,12 +84,13 @@ export function createParticleRuntime(input:RuntimeContext){
       const tuning={...PARTICLE_TUNING_DEFAULTS,...shape?.tuning,...own};
       if(s.albumArc&&!own){const intensity=albumIntensity(s);tuning.density*=.65+.35*intensity;tuning.flowSpeed*=.6+.4*intensity;}
       const colour=own?.ramp?hexRamp(own.ramp):world?worldRamp(world,palette?[palette[0],palette[1]]:null):ramp(palette[0],palette[1]);
-      events.push({t:section.start,order:0,apply:()=>{target.setPreset(preset,section.start,i===0&&s.albumArc?albumOpening(s):3);target.setTuning(tuning,section.start,i===0&&s.albumArc?albumOpening(s):1);target.setRamp(colour,section.start,i===0&&s.albumArc?albumOpening(s):3);}});
+      events.push({t:section.start,order:0,apply:()=>{// Brian (1 Dec): never sudden. Presets and colours ease over 6 s, tuning over 4 s.
+        target.setPreset(preset,section.start,i===0&&s.albumArc?albumOpening(s):6);target.setTuning(tuning,section.start,i===0&&s.albumArc?albumOpening(s):4);target.setRamp(colour,section.start,i===0&&s.albumArc?albumOpening(s):6);}});
       // The signature moment: once per track, at the first peak, unless Brian tuned that section himself.
       if(world&&(s.worldSignatureAt!==undefined?s.worldSignatureAt>=section.start&&s.worldSignatureAt<section.end:peak)&&signatureAt<0&&!own){
         signatureAt=s.worldSignatureAt??section.start;const end=Math.min(section.end,signatureAt+SIGNATURE_SECONDS),back={...tuning};
-        events.push({t:signatureAt+.01,order:1,apply:()=>target.setTuning(signatureTuning(world),signatureAt+.01)});
-        events.push({t:end,order:1,apply:()=>target.setTuning(back,end)});
+        events.push({t:signatureAt+.01,order:1,apply:()=>target.setTuning(signatureTuning(world),signatureAt+.01,4)});
+        events.push({t:end,order:1,apply:()=>target.setTuning(back,end,6)});
       }
     }
     if(s.albumArc){const end=s.sections.at(-1)!.end,seconds=albumEnding(s),at=end-seconds;

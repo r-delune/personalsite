@@ -28,3 +28,13 @@ Written down by Claude from Brian's notes and six screenshots. Every item here i
 
 ## Roundy DN (Vũ 5, Ocean)
 14. A rectangle of particles sits under the globe. Brian can't tell what effect it is meant to be. (It's the Ocean world's low band of grains from plan 53. It reads as a box, not a sea.)
+
+## Added 15:05
+15. Bring back the perspective shifting (camera moves), used sparingly.
+16. Bring back light coming from behind the globe (backlight, eclipse glow, flares).
+
+## Brian's answers (15:03)
+- Demo song: Sometimes Rain++.
+- Title and controls: plain and minimal.
+- Second globe on Cloud Again: remove it.
+- Ordinary tracks in the browse view: gentle changes per section.

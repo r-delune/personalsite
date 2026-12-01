@@ -44,7 +44,7 @@ export function applyTechniques(input:RuntimeContext){
   light.x=x*Math.cos(angle)-z*Math.sin(angle);light.z=x*Math.sin(angle)+z*Math.cos(angle);light.normalize();
   input.host.dataset.worldFace=`${u.uWorldFace.value.x},${face.clock.toFixed(3)},${face.signature.toFixed(3)}`;
  }else delete input.host.dataset.worldFace;
- if(f.world)u.uSnowWorld.value=f.world==='snow'&&story.farGlobe!==false?1:0;
+ if(f.world)u.uSnowWorld.value=f.world==='snow'&&story.farGlobe===true?1:0; // Brian (1 Dec): no second globe unless explicitly turned on
  input.techniqueWorld=f.world;input.techniqueLegacy=f.legacy;
  if(f.reveal)input.techniqueReveal={id:f.reveal,amount:f.amount,growth:solo?1:smooth(f.age/12),age:f.age};
  input.host.dataset.techniqueSolo=solo??'';input.host.dataset.techniques=selected.map(t=>t!.id).join(',');

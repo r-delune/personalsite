@@ -1,4 +1,5 @@
-export const LOCATOR_LEAD = .5, LOCATOR_SETTLE = 3, LOCATOR_COMMIT = .7;
+// Brian (1 Dec): never sudden. 70% of a change eases in over 2.5 s up to the locator, the rest settles over 4 s.
+export const LOCATOR_LEAD = 2.5, LOCATOR_SETTLE = 4, LOCATOR_COMMIT = .7;
 const smooth=(v:number)=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
 /** Persistent controls depend only on native time, including after a seek. */
 export function locatorBlend(age:number,cut=false,settle=LOCATOR_SETTLE) {

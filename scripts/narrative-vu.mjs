@@ -18,5 +18,5 @@ export function narrativeFor(row,own={}){
   if(reveal!=='none')used++;
   return {pulse,snowStill:still,reveal};
  });
- return {sections:mapped,...(world==='snow'?{snowOnset:own.snowOnset??[4,27],farGlobe:own.farGlobe??true}:{}),...(cloud?{bpm:122}:{} )};
+ return {sections:mapped,...(world==='snow'?{snowOnset:own.snowOnset??[4,27],farGlobe:own.farGlobe??false}:{}),...(cloud?{bpm:122}:{} )};
 }

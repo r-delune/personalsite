@@ -19,7 +19,6 @@ import Dock from "./Dock";
 import OrbitPlayhead from "./OrbitPlayhead";
 import AlbumProgress from "./AlbumProgress";
 import ParticleTransport from "./ParticleTransport";
-import GrainText from "./GrainText";
 import ToastHost from "./ToastHost";
 import { toast, dismissToast } from "../../lib/toast";
 import { time } from "../../lib/format";
@@ -249,8 +248,8 @@ export default function Player({ home: initialHome = false }: { home?: boolean }
         {albumStory ? ` · ${track?.album} · ${albumIndex+1} of ${queue.length}${following ? ` · Next: ${following.title}` : " · End of album"}` : chapter ? ` · ${chapter.artist} — ${chapter.title}` : track ? ` · ${track.artist}` : ""}
       </p>
       <div class="mobile-focus-caption visual-track-caption" aria-hidden="true">
-        <GrainText text={track?.title ?? idleFeatured?.title ?? "rdeluna"} size={20} />
-        <span>{albumStory ? `${track?.album} · ${albumIndex+1} of ${queue.length}` : chapter ? `${chapter.artist} — ${chapter.title}` : track?.artist ?? idleFeatured?.artist}</span>
+        <span class="visual-track-title">{track?.title ?? idleFeatured?.title ?? "rdeluna"}</span>
+        <span>{albumStory ? `${track?.album} · track ${albumIndex+1} of ${queue.length}` : chapter ? `${chapter.artist} — ${chapter.title}` : track?.artist ?? idleFeatured?.artist}</span>
         {!albumStory&&!chapter&&<span class="visual-release-details">{[track?.album??idleFeatured?.album,track?.year??idleFeatured?.year].filter(Boolean).join(" · ")}</span>}
       </div>
       {build && <div class="visual-build-caption"><span>{build.label}</span><progress aria-label="Section build progress" max={1} value={(state.time-build.start)/(build.end-build.start)} /></div>}

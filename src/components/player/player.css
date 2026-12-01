@@ -1957,7 +1957,11 @@ html.visuals-returning main,html.visuals-returning .rail,html.visuals-returning 
 .play-hud:has(.album-progress) .play-hud-controls.particle-transport { bottom:calc(250px + env(safe-area-inset-bottom)); }
 html.sky-inscription-active .play-hud.is-awake:has(.album-progress) .visual-track-caption { opacity:1; }
 
-/* Brian (30 Nov): the corner title uses the same cream grains as the transport controls. */
-.grain-text { position:relative; display:inline-block; line-height:0; }
-.grain-text canvas { display:block; filter:drop-shadow(0 1px 6px #000); }
-.grain-text-copy { position:absolute; inset:0; color:transparent; font:400 20px/1.4 "Geist Variable",sans-serif; white-space:nowrap; overflow:hidden; }
+/* Brian (1 Dec): plain and minimal title and controls, fading while he watches. */
+.play-hud .play-hud-controls.line-transport { width:150px;height:44px;grid-template-columns:repeat(3,44px);gap:9px;left:18px;opacity:0 !important;transition:opacity .6s ease !important; }
+.play-hud .play-hud-controls.line-transport[data-awake="true"] { opacity:.85 !important; }
+.line-transport .grain-button { width:44px;height:44px;min-width:44px;min-height:44px;display:grid;place-items:center;color:#e8e4dc;border-radius:50%; }
+.line-transport .grain-button:hover { color:#fff;background:rgba(255,255,255,.06); }
+.line-transport .grain-button svg { filter:drop-shadow(0 1px 4px rgba(0,0,0,.8)); }
+.play-hud .visual-track-title { color:#f1ede6;font-weight:500;letter-spacing:.01em; }
+.play-hud:has(.album-progress) .play-hud-controls.line-transport { bottom:calc(232px + env(safe-area-inset-bottom)); }

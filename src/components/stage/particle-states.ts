@@ -12,11 +12,11 @@ export function particleStateAt(sections:readonly {start:number;end:number}[],cu
  // Lead-ins finish most of the motion on the locator; quiet states retain a soft tail.
  let fromState=cues[0][0],toState=fromState;
  for(let j=1;j<=i;j++){fromState=toState;if(sections[j].end-sections[j].start>=2)toState=cues[j][0];}
- const duration=Math.max(2,Math.min(sections[i].end-sections[i].start,cue[4]===1?2:toState===4?3.5:toState===1?5:3));
+ const duration=Math.max(2,Math.min(sections[i].end-sections[i].start,toState===4?5:toState===1?6:4.5)); // Brian (1 Dec): never sudden, but a short section still finishes its fade
  const blend=settle||i===0?1:smooth(Math.max(0,age)/duration);
  out.index=i;out.from=fromState;out.to=toState;out.mix=blend;out.age=age;out.texture=cue[3];
  out.void=(fromState===4?1:0)*(1-blend)+(toState===4?1:0)*blend;
- const r=settle||i===0?1:smooth(age/(cue[4]===1?2:3));
+ const r=settle||i===0?1:smooth(age/5);
  out.rain=prev[1]+(cue[1]-prev[1])*r;out.wind=prev[2]+(cue[2]-prev[2])*r;
  return out;
 }

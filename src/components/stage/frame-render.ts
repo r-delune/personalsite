@@ -125,7 +125,7 @@ export function createFrameRender(input:RuntimeContext) {
     input.applyCamera(dt);
     const narrativeActive=snap.ui==='storyboard'||snap.route==='listen';
     const album=narrative.sample(narrativeActive?input.story:null,snap.positionSec,input.reduced(),narrativeActive&&input.bridge.getItemMeta()?.experience==='audiovisual');
-    input.renderU.uSnowWorld.value=narrativeActive&&input.story?.worldKind==='snow'&&input.story.farGlobe!==false?1:0;
+    input.renderU.uSnowWorld.value=narrativeActive&&input.story?.worldKind==='snow'&&input.story.farGlobe===true?1:0; // Brian (1 Dec): no second globe unless explicitly turned on
     input.renderU.uBodyFormation.value=album.body;
     input.host.dataset.albumAssembly=String(album.assembly);input.host.dataset.albumFade=album.fade.toFixed(4);
     input.host.dataset.albumCarry=String(album.carried);

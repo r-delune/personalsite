@@ -14,7 +14,7 @@ test('adjacent native ending carries its exact level without reassembling or res
 });
 test('explicit fadeout carries near-black; skipped or reversed songs start their own opening',()=>{
  const n=createAlbumNarrative(),a=story(0,.1,0,true),b=story(.1,.2,1);n.sample(a,100);assert(Math.abs(n.sample(b,0).fade-.025)<1e-8);
- const other=createAlbumNarrative();other.sample(a,50);assert.equal(other.sample(b,0).carried,false);assert.equal(other.sample(b,0).body,0);
+ const other=createAlbumNarrative();other.sample(a,50);assert.equal(other.sample(b,0).carried,false);assert.equal(other.sample(b,0).body,1);assert(Math.abs(other.sample(b,0).fade-.35)<1e-8); // Brian (1 Dec): later tracks start with their globe
 });
 test('album arc is strongest at six/seven and closes below the opening',()=>{
  assert.equal(ALBUM_INTENSITY.findIndex(v=>v===Math.max(...ALBUM_INTENSITY)),6);assert(ALBUM_INTENSITY[5]>.9);assert(ALBUM_INTENSITY[8]<ALBUM_INTENSITY[0]);

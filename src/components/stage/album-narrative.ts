@@ -10,7 +10,8 @@ export function albumOpening(story:Storyboard){
   const duration=story.sections.at(-1)!.end;
   if(story.worldKind==='snow')return Math.max(1,Math.min(4,story.snowOnset?.[0]??4));
   // Outhere's assembly completes at its first actual section change.
-  return story.albumArc?.range[0]===0?Math.max(.1,story.sections[0].end):Math.min(18,duration*.2);
+  // Brian (1 Dec): every other track starts with its globe, fading up over 4 s. Only the opener assembles from dust.
+  return story.albumArc?.range[0]===0?Math.max(.1,story.sections[0].end):Math.min(4,duration*.2);
 }
 export function albumEnding(story:Storyboard){return Math.min(12,story.sections.at(-1)!.end*.2);}
 export function albumEndLevel(story:Storyboard){return story.sections.at(-1)?.act==='outro'?.025:.7;}
@@ -23,13 +24,14 @@ export function createAlbumNarrative(){
     if(!story?.albumArc){previous=null;carried=false;return Object.assign(value,{fade:1,body:1,assembly:-1,intensity:1,carried:false});}
     if(previous?.albumArc?.range[0]!==story.albumArc.range[0]){
       carried=!!previous?.albumArc&&Math.abs(previous.albumArc.range[1]-story.albumArc.range[0])<1e-6&&lastTime>=previous.sections.at(-1)!.end-albumEnding(previous)&&time<1;
-      start=carried?value.fade:.025;previous=story;
+      start=carried?value.fade:story.albumArc.range[0]===0?.025:.35;previous=story;
     }
     const duration=story.sections.at(-1)!.end,opening=smooth(time/albumOpening(story)),ending=smooth((time-duration+albumEnding(story))/albumEnding(story));
     lastTime=time;
     value.fade=reduced?1:(start+(1-start)*opening)*(1-(1-albumEndLevel(story))*ending);
-    value.body=reduced||carried||story.worldKind==='snow'?1:smooth((opening-.15)/.85);
-    value.assembly=reduced||carried||story.worldKind==='snow'||opening>=1?-1:opening;
+    const opener=story.albumArc.range[0]===0;
+    value.body=reduced||carried||!opener||story.worldKind==='snow'?1:smooth((opening-.15)/.85);
+    value.assembly=reduced||carried||!opener||story.worldKind==='snow'||opening>=1?-1:opening;
     value.intensity=albumIntensity(story);value.carried=carried;
     return value;
   }};

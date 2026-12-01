@@ -21,7 +21,7 @@ test('compact private sections round-trip pulse, reveal and snow suspension loss
 });
 test('Cloud Again uses current locator words rather than fixed timestamps, and preserves explicit overrides',()=>{
  const row={title:'Cloud Again',duration:283,worldKind:{world:'snow',reveal:'frost-inside'},story:{sections:story.sections},majors:[{t:0},{t:31.5,build:true},{t:94.4,break:true},{t:125.9,shift:true},{t:157.4,beauty:true},{t:187.9,break:true},{t:204.6,drop:true},{t:259.7,fadeout:true}]};
- const n=narrativeFor(row);assert(n.sections[1].pulse);assert(!n.sections[2].pulse);assert(n.sections[3].snowStill);assert.equal(n.sections[4].reveal,'frost-inside');assert.deepEqual(n.snowOnset,[4,27]);assert(n.farGlobe);
+ const n=narrativeFor(row);assert(n.sections[1].pulse);assert(!n.sections[2].pulse);assert(n.sections[3].snowStill);assert.equal(n.sections[4].reveal,'frost-inside');assert.deepEqual(n.snowOnset,[4,27]);assert.equal(n.farGlobe,false); // Brian (1 Dec): no second globe by default
  assert.equal(narrativeFor(row,{sections:{'31.500':{pulse:false}}}).sections[1].pulse,false);
 });
 
