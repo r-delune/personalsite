@@ -68,18 +68,8 @@ const lanes=ALBUM_FIELDS.map(field=>({field,path:Array.from({length:101},(_,i)=>
       <p id="album-world-warnings" class="world-warnings" role="status" hidden></p>
     </section>
     <aside class="review-card" aria-label="Selected section">
-      <div class="track-world"><label>World<select id="track-world"></select></label><label>Late reveal<select id="track-reveal"></select></label><p id="track-world-note" class="muted"></p></div>
-      <section class="narrative-controls" aria-label="Section narrative">
-        <label>Section pulse<select id="section-pulse"><option value="">Automatic</option><option value="true">On</option><option value="false">Off</option></select></label>
-        <label>Section reveal<select id="section-reveal"></select></label><p id="narrative-automatic" class="muted"></p>
-        <details id="snow-settings" hidden><summary>Snow opening</summary><label>First flake at (seconds)<input id="snow-start" type="number" min="0" step=".5" /></label><label>Seconds to full snow<input id="snow-length" type="number" min="12" step="1" /></label><label><input id="snow-far" type="checkbox" /> Distant globe</label><button id="save-snow">Save snow opening</button></details><p id="narrative-status" role="status"></p>
-      </section>
-      <details><summary>Section techniques</summary><div id="section-techniques"></div><button id="save-section-techniques">Save section techniques</button></details><p id="technique-status" role="status"></p>
-      <details id="review-orphans" hidden><summary>Needs a home · <span id="orphan-count"></span></summary><div id="orphan-list"></div></details>
+      <!-- Brian (1 Dec): the section and its notes come first, so he can note each section and skip ahead without scrolling. -->
       <p class="eyebrow" id="section-time"></p><h2 id="section-title">Select a section</h2><p id="section-role" class="role-copy"></p>
-      <label>Look override<select id="section-override"><option value="">Automatic</option>{[1,2,3,4,5,'break','beauty','peak'].map(v=><option value={v}>{typeof v==='number'?`Stage ${v}`:v}</option>)}</select></label>
-      <label>Device<select id="section-device"><option value="auto">Automatic</option>{DEVICE_NAMES.map(n=><option value={n}>{n}</option>)}</select></label>
-      <label>Particle colours<select id="section-colour-mode"><option value="auto">Automatic</option>{COLOUR_MODES.map(n=><option value={n}>{n}</option>)}</select></label>
       <section class="listen-notes" aria-label="Your listening notes">
         <h3>Your notes <span id="notes-count"></span></h3>
         <p id="notes-at" class="notes-at"></p>
@@ -88,6 +78,17 @@ const lanes=ALBUM_FIELDS.map(field=>({field,path:Array.from({length:101},(_,i)=>
         <div class="note-actions"><button id="note-save" class="primary">Save note</button><button id="note-cancel" hidden>Cancel</button></div>
         <ol id="notes-list" class="notes-list"></ol>
       </section>
+      <div class="track-world"><label>World<select id="track-world"></select></label><label>Late reveal<select id="track-reveal"></select></label><p id="track-world-note" class="muted"></p></div>
+      <section class="narrative-controls" aria-label="Section narrative">
+        <label>Section pulse<select id="section-pulse"><option value="">Automatic</option><option value="true">On</option><option value="false">Off</option></select></label>
+        <label>Section reveal<select id="section-reveal"></select></label><p id="narrative-automatic" class="muted"></p>
+        <details id="snow-settings" hidden><summary>Snow opening</summary><label>First flake at (seconds)<input id="snow-start" type="number" min="0" step=".5" /></label><label>Seconds to full snow<input id="snow-length" type="number" min="12" step="1" /></label><label><input id="snow-far" type="checkbox" /> Distant globe</label><button id="save-snow">Save snow opening</button></details><p id="narrative-status" role="status"></p>
+      </section>
+      <details><summary>Section techniques</summary><div id="section-techniques"></div><button id="save-section-techniques">Save section techniques</button></details><p id="technique-status" role="status"></p>
+      <details id="review-orphans" hidden><summary>Needs a home · <span id="orphan-count"></span></summary><div id="orphan-list"></div></details>
+      <label>Look override<select id="section-override"><option value="">Automatic</option>{[1,2,3,4,5,'break','beauty','peak'].map(v=><option value={v}>{typeof v==='number'?`Stage ${v}`:v}</option>)}</select></label>
+      <label>Device<select id="section-device"><option value="auto">Automatic</option>{DEVICE_NAMES.map(n=><option value={n}>{n}</option>)}</select></label>
+      <label>Particle colours<select id="section-colour-mode"><option value="auto">Automatic</option>{COLOUR_MODES.map(n=><option value={n}>{n}</option>)}</select></label>
       <details class="card-text"><summary>Section card text (generated)</summary><label class="note-label">Card note<textarea id="section-note" rows="5" placeholder="What should happen in this section?"></textarea></label></details>
       <div class="review-verdict"><button id="looks-right" aria-pressed="false" title="Mark this card looks right; preserves its note and look.">Looks right</button><button id="redo" aria-pressed="false" title="Mark this card redo; preserves its note and look.">Redo</button></div><p id="section-status" class="muted"></p>
     </aside>

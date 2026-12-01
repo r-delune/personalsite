@@ -47,7 +47,7 @@ function renderCard(){
  for(const [id,status] of [['looks-right','looks-right'],['redo','redo']]){const b=byId<HTMLButtonElement>(id);b.disabled=!found;b.setAttribute('aria-pressed',String(found?.card.status===status));}
  byId('section-status').textContent=found?`Status: ${found.card.status==='looks-right'?'looks right':found.card.status}`:'No card for this section. Generate drafts in Tools to add one.';
  for(const [i,b] of [...byId('review-blocks').querySelectorAll<HTMLButtonElement>('button')].entries())b.setAttribute('aria-current',String(i===sectionIndex));
- const hint=document.getElementById('particle-hints')??document.createElement('p');hint.id='particle-hints';hint.textContent=`Particles: ${PARTICLE_STATES[s.particles??0]}`+(s.hints??[]).map(h=>` · Hint: ${h.word} from '${h.source}'`).join('');byId('section-role').after(hint);
+ const hint=document.getElementById('particle-hints')??document.createElement('p');hint.id='particle-hints';hint.textContent=`Particles: ${PARTICLE_STATES[s.particles??0]}`+(s.hints??[]).map(h=>` · Hint: ${h.word} from '${h.source}'`).join('');(document.querySelector('.listen-notes')??byId('section-role')).after(hint); // notes stay at the top (Brian, 1 Dec)
  document.getElementById('particle-tuning')?.remove();controller?.previewParticleTuning(null);
  const track=t,card=found;
  const tuning=particleTuningControls({value:found?.card.particleTuning,disabled:!found,preview:value=>controller?.previewParticleTuning(value),save:async value=>{if(card){await queuePatch(track,card.index,{particleTuning:value});await controller?.refreshMusicData();}},fail});hint.after(tuning);
